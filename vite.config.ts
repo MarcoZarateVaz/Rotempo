@@ -1,0 +1,67 @@
+/// <reference types="vitest/config" />
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+import { VitePWA } from 'vite-plugin-pwa'
+import type { Plugin } from 'vite'
+
+// The dev server needs inline scripts and a websocket for hot reload.
+// The production build keeps the strict CSP from index.html untouched.
+const devCsp = (): Plugin => ({
+  name: 'rotempo-dev-csp',
+  apply: 'serve',
+  transformIndexHtml: (html) =>
+    html.replace("script-src 'self'", "script-src 'self' 'unsafe-inline'").replace("connect-src 'self'", "connect-src 'self' ws: wss:"),
+})
+
+// Relative base so the app works from any host path and from a local server.
+import pkg from './package.json' with { type: 'json' }
+
+export default defineConfig({
+  base: './',
+  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+  plugins: [
+    react(),
+    devCsp(),
+    tailwindcss(),
+    VitePWA({
+      registerType: 'prompt', // user decides when to apply an update
+      injectRegister: false, // registered manually in src/pwa/registerSW.ts
+      includeAssets: ['favicon.ico', 'icon.svg', 'logo-light.svg', 'logo-dark.svg', 'robots.txt', 'icons/*.png', 'icons/*.svg'],
+      manifest: {
+        id: './',
+        name: 'Rotempo',
+        short_name: 'Rotempo',
+        description: 'Tiempos y seguimiento de reconstrucción. 100 % local.',
+        lang: 'es',
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        orientation: 'any',
+        theme_color: '#1E2329',
+        background_color: '#1E2329',
+        icons: [
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icons/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
+        ],
+        shortcuts: [
+          { name: 'Nuevo trabajo', short_name: 'Nuevo', url: './#/jobs/new', icons: [{ src: 'icons/shortcut-new-96.png', sizes: '96x96', type: 'image/png' }] },
+          { name: 'Trabajo actual', short_name: 'Actual', url: './#/work', icons: [{ src: 'icons/shortcut-current-96.png', sizes: '96x96', type: 'image/png' }] },
+        ],
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,txt,webmanifest}'],
+        globIgnores: ['**/splash-links.html'],
+        navigateFallback: 'index.html',
+        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+      },
+    }),
+  ],
+  test: {
+    environment: 'jsdom',
+    include: ['tests/unit/**/*.test.ts?(x)'],
+    setupFiles: ['tests/unit/setup.ts'],
+  },
+})

@@ -1,0 +1,69 @@
+# Changelog
+
+## [1.0.0] - 2026-12-08 · Fase 4 y cierre
+
+- Documentación de la Fase 4 (sin código de nube): sincronización, cuentas y roles con opciones, costos y condiciones ([docs/FUTURE.md](docs/FUTURE.md)).
+- Guía de instalación y publicación en 11 pasos con comparación de hosting gratuito ([docs/INSTALL.md](docs/INSTALL.md)).
+- Manual de usuario breve en español, inglés e italiano; lista de mejoras sugeridas; README actualizado.
+- Accesibilidad: región principal en el asistente inicial y tamaño fijo de los logos (Lighthouse: rendimiento, accesibilidad y buenas prácticas en 100).
+- Prueba de rendimiento con 3 000 trabajos y 60 000 sesiones.
+
+## [0.4.0] - 2026-12-08 · Fase 3: gestión y reportes
+
+- Base de datos v3 (solo agrega tablas e índices; probada desde v1 y v2 sin pérdida de datos).
+- Checklists editables por tipo, modelo y etapa; se marcan en la vista Trabajo (botones grandes) y en el detalle del trabajo.
+- Refacciones por trabajo: número de parte, cantidad, si almacén la entregó correcta, qué estuvo mal y tiempo de espera.
+- Alertas de fecha compromiso: "vence pronto" (2 días) y "atrasado", en tablero, lista y detalle.
+- Tablero con tendencias: horas por semana, tiempo típico por pieza por tipo, causas de retraso por motivo de pausa, errores de almacén y fallas más frecuentes de las fichas de llegada.
+- Exportar a Excel (.xlsx): trabajos, etapas, sesiones y pausas, refacciones, fichas técnicas y promedios, con filtro por fechas.
+- Reporte PDF por orden en español, inglés o italiano: logo y nombre del taller, datos de la orden, tiempos, fichas llegada/salida, marcados láser, refacciones, checklists, fotos con anotaciones y firma.
+- Etiquetas QR imprimibles por pieza (se generan en el dispositivo) que abren la ficha de la pieza.
+- Aprobación final con nombre, fecha y firma en pantalla.
+- Historial global de cambios en Reportes, con filtro por tipo de registro.
+- Dictado en las notas del trabajo (solo si el navegador lo hace en el dispositivo).
+- Salir del modo presentación pide el PIN.
+
+## [0.3.0] - 2026-12-08 · Fase 2: fichas y evidencias (modo Empresa)
+
+- Base de datos v2 (migración que solo agrega tablas; probada desde v1 sin pérdida de datos).
+- Catálogo de modelos: foto principal, documentos, diagramas y PDF adjuntos.
+- Especificaciones de referencia por modelo y por cliente, capturadas por el usuario (mín., máx. o valor esperado; unidades lbf·in / N·m).
+- Ficha técnica por pieza con columnas AL LLEGAR y AL SALIR: torque ajustado o posición, torque medido con varias lecturas y promedio, color del resorte grande, líneas del resorte pequeño, daños, piezas reemplazadas y observaciones.
+- Campos y opciones editables por tipo y por modelo; campos propios; tolerancia de comparación definida por el usuario.
+- Comparación automática llegada/salida con resaltado, motivo obligatorio cuando cambia un valor, botón "copiar ajustes de llegada" (el torque medido nunca se copia) y aviso fuera de especificación.
+- Configuración anterior del mismo cliente y modelo, e historial por número de serie.
+- Marcado láser por pieza: contenido, ubicación, parámetros opcionales (con valores guardados por modelo y material), verificación de marca correcta y legible, remarcados con motivo y foto de evidencia.
+- Fotos desde cámara o galería ligadas a trabajo, etapa, pieza, modelo o marcado; etiquetas; anotaciones (flechas, círculos, texto); compresión configurable con opción de conservar el original; galería con vista ampliada.
+
+## [0.2.0] - 2026-12-08 · Fase 1: seguridad, respaldo y tiempos
+
+### 1a. Seguridad y datos
+- Asistente inicial: idioma, PIN de 4 a 8 dígitos con confirmación y explicación de respaldos.
+- PIN guardado solo como hash PBKDF2-SHA256 con salt; espera progresiva tras 3 intentos fallidos (30 s que se duplican hasta 15 min).
+- Bloqueo al abrir y por inactividad (1, 5, 15 o 30 min, o solo al abrir); el cronómetro sigue contando bloqueado.
+- Cambiar PIN (pide el actual), desactivar el bloqueo, PIN para la vista administrativa, huella / Face ID opcional (WebAuthn local).
+- "Olvidé mi PIN": borra los datos con doble confirmación y permite restaurar un respaldo.
+- Respaldo completo cifrado (AES-GCM 256, PBKDF2 600 000 iteraciones), exportar e importar (reemplazar o combinar sin duplicar). El PIN nunca viaja en el respaldo.
+- Recordatorio de respaldo y fecha del último respaldo; modo Personal / Empresa; datos de prueba y borrar todo con doble confirmación; modo presentación de solo lectura.
+### 1b. Tiempos
+- Trabajos (tipo, modelo, cantidad, notas, estado, fecha de llegada y compromiso; en modo Empresa cliente, orden y números de serie o posiciones).
+- Cronómetro por etapas o solo total, basado en marcas de tiempo guardadas; un solo cronómetro activo.
+- Sesiones de entrada y salida para trabajos de varios días o semanas; captura y corrección manual de fecha y hora.
+- Pausas con motivo (espera o no laborable), siguiente etapa, terminar sesión, terminar trabajo, deshacer (10 min).
+- Avisos de sesión demasiado larga y de cronómetro encendido después del fin de jornada, con opción de cortar a la hora de salida.
+- Hoja de horas semanal (horas decimales por día y trabajo), jornada laboral configurable.
+- Promedios por tipo, modelo y etapa (promedio, mediana, mínimo, máximo, registros), exclusión de retrabajos, filtros por periodo y estimador con rango.
+- Catálogos editables: tipos, modelos, etapas, etapas por tipo/modelo, motivos de pausa y clientes. Historial de cambios por trabajo.
+
+## [0.1.0] - 2026-12-08 · Fase 0: base
+
+- Proyecto React + TypeScript (estricto) + Vite.
+- Tema con variables CSS (claro/oscuro), paleta acero/grafito con acentos de seguridad, fuente Inter incluida localmente.
+- Idiomas: español, inglés e italiano, con selector de un toque en todas las pantallas.
+- Base de datos local (IndexedDB con Dexie), esquema v1 con las tablas de la Fase 1, catálogos iniciales y reglas de migración.
+- Capa de repositorios separada de la interfaz; IDs UUID en todos los registros.
+- PWA: manifest completo con accesos directos, service worker que guarda todo en caché, aviso de actualización, botón "Instalar app" y guía para iPhone.
+- Seguridad de red: CSP sin conexiones externas, `noindex` y `robots.txt`.
+- Logo Rotempo e íconos: favicon (.ico y .svg), 192/512, maskable, apple-touch, pantallas de arranque iOS, mosaicos de Windows e íconos de accesos directos.
+- Ajustes: aviso de datos solo locales, medidor de almacenamiento y solicitud de almacenamiento persistente.
+- Pruebas: Vitest (base de datos, migraciones, traducciones, almacenamiento) y Playwright en celular, tablet y PC (cero peticiones externas, idioma, tema, CSP, funcionamiento sin internet).
