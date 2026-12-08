@@ -2,6 +2,7 @@ import Dexie, { type EntityTable } from 'dexie'
 import type {
   AuditEntry, Customer, Job, JobItem, JobStage, JobType, Model, PauseReason, SecurityRecord,
   Settings, StageConfig, StageTemplate, TimeEntry, TimerEvent,
+  ModelAttachment, ReferenceSpec, SheetFieldConfig, ItemSheet, LaserMark, LaserPreset, Photo,
 } from '../domain/types'
 
 export const DB_NAME = 'rotempo'
@@ -29,6 +30,14 @@ export class RotempoDB extends Dexie {
   timeEntries!: EntityTable<TimeEntry, 'id'>
   timerEvents!: EntityTable<TimerEvent, 'id'>
   auditLog!: EntityTable<AuditEntry, 'id'>
+  // v2
+  modelAttachments!: EntityTable<ModelAttachment, 'id'>
+  referenceSpecs!: EntityTable<ReferenceSpec, 'id'>
+  sheetFields!: EntityTable<SheetFieldConfig, 'id'>
+  itemSheets!: EntityTable<ItemSheet, 'id'>
+  laserMarks!: EntityTable<LaserMark, 'id'>
+  laserPresets!: EntityTable<LaserPreset, 'id'>
+  photos!: EntityTable<Photo, 'id'>
 
   constructor(name = DB_NAME) {
     super(name)
@@ -48,6 +57,17 @@ export class RotempoDB extends Dexie {
       timeEntries: 'id, jobId, jobStageId, startAt, endAt, [jobId+startAt]',
       timerEvents: 'id, jobId, at',
       auditLog: 'id, [entity+entityId], at',
+    })
+    // v2 (Phase 2): technical sheets, laser marking, photos and model documents.
+    // Only adds tables: existing data is untouched.
+    this.version(2).stores({
+      modelAttachments: 'id, modelId',
+      referenceSpecs: 'id, modelId, customerId, fieldKey',
+      sheetFields: 'id, jobTypeId, modelId, key',
+      itemSheets: 'id, jobId, jobItemId, [jobItemId+phase]',
+      laserMarks: 'id, jobId, jobItemId',
+      laserPresets: 'id, modelId',
+      photos: 'id, jobId, jobItemId, jobStageId, modelId, laserMarkId, createdAt',
     })
   }
 }

@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.0] - 2026-12-08 · Fase 2: fichas y evidencias (modo Empresa)
+
+- Base de datos v2 (migración que solo agrega tablas; probada desde v1 sin pérdida de datos).
+- Catálogo de modelos: foto principal, documentos, diagramas y PDF adjuntos.
+- Especificaciones de referencia por modelo y por cliente, capturadas por el usuario (mín., máx. o valor esperado; unidades lbf·in / N·m).
+- Ficha técnica por pieza con columnas AL LLEGAR y AL SALIR: torque ajustado o posición, torque medido con varias lecturas y promedio, color del resorte grande, líneas del resorte pequeño, daños, piezas reemplazadas y observaciones.
+- Campos y opciones editables por tipo y por modelo; campos propios; tolerancia de comparación definida por el usuario.
+- Comparación automática llegada/salida con resaltado, motivo obligatorio cuando cambia un valor, botón "copiar ajustes de llegada" (el torque medido nunca se copia) y aviso fuera de especificación.
+- Configuración anterior del mismo cliente y modelo, e historial por número de serie.
+- Marcado láser por pieza: contenido, ubicación, parámetros opcionales (con valores guardados por modelo y material), verificación de marca correcta y legible, remarcados con motivo y foto de evidencia.
+- Fotos desde cámara o galería ligadas a trabajo, etapa, pieza, modelo o marcado; etiquetas; anotaciones (flechas, círculos, texto); compresión configurable con opción de conservar el original; galería con vista ampliada.
+
 ## [0.2.0] - 2026-12-08 · Fase 1: seguridad, respaldo y tiempos
 
 ### 1a. Seguridad y datos

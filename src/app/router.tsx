@@ -10,6 +10,7 @@ import { JobDetail } from '../features/jobs/JobDetail'
 import { TimesheetPage } from '../features/timesheet/TimesheetPage'
 import { StatsPage } from '../features/stats/StatsPage'
 import { CatalogsPage } from '../features/catalogs/CatalogsPage'
+import { ModelPage } from '../features/catalogs/ModelPage'
 import { ReportsPage } from '../features/reports/ReportsPage'
 import { JobReportPage } from '../features/reports/JobReportPage'
 import { ItemPage } from '../features/sheets/ItemPage'
@@ -41,6 +42,7 @@ export const router = createHashRouter([
           { path: 'timesheet', element: <TimesheetPage /> },
           { path: 'stats', element: <StatsPage /> },
           { path: 'catalogs', element: <CatalogsPage /> },
+          { path: 'models/:id', element: <ModelPage /> },
           { path: 'reports', element: <ReportsPage /> },
           { path: 'settings', element: <SettingsPage /> },
         ],

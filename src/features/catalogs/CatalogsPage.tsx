@@ -9,6 +9,7 @@ import { useNames } from '../../ui/useNames'
 import { useSettings } from '../../stores/settingsStore'
 import { Button } from '../../ui/Button'
 import { resolveStageTemplates } from '../../data/repositories/jobRepo'
+import { Link } from 'react-router'
 
 type Tab = 'jobTypes' | 'models' | 'stages' | 'stageConfig' | 'pauseReasons' | 'customers'
 
@@ -112,6 +113,7 @@ function ModelsEditor() {
             <input className="input min-w-40 flex-1" aria-label={t('catalogs.name')} defaultValue={m.name} onBlur={(e) => e.target.value.trim() && void db.models.put({ ...m, name: e.target.value.trim(), updatedAt: now() })} />
             <input className="input w-24" placeholder={t('catalogs.code')} aria-label={t('catalogs.code')} defaultValue={m.code ?? ''} onBlur={(e) => void db.models.put({ ...m, code: e.target.value.trim() || undefined, updatedAt: now() })} />
             <label className="flex items-center gap-1 text-sm"><input type="checkbox" checked={m.active} onChange={(e) => void db.models.put({ ...m, active: e.target.checked, updatedAt: now() })} />{t('catalogs.active')}</label>
+            <Link to={`/admin/models/${m.id}`} className="min-h-11 inline-flex items-center px-2 text-sm underline">{t('models.sheet')}</Link>
             <Button variant="ghost" className="!text-alert" mutates onClick={() => void db.models.put({ ...m, deletedAt: now(), updatedAt: now() })}>{t('common.delete')}</Button>
           </li>
         ))}

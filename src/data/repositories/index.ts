@@ -4,6 +4,8 @@ import { createCatalogRepo } from './catalogRepo'
 import { createSecurityRepo } from './securityRepo'
 import { createEntryRepo, createJobRepo } from './jobRepo'
 import { createTimerService } from '../timerService'
+import { createSheetRepo } from './sheetRepo'
+import { createPhotoRepo } from './photoRepo'
 
 /** Single entry point the UI uses for data. Swap implementations here for a future sync layer. */
 export const repos = {
@@ -13,4 +15,6 @@ export const repos = {
   jobs: createJobRepo(db),
   entries: createEntryRepo(db),
   timer: createTimerService(db),
+  sheets: createSheetRepo(db),
+  photos: createPhotoRepo(db),
 }

@@ -1,3 +1,5 @@
+import type { SheetData, Spec, FieldType, TorqueUnit } from './sheets'
+import type { PhotoTag, Shape } from './photos'
 /**
  * Core domain types. Every stored record carries a UUID and timestamps so a
  * future sync layer can merge data without rewriting the app (see docs/PLAN.md).
@@ -44,6 +46,10 @@ export interface Settings {
   wakeLock: boolean
   encryptionEnabled: boolean
   workSchedule: WorkSchedule
+  /** Photo compression: longest side in px and JPEG quality (0..1). */
+  photoMaxDim: number
+  photoQuality: number
+  photoKeepOriginal: boolean
   /** Read-only presentation mode for showing the app to someone. */
   presentationMode: boolean
   updatedAt: number
@@ -165,3 +171,93 @@ export interface SecurityRecord {
   lockedUntil?: number
   webauthnCredentialId?: string
 }
+
+// ---------- Phase 2: technical sheets and evidence (company mode) ----------
+
+export interface ModelAttachment extends BaseEntity {
+  modelId: string
+  name: string
+  mime: string
+  blob: Blob
+  kind: 'photo' | 'document'
+  isMain: boolean
+}
+
+export interface ReferenceSpec extends BaseEntity, Spec {
+  modelId: string
+  customerId?: string
+  note?: string
+}
+
+/** Custom or adjusted sheet field per job type / model (overrides built-ins by key). */
+export interface SheetFieldConfig extends BaseEntity {
+  jobTypeId?: string
+  modelId?: string
+  key: string
+  type: FieldType
+  builtinKey?: string
+  label?: string
+  options?: string[]
+  unit?: string
+  tolerance?: number
+  noCopy?: boolean
+  order: number
+  active: boolean
+}
+
+export interface ItemSheet extends BaseEntity, SheetData {
+  jobId: string
+  jobItemId: string
+  phase: 'arrival' | 'departure'
+  /** Reason given when a departure value differs from arrival, by field key */
+  diffReasons: Record<string, string>
+}
+
+export interface LaserRemark {
+  at: number
+  reason: string
+}
+
+export interface LaserParams {
+  power?: string
+  speed?: string
+  frequency?: string
+  passes?: string
+  program?: string
+}
+
+export interface LaserMark extends BaseEntity {
+  jobId: string
+  jobItemId: string
+  content: string
+  contentKind: 'text' | 'serial' | 'code'
+  location?: string
+  params: LaserParams
+  verifiedCorrect: boolean
+  verifiedLegible: boolean
+  remarks: LaserRemark[]
+}
+
+/** Optional laser parameter presets by model and material. */
+export interface LaserPreset extends BaseEntity, LaserParams {
+  modelId?: string
+  material: string
+}
+
+export interface Photo extends BaseEntity {
+  blob: Blob
+  original?: Blob
+  thumb: Blob
+  width: number
+  height: number
+  tags: PhotoTag[]
+  shapes: Shape[]
+  caption?: string
+  jobId?: string
+  jobItemId?: string
+  jobStageId?: string
+  modelId?: string
+  laserMarkId?: string
+}
+
+export type { TorqueUnit }

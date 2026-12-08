@@ -63,7 +63,17 @@ export async function loadDemoData(db: RotempoDB, today = Date.now()): Promise<v
   // One open job in progress, received yesterday.
   await jobs.create({
     jobTypeId: head.id, modelId: models[0]!.id, quantity: 1, status: 'received', timingMode: 'stages', isRework: false,
-    excludeFromStats: false, isRetroactive: false, receivedAt: addDays(today, -1), customerId: customers[0]!.id, orderNumber: 'ORD-DEMO-100',
+    excludeFromStats: false, isRetroactive: false, receivedAt: addDays(today, -1), customerId: customers[1]!.id, orderNumber: 'ORD-DEMO-100',
     notes: 'Trabajo de demostración',
-  }, [{ serialNumber: 'DEMO-100' }])
+  }, [{ serialNumber: 'DEMO-001' }])
+
+  // Sheet for the first finished piece (text values only: no invented specs or torque values).
+  const first = (await db.jobItems.where('serialNumber').equals('DEMO-001').toArray()).sort((a, b) => a.createdAt - b.createdAt)[0]
+  if (first) {
+    const base = { jobId: first.jobId, jobItemId: first.id, torqueReadings: [], torqueUnit: 'lbf_in' as const, diffReasons: {} }
+    await db.itemSheets.bulkAdd([
+      { id: newId(), createdAt: t, updatedAt: t, phase: 'arrival', values: { adjustedTorque: 'Posición demo A', bigSpringColor: 'Color demo', damage: 'Daño de ejemplo (demo)' }, ...base },
+      { id: newId(), createdAt: t, updatedAt: t, phase: 'departure', values: { adjustedTorque: 'Posición demo A', bigSpringColor: 'Color demo', replacedParts: 'Parte demo X' }, ...base },
+    ])
+  }
 }

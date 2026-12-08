@@ -29,6 +29,9 @@ export const defaultSettings = (): Settings => ({
   wakeLock: true,
   encryptionEnabled: false,
   workSchedule: { workDays: [1, 2, 3, 4, 5], start: '08:00', end: '17:00', mealStart: '13:00', mealEnd: '14:00' },
+  photoMaxDim: 2560,
+  photoQuality: 0.85,
+  photoKeepOriginal: false,
   presentationMode: false,
   updatedAt: now(),
 })
