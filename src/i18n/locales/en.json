@@ -1,0 +1,86 @@
+{
+  "app": {
+    "name": "Rotempo",
+    "tagline": "Rebuild time tracking"
+  },
+  "nav": {
+    "work": "Work",
+    "admin": "Admin",
+    "dashboard": "Dashboard",
+    "jobs": "Jobs",
+    "settings": "Settings",
+    "switchToWork": "Go to Work view",
+    "switchToAdmin": "Go to Admin view"
+  },
+  "lang": {
+    "label": "Language",
+    "es": "Español",
+    "en": "English",
+    "it": "Italiano"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "toggle": "Toggle light/dark theme"
+  },
+  "work": {
+    "title": "Work view",
+    "noActive": "No job in progress.",
+    "comingSoon": "The timer and jobs arrive in Phase 1b."
+  },
+  "admin": {
+    "title": "Admin view",
+    "comingSoon": "Dashboard, history, catalogs and reports arrive in the next phases.",
+    "catalogs": "Starter catalogs",
+    "jobTypes": "Job types",
+    "stages": "Stages",
+    "pauseReasons": "Pause reasons"
+  },
+  "settings": {
+    "title": "Settings",
+    "localOnly": "Your data is stored only on this device.",
+    "eraseWarning": "Clearing browser data or uninstalling the app deletes the information. Back up often.",
+    "storage": "Storage",
+    "used": "Used: {{used}} of {{quota}} available",
+    "persisted": "Persistent storage granted",
+    "notPersisted": "Persistent storage not granted: the browser may delete data when space runs low",
+    "requestPersist": "Request persistent storage",
+    "lowSpace": "Storage on this device is running low",
+    "version": "Version {{version}}"
+  },
+  "pwa": {
+    "updateAvailable": "An update is available.",
+    "update": "Update",
+    "later": "Later",
+    "offlineReady": "Ready to work offline.",
+    "install": "Install app",
+    "iosTitle": "Install on iPhone or iPad",
+    "iosSteps": "In Safari, tap Share and then \"Add to Home Screen\".",
+    "close": "Close"
+  },
+  "seed": {
+    "jobTypes": {
+      "head": "Head",
+      "spindle": "Spindle",
+      "chuck": "Chuck"
+    },
+    "stages": {
+      "disassembly": "Disassembly",
+      "cleaning": "Cleaning",
+      "inspection": "Inspection",
+      "partsCheck": "Stock parts check",
+      "assembly": "Assembly",
+      "calibration": "Calibration",
+      "laserMarking": "Laser marking",
+      "finalTest": "Final test"
+    },
+    "pauseReasons": {
+      "missingParts": "Missing parts",
+      "wrongPart": "Wrong part",
+      "meal": "Meal",
+      "urgent": "Urgent job",
+      "other": "Other"
+    }
+  }
+}

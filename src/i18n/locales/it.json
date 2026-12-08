@@ -1,0 +1,86 @@
+{
+  "app": {
+    "name": "Rotempo",
+    "tagline": "Tempi e tracciamento della ricostruzione"
+  },
+  "nav": {
+    "work": "Lavoro",
+    "admin": "Amministrazione",
+    "dashboard": "Cruscotto",
+    "jobs": "Lavori",
+    "settings": "Impostazioni",
+    "switchToWork": "Vai alla vista Lavoro",
+    "switchToAdmin": "Vai alla vista Amministrativa"
+  },
+  "lang": {
+    "label": "Lingua",
+    "es": "Español",
+    "en": "English",
+    "it": "Italiano"
+  },
+  "theme": {
+    "label": "Tema",
+    "light": "Chiaro",
+    "dark": "Scuro",
+    "toggle": "Cambia tema chiaro/scuro"
+  },
+  "work": {
+    "title": "Vista Lavoro",
+    "noActive": "Nessun lavoro in corso.",
+    "comingSoon": "Il cronometro e i lavori arrivano nella Fase 1b."
+  },
+  "admin": {
+    "title": "Vista Amministrativa",
+    "comingSoon": "Cruscotto, storico, cataloghi e report arrivano nelle prossime fasi.",
+    "catalogs": "Cataloghi iniziali",
+    "jobTypes": "Tipi di lavoro",
+    "stages": "Fasi",
+    "pauseReasons": "Motivi di pausa"
+  },
+  "settings": {
+    "title": "Impostazioni",
+    "localOnly": "I tuoi dati sono salvati solo su questo dispositivo.",
+    "eraseWarning": "Se cancelli i dati del browser o disinstalli l'app, le informazioni vengono eliminate. Fai backup spesso.",
+    "storage": "Archiviazione",
+    "used": "Usato: {{used}} di {{quota}} disponibili",
+    "persisted": "Archiviazione persistente concessa",
+    "notPersisted": "Archiviazione persistente non concessa: il browser potrebbe eliminare dati se lo spazio è poco",
+    "requestPersist": "Richiedi archiviazione persistente",
+    "lowSpace": "Lo spazio su questo dispositivo sta finendo",
+    "version": "Versione {{version}}"
+  },
+  "pwa": {
+    "updateAvailable": "È disponibile un aggiornamento.",
+    "update": "Aggiorna",
+    "later": "Più tardi",
+    "offlineReady": "Pronta per l'uso senza internet.",
+    "install": "Installa app",
+    "iosTitle": "Installa su iPhone o iPad",
+    "iosSteps": "In Safari, tocca Condividi e poi \"Aggiungi alla schermata Home\".",
+    "close": "Chiudi"
+  },
+  "seed": {
+    "jobTypes": {
+      "head": "Testa",
+      "spindle": "Mandrino (spindle)",
+      "chuck": "Autocentrante (chuck)"
+    },
+    "stages": {
+      "disassembly": "Smontaggio",
+      "cleaning": "Pulizia",
+      "inspection": "Ispezione",
+      "partsCheck": "Verifica ricambi di magazzino",
+      "assembly": "Montaggio",
+      "calibration": "Calibrazione",
+      "laserMarking": "Marcatura laser",
+      "finalTest": "Collaudo finale"
+    },
+    "pauseReasons": {
+      "missingParts": "Ricambi mancanti",
+      "wrongPart": "Ricambio errato",
+      "meal": "Pasto",
+      "urgent": "Urgenza",
+      "other": "Altro"
+    }
+  }
+}

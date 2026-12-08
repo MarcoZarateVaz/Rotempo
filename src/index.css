@@ -1,0 +1,59 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+/* Dark mode is driven by data-theme on <html>, not by the OS preference alone. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Brand palette. Components use the semantic tokens below, never raw hex values. */
+:root {
+  --steel: #3a424c;
+  --graphite: #1e2329;
+  --surface: #f4f6f8;
+  --surface-2: #ffffff;
+  --border: #c5ccd3;
+  --text: #1e2329;
+  --text-muted: #55606b;
+  --safety-yellow: #e8a800;
+  --on-yellow: #1e2329;
+  --ok-green: #1f8a4c;
+  --alert-red: #c62828;
+  --focus: #0b63c4;
+}
+[data-theme="dark"] {
+  --steel: #9aa6b2;
+  --graphite: #f4f6f8;
+  --surface: #14181d;
+  --surface-2: #1e2329;
+  --border: #39424c;
+  --text: #f4f6f8;
+  --text-muted: #a9b3bd;
+  --safety-yellow: #ffc21a;
+  --on-yellow: #1e2329;
+  --ok-green: #3ccb7f;
+  --alert-red: #ff6b6b;
+  --focus: #6cb4ff;
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", "Roboto", system-ui, sans-serif;
+  --color-steel: var(--steel);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-accent: var(--safety-yellow);
+  --color-on-accent: var(--on-yellow);
+  --color-ok: var(--ok-green);
+  --color-alert: var(--alert-red);
+}
+
+html, body, #root { height: 100%; }
+body {
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 1; /* tabular numbers keep timers from jumping */
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }

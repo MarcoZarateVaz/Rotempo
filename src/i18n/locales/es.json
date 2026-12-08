@@ -1,0 +1,86 @@
+{
+  "app": {
+    "name": "Rotempo",
+    "tagline": "Tiempos y seguimiento de reconstrucción"
+  },
+  "nav": {
+    "work": "Trabajo",
+    "admin": "Administración",
+    "dashboard": "Tablero",
+    "jobs": "Trabajos",
+    "settings": "Ajustes",
+    "switchToWork": "Ir a vista Trabajo",
+    "switchToAdmin": "Ir a vista Administrativa"
+  },
+  "lang": {
+    "label": "Idioma",
+    "es": "Español",
+    "en": "English",
+    "it": "Italiano"
+  },
+  "theme": {
+    "label": "Tema",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "toggle": "Cambiar tema claro/oscuro"
+  },
+  "work": {
+    "title": "Vista Trabajo",
+    "noActive": "No hay ningún trabajo en curso.",
+    "comingSoon": "El cronómetro y los trabajos llegan en la Fase 1b."
+  },
+  "admin": {
+    "title": "Vista Administrativa",
+    "comingSoon": "Tablero, historial, catálogos y reportes llegan en las siguientes fases.",
+    "catalogs": "Catálogos iniciales",
+    "jobTypes": "Tipos de trabajo",
+    "stages": "Etapas",
+    "pauseReasons": "Motivos de pausa"
+  },
+  "settings": {
+    "title": "Ajustes",
+    "localOnly": "Tus datos están guardados solo en este dispositivo.",
+    "eraseWarning": "Si borras los datos del navegador o desinstalas la app, la información se borra. Haz respaldos con frecuencia.",
+    "storage": "Almacenamiento",
+    "used": "Usado: {{used}} de {{quota}} disponibles",
+    "persisted": "Almacenamiento persistente concedido",
+    "notPersisted": "Almacenamiento persistente no concedido: el navegador podría borrar datos si falta espacio",
+    "requestPersist": "Solicitar almacenamiento persistente",
+    "lowSpace": "Queda poco espacio en este dispositivo",
+    "version": "Versión {{version}}"
+  },
+  "pwa": {
+    "updateAvailable": "Hay una actualización disponible.",
+    "update": "Actualizar",
+    "later": "Después",
+    "offlineReady": "Lista para usarse sin internet.",
+    "install": "Instalar app",
+    "iosTitle": "Instalar en iPhone o iPad",
+    "iosSteps": "En Safari, toca Compartir y luego \"Agregar a inicio\".",
+    "close": "Cerrar"
+  },
+  "seed": {
+    "jobTypes": {
+      "head": "Cabezal",
+      "spindle": "Spindle",
+      "chuck": "Chuck"
+    },
+    "stages": {
+      "disassembly": "Desarmado",
+      "cleaning": "Limpieza",
+      "inspection": "Inspección",
+      "partsCheck": "Verificación de partes de almacén",
+      "assembly": "Armado",
+      "calibration": "Calibración",
+      "laserMarking": "Marcado láser",
+      "finalTest": "Prueba final"
+    },
+    "pauseReasons": {
+      "missingParts": "Falta de partes",
+      "wrongPart": "Parte equivocada",
+      "meal": "Comida",
+      "urgent": "Urgencia",
+      "other": "Otro"
+    }
+  }
+}
