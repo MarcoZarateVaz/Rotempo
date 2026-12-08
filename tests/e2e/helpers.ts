@@ -1,0 +1,36 @@
+import { expect, type Page } from '@playwright/test'
+
+export const PIN = '2580'
+
+/** Runs the first-run wizard: Spanish, PIN 2580, start. */
+export async function completeSetup(page: Page, opts: { demo?: boolean } = {}) {
+  await page.goto('./')
+  await expect(page.getByRole('heading', { name: 'Bienvenido a Rotempo' })).toBeVisible()
+  await page.getByRole('button', { name: 'Siguiente' }).click()
+  await page.keyboard.type(PIN)
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Confirma tu PIN' })).toBeVisible()
+  await page.keyboard.type(PIN)
+  await page.keyboard.press('Enter')
+  await page.getByRole('button', { name: 'Empezar' }).click()
+  await expect(page.getByRole('heading', { name: 'Vista Trabajo' })).toBeAttached()
+  if (opts.demo) await loadDemo(page)
+}
+
+export async function loadDemo(page: Page) {
+  await page.goto('./#/admin/settings')
+  await page.getByRole('button', { name: 'Cargar datos de prueba' }).click()
+  await page.getByRole('dialog').getByRole('textbox').fill('DEMO')
+  // The app reloads itself after loading the demo data.
+  await Promise.all([page.waitForEvent('load'), page.getByRole('dialog').getByRole('button', { name: 'Cargar datos de prueba' }).click()])
+  await unlockIfNeeded(page)
+}
+
+export async function unlockIfNeeded(page: Page) {
+  const lock = page.getByRole('heading', { name: 'Ingresa tu PIN' })
+  if (await lock.waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false)) {
+    await page.keyboard.type(PIN)
+    await page.keyboard.press('Enter')
+    await expect(lock).toBeHidden()
+  }
+}

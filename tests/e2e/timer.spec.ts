@@ -1,0 +1,46 @@
+import { expect, test } from '@playwright/test'
+import { completeSetup } from './helpers.ts'
+
+test('creates a job, clocks in and out over sessions, pauses with a reason and undoes', async ({ page }) => {
+  await completeSetup(page)
+  await page.goto('./#/admin/jobs/new')
+  await page.getByLabel('Modelo nuevo').fill('Modelo Demo 9')
+  await page.getByLabel('Cantidad').fill('2')
+  await page.getByRole('button', { name: 'Guardar' }).click()
+  await expect(page.getByRole('heading', { name: /Cabezal · Modelo Demo 9 ×2/ })).toBeVisible()
+  await page.getByRole('button', { name: /Iniciar/ }).click()
+  await expect(page.getByText('Trabajando')).toBeVisible()
+  await expect(page.getByText(/Etapa 1 de 8/)).toBeVisible()
+  await page.getByRole('button', { name: /Pausa/ }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Falta de partes' }).click()
+  await expect(page.getByText('En pausa: Falta de partes')).toBeVisible()
+  await page.getByRole('button', { name: /Reanudar/ }).click()
+  await page.getByRole('button', { name: /Siguiente etapa/ }).click()
+  await expect(page.getByText(/Etapa 2 de 8/)).toBeVisible()
+  await page.getByRole('button', { name: /Deshacer/ }).click()
+  await expect(page.getByText(/Etapa 1 de 8/)).toBeVisible()
+  await page.getByRole('button', { name: /Terminar sesión/ }).click()
+  await expect(page.getByText('No hay ningún trabajo en curso.')).toBeVisible()
+
+  // Add a past session by hand and see it in the job.
+  await page.locator('a[href="#/admin"]').first().click()
+  await page.getByRole('navigation').getByRole('link', { name: 'Trabajos' }).click()
+  await page.getByRole('link', { name: /Modelo Demo 9/ }).click()
+  await page.getByRole('button', { name: /Agregar sesión/ }).click()
+  const dlg = page.getByRole('dialog')
+  await dlg.getByLabel('Inicio (fecha y hora)').fill('2026-01-05T08:00')
+  await dlg.getByLabel('Fin (fecha y hora)').fill('2026-01-05T12:30')
+  await dlg.getByRole('button', { name: 'Guardar' }).click()
+  await expect(page.getByText('4.5 h trabajadas')).toBeVisible()
+})
+
+test('timesheet and averages show demo data', async ({ page }) => {
+  await completeSetup(page, { demo: true })
+  await page.goto('./#/admin/stats')
+  await expect(page.getByRole('heading', { name: 'Por etapa (por pieza)' })).toBeVisible()
+  await expect(page.getByRole('cell', { name: 'Limpieza' })).toBeVisible()
+  await page.getByLabel('Tipo').selectOption({ label: 'Cabezal' })
+  await expect(page.getByText(/Rango probable/)).toBeVisible()
+  await page.goto('./#/admin/timesheet')
+  await expect(page.getByRole('heading', { name: 'Hoja de horas' })).toBeVisible()
+})
