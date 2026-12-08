@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { CameraIcon, ImageIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
 import { repos } from '../../data/repositories'
 import type { PhotoLinks } from '../../data/repositories/photoRepo'
@@ -37,8 +38,8 @@ export function PhotoPicker({ links, defaultTags = [], big, onAdded }: { links: 
         ))}
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button big={big} mutates variant="primary" disabled={busy} onClick={() => cam.current?.click()}>📷 {t('photos.camera')}</Button>
-        <Button big={big} mutates disabled={busy} onClick={() => gal.current?.click()}>🖼 {t('photos.gallery')}</Button>
+        <Button big={big} mutates variant="primary" icon={CameraIcon} disabled={busy} onClick={() => cam.current?.click()}>{t('photos.camera')}</Button>
+        <Button big={big} mutates icon={ImageIcon} disabled={busy} onClick={() => gal.current?.click()}>{t('photos.gallery')}</Button>
         {busy && <span role="status" className="self-center text-sm">{t('common.working')}</span>}
       </div>
       <input ref={cam} type="file" accept="image/*" capture="environment" className="hidden" aria-label={t('photos.camera')} onChange={(e) => void add(e.target.files)} />

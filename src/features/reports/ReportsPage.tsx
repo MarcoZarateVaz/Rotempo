@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ChartIcon, DownloadIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -42,13 +43,13 @@ function ExcelExport() {
   }
   return (
     <section className="card space-y-3">
-      <h2 className="font-semibold">📊 {t('excel.title')}</h2>
+      <h2 className="flex items-center gap-2 font-semibold"><ChartIcon size={18} className="text-muted" />{t('excel.title')}</h2>
       <p className="text-sm text-muted">{t('excel.help')}</p>
       <div className="flex flex-wrap gap-3">
         <label><span className="label">{t('common.from')}</span><input type="date" className="input mt-1" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
         <label><span className="label">{t('common.to')}</span><input type="date" className="input mt-1" value={to} onChange={(e) => setTo(e.target.value)} /></label>
       </div>
-      <Button variant="primary" disabled={busy} onClick={() => void run()}>⬇ {t('excel.download')}</Button>
+      <Button variant="primary" icon={DownloadIcon} disabled={busy} onClick={() => void run()}>{t('excel.download')}</Button>
     </section>
   )
 }

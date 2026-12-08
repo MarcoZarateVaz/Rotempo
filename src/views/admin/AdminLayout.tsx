@@ -1,21 +1,24 @@
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useLock } from '../../stores/lockStore'
 import { useSettings } from '../../stores/settingsStore'
 import { LockScreen } from '../../features/lock/LockScreen'
-import { useNavigate } from 'react-router'
+import { ChartIcon, ClockIcon, DashboardIcon, EyeIcon, FileIcon, FolderIcon, JobsIcon, SettingsIcon } from '../../ui/icons'
 
 const LINKS = [
-  ['/admin', 'dashboard', '◉'],
-  ['/admin/jobs', 'jobs', '📋'],
-  ['/admin/timesheet', 'timesheet', '🕑'],
-  ['/admin/stats', 'stats', '📊'],
-  ['/admin/catalogs', 'catalogs', '🗂'],
-  ['/admin/reports', 'reports', '📄'],
-  ['/admin/settings', 'settings', '⚙'],
+  ['/admin', 'dashboard', DashboardIcon],
+  ['/admin/jobs', 'jobs', JobsIcon],
+  ['/admin/timesheet', 'timesheet', ClockIcon],
+  ['/admin/stats', 'stats', ChartIcon],
+  ['/admin/catalogs', 'catalogs', FolderIcon],
+  ['/admin/reports', 'reports', FileIcon],
+  ['/admin/settings', 'settings', SettingsIcon],
 ] as const
 
-/** Industrial control-panel shell for the admin side. Optional PIN re-check on entry. */
+/**
+ * Industrial control-panel shell for the admin side: a rail of sections on wide
+ * screens, a scrolling tab strip on phones and tablets. Optional PIN re-check on entry.
+ */
 export function AdminLayout() {
   const { t } = useTranslation()
   const nav = useNavigate()
@@ -23,16 +26,39 @@ export function AdminLayout() {
   const { hasPin, adminUnlocked } = useLock()
   if (adminRequiresPin && hasPin && !adminUnlocked) return <LockScreen admin onCancel={() => nav('/work')} />
   const link = ({ isActive }: { isActive: boolean }) =>
-    `min-h-11 inline-flex items-center gap-2 rounded-lg px-3 text-sm font-medium whitespace-nowrap ${isActive ? 'bg-accent text-on-accent' : 'text-text hover:bg-surface-2'}`
+    `group relative min-h-11 inline-flex shrink-0 items-center gap-2.5 rounded-lg px-3 text-sm font-medium whitespace-nowrap transition-colors ${
+      isActive
+        ? 'bg-surface-2 text-text shadow-panel ring-1 ring-border lg:ring-border'
+        : 'text-muted hover:bg-surface-3 hover:text-text'
+    }`
   return (
-    <div className="mx-auto max-w-6xl p-4">
-      {presentationMode && <p role="status" className="mb-3 rounded-lg border-2 border-steel p-2 text-center text-sm font-semibold">👁 {t('data.presentationBanner')}</p>}
-      <nav aria-label={t('nav.admin')} className="-mx-4 mb-4 flex gap-1 overflow-x-auto border-b border-border px-4 pb-3">
-        {LINKS.map(([to, key, icon]) => (
-          <NavLink key={to} to={to} end={to === '/admin'} className={link}><span aria-hidden>{icon}</span>{t(`nav.${key}`)}</NavLink>
-        ))}
+    <div className="mx-auto w-full max-w-7xl lg:grid lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-8 lg:px-6 lg:py-6">
+      <nav aria-label={t('nav.admin')} className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-10 border-b border-border bg-surface/95 backdrop-blur lg:static lg:self-start lg:border-0 lg:bg-transparent lg:backdrop-blur-none">
+        <p className="eyebrow hidden px-3 pb-2 lg:block">{t('nav.admin')}</p>
+        <ul className="flex gap-1 overflow-x-auto px-3 py-2 [scrollbar-width:none] lg:sticky lg:top-20 lg:flex-col lg:overflow-visible lg:p-0">
+          {LINKS.map(([to, key, Icon]) => (
+            <li key={to} className="shrink-0">
+              <NavLink to={to} end={to === '/admin'} className={link}>
+                {({ isActive }) => (
+                  <>
+                    <span aria-hidden className={`absolute bottom-[-9px] left-3 right-3 h-[3px] rounded-t bg-accent lg:top-2 lg:bottom-2 lg:left-[-0.75rem] lg:right-auto lg:h-auto lg:w-1 lg:rounded-r lg:rounded-t-none ${isActive ? 'opacity-100' : 'opacity-0'}`} />
+                    <Icon size={18} className={isActive ? 'text-text' : 'text-muted group-hover:text-text'} />
+                    {t(`nav.${key}`)}
+                  </>
+                )}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
       </nav>
-      <Outlet />
+      <div className="min-w-0 p-4 lg:p-0">
+        {presentationMode && (
+          <p role="status" className="notice notice-warn mb-4 items-center text-sm font-semibold">
+            <EyeIcon size={18} className="shrink-0" /> {t('data.presentationBanner')}
+          </p>
+        )}
+        <Outlet />
+      </div>
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { NextChevronIcon, PrevIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -34,10 +35,10 @@ export function TimesheetPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h1 className="mr-auto text-2xl font-bold">{t('timesheet.title')}</h1>
-        <Button onClick={() => setWeekStart(addDays(weekStart, -7))} aria-label={t('timesheet.prev')}>◀</Button>
-        <span className="min-w-48 text-center font-medium">{f.date(weekStart)} – {f.date(addDays(weekStart, 6))}</span>
-        <Button onClick={() => setWeekStart(addDays(weekStart, 7))} aria-label={t('timesheet.next')}>▶</Button>
+        <h1 className="mr-auto text-2xl font-bold tracking-tight">{t('timesheet.title')}</h1>
+        <Button className="px-2.5" onClick={() => setWeekStart(addDays(weekStart, -7))} aria-label={t('timesheet.prev')}><PrevIcon /></Button>
+        <span className="min-w-48 text-center font-mono text-sm font-medium">{f.date(weekStart)} – {f.date(addDays(weekStart, 6))}</span>
+        <Button className="px-2.5" onClick={() => setWeekStart(addDays(weekStart, 7))} aria-label={t('timesheet.next')}><NextChevronIcon /></Button>
         <Button onClick={() => setWeekStart(startOfWeek(Date.now()))}>{t('timesheet.thisWeek')}</Button>
       </div>
       <div className="grid grid-cols-2 gap-3">

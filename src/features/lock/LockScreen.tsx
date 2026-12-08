@@ -9,7 +9,7 @@ import { LanguageSwitcher } from '../../ui/LanguageSwitcher'
 import { biometricAvailable, verifyBiometric } from '../../security/webauthn'
 import { eraseAllData } from '../../data/maintenance'
 import { db } from '../../data/db'
-import { useSettings } from '../../stores/settingsStore'
+import { Logo } from '../../ui/Logo'
 
 interface Props {
   /** Admin re-auth prompt instead of full lock. */
@@ -20,7 +20,6 @@ interface Props {
 export function LockScreen({ admin, onCancel }: Props) {
   const { t } = useTranslation()
   const unlock = useLock((s) => s.unlock)
-  const theme = useSettings((s) => s.settings.theme)
   const [pin, setPin] = useState('')
   const [error, setError] = useState('')
   const [lockedUntil, setLockedUntil] = useState<number | undefined>()
@@ -62,7 +61,7 @@ export function LockScreen({ admin, onCancel }: Props) {
   return (
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 bg-surface p-6" role="dialog" aria-modal="true" aria-label={t('pin.enter')}>
       <div className="absolute right-3 top-3"><LanguageSwitcher /></div>
-      <img src={theme === 'dark' ? './logo-dark.svg' : './logo-light.svg'} alt="Rotempo" width={195} height={48} className="h-12 w-auto" />
+      <Logo className="h-12" />
       <h1 className="text-xl font-semibold">{admin ? t('pin.adminEnter') : t('pin.enter')}</h1>
       {!admin && <p className="-mt-4 text-sm text-muted">{t('pin.timerKeepsRunning')}</p>}
       <PinPad value={pin} onChange={(v) => { setPin(v); setError('') }} onSubmit={() => void submit()} disabled={!!waiting || checking} label={t('pin.enter')} />

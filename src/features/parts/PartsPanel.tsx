@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { BoltIcon, CheckIcon, XIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
@@ -38,7 +39,7 @@ export function PartsPanel({ jobId }: { jobId: string }) {
   }
   return (
     <section className="card">
-      <h2 className="mb-2 font-semibold">🔩 {t('parts.title')}</h2>
+      <h2 className="mb-2 flex items-center gap-2 font-semibold"><BoltIcon size={18} className="text-muted" />{t('parts.title')}</h2>
       {parts && parts.length > 0 && (
         <div className="mb-3 overflow-x-auto">
           <table className="w-full text-sm">
@@ -48,10 +49,10 @@ export function PartsPanel({ jobId }: { jobId: string }) {
             <tbody>
               {parts.map((p) => (
                 <tr key={p.id} className="border-t border-border">
-                  <td className="py-1 font-medium">{p.partNumber}</td>
+                  <td className="py-1 font-mono font-medium">{p.partNumber}</td>
                   <td>{p.description}</td>
                   <td className="text-right tabular-nums">{p.quantity}</td>
-                  <td>{p.deliveredCorrect ? <span className="text-ok">✔ {t('parts.correct')}</span> : <span className="text-alert">✖ {t('parts.wrong')}{p.errorReason ? `: ${p.errorReason}` : ''}</span>}</td>
+                  <td>{p.deliveredCorrect ? <span className="chip chip-ok"><CheckIcon size={13} />{t('parts.correct')}</span> : <span className="chip chip-alert whitespace-normal"><XIcon size={13} className="shrink-0" />{t('parts.wrong')}{p.errorReason ? `: ${p.errorReason}` : ''}</span>}</td>
                   <td className="text-right tabular-nums">{p.waitMinutes != null ? `${f.number(p.waitMinutes)} min` : ''}</td>
                   <td className="text-right"><Button variant="ghost" mutates className="!text-alert" onClick={() => void remove(p)}>{t('common.delete')}</Button></td>
                 </tr>

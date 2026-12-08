@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.1.0] - 2026-12-08 · Rediseño visual
+
+- Paleta industrial: acero y grafito para fondos y paneles; amarillo, verde y rojo de seguridad solo para estados y la acción principal (Iniciar/Reanudar en verde, Siguiente etapa en amarillo, borrar en rojo). Modo claro y oscuro.
+- Números (cronómetro, indicadores, órdenes, horas) en JetBrains Mono, incluida localmente; el resto sigue en Inter.
+- Un solo set de íconos SVG (lucide, incluido en la app) en lugar de emojis; los estados siguen mostrando ícono + texto.
+- Barra superior grafito con selector Trabajo / Administración; en móvil cabe completa (antes se cortaba el selector de idioma a 390 px).
+- Vista Trabajo: panel del cronómetro con franja de estado (luz verde trabajando, ámbar en pausa) y barra de avance por etapa; en móvil los botones grandes ponen el ícono sobre el texto.
+- Administración: menú lateral en PC y pestañas deslizables en móvil y tablet; indicadores del tablero con franja de estado y avisos con borde de color.
+- Respuesta al tacto y al ratón en botones, tarjetas con enlace y fotos; todo queda quieto con "reducir movimiento".
+- Sin cambios en datos, lógica ni traducciones.
+
 ## [1.0.0] - 2026-12-08 · Fase 4 y cierre
 
 - Documentación de la Fase 4 (sin código de nube): sincronización, cuentas y roles con opciones, costos y condiciones ([docs/FUTURE.md](docs/FUTURE.md)).

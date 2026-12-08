@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { NoteIcon as PenIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
@@ -17,7 +18,7 @@ export function ApprovalPanel({ jobId }: { jobId: string }) {
   if (approval === undefined) return null
   return (
     <section className="card">
-      <h2 className="mb-2 font-semibold">✍ {t('approval.title')}</h2>
+      <h2 className="mb-2 flex items-center gap-2 font-semibold"><PenIcon size={18} className="text-muted" />{t('approval.title')}</h2>
       {approval ? <Signed a={approval} /> : <SignForm jobId={jobId} />}
     </section>
   )

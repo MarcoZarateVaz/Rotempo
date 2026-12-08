@@ -26,7 +26,7 @@ test('checklist, parts, signature, PDF report, QR labels, Excel, history and ins
   await page.getByLabel('Almacén la entregó correcta').uncheck()
   await page.getByLabel('¿Qué estuvo mal?').fill('Cantidad incompleta (demo)')
   await page.getByRole('button', { name: 'Agregar refacción' }).click()
-  await expect(page.getByText('✖ Incorrecta: Cantidad incompleta (demo)')).toBeVisible()
+  await expect(page.getByText('Incorrecta: Cantidad incompleta (demo)')).toBeVisible()
 
   // Signature
   await page.getByLabel('Nombre de quien aprueba').fill('Persona Demo')

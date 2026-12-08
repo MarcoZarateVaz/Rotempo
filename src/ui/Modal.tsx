@@ -26,13 +26,13 @@ export function Modal({ open, title, onClose, children, footer, wide }: Props) {
         onClose?.()
       }}
       aria-label={title}
-      className={`m-auto w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-md'} rounded-2xl border border-border bg-surface-2 p-0 text-text backdrop:bg-black/60`}
+      className={`m-auto w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-md'} rounded-2xl border border-border bg-surface-2 p-0 text-text shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-[2px]`}
     >
       {open && (
         <div className="flex max-h-[85vh] flex-col">
-          <h2 className="border-b border-border px-5 py-3 text-lg font-semibold">{title}</h2>
+          <h2 className="border-b border-border px-5 py-3.5 text-lg font-semibold tracking-tight">{title}</h2>
           <div className="overflow-y-auto px-5 py-4">{children}</div>
-          {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-border px-5 py-3">{footer}</div>}
+          {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-border bg-surface/60 px-5 py-3">{footer}</div>}
         </div>
       )}
     </dialog>

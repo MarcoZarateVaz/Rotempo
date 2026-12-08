@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { CheckIcon, CopyIcon, InboxIcon, PackageIcon, PlusIcon, XIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
 import type { ItemSheet, JobItem, ReferenceSpec } from '../../domain/types'
 import { average, checkSpec, compareSheets, copyArrival, fieldValue, pickSpec, type SheetData, type SheetFieldDef, type TorqueUnit } from '../../domain/sheets'
@@ -6,7 +7,7 @@ import { repos } from '../../data/repositories'
 import { emptySheet } from '../../data/repositories/sheetRepo'
 import { Button } from '../../ui/Button'
 import { useFormat } from '../../ui/hooks'
-import { AlertIcon, CheckIcon } from '../../ui/icons'
+import { AlertIcon } from '../../ui/icons'
 
 interface Props {
   item: JobItem
@@ -88,7 +89,7 @@ export function SheetEditor({ item, customerId, fields, arrival, departure, spec
     <section className="card space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="mr-auto font-semibold">{t('sheets.title')}</h2>
-        <Button mutates onClick={() => setD((cur) => ({ ...copyArrival(a, fields), torqueReadings: cur.torqueReadings, torqueUnit: cur.torqueUnit }))}>⇢ {t('sheets.copyArrival')}</Button>
+        <Button mutates onClick={() => setD((cur) => ({ ...copyArrival(a, fields), torqueReadings: cur.torqueReadings, torqueUnit: cur.torqueUnit }))} icon={CopyIcon}>{t('sheets.copyArrival')}</Button>
       </div>
       <p className="text-sm text-muted">{t('sheets.copyHelp')}</p>
       <div className="overflow-x-auto">
@@ -96,8 +97,8 @@ export function SheetEditor({ item, customerId, fields, arrival, departure, spec
           <thead>
             <tr className="text-left text-xs uppercase tracking-wider text-muted">
               <th className="w-1/5 pr-2">{t('sheets.field.header')}</th>
-              <th className="w-2/5 pr-2">📥 {t('sheets.arrival')}</th>
-              <th className="w-2/5">📤 {t('sheets.departure')}</th>
+              <th className="w-2/5 pr-2"><span className="inline-flex items-center gap-1.5"><InboxIcon size={16} className="text-muted" />{t('sheets.arrival')}</span></th>
+              <th className="w-2/5"><span className="inline-flex items-center gap-1.5"><PackageIcon size={16} className="text-muted" />{t('sheets.departure')}</span></th>
             </tr>
           </thead>
           <tbody>
@@ -133,7 +134,7 @@ export function SheetEditor({ item, customerId, fields, arrival, departure, spec
       )}
       <div className="flex items-center gap-3">
         <Button variant="primary" mutates onClick={() => void save()}>{t('sheets.save')}</Button>
-        {saved && <span role="status" className="text-ok">✔ {t('common.saved')}</span>}
+        {saved && <span role="status" className="inline-flex items-center gap-1 text-ok"><CheckIcon size={16} />{t('common.saved')}</span>}
       </div>
     </section>
   )
@@ -159,13 +160,13 @@ function TorqueInput({ data, set, label }: { data: SheetData; set: (s: SheetData
           <option value="lbf_in">{t('sheets.unit.lbf_in')}</option>
           <option value="N_m">{t('sheets.unit.N_m')}</option>
         </select>
-        <Button onClick={add} aria-label={t('sheets.addReading')}>＋</Button>
+        <Button className="px-3" onClick={add} aria-label={t('sheets.addReading')}><PlusIcon size={18} /></Button>
       </div>
       {data.torqueReadings.length > 0 && (
         <div className="flex flex-wrap items-center gap-1 text-sm">
           {data.torqueReadings.map((r, i) => (
-            <button key={i} type="button" className="rounded border border-border px-2 tabular-nums" title={t('common.delete')}
-              onClick={() => set({ ...data, torqueReadings: data.torqueReadings.filter((_, j) => j !== i) })}>{fmt.number(r)} ✕</button>
+            <button key={i} type="button" className="inline-flex min-h-8 items-center gap-1 rounded-md border border-border bg-surface px-2 font-mono tabular-nums transition-colors hover:border-alert hover:text-alert" title={t('common.delete')}
+              onClick={() => set({ ...data, torqueReadings: data.torqueReadings.filter((_, j) => j !== i) })}>{fmt.number(r)} <XIcon size={13} /></button>
           ))}
           <span className="ml-1 font-semibold tabular-nums">{t('sheets.average')}: {avg !== null ? fmt.number(avg) : '—'} {t(`sheets.unit.${data.torqueUnit}`)}</span>
         </div>

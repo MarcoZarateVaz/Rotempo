@@ -33,8 +33,7 @@ export function ConfirmDialog({ open, title, message, confirmLabel, onConfirm, o
         <>
           <Button onClick={close}>{t('common.cancel')}</Button>
           <Button
-            variant="primary"
-            className={danger ? '!bg-alert !text-white' : ''}
+            variant={danger ? 'danger' : 'primary'}
             disabled={!ok}
             onClick={() => {
               setTyped('')

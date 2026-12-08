@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { MicIcon } from './icons'
 import { useTranslation } from 'react-i18next'
 import { LOCALE_TAG } from '../i18n'
 import { useSettings } from '../stores/settingsStore'
@@ -65,8 +66,8 @@ export function DictateButton({ onText }: { onText: (s: string) => void }) {
     setListening(true)
   }
   return (
-    <Button className="mt-2" onClick={toggle} aria-pressed={listening}>
-      🎤 {listening ? t('dictation.stop') : t('dictation.start')}
+    <Button className={`mt-2 ${listening ? '!border-alert !text-alert' : ''}`} icon={MicIcon} onClick={toggle} aria-pressed={listening}>
+      {listening ? t('dictation.stop') : t('dictation.start')}
     </Button>
   )
 }

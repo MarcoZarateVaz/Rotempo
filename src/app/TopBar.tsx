@@ -3,28 +3,38 @@ import { Link, useLocation } from 'react-router'
 import { LanguageSwitcher } from '../ui/LanguageSwitcher'
 import { ThemeToggle } from '../ui/ThemeToggle'
 import { GaugeIcon, WrenchIcon } from '../ui/icons'
-import { useSettings } from '../stores/settingsStore'
 
-/** Header shown on every screen: logo, view switch, language and theme. */
+/**
+ * Header shown on every screen: logo, view switch, language and theme.
+ * Graphite in both themes, like the fixed header of a machine panel.
+ */
 export function TopBar() {
   const { t } = useTranslation()
-  const theme = useSettings((s) => s.settings.theme)
   const inWork = useLocation().pathname.startsWith('/work')
+  const seg = (active: boolean) =>
+    `min-h-11 min-w-11 inline-flex items-center justify-center gap-2 rounded-md px-2.5 text-sm font-semibold transition-colors sm:px-3 ${
+      active ? 'bg-accent text-on-accent' : 'text-bar-muted hover:bg-bar-border hover:text-bar-text'
+    }`
   return (
-    <header className="sticky top-0 z-10 flex items-center gap-2 border-b border-border bg-surface-2/95 px-3 py-2 backdrop-blur pt-[max(0.5rem,env(safe-area-inset-top))]">
-      <Link to="/" className="mr-auto flex items-center" aria-label={t('app.name')}>
-        <img src={theme === 'dark' ? './logo-dark.svg' : './logo-light.svg'} alt={t('app.name')} width={146} height={36} className="h-9 w-auto" />
-      </Link>
-      <Link
-        to={inWork ? '/admin' : '/work'}
-        className="min-h-11 inline-flex items-center gap-2 rounded-lg border border-border bg-surface-2 px-3 text-sm font-medium"
-        title={inWork ? t('nav.switchToAdmin') : t('nav.switchToWork')}
-      >
-        {inWork ? <GaugeIcon /> : <WrenchIcon />}
-        <span className="hidden sm:inline">{inWork ? t('nav.admin') : t('nav.work')}</span>
-      </Link>
-      <LanguageSwitcher />
-      <ThemeToggle />
+    <header className="sticky top-0 z-20 border-b border-bar-border bg-bar text-bar-text pt-[env(safe-area-inset-top)]">
+      <div className="flex items-center gap-1.5 px-2 py-1.5 sm:gap-2 sm:px-4">
+        <Link to="/" className="mr-auto flex min-h-11 items-center rounded-md max-[359px]:hidden" aria-label={t('app.name')}>
+          <img src="./icon-dark.svg" alt="" width={32} height={32} className="h-8 w-8 sm:hidden" />
+          <img src="./logo-dark.svg" alt="" width={146} height={36} className="hidden h-8 w-auto sm:block" />
+        </Link>
+        <div role="group" aria-label={t('nav.work') + ' / ' + t('nav.admin')} className="flex gap-0.5 rounded-lg border border-bar-border bg-bar-2 p-0.5 max-[359px]:mr-auto">
+          <Link to="/work" className={seg(inWork)} aria-current={inWork ? 'page' : undefined} title={t('nav.switchToWork')}>
+            <WrenchIcon size={18} />
+            <span className="max-md:sr-only">{t('nav.work')}</span>
+          </Link>
+          <Link to="/admin" className={seg(!inWork)} aria-current={!inWork ? 'page' : undefined} title={t('nav.switchToAdmin')}>
+            <GaugeIcon size={18} />
+            <span className="max-md:sr-only">{t('nav.admin')}</span>
+          </Link>
+        </div>
+        <LanguageSwitcher bar />
+        <ThemeToggle />
+      </div>
     </header>
   )
 }

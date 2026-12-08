@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { FileIcon, FilePlainIcon, ImageIcon, PlusIcon, StarIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -70,17 +71,17 @@ function Attachments({ modelId }: { modelId: string }) {
         <ul className="min-w-60 flex-1 divide-y divide-border">
           {items?.map((a) => (
             <li key={a.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
-              <span aria-hidden>{a.kind === 'photo' ? '🖼' : a.mime === 'application/pdf' ? '📕' : '📄'}</span>
+              {a.kind === 'photo' ? <ImageIcon size={18} className="shrink-0 text-muted" /> : a.mime === 'application/pdf' ? <FileIcon size={18} className="shrink-0 text-alert" /> : <FilePlainIcon size={18} className="shrink-0 text-muted" />}
               <span className="flex-1 truncate">{a.name}</span>
               {a.kind === 'photo' && !a.isMain && <Button variant="ghost" mutates onClick={() => void setMain(a)}>{t('models.setMain')}</Button>}
-              {a.isMain && <span className="text-xs text-ok">★ {t('models.mainPhoto')}</span>}
+              {a.isMain && <span className="chip chip-ok"><StarIcon size={12} />{t('models.mainPhoto')}</span>}
               <Button variant="ghost" onClick={() => downloadBytes(a.blob, a.name, a.mime)}>{t('models.open')}</Button>
               <Button variant="ghost" mutates className="!text-alert" onClick={() => void db.modelAttachments.put({ ...a, blob: new Blob(), deletedAt: now(), updatedAt: now() })}>{t('common.delete')}</Button>
             </li>
           ))}
         </ul>
       </div>
-      <Button mutates onClick={() => input.current?.click()}>＋ {t('models.addFiles')}</Button>
+      <Button mutates icon={PlusIcon} onClick={() => input.current?.click()}>{t('models.addFiles')}</Button>
       <input ref={input} type="file" multiple accept="image/*,application/pdf,.dwg,.dxf,.doc,.docx,.xls,.xlsx,.txt" className="hidden" aria-label={t('models.addFiles')} onChange={(e) => void add(e.target.files)} />
     </section>
   )

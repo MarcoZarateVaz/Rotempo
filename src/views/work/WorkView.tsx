@@ -9,11 +9,14 @@ import { formatClock, sumMs } from '../../domain/time'
 import { useFormat, useNow, useWakeLock } from '../../ui/hooks'
 import { useNames } from '../../ui/useNames'
 import { useSettings } from '../../stores/settingsStore'
-import { Button } from '../../ui/Button'
+import { Button, buttonBase, buttonSize, buttonVariants } from '../../ui/Button'
+import { ArrowIcon, CheckCircleIcon, NextIcon, PauseIcon, PlayIcon, PlusIcon, RefreshIcon, StopIcon, UndoIcon } from '../../ui/icons'
 import { Modal } from '../../ui/Modal'
 import { ConfirmDialog } from '../../ui/ConfirmDialog'
 import { QuickCapture } from '../../features/timer/QuickCapture'
 import { ChecklistPanel } from '../../features/checklists/ChecklistPanel'
+
+const READOUT_XL = 'readout tracking-[-0.06em] text-center text-[clamp(3.25rem,15vw,6.5rem)] leading-none'
 
 /** Bench view: current job, stage, big timer, large buttons usable with gloves. */
 export function WorkView() {
@@ -37,31 +40,66 @@ export function WorkView() {
   const stageIdx = active?.stage ? data.stages.findIndex((s) => s.id === active.stage!.id) : -1
 
   return (
-    <section className="mx-auto flex max-w-xl flex-col gap-4 p-4">
+    <section className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4 sm:py-6">
       <h1 className="sr-only">{t('work.title')}</h1>
 
       {active ? (
         <>
-          <div className={`rounded-2xl border-2 p-5 text-center ${running ? 'border-ok' : 'border-accent'} bg-surface-2`}>
-            <p className="flex items-center justify-center gap-2 text-sm font-semibold uppercase tracking-wider">
-              <span aria-hidden className={`inline-block h-3 w-3 rounded-full ${running ? 'animate-pulse bg-ok' : 'bg-accent'}`} />
-              {running ? t('timer.running') : t('timer.paused', { reason: names.reason(active.entry.pauseReasonId) })}
-            </p>
-            <Link to={`/admin/jobs/${active.job.id}`} className="mt-2 block text-xl font-bold underline-offset-4 hover:underline">{names.jobTitle(active.job)}</Link>
-            {active.job.orderNumber && <p className="text-sm text-muted">{active.job.orderNumber}</p>}
-            {active.stage && (
-              <p className="mt-1 text-lg">
-                {t('timer.stageOf', { n: stageIdx + 1, total: data.stages.length })}: <b>{names.stage(active.stage.stageTemplateId)}</b>
+          {/* Timer panel: status strip (LED + icon + text), job, stage track, readouts. */}
+          <div className={`overflow-hidden rounded-2xl border bg-surface-2 shadow-panel ${running ? 'border-ok/60' : 'border-accent/70'}`}>
+            <div className={`flex items-center gap-2.5 border-b px-4 py-2.5 ${running ? 'border-ok/30 bg-ok/10 text-ok' : 'border-accent/40 bg-accent/15 text-warn'}`}>
+              <span aria-hidden className="relative flex h-3 w-3 shrink-0">
+                {running && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ok opacity-60 motion-reduce:hidden" />}
+                <span className={`relative inline-flex h-3 w-3 rounded-full ${running ? 'bg-ok' : 'bg-accent'}`} />
+              </span>
+              {running ? <PlayIcon size={16} className="shrink-0" /> : <PauseIcon size={16} className="shrink-0" />}
+              <p className="min-w-0 flex-1 truncate text-sm font-semibold uppercase tracking-wider">
+                {running ? t('timer.running') : t('timer.paused', { reason: names.reason(active.entry.pauseReasonId) })}
               </p>
-            )}
-            <p className="mt-3 text-6xl font-bold tabular-nums sm:text-7xl" aria-label={t('timer.totalWork')}>{formatClock(jobWork)}</p>
-            <p className="text-sm text-muted">{t('timer.totalWork')}</p>
-            <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
-              {active.stage && <p><span className="text-muted">{t('timer.thisStage')}</span><br /><b className="tabular-nums">{formatClock(stageWork)}</b></p>}
-              <p className={active.stage ? '' : 'col-span-2'}>
-                <span className="text-muted">{running ? t('timer.sessionSince', { time: f.time(active.entry.startAt) }) : t('timer.pausedFor')}</span><br />
-                <b className="tabular-nums">{formatClock(now - active.entry.startAt)}</b>
-              </p>
+              {active.stage && <p className="readout shrink-0 text-sm text-text" aria-hidden>{stageIdx + 1}/{data.stages.length}</p>}
+            </div>
+
+            <div className="px-4 pb-5 pt-4 sm:px-6">
+              <Link to={`/admin/jobs/${active.job.id}`} className="group inline-flex max-w-full items-center gap-1.5 text-lg font-bold sm:text-xl">
+                <span className="truncate underline-offset-4 group-hover:underline">{names.jobTitle(active.job)}</span>
+                <ArrowIcon size={18} className="shrink-0 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </Link>
+              {active.job.orderNumber && <p className="readout text-sm font-normal text-muted">{active.job.orderNumber}</p>}
+
+              {active.stage && (
+                <div className="mt-4">
+                  <p className="text-base">
+                    <span className="text-muted">{t('timer.stageOf', { n: stageIdx + 1, total: data.stages.length })}:</span>{' '}
+                    <b className="font-semibold">{names.stage(active.stage.stageTemplateId)}</b>
+                  </p>
+                  <ol className="mt-2 flex gap-1" aria-hidden>
+                    {data.stages.map((s, i) => (
+                      <li
+                        key={s.id}
+                        className={`h-1.5 flex-1 rounded-full ${
+                          i === stageIdx ? (running ? 'bg-ok' : 'bg-accent') : s.status === 'done' || i < stageIdx ? 'bg-steel' : 'bg-surface-3'
+                        }`}
+                      />
+                    ))}
+                  </ol>
+                </div>
+              )}
+
+              <p className={`${READOUT_XL} mt-6`} aria-label={t('timer.totalWork')}>{formatClock(jobWork)}</p>
+              <p className="eyebrow mt-2 text-center">{t('timer.totalWork')}</p>
+
+              <dl className={`mt-5 grid gap-px overflow-hidden rounded-xl border border-border bg-border ${active.stage ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                {active.stage && (
+                  <div className="bg-surface px-3 py-2.5">
+                    <dt className="text-xs text-muted">{t('timer.thisStage')}</dt>
+                    <dd className="readout text-xl">{formatClock(stageWork)}</dd>
+                  </div>
+                )}
+                <div className="bg-surface px-3 py-2.5">
+                  <dt className="text-xs text-muted">{running ? t('timer.sessionSince', { time: f.time(active.entry.startAt) }) : t('timer.pausedFor')}</dt>
+                  <dd className="readout text-xl">{formatClock(now - active.entry.startAt)}</dd>
+                </div>
+              </dl>
             </div>
           </div>
 
@@ -69,34 +107,42 @@ export function WorkView() {
 
           <div className="grid grid-cols-2 gap-3">
             {running ? (
-              <Button big mutates onClick={() => setPauseOpen(true)}>⏸ {t('timer.pause')}</Button>
+              <Button big mutates icon={PauseIcon} onClick={() => setPauseOpen(true)}>{t('timer.pause')}</Button>
             ) : (
-              <Button big mutates variant="primary" onClick={() => void repos.timer.resume(active.job.id)}>▶ {t('timer.resume')}</Button>
+              <Button big mutates variant="go" icon={PlayIcon} onClick={() => void repos.timer.resume(active.job.id)}>{t('timer.resume')}</Button>
             )}
-            <Button big mutates onClick={() => void repos.timer.stop(active.job.id)}>⏹ {t('timer.clockOut')}</Button>
+            <Button big mutates icon={StopIcon} onClick={() => void repos.timer.stop(active.job.id)}>{t('timer.clockOut')}</Button>
             {active.job.timingMode === 'stages' && (
-              <Button big mutates variant={running ? 'primary' : 'secondary'} onClick={() => void repos.timer.nextStage(active.job.id)}>
-                ⏭ {stageIdx >= data.stages.length - 1 ? t('timer.finishLastStage') : t('timer.nextStage')}
+              <Button big mutates variant={running ? 'primary' : 'secondary'} icon={NextIcon} onClick={() => void repos.timer.nextStage(active.job.id)}>
+                {stageIdx >= data.stages.length - 1 ? t('timer.finishLastStage') : t('timer.nextStage')}
               </Button>
             )}
-            <Button big mutates onClick={() => setFinishOpen(true)}>✔ {t('timer.finishJob')}</Button>
+            <Button big mutates icon={CheckCircleIcon} className={active.job.timingMode === 'stages' ? '' : 'col-span-2'} onClick={() => setFinishOpen(true)}>
+              {t('timer.finishJob')}
+            </Button>
           </div>
           <ChecklistPanel big job={active.job} stageTemplateId={active.stage?.stageTemplateId} jobStageId={active.stage?.id} />
           <QuickCapture jobId={active.job.id} stageId={active.stage?.id} />
-          <Button onClick={() => setPickOpen(true)}>{t('timer.switchJob')}</Button>
+          <Button variant="ghost" icon={RefreshIcon} onClick={() => setPickOpen(true)}>{t('timer.switchJob')}</Button>
         </>
       ) : (
-        <div className="rounded-2xl border border-border bg-surface-2 p-6 text-center">
-          <p className="text-6xl font-bold tabular-nums" aria-hidden>00:00:00</p>
-          <p className="mt-3 text-lg">{t('work.noActive')}</p>
+        <div className="overflow-hidden rounded-2xl border border-border bg-surface-2 shadow-panel">
+          <div className="flex items-center gap-2.5 border-b border-border bg-surface-3/60 px-4 py-2.5 text-muted">
+            <span aria-hidden className="h-3 w-3 shrink-0 rounded-full border-2 border-steel" />
+            <StopIcon size={16} className="shrink-0" />
+            <p className="text-sm font-semibold">{t('work.noActive')}</p>
+          </div>
+          <p className={`${READOUT_XL} px-4 py-8 text-border-strong`} aria-hidden>00:00:00</p>
         </div>
       )}
 
       {!active && <JobPicker jobs={data.jobs} />}
 
-      <div className="flex flex-wrap gap-2">
-        <Link to="/admin/jobs/new" className="min-h-14 flex-1 inline-flex items-center justify-center rounded-lg border border-border bg-surface-2 text-lg">＋ {t('jobs.new')}</Link>
-        {data.undo && <Button big mutates className="flex-1" onClick={() => void repos.timer.undo()}>↶ {t('timer.undo')}</Button>}
+      <div className="flex flex-wrap gap-3">
+        <Link to="/admin/jobs/new" className={`${buttonBase} ${buttonSize(true)} ${buttonVariants.secondary} flex-1`}>
+          <PlusIcon size={22} />{t('jobs.new')}
+        </Link>
+        {data.undo && <Button big mutates icon={UndoIcon} className="flex-1" onClick={() => void repos.timer.undo()}>{t('timer.undo')}</Button>}
       </div>
 
       <PauseDialog open={pauseOpen} onClose={() => setPauseOpen(false)}
@@ -117,12 +163,15 @@ function JobPicker({ jobs, onPicked }: { jobs: import('../../domain/types').Job[
   return (
     <ul className="flex flex-col gap-3" aria-label={t('timer.openJobs')}>
       {jobs.map((j) => (
-        <li key={j.id} className="flex items-center gap-3 rounded-xl border border-border bg-surface-2 p-3">
+        <li key={j.id} className="flex items-center gap-3 rounded-xl border border-border bg-surface-2 p-3 pl-4 shadow-panel">
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold">{names.jobTitle(j)}</p>
-            <p className="truncate text-sm text-muted">{[j.orderNumber, t(`status.${j.status}`)].filter(Boolean).join(' · ')}</p>
+            <p className="truncate text-sm text-muted">
+              {j.orderNumber && <><span className="font-mono">{j.orderNumber}</span> · </>}
+              {t(`status.${j.status}`)}
+            </p>
           </div>
-          <Button big mutates variant="primary" onClick={() => { void repos.timer.start(j.id); onPicked?.() }}>▶ {t('timer.start')}</Button>
+          <Button big mutates variant="go" icon={PlayIcon} onClick={() => { void repos.timer.start(j.id); onPicked?.() }}>{t('timer.start')}</Button>
         </li>
       ))}
     </ul>

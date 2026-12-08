@@ -27,7 +27,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'prompt', // user decides when to apply an update
       injectRegister: false, // registered manually in src/pwa/registerSW.ts
-      includeAssets: ['favicon.ico', 'icon.svg', 'logo-light.svg', 'logo-dark.svg', 'robots.txt', 'icons/*.png', 'icons/*.svg'],
+      includeAssets: ['favicon.ico', 'icon.svg', 'icon-dark.svg', 'logo-light.svg', 'logo-dark.svg', 'robots.txt', 'icons/*.png', 'icons/*.svg'],
       manifest: {
         id: './',
         name: 'Rotempo',

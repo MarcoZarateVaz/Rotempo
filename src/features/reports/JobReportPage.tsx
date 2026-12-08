@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { BackIcon, DownloadIcon, PrinterIcon, SpinnerIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -41,7 +42,7 @@ export function JobReportPage() {
   }
   return (
     <div className="space-y-4">
-      <Link to={`/admin/jobs/${id}`} className="text-sm underline">← {names.jobTitle(job)}</Link>
+      <Link to={`/admin/jobs/${id}`} className="group inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted hover:text-text"><BackIcon size={16} className="transition-transform group-hover:-translate-x-0.5" />{names.jobTitle(job)}</Link>
       <h1 className="text-2xl font-bold">{t('reports.pdf')}</h1>
       <section className="card space-y-3">
         <label className="block max-w-xs"><span className="label">{t('pdf.language')}</span>
@@ -51,7 +52,7 @@ export function JobReportPage() {
         </label>
         <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className="h-5 w-5" checked={photos} onChange={(e) => setPhotos(e.target.checked)} />{t('pdf.includePhotos')}</label>
         <p className="text-sm text-muted">{t('pdf.help')}</p>
-        <Button variant="primary" big disabled={busy} onClick={() => void generate()}>{busy ? t('pdf.generating') : `⬇ ${t('pdf.download')}`}</Button>
+        <Button variant="primary" big icon={busy ? SpinnerIcon : DownloadIcon} disabled={busy} onClick={() => void generate()}>{busy ? t('pdf.generating') : t('pdf.download')}</Button>
         {error && <p role="alert" className="text-alert">{error}</p>}
       </section>
       {items.length > 0 && (
@@ -60,7 +61,7 @@ export function JobReportPage() {
           <div className="print-area grid gap-2 sm:grid-cols-2 print:grid-cols-2">
             {items.map((it) => <QrLabel key={it.id} info={{ itemId: it.id, serial: it.serialNumber, order: job.orderNumber, title: names.jobTitle(job), position: it.position }} />)}
           </div>
-          <Button className="mt-3" onClick={() => window.print()}>🖨 {t('qr.printAll')}</Button>
+          <Button className="mt-3" icon={PrinterIcon} onClick={() => window.print()}>{t('qr.printAll')}</Button>
         </section>
       )}
     </div>

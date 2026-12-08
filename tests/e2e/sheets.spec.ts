@@ -37,7 +37,7 @@ test('fills arrival/departure sheet, compares, asks reasons, adds laser mark and
   await page.getByRole('dialog').getByLabel('Marca correcta (verificada)').check()
   await page.getByRole('dialog').getByLabel('Marca legible (verificada)').check()
   await page.getByRole('dialog').getByRole('button', { name: 'Guardar' }).click()
-  await expect(page.getByText('✔ Verificado')).toBeVisible()
+  await expect(page.getByText('Verificado', { exact: true })).toBeVisible()
 
   const gallery = page.locator('section').filter({ has: page.getByRole('heading', { name: /^Fotos \(/ }) })
   await gallery.getByTestId('photo-gallery-input').setInputFiles({ name: 'demo.png', mimeType: 'image/png', buffer: PNG })
@@ -52,5 +52,5 @@ test('fills arrival/departure sheet, compares, asks reasons, adds laser mark and
   await page.mouse.up()
   await page.getByRole('dialog', { name: 'Anotar' }).getByRole('button', { name: 'Guardar' }).click()
   await page.getByRole('dialog', { name: 'Foto' }).getByRole('button', { name: 'Cerrar' }).click()
-  await expect(gallery.getByText('✎')).toBeVisible()
+  await expect(gallery.locator('[data-annotated]')).toBeVisible()
 })

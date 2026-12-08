@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { CameraIcon, NoteIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
 import { repos } from '../../data/repositories'
 import { Button } from '../../ui/Button'
@@ -25,8 +26,8 @@ export function QuickCapture({ jobId, stageId }: { jobId: string; stageId?: stri
   return (
     <>
       <div className={company ? 'grid grid-cols-2 gap-3' : ''}>
-        <Button big mutates className="w-full" onClick={() => setOpen(true)}>📝 {t('timer.quickNote')}</Button>
-        {company && <Button big mutates className="w-full" onClick={() => setPhotoOpen(true)}>📷 {t('photos.photo')}</Button>}
+        <Button big mutates icon={NoteIcon} className="w-full" onClick={() => setOpen(true)}>{t('timer.quickNote')}</Button>
+        {company && <Button big mutates icon={CameraIcon} className="w-full" onClick={() => setPhotoOpen(true)}>{t('photos.photo')}</Button>}
       </div>
       <Modal open={photoOpen} title={t('photos.addToStage')} onClose={() => setPhotoOpen(false)} footer={<Button onClick={() => setPhotoOpen(false)}>{t('common.close')}</Button>}>
         <PhotoPicker big links={{ jobId, jobStageId: stageId }} onAdded={() => setPhotoOpen(false)} />

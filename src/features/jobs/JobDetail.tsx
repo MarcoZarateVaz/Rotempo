@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { CheckIcon, CircleIcon, CogIcon, PauseIcon, PencilIcon, PlayIcon, PlusIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -77,7 +78,7 @@ export function JobDetail() {
           <div className="mt-2"><StatusBadge job={job} now={now} /></div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button mutates variant="primary" onClick={() => void repos.timer.start(job.id).then(() => nav('/work'))}>▶ {t('timer.start')}</Button>
+          <Button mutates variant="go" icon={PlayIcon} onClick={() => void repos.timer.start(job.id).then(() => nav('/work'))}>{t('timer.start')}</Button>
           <Link to={`/admin/jobs/${job.id}/edit`} className="min-h-11 inline-flex items-center rounded-lg border border-border bg-surface-2 px-4 text-sm">{t('common.edit')}</Link>
           {dataMode === 'company' && <Link to={`/admin/jobs/${job.id}/report`} className="min-h-11 inline-flex items-center rounded-lg border border-border bg-surface-2 px-4 text-sm">{t('reports.pdf')}</Link>}
           <Button mutates className="!text-alert" onClick={() => setDelJob(true)}>{t('common.delete')}</Button>
@@ -123,10 +124,10 @@ export function JobDetail() {
               const ms = sumMs(entries, now, (e) => e.kind === 'work' && e.jobStageId === s.id)
               return (
                 <li key={s.id} className="flex flex-wrap items-center gap-3 py-2">
-                  <span className="w-6 text-muted">{i + 1}</span>
+                  <span className="w-6 font-mono text-sm text-muted">{String(i + 1).padStart(2, '0')}</span>
                   <span className="flex-1">{names.stage(s.stageTemplateId)}</span>
-                  <span className="text-sm">{s.status === 'done' ? '✔ ' : s.status === 'active' ? '⚙ ' : '○ '}{t(`stageStatus.${s.status}`)}</span>
-                  <span className="w-28 text-right tabular-nums">{formatHours(ms, f.locale)}</span>
+                  <span className={`chip ${s.status === 'done' ? 'chip-ok' : s.status === 'active' ? 'chip-warn' : 'chip-neutral'}`}>{s.status === 'done' ? <CheckIcon size={13} /> : s.status === 'active' ? <CogIcon size={13} /> : <CircleIcon size={13} />}{t(`stageStatus.${s.status}`)}</span>
+                  <span className="w-28 text-right font-mono text-sm tabular-nums">{formatHours(ms, f.locale)}</span>
                   <select aria-label={t('jobs.stageStatus')} className="input w-auto" value={s.status} onChange={(e) => void repos.jobs.updateStage(s.id, { status: e.target.value as typeof s.status })}>
                     {(['pending', 'active', 'done', 'skipped'] as const).map((st) => <option key={st} value={st}>{t(`stageStatus.${st}`)}</option>)}
                   </select>
@@ -144,7 +145,7 @@ export function JobDetail() {
       <section className="card">
         <div className="mb-2 flex items-center gap-2">
           <h2 className="mr-auto font-semibold">{t('sessions.title')}</h2>
-          <Button mutates onClick={() => { setEditEntry(undefined); setSessionOpen(true) }}>＋ {t('sessions.add')}</Button>
+          <Button mutates icon={PlusIcon} onClick={() => { setEditEntry(undefined); setSessionOpen(true) }}>{t('sessions.add')}</Button>
         </div>
         {!entries.length && <p className="text-muted">{t('sessions.none')}</p>}
         {[...byDay.entries()].map(([day, list]) => (
@@ -153,14 +154,14 @@ export function JobDetail() {
             <ul className="mt-1 divide-y divide-border rounded-lg border border-border">
               {list.map((e) => (
                 <li key={e.id} className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm">
-                  <span className={`rounded px-2 py-0.5 text-xs font-semibold ${e.kind === 'work' ? 'bg-ok/15 text-ok' : 'bg-accent/20'}`}>
-                    {e.kind === 'work' ? '⚙ ' + t('sessions.work') : '⏸ ' + names.reason(e.pauseReasonId)}
+                  <span className={`chip ${e.kind === 'work' ? 'chip-ok' : 'chip-warn'}`}>
+                    {e.kind === 'work' ? <><CogIcon size={13} />{t('sessions.work')}</> : <><PauseIcon size={13} />{names.reason(e.pauseReasonId)}</>}
                   </span>
-                  <span className="tabular-nums">{f.time(e.startAt)} – {e.endAt ? f.time(e.endAt) : t('sessions.running')}</span>
+                  <span className="font-mono tabular-nums">{f.time(e.startAt)} – {e.endAt ? f.time(e.endAt) : t('sessions.running')}</span>
                   {e.endAt && dayKey(e.endAt) !== day && <span className="text-xs text-muted">({f.date(e.endAt)})</span>}
                   <span className="tabular-nums text-muted">{formatHours(entryMs(e, now), f.locale)}</span>
                   {e.jobStageId && <span className="text-muted">· {names.stage(stages.find((s) => s.id === e.jobStageId)?.stageTemplateId)}</span>}
-                  {e.source === 'manual' && <span className="text-xs text-muted">✎ {t('sessions.manual')}</span>}
+                  {e.source === 'manual' && <span className="inline-flex items-center gap-1 text-xs text-muted"><PencilIcon size={12} />{t('sessions.manual')}</span>}
                   {e.note && <span className="w-full text-muted">“{e.note}”</span>}
                   <span className="ml-auto flex gap-1">
                     <Button mutates variant="ghost" onClick={() => { setEditEntry(e); setSessionOpen(true) }}>{t('common.edit')}</Button>

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { ArrowIcon, CircleIcon, TextIcon, UndoIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
 import type { Photo } from '../../domain/types'
 import type { Shape } from '../../domain/photos'
@@ -54,15 +55,15 @@ export function Annotator({ photo, open, onClose, onSave }: { photo: Photo; open
   return (
     <Modal open={open} wide title={t('photos.annotate')} onClose={onClose}
       footer={<>
-        <Button onClick={() => setShapes((s) => s.slice(0, -1))} disabled={!shapes.length}>↶ {t('timer.undo')}</Button>
+        <Button icon={UndoIcon} onClick={() => setShapes((s) => s.slice(0, -1))} disabled={!shapes.length}>{t('timer.undo')}</Button>
         <Button onClick={() => setShapes([])} disabled={!shapes.length}>{t('photos.clear')}</Button>
         <Button onClick={onClose}>{t('common.cancel')}</Button>
         <Button variant="primary" mutates onClick={() => onSave(shapes)}>{t('common.save')}</Button>
       </>}>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         {(['arrow', 'circle', 'text'] as const).map((x) => (
-          <Button key={x} aria-pressed={tool === x} variant={tool === x ? 'primary' : 'secondary'} onClick={() => setTool(x)}>
-            {x === 'arrow' ? '↗' : x === 'circle' ? '◯' : 'T'} {t(`photos.tool.${x}`)}
+          <Button key={x} aria-pressed={tool === x} variant={tool === x ? 'primary' : 'secondary'} icon={x === 'arrow' ? ArrowIcon : x === 'circle' ? CircleIcon : TextIcon} onClick={() => setTool(x)}>
+            {t(`photos.tool.${x}`)}
           </Button>
         ))}
         {COLORS.map((c) => (

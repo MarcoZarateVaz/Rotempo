@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { PrinterIcon } from '../../ui/icons'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
 import type { JobItem } from '../../domain/types'
@@ -19,7 +20,7 @@ export function ItemQr({ item }: { item: JobItem }) {
         <QrLabel info={{ itemId: item.id, serial: item.serialNumber, order: job.orderNumber, title: names.jobTitle(job), position: item.position }} />
       </div>
       <p className="mt-2 text-sm text-muted">{t('qr.help')}</p>
-      <Button className="mt-2" onClick={() => window.print()}>🖨 {t('qr.print')}</Button>
+      <Button className="mt-2" icon={PrinterIcon} onClick={() => window.print()}>{t('qr.print')}</Button>
     </section>
   )
 }

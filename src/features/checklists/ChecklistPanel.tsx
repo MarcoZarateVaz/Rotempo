@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { ChecklistIcon } from '../../ui/icons'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
 import { newId, now } from '../../data/ids'
@@ -27,7 +28,7 @@ export function ChecklistPanel({ job, stageTemplateId, jobStageId, big }: { job:
         const done = list.items.filter((i) => data.results.find((r) => r.templateId === list.id && r.itemId === i.id)?.checked).length
         return (
           <section key={list.id} className="card">
-            <h2 className="mb-2 flex items-center gap-2 font-semibold">☑ {list.name} <span className="ml-auto text-sm font-normal text-muted">{t('checklists.progress', { done, total: list.items.length })}</span></h2>
+            <h2 className="mb-2 flex items-center gap-2 font-semibold"><ChecklistIcon size={18} className="text-muted" />{list.name} <span className="ml-auto text-sm font-normal text-muted">{t('checklists.progress', { done, total: list.items.length })}</span></h2>
             <ul className="space-y-1">
               {list.items.map((it) => {
                 const checked = !!data.results.find((r) => r.templateId === list.id && r.itemId === it.id)?.checked

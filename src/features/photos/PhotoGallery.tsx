@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { PencilIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
@@ -54,10 +55,10 @@ function Thumb({ photo, onOpen }: { photo: Photo; onOpen: () => void }) {
   const url = useBlobUrl(photo.thumb)
   return (
     <li>
-      <button type="button" onClick={onOpen} className="relative block aspect-square w-full overflow-hidden rounded-lg border border-border">
-        {url && <img src={url} alt={photo.caption || photo.tags.map((x) => t(`photos.tag.${x}`)).join(', ') || t('photos.photo')} className="h-full w-full object-cover" />}
+      <button type="button" onClick={onOpen} className="group relative block aspect-square w-full overflow-hidden rounded-lg border border-border bg-surface-3 transition-colors hover:border-border-strong">
+        {url && <img src={url} alt={photo.caption || photo.tags.map((x) => t(`photos.tag.${x}`)).join(', ') || t('photos.photo')} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transform-none" />}
         {photo.tags[0] && <span className="absolute bottom-1 left-1 rounded bg-black/70 px-1 text-xs text-white">{t(`photos.tag.${photo.tags[0]}`)}</span>}
-        {photo.shapes.length > 0 && <span className="absolute right-1 top-1 rounded bg-black/70 px-1 text-xs text-white" aria-hidden>✎</span>}
+        {photo.shapes.length > 0 && <span data-annotated className="absolute right-1 top-1 rounded bg-black/70 p-1 text-white" aria-hidden><PencilIcon size={12} /></span>}
       </button>
     </li>
   )
@@ -72,7 +73,7 @@ function Lightbox({ photo, onClose }: { photo: Photo; onClose: () => void }) {
   return (
     <Modal open wide title={t('photos.photo')} onClose={onClose}
       footer={<>
-        <Button mutates onClick={() => setAnnotate(true)}>✎ {t('photos.annotate')}</Button>
+        <Button mutates icon={PencilIcon} onClick={() => setAnnotate(true)}>{t('photos.annotate')}</Button>
         {photo.original && <Button onClick={() => downloadBytes(photo.original!, `foto-original-${photo.id.slice(0, 8)}.jpg`)}>{t('photos.downloadOriginal')}</Button>}
         <Button mutates className="!text-alert" onClick={() => setDel(true)}>{t('common.delete')}</Button>
         <Button variant="primary" onClick={onClose}>{t('common.close')}</Button>

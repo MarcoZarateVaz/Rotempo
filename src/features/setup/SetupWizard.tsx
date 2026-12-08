@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LANGUAGES } from '../../i18n'
 import { useSettings } from '../../stores/settingsStore'
+import { Logo } from '../../ui/Logo'
 import { useLock } from '../../stores/lockStore'
 import { repos } from '../../data/repositories'
 import { isValidPin } from '../../security/crypto'
@@ -35,7 +36,7 @@ export function SetupWizard() {
 
   return (
     <main className="mx-auto flex min-h-full max-w-lg flex-col gap-6 p-6">
-      <img src={settings.theme === 'dark' ? './logo-dark.svg' : './logo-light.svg'} alt="Rotempo" width={195} height={48} className="h-12 w-auto self-center" />
+      <div className="self-center"><Logo className="h-12" /></div>
       <p className="text-center text-sm text-muted" aria-live="polite">{t('setup.step', { n: idx + 1, total: steps.length })}</p>
 
       {step === 'language' && (

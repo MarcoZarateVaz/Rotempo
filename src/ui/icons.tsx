@@ -1,32 +1,75 @@
-// Small inline icons (no icon font or CDN). All decorative: pair them with text.
-import type { SVGProps } from 'react'
+// One icon set for the whole app (lucide, bundled locally: no icon font or CDN).
+// All decorative: pair them with text or an aria-label on the control.
+import type { ComponentType, SVGProps } from 'react'
+import {
+  AlertTriangle, ArrowDown, ArrowLeft, ArrowUp, ArrowUpRight, BarChart3, Camera, Check, CheckCircle2,
+  ChevronLeft, ChevronRight, Circle, ClipboardCheck, ClipboardList, Clock, Copy, Delete, Download, Eye,
+  FileText, FolderOpen, Gauge, Hourglass, Image, Inbox, LayoutDashboard, ListChecks, Loader, Mic, Moon,
+  Package, PackageCheck, Pause, PenLine, Pencil, Play, Plus, Printer, RefreshCw, Settings, Shield,
+  SkipForward, Square, Star, Sun, Type, Undo2, Wrench, X, AlarmClock, Microscope, Cog, Bolt, Timer, BookOpen, File,
+} from 'lucide-react'
 
-const base = (p: SVGProps<SVGSVGElement>) => ({
-  width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
-  strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true, ...p,
-})
+type IconProps = SVGProps<SVGSVGElement> & { size?: number | string; strokeWidth?: number | string }
+type Lucide = ComponentType<IconProps>
 
-export const SunIcon = (p: SVGProps<SVGSVGElement>) => (
-  <svg {...base(p)}><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
-)
-export const MoonIcon = (p: SVGProps<SVGSVGElement>) => (
-  <svg {...base(p)}><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
-)
-export const WrenchIcon = (p: SVGProps<SVGSVGElement>) => (
-  <svg {...base(p)}><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z" /></svg>
-)
-export const GaugeIcon = (p: SVGProps<SVGSVGElement>) => (
-  <svg {...base(p)}><path d="M4 18a9 9 0 1 1 16 0" /><path d="M12 14l4-5" /><circle cx="12" cy="14" r="1.5" /></svg>
-)
-export const SettingsIcon = (p: SVGProps<SVGSVGElement>) => (
-  <svg {...base(p)}><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15.1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.3 8.2l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.2V4a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>
-)
-export const ShieldIcon = (p: SVGProps<SVGSVGElement>) => (
-  <svg {...base(p)}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
-)
-export const AlertIcon = (p: SVGProps<SVGSVGElement>) => (
-  <svg {...base(p)}><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01" /></svg>
-)
-export const CheckIcon = (p: SVGProps<SVGSVGElement>) => (
-  <svg {...base(p)}><path d="M20 6L9 17l-5-5" /></svg>
-)
+const make = (C: Lucide, defaults: IconProps = {}) => {
+  const Icon = (p: IconProps) => <C size={20} strokeWidth={2} aria-hidden {...defaults} {...p} />
+  return Icon
+}
+
+export const SunIcon = make(Sun)
+export const MoonIcon = make(Moon)
+export const WrenchIcon = make(Wrench)
+export const GaugeIcon = make(Gauge)
+export const SettingsIcon = make(Settings)
+export const ShieldIcon = make(Shield)
+export const AlertIcon = make(AlertTriangle)
+export const CheckIcon = make(Check)
+export const CheckCircleIcon = make(CheckCircle2)
+export const DashboardIcon = make(LayoutDashboard)
+export const JobsIcon = make(ClipboardList)
+export const ClockIcon = make(Clock)
+export const TimerIcon = make(Timer)
+export const ChartIcon = make(BarChart3)
+export const FolderIcon = make(FolderOpen)
+export const FileIcon = make(FileText)
+export const FilePlainIcon = make(File)
+export const BookIcon = make(BookOpen)
+export const PlayIcon = make(Play)
+export const PauseIcon = make(Pause)
+export const StopIcon = make(Square)
+export const NextIcon = make(SkipForward)
+export const PlusIcon = make(Plus)
+export const UndoIcon = make(Undo2)
+export const NoteIcon = make(PenLine)
+export const CameraIcon = make(Camera)
+export const ImageIcon = make(Image)
+export const PencilIcon = make(Pencil)
+export const PrinterIcon = make(Printer)
+export const DownloadIcon = make(Download)
+export const MicIcon = make(Mic)
+export const EyeIcon = make(Eye)
+export const InboxIcon = make(Inbox)
+export const PackageIcon = make(Package)
+export const PackageCheckIcon = make(PackageCheck)
+export const HourglassIcon = make(Hourglass)
+export const MicroscopeIcon = make(Microscope)
+export const CogIcon = make(Cog)
+export const AlarmIcon = make(AlarmClock)
+export const ChecklistIcon = make(ListChecks)
+export const ClipboardCheckIcon = make(ClipboardCheck)
+export const BoltIcon = make(Bolt)
+export const StarIcon = make(Star)
+export const XIcon = make(X)
+export const UpIcon = make(ArrowUp)
+export const DownIcon = make(ArrowDown)
+export const BackIcon = make(ArrowLeft)
+export const ArrowIcon = make(ArrowUpRight)
+export const CircleIcon = make(Circle)
+export const TextIcon = make(Type)
+export const CopyIcon = make(Copy)
+export const RefreshIcon = make(RefreshCw)
+export const SpinnerIcon = make(Loader)
+export const DeleteKeyIcon = make(Delete)
+export const PrevIcon = make(ChevronLeft)
+export const NextChevronIcon = make(ChevronRight)

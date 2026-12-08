@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { AlertIcon, CheckIcon, PlusIcon, RefreshIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
@@ -22,7 +23,7 @@ export function LaserSection({ item, modelId }: { item: JobItem; modelId?: strin
     <section className="card space-y-3">
       <div className="flex items-center gap-2">
         <h2 className="mr-auto font-semibold">{t('laser.title')}</h2>
-        <Button mutates onClick={() => setEdit('new')}>＋ {t('laser.add')}</Button>
+        <Button mutates icon={PlusIcon} onClick={() => setEdit('new')}>{t('laser.add')}</Button>
       </div>
       {!marks?.length && <p className="text-muted">{t('laser.none')}</p>}
       <ul className="space-y-3">
@@ -31,8 +32,8 @@ export function LaserSection({ item, modelId }: { item: JobItem; modelId?: strin
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-mono font-semibold">{m.content}</span>
               <span className="text-sm text-muted">{t(`laser.kind.${m.contentKind}`)}{m.location ? ` · ${m.location}` : ''}</span>
-              <span className={`ml-auto rounded-full border-2 px-2 text-xs font-semibold ${m.verifiedCorrect && m.verifiedLegible ? 'border-ok text-ok' : 'border-accent'}`}>
-                {m.verifiedCorrect && m.verifiedLegible ? `✔ ${t('laser.verified')}` : `⚠ ${t('laser.notVerified')}`}
+              <span className={`chip ml-auto ${m.verifiedCorrect && m.verifiedLegible ? 'chip-ok' : 'chip-warn'}`}>
+                {m.verifiedCorrect && m.verifiedLegible ? <><CheckIcon size={13} />{t('laser.verified')}</> : <><AlertIcon size={13} />{t('laser.notVerified')}</>}
               </span>
               <Button variant="ghost" mutates onClick={() => setEdit(m)}>{t('common.edit')}</Button>
             </div>
@@ -41,7 +42,7 @@ export function LaserSection({ item, modelId }: { item: JobItem; modelId?: strin
             )}
             {m.remarks.length > 0 && (
               <ul className="mt-1 text-sm">
-                {m.remarks.map((r, i) => <li key={i}>↻ {t('laser.remarkedOn', { date: f.dateTime(r.at) })}: {r.reason}</li>)}
+                {m.remarks.map((r, i) => <li key={i} className="flex items-start gap-1.5"><RefreshIcon size={14} className="mt-0.5 shrink-0 text-muted" /><span>{t('laser.remarkedOn', { date: f.dateTime(r.at) })}: {r.reason}</span></li>)}
               </ul>
             )}
             <div className="mt-2"><PhotoGallery links={{ laserMarkId: m.id }} title={t('laser.evidence')} defaultTags={['marking', 'evidence']} /></div>

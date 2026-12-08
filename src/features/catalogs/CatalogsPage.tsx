@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { CheckIcon, DownIcon, UpIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
 import { useLiveQuery } from 'dexie-react-hooks'
 import type { Table } from 'dexie'
@@ -76,8 +77,8 @@ function CatalogEditor({ table, kind, withCategory }: { table: Table<CatalogItem
               </select>
             )}
             <label className="flex items-center gap-1 text-sm"><input type="checkbox" checked={it.active} onChange={(e) => void save(it, { active: e.target.checked })} />{t('catalogs.active')}</label>
-            <Button variant="ghost" aria-label={t('catalogs.up')} disabled={i === 0} onClick={() => void move(i, -1)}>▲</Button>
-            <Button variant="ghost" aria-label={t('catalogs.down')} disabled={i === items.length - 1} onClick={() => void move(i, 1)}>▼</Button>
+            <Button variant="ghost" className="px-2.5" aria-label={t('catalogs.up')} disabled={i === 0} onClick={() => void move(i, -1)}><UpIcon size={18} /></Button>
+            <Button variant="ghost" className="px-2.5" aria-label={t('catalogs.down')} disabled={i === items.length - 1} onClick={() => void move(i, 1)}><DownIcon size={18} /></Button>
             <Button variant="ghost" className="!text-alert" mutates onClick={() => void save(it, { deletedAt: now() })}>{t('common.delete')}</Button>
           </li>
         ))}
@@ -225,14 +226,14 @@ function StageConfigEditor() {
               <input type="checkbox" className="h-5 w-5" checked={r.active} onChange={(e) => setRows((rs) => rs.map((x, j) => (j === i ? { ...x, active: e.target.checked } : x)))} />
               <span className={r.active ? '' : 'text-muted line-through'}>{names.stage(r.templateId)}</span>
             </label>
-            <Button variant="ghost" aria-label={t('catalogs.up')} disabled={i === 0} onClick={() => move(i, -1)}>▲</Button>
-            <Button variant="ghost" aria-label={t('catalogs.down')} disabled={i === rows.length - 1} onClick={() => move(i, 1)}>▼</Button>
+            <Button variant="ghost" className="px-2.5" aria-label={t('catalogs.up')} disabled={i === 0} onClick={() => move(i, -1)}><UpIcon size={18} /></Button>
+            <Button variant="ghost" className="px-2.5" aria-label={t('catalogs.down')} disabled={i === rows.length - 1} onClick={() => move(i, 1)}><DownIcon size={18} /></Button>
           </li>
         ))}
       </ol>
       <div className="flex items-center gap-3">
         <Button variant="primary" mutates onClick={() => void save()}>{t('common.save')}</Button>
-        {saved && <span role="status" className="text-ok">✔ {t('common.saved')}</span>}
+        {saved && <span role="status" className="inline-flex items-center gap-1 text-ok"><CheckIcon size={16} />{t('common.saved')}</span>}
       </div>
     </section>
   )
