@@ -98,6 +98,9 @@ export interface Job extends BaseEntity {
   isRetroactive: boolean
   receivedAt: number
   closedAt?: number
+  /** Promised delivery date (Phase 3 alerts). */
+  dueAt?: number
+  shippedAt?: number
   /** Company mode only */
   customerId?: string
   orderNumber?: string

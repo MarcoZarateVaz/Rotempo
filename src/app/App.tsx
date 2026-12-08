@@ -2,15 +2,37 @@ import { useEffect } from 'react'
 import { RouterProvider } from 'react-router'
 import { router } from './router'
 import { useSettings } from '../stores/settingsStore'
+import { useLock } from '../stores/lockStore'
 import { db } from '../data/db'
 import { ensureSeeded } from '../data/seed'
+import { requestPersistence } from '../domain/storage'
+import { SetupWizard } from '../features/setup/SetupWizard'
+import { LockScreen } from '../features/lock/LockScreen'
+import { InactivityWatcher } from '../features/lock/InactivityWatcher'
 
 export function App() {
   const loaded = useSettings((s) => s.loaded)
+  const setupCompleted = useSettings((s) => s.settings.setupCompleted)
   const load = useSettings((s) => s.load)
+  const locked = useLock((s) => s.locked)
+  const initLock = useLock((s) => s.init)
+
   useEffect(() => {
-    void ensureSeeded(db).then(load)
-  }, [load])
+    void ensureSeeded(db).then(load).then(initLock)
+    // Ask the browser not to evict our data under storage pressure.
+    void requestPersistence()
+  }, [load, initLock])
+
   if (!loaded) return null
-  return <RouterProvider router={router} />
+  if (!setupCompleted) return <SetupWizard />
+  return (
+    <>
+      <InactivityWatcher />
+      {/* The router stays mounted under the lock screen so timers and state are untouched. */}
+      <div aria-hidden={locked} className={locked ? 'invisible' : ''}>
+        <RouterProvider router={router} />
+      </div>
+      {locked && <LockScreen />}
+    </>
+  )
 }

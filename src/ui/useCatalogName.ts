@@ -5,5 +5,5 @@ import type { CatalogItem } from '../domain/types'
 export function useCatalogName() {
   const { t } = useTranslation()
   return (kind: 'jobTypes' | 'stages' | 'pauseReasons', item: CatalogItem) =>
-    item.builtinKey ? t(`seed.${kind}.${item.builtinKey}`) : (item.name ?? '')
+    item.name || (item.builtinKey ? t(`seed.${kind}.${item.builtinKey}`) : '')
 }

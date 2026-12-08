@@ -4,6 +4,15 @@ import { WorkView } from '../views/work/WorkView'
 import { AdminLayout } from '../views/admin/AdminLayout'
 import { Dashboard } from '../views/admin/Dashboard'
 import { SettingsPage } from '../views/admin/SettingsPage'
+import { JobsList } from '../features/jobs/JobsList'
+import { JobForm } from '../features/jobs/JobForm'
+import { JobDetail } from '../features/jobs/JobDetail'
+import { TimesheetPage } from '../features/timesheet/TimesheetPage'
+import { StatsPage } from '../features/stats/StatsPage'
+import { CatalogsPage } from '../features/catalogs/CatalogsPage'
+import { ReportsPage } from '../features/reports/ReportsPage'
+import { JobReportPage } from '../features/reports/JobReportPage'
+import { ItemPage } from '../features/sheets/ItemPage'
 import { useSettings } from '../stores/settingsStore'
 
 function Home() {
@@ -23,9 +32,21 @@ export const router = createHashRouter([
         element: <AdminLayout />,
         children: [
           { index: true, element: <Dashboard /> },
+          { path: 'jobs', element: <JobsList /> },
+          { path: 'jobs/new', element: <JobForm /> },
+          { path: 'jobs/:id', element: <JobDetail /> },
+          { path: 'jobs/:id/edit', element: <JobForm /> },
+          { path: 'jobs/:id/report', element: <JobReportPage /> },
+          { path: 'items/:id', element: <ItemPage /> },
+          { path: 'timesheet', element: <TimesheetPage /> },
+          { path: 'stats', element: <StatsPage /> },
+          { path: 'catalogs', element: <CatalogsPage /> },
+          { path: 'reports', element: <ReportsPage /> },
           { path: 'settings', element: <SettingsPage /> },
         ],
       },
+      // Manifest shortcut "Nuevo trabajo"
+      { path: 'jobs/new', element: <Navigate to="/admin/jobs/new" replace /> },
       { path: '*', element: <Home /> },
     ],
   },

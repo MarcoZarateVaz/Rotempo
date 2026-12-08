@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.2.0] - 2026-12-08 · Fase 1: seguridad, respaldo y tiempos
+
+### 1a. Seguridad y datos
+- Asistente inicial: idioma, PIN de 4 a 8 dígitos con confirmación y explicación de respaldos.
+- PIN guardado solo como hash PBKDF2-SHA256 con salt; espera progresiva tras 3 intentos fallidos (30 s que se duplican hasta 15 min).
+- Bloqueo al abrir y por inactividad (1, 5, 15 o 30 min, o solo al abrir); el cronómetro sigue contando bloqueado.
+- Cambiar PIN (pide el actual), desactivar el bloqueo, PIN para la vista administrativa, huella / Face ID opcional (WebAuthn local).
+- "Olvidé mi PIN": borra los datos con doble confirmación y permite restaurar un respaldo.
+- Respaldo completo cifrado (AES-GCM 256, PBKDF2 600 000 iteraciones), exportar e importar (reemplazar o combinar sin duplicar). El PIN nunca viaja en el respaldo.
+- Recordatorio de respaldo y fecha del último respaldo; modo Personal / Empresa; datos de prueba y borrar todo con doble confirmación; modo presentación de solo lectura.
+### 1b. Tiempos
+- Trabajos (tipo, modelo, cantidad, notas, estado, fecha de llegada y compromiso; en modo Empresa cliente, orden y números de serie o posiciones).
+- Cronómetro por etapas o solo total, basado en marcas de tiempo guardadas; un solo cronómetro activo.
+- Sesiones de entrada y salida para trabajos de varios días o semanas; captura y corrección manual de fecha y hora.
+- Pausas con motivo (espera o no laborable), siguiente etapa, terminar sesión, terminar trabajo, deshacer (10 min).
+- Avisos de sesión demasiado larga y de cronómetro encendido después del fin de jornada, con opción de cortar a la hora de salida.
+- Hoja de horas semanal (horas decimales por día y trabajo), jornada laboral configurable.
+- Promedios por tipo, modelo y etapa (promedio, mediana, mínimo, máximo, registros), exclusión de retrabajos, filtros por periodo y estimador con rango.
+- Catálogos editables: tipos, modelos, etapas, etapas por tipo/modelo, motivos de pausa y clientes. Historial de cambios por trabajo.
+
 ## [0.1.0] - 2026-12-08 · Fase 0: base
 
 - Proyecto React + TypeScript (estricto) + Vite.

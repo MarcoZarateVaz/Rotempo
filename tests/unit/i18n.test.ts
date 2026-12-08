@@ -13,3 +13,20 @@ describe('translations', () => {
     expect(keys(it_).sort()).toEqual(base)
   })
 })
+
+describe('translation coverage', () => {
+  it('every static key used in the code exists in Spanish', async () => {
+    const { readFileSync, readdirSync, statSync } = await import('node:fs')
+    const { join } = await import('node:path')
+    const walk = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]))
+    const flatEs = new Set(keys(es))
+    const missing: string[] = []
+    for (const file of walk('src').filter((f) => /\.tsx?$/.test(f))) {
+      for (const m of readFileSync(file, 'utf8').matchAll(/\bt\(\s*['"]([a-zA-Z0-9_.]+)['"]/g)) {
+        const k = m[1]!
+        if (!flatEs.has(k) && !flatEs.has(`${k}_one`)) missing.push(`${file}: ${k}`)
+      }
+    }
+    expect(missing).toEqual([])
+  })
+})

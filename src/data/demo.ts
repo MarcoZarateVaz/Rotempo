@@ -10,7 +10,7 @@ import { addDays, startOfDay, MS_HOUR, MS_MIN } from '../domain/time'
  * (Cliente A, Modelo Demo 1, DEMO-001…). No real names, specs or torque values.
  */
 export async function loadDemoData(db: RotempoDB, today = Date.now()): Promise<void> {
-  await eraseAllData(db)
+  await eraseAllData(db, { keepPin: true })
   const t = Date.now()
   const types = await db.jobTypes.orderBy('order').toArray()
   const [head, spindle, chuck] = types

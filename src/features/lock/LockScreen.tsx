@@ -27,6 +27,7 @@ export function LockScreen({ admin, onCancel }: Props) {
   const [now, setNow] = useState(Date.now())
   const [bioId, setBioId] = useState<string | undefined>()
   const [forgot, setForgot] = useState(false)
+  const [checking, setChecking] = useState(false)
 
   useEffect(() => {
     void repos.security.get().then(async (s) => {
@@ -43,8 +44,10 @@ export function LockScreen({ admin, onCancel }: Props) {
   const waiting = lockedUntil && lockedUntil > now ? Math.ceil((lockedUntil - now) / 1000) : 0
 
   const submit = async () => {
-    if (waiting || pin.length < 4) return
+    if (waiting || checking || pin.length < 4) return
+    setChecking(true)
     const r = await repos.security.verify(pin)
+    setChecking(false)
     setPin('')
     if (r.ok) return unlock(admin)
     setLockedUntil(r.lockedUntil)
@@ -62,7 +65,7 @@ export function LockScreen({ admin, onCancel }: Props) {
       <img src={theme === 'dark' ? './logo-dark.svg' : './logo-light.svg'} alt="Rotempo" className="h-12" />
       <h1 className="text-xl font-semibold">{admin ? t('pin.adminEnter') : t('pin.enter')}</h1>
       {!admin && <p className="-mt-4 text-sm text-muted">{t('pin.timerKeepsRunning')}</p>}
-      <PinPad value={pin} onChange={(v) => { setPin(v); setError('') }} onSubmit={() => void submit()} disabled={!!waiting} label={t('pin.enter')} />
+      <PinPad value={pin} onChange={(v) => { setPin(v); setError('') }} onSubmit={() => void submit()} disabled={!!waiting || checking} label={t('pin.enter')} />
       <p role="alert" className="min-h-6 text-center text-alert">
         {waiting ? t('pin.waitSeconds', { count: waiting }) : error}
       </p>
