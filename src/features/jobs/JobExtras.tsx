@@ -2,11 +2,21 @@ import { useTranslation } from 'react-i18next'
 import type { Job, JobStage } from '../../domain/types'
 import { useSettings } from '../../stores/settingsStore'
 import { PhotoGallery } from '../photos/PhotoGallery'
+import { ChecklistPanel } from '../checklists/ChecklistPanel'
+import { PartsPanel } from '../parts/PartsPanel'
+import { ApprovalPanel } from '../approval/ApprovalPanel'
 
-/** Company-mode sections of a job: photo gallery (Phase 2); parts, checklists and approval (Phase 3). */
-export function JobExtras({ job }: { job: Job; stages: JobStage[] }) {
+/** Checklists (both modes); company-mode photo gallery, parts and final approval. */
+export function JobExtras({ job, stages }: { job: Job; stages: JobStage[] }) {
   const { t } = useTranslation()
   const company = useSettings((s) => s.settings.dataMode === 'company')
-  if (!company) return null
-  return <PhotoGallery links={{ jobId: job.id }} title={t('photos.jobGallery')} />
+  return (
+    <>
+      <ChecklistPanel job={job} />
+      {stages.map((s) => <ChecklistPanel key={s.id} job={job} stageTemplateId={s.stageTemplateId} jobStageId={s.id} />)}
+      {company && <PartsPanel jobId={job.id} />}
+      {company && <PhotoGallery links={{ jobId: job.id }} title={t('photos.jobGallery')} />}
+      {company && <ApprovalPanel jobId={job.id} />}
+    </>
+  )
 }

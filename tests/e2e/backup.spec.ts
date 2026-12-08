@@ -7,6 +7,7 @@ test('creates an encrypted backup and restores it completely on a fresh device',
   await completeSetup(page, { demo: true })
   await page.goto('./#/admin/jobs')
   await page.getByLabel('Estado').selectOption('')
+  await expect(page.getByText(/^[1-9]\d* trabajos$/)).toBeVisible()
   const count = await page.getByText(/^\d+ trabajos$/).textContent()
   await page.goto('./#/admin/settings')
   await page.getByRole('button', { name: 'Crear respaldo' }).first().click()

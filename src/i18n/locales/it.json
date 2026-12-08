@@ -105,7 +105,9 @@
     "saved": "Salvato",
     "search": "Cerca",
     "typeToConfirm": "Per confermare, scrivi {{word}}",
-    "working": "Elaborazione…"
+    "working": "Elaborazione…",
+    "yes": "Sì",
+    "no": "No"
   },
   "status": {
     "received": "Ricevuto",
@@ -229,7 +231,8 @@
     "loadDemo": "Carica dati demo",
     "confirmDemo": "TUTTI i dati saranno ELIMINATI e verranno caricati dati fittizi (Cliente A, Modelo Demo 1…). Fai prima un backup se hai dati reali.",
     "eraseAll": "Elimina tutto",
-    "confirmErase": "Tutti i dati su questo dispositivo saranno eliminati, incluso il PIN. Non si può annullare."
+    "confirmErase": "Tutti i dati su questo dispositivo saranno eliminati, incluso il PIN. Non si può annullare.",
+    "exitPresentation": "PIN per uscire dalla modalità presentazione"
   },
   "timer": {
     "running": "Al lavoro",
@@ -308,7 +311,8 @@
     "stageStatus": "Stato della fase",
     "excludeStage": "Escludi",
     "deleteTitle": "Elimina lavoro",
-    "deleteMessage": "Il lavoro non apparirà più e non conterà nelle medie."
+    "deleteMessage": "Il lavoro non apparirà più e non conterà nelle medie.",
+    "dueSoon": "In scadenza"
   },
   "sessions": {
     "title": "Sessioni (entrate e uscite)",
@@ -383,7 +387,8 @@
       "stages": "Fasi",
       "stageConfig": "Fasi per tipo/modello",
       "pauseReasons": "Motivi di pausa",
-      "customers": "Clienti"
+      "customers": "Clienti",
+      "checklists": "Checklist"
     },
     "help": "Modifica nome o codice ed esci dal campo per salvare.",
     "name": "Nome",
@@ -419,7 +424,9 @@
     "weekHours": "Ore questa settimana",
     "overdue": "In ritardo",
     "openList": "Lavori aperti",
-    "weekWait": "Attesa questa settimana: {{hours}} h"
+    "weekWait": "Attesa questa settimana: {{hours}} h",
+    "dueSoon_one": "{{count}} lavoro scade entro 2 giorni",
+    "dueSoon_other": "{{count}} lavori scadono entro 2 giorni"
   },
   "audit": {
     "title": "Storico modifiche",
@@ -434,7 +441,10 @@
       "timeEntry": "Sessione",
       "jobStage": "Fase",
       "itemSheet": "Scheda",
-      "laserMark": "Marcatura"
+      "laserMark": "Marcatura",
+      "part": "Ricambio",
+      "approval": "Approvazione",
+      "photo": "Foto"
     }
   },
   "dictation": {
@@ -443,7 +453,18 @@
     "useKeyboard": "Per dettare usa il microfono della tastiera del telefono. La dettatura del browser si attiva solo se funziona offline."
   },
   "reports": {
-    "pdf": "Report PDF"
+    "pdf": "Report PDF",
+    "pdfHint": "Il rapporto PDF di un ordine e le etichette QR sono nel dettaglio di ogni lavoro.",
+    "header": "Intestazione dei rapporti",
+    "headerHelp": "Nome dell'officina e logo per i PDF. Salvati solo su questo dispositivo.",
+    "companyName": "Nome dell'officina",
+    "logo": "Logo",
+    "chooseLogo": "Scegli logo (PNG o JPG)",
+    "history": "Cronologia globale delle modifiche",
+    "filterEntity": "Filtra per tipo di record",
+    "noHistory": "Nessuna modifica registrata.",
+    "openJob": "Apri lavoro",
+    "more": "Mostra altri ({{count}})"
   },
   "sheets": {
     "open": "Apri scheda",
@@ -598,5 +619,101 @@
       "select": "Elenco opzioni",
       "torque": "Coppia con letture"
     }
+  },
+  "checklists": {
+    "help": "Checklist definite da te. Compaiono nel lavoro (o nella sua fase) quando tipo e modello coincidono. Lascia «qualsiasi» per applicarle a tutti.",
+    "anyType": "Qualsiasi tipo",
+    "anyModel": "Qualsiasi modello",
+    "wholeJob": "Tutto il lavoro",
+    "items": "Punti da controllare",
+    "itemsHint": "Un punto per riga",
+    "newName": "Nome della nuova checklist",
+    "progress": "{{done}} di {{total}}"
+  },
+  "parts": {
+    "title": "Ricambi usati",
+    "number": "Codice ricambio",
+    "description": "Descrizione",
+    "quantity": "Quantità",
+    "delivery": "Consegna magazzino",
+    "correct": "Corretta",
+    "wrong": "Errata",
+    "deliveredCorrect": "Il magazzino l'ha consegnato corretto",
+    "errorReason": "Cosa era sbagliato?",
+    "wait": "Attesa",
+    "waitMin": "Attesa (min)",
+    "add": "Aggiungi ricambio"
+  },
+  "approval": {
+    "title": "Approvazione finale",
+    "help": "Chi approva scrive il nome e firma sullo schermo con il dito o una penna.",
+    "name": "Nome di chi approva",
+    "note": "Commento (facoltativo)",
+    "signHere": "Firma qui",
+    "clear": "Cancella firma",
+    "approve": "Approva e firma",
+    "revoke": "Annulla approvazione",
+    "signatureOf": "Firma di {{name}}"
+  },
+  "insights": {
+    "title": "Tendenze",
+    "weekly": "Ore lavorate per settimana",
+    "weekOf": "Sett. {{date}}",
+    "avgByType": "Tempo tipico per pezzo (mediana) per tipo",
+    "delays": "Cause di ritardo (pause, ultimi 90 giorni)",
+    "warehouse": "Errori di magazzino: {{wrong}} su {{total}} ricambi",
+    "noWarehouseErrors": "Nessun errore di magazzino registrato.",
+    "partsWait": "Attesa totale per ricambi: {{hours}} h",
+    "failures": "Guasti più frequenti (schede d'arrivo)",
+    "empty": "Ancora nessun dato.",
+    "emptyFinished": "Compare quando finisci dei lavori."
+  },
+  "excel": {
+    "title": "Esporta in Excel",
+    "help": "Un file .xlsx con lavori, fasi, sessioni e pause, schede tecniche, ricambi e medie. Filtra per data di ricevimento (facoltativo).",
+    "download": "Scarica Excel",
+    "sheetJobs": "Lavori",
+    "sheetStages": "Fasi",
+    "sheetSessions": "Sessioni e pause",
+    "sheetParts": "Ricambi",
+    "sheetSheets": "Schede tecniche",
+    "sheetAverages": "Medie per pezzo (h)",
+    "closedAt": "Terminato",
+    "workH": "Ore lavoro",
+    "waitH": "Ore attesa",
+    "perPieceH": "Ore per pezzo",
+    "job": "Lavoro",
+    "kind": "Tipo",
+    "reason": "Motivo",
+    "hours": "Ore",
+    "source": "Origine",
+    "pause": "Pausa",
+    "timer": "Cronometro",
+    "phase": "Momento",
+    "readings": "Letture di coppia"
+  },
+  "pdf": {
+    "title": "Rapporto d'ordine",
+    "field": "Dato",
+    "value": "Valore",
+    "generated": "Generato",
+    "diffReason": "Motivo della differenza",
+    "item": "Punto",
+    "date": "Data",
+    "notApproved": "In attesa di approvazione.",
+    "page": "Pagina {{n}} di {{total}}",
+    "language": "Lingua del rapporto",
+    "includePhotos": "Includi foto (con annotazioni)",
+    "help": "Generato su questo dispositivo dai dati inseriti: schede, marcature, ricambi, checklist, foto e firma.",
+    "download": "Scarica PDF",
+    "generating": "Generazione…",
+    "error": "Impossibile generare il PDF."
+  },
+  "qr": {
+    "title": "Etichetta QR",
+    "labels": "Etichette QR dei pezzi",
+    "print": "Stampa etichetta",
+    "printAll": "Stampa etichette",
+    "help": "Scansionandolo con la fotocamera del telefono apre questo pezzo in Rotempo (sullo stesso dispositivo o dove l'app è installata allo stesso indirizzo)."
   }
 }

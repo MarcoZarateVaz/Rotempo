@@ -3,6 +3,7 @@ import type {
   AuditEntry, Customer, Job, JobItem, JobStage, JobType, Model, PauseReason, SecurityRecord,
   Settings, StageConfig, StageTemplate, TimeEntry, TimerEvent,
   ModelAttachment, ReferenceSpec, SheetFieldConfig, ItemSheet, LaserMark, LaserPreset, Photo,
+  ChecklistTemplate, ChecklistResult, PartUsed, Approval,
 } from '../domain/types'
 
 export const DB_NAME = 'rotempo'
@@ -38,6 +39,11 @@ export class RotempoDB extends Dexie {
   laserMarks!: EntityTable<LaserMark, 'id'>
   laserPresets!: EntityTable<LaserPreset, 'id'>
   photos!: EntityTable<Photo, 'id'>
+  // v3
+  checklistTemplates!: EntityTable<ChecklistTemplate, 'id'>
+  checklistResults!: EntityTable<ChecklistResult, 'id'>
+  parts!: EntityTable<PartUsed, 'id'>
+  approvals!: EntityTable<Approval, 'id'>
 
   constructor(name = DB_NAME) {
     super(name)
@@ -68,6 +74,14 @@ export class RotempoDB extends Dexie {
       laserMarks: 'id, jobId, jobItemId',
       laserPresets: 'id, modelId',
       photos: 'id, jobId, jobItemId, jobStageId, modelId, laserMarkId, createdAt',
+    })
+    // v3 (Phase 3): checklists, parts, approvals. Adds tables plus a dueAt index on jobs.
+    this.version(3).stores({
+      jobs: 'id, status, jobTypeId, modelId, customerId, receivedAt, updatedAt, dueAt',
+      checklistTemplates: 'id, jobTypeId, modelId, stageTemplateId',
+      checklistResults: 'id, jobId, templateId, [jobId+templateId+itemId]',
+      parts: 'id, jobId, partNumber',
+      approvals: 'id, jobId',
     })
   }
 }

@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.4.0] - 2026-12-08 · Fase 3: gestión y reportes
+
+- Base de datos v3 (solo agrega tablas e índices; probada desde v1 y v2 sin pérdida de datos).
+- Checklists editables por tipo, modelo y etapa; se marcan en la vista Trabajo (botones grandes) y en el detalle del trabajo.
+- Refacciones por trabajo: número de parte, cantidad, si almacén la entregó correcta, qué estuvo mal y tiempo de espera.
+- Alertas de fecha compromiso: "vence pronto" (2 días) y "atrasado", en tablero, lista y detalle.
+- Tablero con tendencias: horas por semana, tiempo típico por pieza por tipo, causas de retraso por motivo de pausa, errores de almacén y fallas más frecuentes de las fichas de llegada.
+- Exportar a Excel (.xlsx): trabajos, etapas, sesiones y pausas, refacciones, fichas técnicas y promedios, con filtro por fechas.
+- Reporte PDF por orden en español, inglés o italiano: logo y nombre del taller, datos de la orden, tiempos, fichas llegada/salida, marcados láser, refacciones, checklists, fotos con anotaciones y firma.
+- Etiquetas QR imprimibles por pieza (se generan en el dispositivo) que abren la ficha de la pieza.
+- Aprobación final con nombre, fecha y firma en pantalla.
+- Historial global de cambios en Reportes, con filtro por tipo de registro.
+- Dictado en las notas del trabajo (solo si el navegador lo hace en el dispositivo).
+- Salir del modo presentación pide el PIN.
+
 ## [0.3.0] - 2026-12-08 · Fase 2: fichas y evidencias (modo Empresa)
 
 - Base de datos v2 (migración que solo agrega tablas; probada desde v1 sin pérdida de datos).

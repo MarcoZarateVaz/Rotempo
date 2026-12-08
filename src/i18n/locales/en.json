@@ -105,7 +105,9 @@
     "saved": "Saved",
     "search": "Search",
     "typeToConfirm": "To confirm, type {{word}}",
-    "working": "Working…"
+    "working": "Working…",
+    "yes": "Yes",
+    "no": "No"
   },
   "status": {
     "received": "Received",
@@ -229,7 +231,8 @@
     "loadDemo": "Load demo data",
     "confirmDemo": "ALL your data will be DELETED and fictitious sample data (Cliente A, Modelo Demo 1…) will be loaded. Back up first if you have real data.",
     "eraseAll": "Delete everything",
-    "confirmErase": "All data on this device will be deleted, including the PIN. This cannot be undone."
+    "confirmErase": "All data on this device will be deleted, including the PIN. This cannot be undone.",
+    "exitPresentation": "PIN to leave presentation mode"
   },
   "timer": {
     "running": "Working",
@@ -308,7 +311,8 @@
     "stageStatus": "Stage status",
     "excludeStage": "Exclude",
     "deleteTitle": "Delete job",
-    "deleteMessage": "The job will no longer appear and won't count in averages."
+    "deleteMessage": "The job will no longer appear and won't count in averages.",
+    "dueSoon": "Due soon"
   },
   "sessions": {
     "title": "Sessions (clock in / out)",
@@ -383,7 +387,8 @@
       "stages": "Stages",
       "stageConfig": "Stages per type/model",
       "pauseReasons": "Pause reasons",
-      "customers": "Customers"
+      "customers": "Customers",
+      "checklists": "Checklists"
     },
     "help": "Edit the name or code and leave the field to save.",
     "name": "Name",
@@ -419,7 +424,9 @@
     "weekHours": "Hours this week",
     "overdue": "Overdue",
     "openList": "Open jobs",
-    "weekWait": "Waiting this week: {{hours}} h"
+    "weekWait": "Waiting this week: {{hours}} h",
+    "dueSoon_one": "{{count}} job is due within 2 days",
+    "dueSoon_other": "{{count}} jobs are due within 2 days"
   },
   "audit": {
     "title": "Change history",
@@ -434,7 +441,10 @@
       "timeEntry": "Session",
       "jobStage": "Stage",
       "itemSheet": "Sheet",
-      "laserMark": "Marking"
+      "laserMark": "Marking",
+      "part": "Part",
+      "approval": "Approval",
+      "photo": "Photo"
     }
   },
   "dictation": {
@@ -443,7 +453,18 @@
     "useKeyboard": "To dictate, use your phone keyboard's microphone. Browser dictation is only enabled when it works offline."
   },
   "reports": {
-    "pdf": "PDF report"
+    "pdf": "PDF report",
+    "pdfHint": "An order's PDF report and QR labels are on each job's detail page.",
+    "header": "Report header",
+    "headerHelp": "Your workshop name and logo for PDFs. Stored only on this device.",
+    "companyName": "Workshop name",
+    "logo": "Logo",
+    "chooseLogo": "Choose logo (PNG or JPG)",
+    "history": "Global change history",
+    "filterEntity": "Filter by record type",
+    "noHistory": "No changes recorded.",
+    "openJob": "Open job",
+    "more": "Show more ({{count}})"
   },
   "sheets": {
     "open": "Open sheet",
@@ -598,5 +619,101 @@
       "select": "Option list",
       "torque": "Torque with readings"
     }
+  },
+  "checklists": {
+    "help": "Checklists you define. They appear on the job (or its stage) when the type and model match. Leave “any” to apply to all.",
+    "anyType": "Any type",
+    "anyModel": "Any model",
+    "wholeJob": "Whole job",
+    "items": "Items to check",
+    "itemsHint": "One item per line",
+    "newName": "New checklist name",
+    "progress": "{{done}} of {{total}}"
+  },
+  "parts": {
+    "title": "Parts used",
+    "number": "Part number",
+    "description": "Description",
+    "quantity": "Quantity",
+    "delivery": "Warehouse delivery",
+    "correct": "Correct",
+    "wrong": "Wrong",
+    "deliveredCorrect": "Warehouse delivered it correctly",
+    "errorReason": "What was wrong?",
+    "wait": "Wait",
+    "waitMin": "Wait (min)",
+    "add": "Add part"
+  },
+  "approval": {
+    "title": "Final approval",
+    "help": "The approver types their name and signs on screen with a finger or stylus.",
+    "name": "Approver name",
+    "note": "Comment (optional)",
+    "signHere": "Sign here",
+    "clear": "Clear signature",
+    "approve": "Approve and sign",
+    "revoke": "Revoke approval",
+    "signatureOf": "Signature of {{name}}"
+  },
+  "insights": {
+    "title": "Trends",
+    "weekly": "Hours worked per week",
+    "weekOf": "Wk {{date}}",
+    "avgByType": "Typical time per piece (median) by type",
+    "delays": "Delay causes (pauses, last 90 days)",
+    "warehouse": "Warehouse errors: {{wrong}} of {{total}} parts",
+    "noWarehouseErrors": "No warehouse errors recorded.",
+    "partsWait": "Total wait for parts: {{hours}} h",
+    "failures": "Most frequent failures (arrival sheets)",
+    "empty": "No data yet.",
+    "emptyFinished": "Appears once you finish jobs."
+  },
+  "excel": {
+    "title": "Export to Excel",
+    "help": "An .xlsx file with jobs, stages, sessions and pauses, technical sheets, parts and averages. Filter by received date (optional).",
+    "download": "Download Excel",
+    "sheetJobs": "Jobs",
+    "sheetStages": "Stages",
+    "sheetSessions": "Sessions and pauses",
+    "sheetParts": "Parts",
+    "sheetSheets": "Technical sheets",
+    "sheetAverages": "Per-piece averages (h)",
+    "closedAt": "Finished",
+    "workH": "Work hours",
+    "waitH": "Wait hours",
+    "perPieceH": "Hours per piece",
+    "job": "Job",
+    "kind": "Kind",
+    "reason": "Reason",
+    "hours": "Hours",
+    "source": "Source",
+    "pause": "Pause",
+    "timer": "Timer",
+    "phase": "Phase",
+    "readings": "Torque readings"
+  },
+  "pdf": {
+    "title": "Order report",
+    "field": "Item",
+    "value": "Value",
+    "generated": "Generated",
+    "diffReason": "Reason for the difference",
+    "item": "Item",
+    "date": "Date",
+    "notApproved": "Pending approval.",
+    "page": "Page {{n}} of {{total}}",
+    "language": "Report language",
+    "includePhotos": "Include photos (with annotations)",
+    "help": "Generated on this device from the captured data: sheets, markings, parts, checklists, photos and signature.",
+    "download": "Download PDF",
+    "generating": "Generating…",
+    "error": "The PDF could not be generated."
+  },
+  "qr": {
+    "title": "QR label",
+    "labels": "Piece QR labels",
+    "print": "Print label",
+    "printAll": "Print labels",
+    "help": "Scanning it with the phone camera opens this piece in Rotempo (on the same device, or wherever the app is installed at the same address)."
   }
 }

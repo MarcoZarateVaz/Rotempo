@@ -52,6 +52,9 @@ export interface Settings {
   photoKeepOriginal: boolean
   /** Read-only presentation mode for showing the app to someone. */
   presentationMode: boolean
+  /** Company name and logo printed on PDF reports (user supplied). */
+  reportCompanyName?: string
+  reportLogo?: Blob
   updatedAt: number
 }
 
@@ -261,3 +264,43 @@ export interface Photo extends BaseEntity {
 }
 
 export type { TorqueUnit }
+
+// ---------- Phase 3: management and reports ----------
+export interface ChecklistTemplate extends BaseEntity {
+  name: string
+  jobTypeId?: string
+  modelId?: string
+  /** Stage the checklist belongs to (undefined = whole job) */
+  stageTemplateId?: string
+  items: Array<{ id: string; text: string }>
+  active: boolean
+}
+
+export interface ChecklistResult extends BaseEntity {
+  jobId: string
+  templateId: string
+  itemId: string
+  jobStageId?: string
+  checked: boolean
+  note?: string
+}
+
+export interface PartUsed extends BaseEntity {
+  jobId: string
+  partNumber: string
+  description?: string
+  quantity: number
+  /** Did the warehouse deliver the right part? */
+  deliveredCorrect: boolean
+  errorReason?: string
+  /** Waiting time for the part, minutes */
+  waitMinutes?: number
+}
+
+export interface Approval extends BaseEntity {
+  jobId: string
+  name: string
+  at: number
+  signature: Blob
+  note?: string
+}

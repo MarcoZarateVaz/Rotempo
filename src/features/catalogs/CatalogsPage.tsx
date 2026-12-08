@@ -10,14 +10,15 @@ import { useSettings } from '../../stores/settingsStore'
 import { Button } from '../../ui/Button'
 import { resolveStageTemplates } from '../../data/repositories/jobRepo'
 import { Link } from 'react-router'
+import { ChecklistEditor } from '../checklists/ChecklistEditor'
 
-type Tab = 'jobTypes' | 'models' | 'stages' | 'stageConfig' | 'pauseReasons' | 'customers'
+type Tab = 'jobTypes' | 'models' | 'stages' | 'stageConfig' | 'checklists' | 'pauseReasons' | 'customers'
 
 export function CatalogsPage() {
   const { t } = useTranslation()
   const company = useSettings((s) => s.settings.dataMode === 'company')
   const [tab, setTab] = useState<Tab>('jobTypes')
-  const tabs: Tab[] = ['jobTypes', 'models', 'stages', 'stageConfig', 'pauseReasons', ...(company ? ['customers' as const] : [])]
+  const tabs: Tab[] = ['jobTypes', 'models', 'stages', 'stageConfig', 'checklists', 'pauseReasons', ...(company ? ['customers' as const] : [])]
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t('catalogs.title')}</h1>
@@ -35,6 +36,7 @@ export function CatalogsPage() {
       {tab === 'models' && <ModelsEditor />}
       {tab === 'stageConfig' && <StageConfigEditor />}
       {tab === 'customers' && <CustomersEditor />}
+      {tab === 'checklists' && <ChecklistEditor />}
     </div>
   )
 }

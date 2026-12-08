@@ -13,6 +13,7 @@ import { Button } from '../../ui/Button'
 import { Modal } from '../../ui/Modal'
 import { ConfirmDialog } from '../../ui/ConfirmDialog'
 import { QuickCapture } from '../../features/timer/QuickCapture'
+import { ChecklistPanel } from '../../features/checklists/ChecklistPanel'
 
 /** Bench view: current job, stage, big timer, large buttons usable with gloves. */
 export function WorkView() {
@@ -80,6 +81,7 @@ export function WorkView() {
             )}
             <Button big mutates onClick={() => setFinishOpen(true)}>✔ {t('timer.finishJob')}</Button>
           </div>
+          <ChecklistPanel big job={active.job} stageTemplateId={active.stage?.stageTemplateId} jobStageId={active.stage?.id} />
           <QuickCapture jobId={active.job.id} stageId={active.stage?.id} />
           <Button onClick={() => setPickOpen(true)}>{t('timer.switchJob')}</Button>
         </>

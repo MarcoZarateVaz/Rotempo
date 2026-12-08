@@ -11,6 +11,7 @@ import { useSettings } from '../../stores/settingsStore'
 import { backupDue } from '../../features/settings/BackupPanel'
 import { StatusBadge } from '../../ui/StatusBadge'
 import { AlertIcon } from '../../ui/icons'
+import { dueState } from '../../domain/insights'
 import { DashboardInsights } from '../../features/dashboard/DashboardInsights'
 
 /** Control-panel overview: active timer, open jobs, week hours, alerts. */
@@ -32,7 +33,8 @@ export function Dashboard() {
   }, [])
   if (!data) return null
   const open = data.jobs.filter((j) => j.status !== 'done' && j.status !== 'shipped')
-  const overdue = open.filter((j) => j.dueAt && j.dueAt < now)
+  const overdue = open.filter((j) => dueState(j, now) === 'overdue')
+  const soon = open.filter((j) => dueState(j, now) === 'soon')
   const cat = new Map(data.reasons.map((r) => [r.id, r.category]))
   const week = buildTimesheet(data.entries, data.weekStart, addDays(data.weekStart, 7), now, (e) => cat.get(e.pauseReasonId ?? '') !== 'nonWorking')
   const weekWork = week.reduce((a, r) => a + r.workMs, 0)
@@ -54,6 +56,11 @@ export function Dashboard() {
         <Link to="/admin/settings" role="alert" className="flex items-center gap-2 rounded-xl border-2 border-accent bg-surface-2 p-3">
           <AlertIcon className="text-accent" /> {settings.lastBackupAt ? t('backup.reminderDue', { date: f.date(settings.lastBackupAt) }) : t('backup.reminderNever')}
         </Link>
+      )}
+      {soon.length > 0 && (
+        <p role="status" className="flex items-center gap-2 rounded-xl border-2 border-accent bg-surface-2 p-3">
+          <span aria-hidden>⏰</span> {t('dashboard.dueSoon', { count: soon.length })}
+        </p>
       )}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {gauge(t('dashboard.active'), data.active ? formatClock(activeWork) : '—', data.active ? (data.active.entry.kind === 'work' ? 'ok' : 'warn') : 'neutral', data.active?.entry.kind === 'work' ? '⚙' : '⏸')}
