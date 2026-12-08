@@ -34,8 +34,8 @@ export function SetupWizard() {
   }
 
   return (
-    <div className="mx-auto flex min-h-full max-w-lg flex-col gap-6 p-6">
-      <img src={settings.theme === 'dark' ? './logo-dark.svg' : './logo-light.svg'} alt="Rotempo" className="h-12 self-center" />
+    <main className="mx-auto flex min-h-full max-w-lg flex-col gap-6 p-6">
+      <img src={settings.theme === 'dark' ? './logo-dark.svg' : './logo-light.svg'} alt="Rotempo" width={195} height={48} className="h-12 w-auto self-center" />
       <p className="text-center text-sm text-muted" aria-live="polite">{t('setup.step', { n: idx + 1, total: steps.length })}</p>
 
       {step === 'language' && (
@@ -100,6 +100,6 @@ export function SetupWizard() {
           <ImportBackupDialog open={importOpen} onClose={() => setImportOpen(false)} onRestored={() => void finish()} />
         </section>
       )}
-    </div>
+    </main>
   )
 }

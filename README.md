@@ -3,53 +3,86 @@
 Tiempos y seguimiento de reconstrucción de cabezales, spindles y chucks.
 PWA instalable (Windows, Android, iOS) que funciona **100 % sin internet**: todos los datos se guardan solo en el dispositivo.
 
-> Estado: Fase 0 (base). Ver [docs/PLAN.md](docs/PLAN.md) y [CHANGELOG.md](CHANGELOG.md).
+Versión 1.0.0 (Fases 0 a 3 completas; Fase 4 documentada). Ver [CHANGELOG.md](CHANGELOG.md).
+
+## Qué hace
+- Cronómetro por etapas o total, con sesiones de entrada y salida para trabajos de días o semanas, pausas con motivo, captura manual y deshacer.
+- Hoja de horas por día y semana (como reloj checador), promedios por pieza y estimados.
+- PIN con bloqueo, respaldo cifrado (AES-GCM) para guardar o pasar datos a otro dispositivo, modo presentación de solo lectura.
+- Modo Empresa:
+  - fichas técnicas llegada/salida con comparación, marcado láser y fotos con anotaciones;
+  - checklists, refacciones y firma de aprobación;
+  - reporte PDF por orden en es/en/it, etiquetas QR y exportación a Excel.
+- Tablero con alertas de fecha compromiso y tendencias.
+- Español, inglés e italiano; tema claro y oscuro; botones grandes para el taller.
+
+## Documentación
+| Documento | Para qué |
+|---|---|
+| [docs/INSTALL.md](docs/INSTALL.md) | Guía paso a paso: requisitos, uso en la PC, publicación, instalación en Windows/Android/iPhone, PIN, actualizar, respaldos, cambio de dispositivo y problemas comunes. Compara opciones de hosting |
+| [docs/MANUAL.es.md](docs/MANUAL.es.md) · [en](docs/MANUAL.en.md) · [it](docs/MANUAL.it.md) | Manual de usuario breve |
+| [docs/FUTURE.md](docs/FUTURE.md) | Fase 4: sincronización, cuentas y roles si la empresa lo aprueba (solo documentación) |
+| [docs/IMPROVEMENTS.md](docs/IMPROVEMENTS.md) | Mejoras sugeridas |
+| [docs/PLAN.md](docs/PLAN.md) | Plan y decisiones del proyecto |
 
 ## Requisitos
-
 - [Node.js](https://nodejs.org/) 22 o superior (incluye npm)
 - [Git](https://git-scm.com/)
 
-## Uso en tu PC
-
+## Uso rápido en tu PC
 ```bash
-npm install        # una sola vez
-npm run dev        # modo desarrollo: http://localhost:5173
-```
-
-Versión final, igual a la que se publica (incluye el modo sin internet):
-
-```bash
+npm install          # una sola vez
 npm run build
-npx vite preview   # http://localhost:4173
+npx vite preview     # http://localhost:4173
 ```
+Para publicar en HTTPS e instalar en el celular, sigue [docs/INSTALL.md](docs/INSTALL.md). Recomendado: Cloudflare Pages con repositorio privado y Cloudflare Access.
 
 ## Comandos
-
 | Comando | Qué hace |
 |---|---|
-| `npm run dev` | Servidor de desarrollo |
-| `npm run build` | Compila a `dist/` |
+| `npm run dev` | Servidor de desarrollo (http://localhost:5173) |
+| `npm run build` | Compila a `dist/` (lo único que se publica) |
 | `npm test` | Pruebas de lógica (Vitest) |
-| `npm run test:e2e` | Pruebas de flujos en navegador (Playwright) |
+| `npm run test:e2e` | Pruebas de flujos en navegador (Playwright: PC, tablet y celular) |
 | `npm run icons` | Regenera todos los íconos desde `assets/brand/*.svg` |
 
 ## Privacidad
+- Sin nube, cuentas, analíticas ni rastreo. La CSP (`connect-src 'self'`) bloquea cualquier conexión externa. Una prueba automática verifica que la app no haga peticiones de red.
+- Publicar la app solo sube código e íconos, nunca datos. `noindex` y `robots.txt` evitan que aparezca en buscadores.
+- Los únicos caminos para que los datos salgan del dispositivo los inicias tú: el respaldo cifrado (`.rtbk`) y los archivos que exportas (Excel, PDF).
+- El PIN se guarda como hash PBKDF2 y nunca va en los respaldos.
+- La app no inventa especificaciones, tolerancias ni torques: todo lo captura el usuario. Los datos de prueba son ficticios.
 
-- Sin nube, cuentas, analíticas ni rastreo. La CSP bloquea cualquier conexión externa.
-- Para pasar datos entre dispositivos solo existe el respaldo cifrado (a partir de la Fase 1a).
-- Publicar la app solo sube el código y los íconos, nunca datos.
+## Calidad
+- Unas 58 pruebas de lógica, entre ellas:
+  - cronómetro con cierre y bloqueo, pausas, promedios, exclusión de retrabajos y retroactivos;
+  - PIN, migraciones de base de datos, respaldo y restauración;
+  - Excel, tendencias y un caso de 3 000 trabajos.
+- Unas 39 pruebas de navegador en tres tamaños de pantalla.
+- Lighthouse 13 (8 de diciembre de 2026, compilación de producción):
+  - Rendimiento 100, Accesibilidad 100, Buenas prácticas 100.
+  - SEO bajo **a propósito**: `noindex` impide que la app aparezca en buscadores.
+  - Lighthouse 13 ya no tiene la categoría "PWA". Su contenido se cubre aparte: manifest completo, service worker con caché total, se puede instalar y funciona sin conexión (probado en e2e).
+
+## Nota sobre SheetJS (Excel)
+Excel se genera con SheetJS (`xlsx`). La versión de npm (0.18.5) tiene un aviso de seguridad que afecta a **leer** archivos Excel; Rotempo solo los **escribe**, así que no aplica. Si quieres la versión más nueva, en tu PC ejecuta:
+```bash
+npm i https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
+```
+(Ese paquete se descarga una vez al compilar; la app sigue sin conectarse a internet.)
 
 ## Estructura
-
 ```
 src/app        shell, rutas, barra superior
 src/views      vista Trabajo y vista Administrativa
-src/domain     tipos y lógica pura
-src/data       base de datos (Dexie), migraciones, repositorios, datos iniciales
+src/features   pantallas por función (timer, jobs, sheets, photos, reports, checklists, parts, approval...)
+src/domain     tipos y lógica pura (tiempos, promedios, fichas, tendencias)
+src/data       base de datos (Dexie), migraciones, repositorios, respaldo, datos de prueba
+src/security   PIN, cifrado y huella (WebAuthn)
 src/i18n       traducciones es/en/it
-src/pwa        service worker, actualización, instalación
+src/ui         componentes comunes
 assets/brand   logo fuente (SVG)
 scripts        generación de íconos
 tests          unit (Vitest) y e2e (Playwright)
+docs           instalación, manuales, futuro y mejoras
 ```

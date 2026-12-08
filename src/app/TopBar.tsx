@@ -13,7 +13,7 @@ export function TopBar() {
   return (
     <header className="sticky top-0 z-10 flex items-center gap-2 border-b border-border bg-surface-2/95 px-3 py-2 backdrop-blur pt-[max(0.5rem,env(safe-area-inset-top))]">
       <Link to="/" className="mr-auto flex items-center" aria-label={t('app.name')}>
-        <img src={theme === 'dark' ? './logo-dark.svg' : './logo-light.svg'} alt={t('app.name')} className="h-9 w-auto" />
+        <img src={theme === 'dark' ? './logo-dark.svg' : './logo-light.svg'} alt={t('app.name')} width={146} height={36} className="h-9 w-auto" />
       </Link>
       <Link
         to={inWork ? '/admin' : '/work'}

@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.0] - 2026-12-08 · Fase 4 y cierre
+
+- Documentación de la Fase 4 (sin código de nube): sincronización, cuentas y roles con opciones, costos y condiciones ([docs/FUTURE.md](docs/FUTURE.md)).
+- Guía de instalación y publicación en 11 pasos con comparación de hosting gratuito ([docs/INSTALL.md](docs/INSTALL.md)).
+- Manual de usuario breve en español, inglés e italiano; lista de mejoras sugeridas; README actualizado.
+- Accesibilidad: región principal en el asistente inicial y tamaño fijo de los logos (Lighthouse: rendimiento, accesibilidad y buenas prácticas en 100).
+- Prueba de rendimiento con 3 000 trabajos y 60 000 sesiones.
+
 ## [0.4.0] - 2026-12-08 · Fase 3: gestión y reportes
 
 - Base de datos v3 (solo agrega tablas e índices; probada desde v1 y v2 sin pérdida de datos).
