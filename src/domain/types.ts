@@ -1,0 +1,306 @@
+import type { SheetData, Spec, FieldType, TorqueUnit } from './sheets'
+import type { PhotoTag, Shape } from './photos'
+/**
+ * Core domain types. Every stored record carries a UUID and timestamps so a
+ * future sync layer can merge data without rewriting the app (see docs/PLAN.md).
+ * Timestamps are epoch milliseconds (UTC).
+ */
+export interface BaseEntity {
+  id: string
+  createdAt: number
+  updatedAt: number
+  /** Soft delete marker; records are hidden, not removed, until a purge. */
+  deletedAt?: number
+}
+
+export type DataMode = 'personal' | 'company'
+export type ThemeName = 'light' | 'dark'
+export type ViewName = 'work' | 'admin'
+export type LockTimeoutMin = 0 | 1 | 5 | 15 | 30
+
+/** Weekly work schedule used to flag timers left running and count working days. */
+export interface WorkSchedule {
+  /** 0 = Sunday … 6 = Saturday */
+  workDays: number[]
+  /** "HH:mm" local time */
+  start: string
+  end: string
+  mealStart?: string
+  mealEnd?: string
+}
+
+export interface Settings {
+  id: 'app'
+  language: 'es' | 'en' | 'it'
+  theme: ThemeName
+  view: ViewName
+  dataMode: DataMode
+  setupCompleted: boolean
+  /** PIN lock on/off (the PIN itself stays stored). */
+  lockEnabled: boolean
+  lockTimeoutMin: LockTimeoutMin
+  adminRequiresPin: boolean
+  longTimerWarnMin: number
+  backupReminderDays: number
+  lastBackupAt?: number
+  wakeLock: boolean
+  encryptionEnabled: boolean
+  workSchedule: WorkSchedule
+  /** Photo compression: longest side in px and JPEG quality (0..1). */
+  photoMaxDim: number
+  photoQuality: number
+  photoKeepOriginal: boolean
+  /** Read-only presentation mode for showing the app to someone. */
+  presentationMode: boolean
+  /** Company name and logo printed on PDF reports (user supplied). */
+  reportCompanyName?: string
+  reportLogo?: Blob
+  updatedAt: number
+}
+
+/**
+ * Catalog items shipped with the app have a `builtinKey` so their names are
+ * shown translated; items the user creates store a free-text `name` instead.
+ */
+export interface CatalogItem extends BaseEntity {
+  builtinKey?: string
+  name?: string
+  code?: string
+  active: boolean
+  order: number
+}
+
+export type JobType = CatalogItem
+export type StageTemplate = CatalogItem
+export type PauseCategory = 'waiting' | 'nonWorking'
+export interface PauseReason extends CatalogItem {
+  category: PauseCategory
+}
+
+export interface Model extends BaseEntity {
+  jobTypeId: string
+  name: string
+  code?: string
+  active: boolean
+}
+
+export interface StageConfig extends BaseEntity {
+  jobTypeId: string
+  modelId?: string
+  stageTemplateId: string
+  order: number
+  active: boolean
+}
+
+export type JobStatus = 'received' | 'in_progress' | 'waiting_parts' | 'testing' | 'done' | 'shipped'
+export type TimingMode = 'stages' | 'total'
+
+export interface Job extends BaseEntity {
+  jobTypeId: string
+  modelId?: string
+  quantity: number
+  notes?: string
+  status: JobStatus
+  timingMode: TimingMode
+  isRework: boolean
+  excludeFromStats: boolean
+  isRetroactive: boolean
+  receivedAt: number
+  closedAt?: number
+  /** Promised delivery date (Phase 3 alerts). */
+  dueAt?: number
+  shippedAt?: number
+  /** Company mode only */
+  customerId?: string
+  orderNumber?: string
+}
+
+export interface JobItem extends BaseEntity {
+  jobId: string
+  serialNumber?: string
+  position?: string
+}
+
+export interface Customer extends BaseEntity {
+  name: string
+  code?: string
+}
+
+export interface JobStage extends BaseEntity {
+  jobId: string
+  stageTemplateId: string
+  order: number
+  status: 'pending' | 'active' | 'done' | 'skipped'
+  excludeFromStats: boolean
+}
+
+/** One work or pause session (a clock-in/clock-out pair). Jobs span many sessions over days or weeks. */
+export interface TimeEntry extends BaseEntity {
+  jobId: string
+  /** null/undefined = whole-job (total-only) timing */
+  jobStageId?: string
+  kind: 'work' | 'pause'
+  pauseReasonId?: string
+  startAt: number
+  /** undefined = session still open */
+  endAt?: number
+  source: 'live' | 'manual'
+  note?: string
+}
+
+export interface TimerEvent extends BaseEntity {
+  jobId: string
+  type: 'start' | 'pause' | 'resume' | 'stop' | 'nextStage' | 'manualEntry'
+  at: number
+  payload?: unknown
+}
+
+export interface AuditEntry {
+  id: string
+  entity: string
+  entityId: string
+  action: 'create' | 'update' | 'delete' | 'restore'
+  before?: unknown
+  after?: unknown
+  at: number
+}
+
+export interface SecurityRecord {
+  id: 'pin'
+  pinHash?: string
+  pinSalt?: string
+  pinIterations?: number
+  failedAttempts: number
+  lockedUntil?: number
+  webauthnCredentialId?: string
+}
+
+// ---------- Phase 2: technical sheets and evidence (company mode) ----------
+
+export interface ModelAttachment extends BaseEntity {
+  modelId: string
+  name: string
+  mime: string
+  blob: Blob
+  kind: 'photo' | 'document'
+  isMain: boolean
+}
+
+export interface ReferenceSpec extends BaseEntity, Spec {
+  modelId: string
+  customerId?: string
+  note?: string
+}
+
+/** Custom or adjusted sheet field per job type / model (overrides built-ins by key). */
+export interface SheetFieldConfig extends BaseEntity {
+  jobTypeId?: string
+  modelId?: string
+  key: string
+  type: FieldType
+  builtinKey?: string
+  label?: string
+  options?: string[]
+  unit?: string
+  tolerance?: number
+  noCopy?: boolean
+  order: number
+  active: boolean
+}
+
+export interface ItemSheet extends BaseEntity, SheetData {
+  jobId: string
+  jobItemId: string
+  phase: 'arrival' | 'departure'
+  /** Reason given when a departure value differs from arrival, by field key */
+  diffReasons: Record<string, string>
+}
+
+export interface LaserRemark {
+  at: number
+  reason: string
+}
+
+export interface LaserParams {
+  power?: string
+  speed?: string
+  frequency?: string
+  passes?: string
+  program?: string
+}
+
+export interface LaserMark extends BaseEntity {
+  jobId: string
+  jobItemId: string
+  content: string
+  contentKind: 'text' | 'serial' | 'code'
+  location?: string
+  params: LaserParams
+  verifiedCorrect: boolean
+  verifiedLegible: boolean
+  remarks: LaserRemark[]
+}
+
+/** Optional laser parameter presets by model and material. */
+export interface LaserPreset extends BaseEntity, LaserParams {
+  modelId?: string
+  material: string
+}
+
+export interface Photo extends BaseEntity {
+  blob: Blob
+  original?: Blob
+  thumb: Blob
+  width: number
+  height: number
+  tags: PhotoTag[]
+  shapes: Shape[]
+  caption?: string
+  jobId?: string
+  jobItemId?: string
+  jobStageId?: string
+  modelId?: string
+  laserMarkId?: string
+}
+
+export type { TorqueUnit }
+
+// ---------- Phase 3: management and reports ----------
+export interface ChecklistTemplate extends BaseEntity {
+  name: string
+  jobTypeId?: string
+  modelId?: string
+  /** Stage the checklist belongs to (undefined = whole job) */
+  stageTemplateId?: string
+  items: Array<{ id: string; text: string }>
+  active: boolean
+}
+
+export interface ChecklistResult extends BaseEntity {
+  jobId: string
+  templateId: string
+  itemId: string
+  jobStageId?: string
+  checked: boolean
+  note?: string
+}
+
+export interface PartUsed extends BaseEntity {
+  jobId: string
+  partNumber: string
+  description?: string
+  quantity: number
+  /** Did the warehouse deliver the right part? */
+  deliveredCorrect: boolean
+  errorReason?: string
+  /** Waiting time for the part, minutes */
+  waitMinutes?: number
+}
+
+export interface Approval extends BaseEntity {
+  jobId: string
+  name: string
+  at: number
+  signature: Blob
+  note?: string
+}

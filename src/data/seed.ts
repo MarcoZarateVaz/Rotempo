@@ -1,0 +1,55 @@
+import type { RotempoDB } from './db'
+import type { CatalogItem, PauseCategory, Settings } from '../domain/types'
+import { newId, now } from './ids'
+
+export const BUILTIN_JOB_TYPES = ['head', 'spindle', 'chuck'] as const
+export const BUILTIN_STAGES = [
+  'disassembly', 'cleaning', 'inspection', 'partsCheck', 'assembly', 'calibration', 'laserMarking', 'finalTest',
+] as const
+export const BUILTIN_PAUSE_REASONS: ReadonlyArray<[string, PauseCategory]> = [
+  ['missingParts', 'waiting'],
+  ['wrongPart', 'waiting'],
+  ['meal', 'nonWorking'],
+  ['urgent', 'waiting'],
+  ['other', 'waiting'],
+]
+
+export const defaultSettings = (): Settings => ({
+  id: 'app',
+  language: 'es',
+  theme: 'dark',
+  view: 'work',
+  dataMode: 'personal',
+  setupCompleted: false,
+  lockEnabled: true,
+  lockTimeoutMin: 5,
+  adminRequiresPin: false,
+  longTimerWarnMin: 240,
+  backupReminderDays: 7,
+  wakeLock: true,
+  encryptionEnabled: false,
+  workSchedule: { workDays: [1, 2, 3, 4, 5], start: '08:00', end: '17:00', mealStart: '13:00', mealEnd: '14:00' },
+  photoMaxDim: 2560,
+  photoQuality: 0.85,
+  photoKeepOriginal: false,
+  presentationMode: false,
+  updatedAt: now(),
+})
+
+const catalogItem = (builtinKey: string, order: number): CatalogItem => {
+  const t = now()
+  return { id: newId(), createdAt: t, updatedAt: t, builtinKey, active: true, order }
+}
+
+/** Creates settings and starter catalogs once. Safe to call on every start. */
+export async function ensureSeeded(db: RotempoDB): Promise<void> {
+  await db.transaction('rw', [db.settings, db.jobTypes, db.stageTemplates, db.pauseReasons], async () => {
+    if (!(await db.settings.get('app'))) await db.settings.put(defaultSettings())
+    if ((await db.jobTypes.count()) === 0)
+      await db.jobTypes.bulkAdd(BUILTIN_JOB_TYPES.map((k, i) => catalogItem(k, i)))
+    if ((await db.stageTemplates.count()) === 0)
+      await db.stageTemplates.bulkAdd(BUILTIN_STAGES.map((k, i) => catalogItem(k, i)))
+    if ((await db.pauseReasons.count()) === 0)
+      await db.pauseReasons.bulkAdd(BUILTIN_PAUSE_REASONS.map(([k, category], i) => ({ ...catalogItem(k, i), category })))
+  })
+}
