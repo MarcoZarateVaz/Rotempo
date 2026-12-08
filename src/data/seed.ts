@@ -21,6 +21,7 @@ export const defaultSettings = (): Settings => ({
   view: 'work',
   dataMode: 'personal',
   setupCompleted: false,
+  lockEnabled: true,
   lockTimeoutMin: 5,
   adminRequiresPin: false,
   longTimerWarnMin: 240,
@@ -28,6 +29,7 @@ export const defaultSettings = (): Settings => ({
   wakeLock: true,
   encryptionEnabled: false,
   workSchedule: { workDays: [1, 2, 3, 4, 5], start: '08:00', end: '17:00', mealStart: '13:00', mealEnd: '14:00' },
+  presentationMode: false,
   updatedAt: now(),
 })
 

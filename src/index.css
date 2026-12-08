@@ -57,3 +57,16 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Form controls share one look. */
+@layer components {
+  .input {
+    @apply block w-full min-h-11 rounded-lg border border-border bg-surface px-3 text-text placeholder:text-muted;
+  }
+  .card {
+    @apply rounded-xl border border-border bg-surface-2 p-4;
+  }
+  .label {
+    @apply block text-sm font-medium text-muted;
+  }
+}

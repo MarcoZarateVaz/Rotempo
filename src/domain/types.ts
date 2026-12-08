@@ -34,6 +34,8 @@ export interface Settings {
   view: ViewName
   dataMode: DataMode
   setupCompleted: boolean
+  /** PIN lock on/off (the PIN itself stays stored). */
+  lockEnabled: boolean
   lockTimeoutMin: LockTimeoutMin
   adminRequiresPin: boolean
   longTimerWarnMin: number
@@ -42,6 +44,8 @@ export interface Settings {
   wakeLock: boolean
   encryptionEnabled: boolean
   workSchedule: WorkSchedule
+  /** Read-only presentation mode for showing the app to someone. */
+  presentationMode: boolean
   updatedAt: number
 }
 

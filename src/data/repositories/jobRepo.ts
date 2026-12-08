@@ -1,0 +1,129 @@
+import type { RotempoDB } from '../db'
+import type { Job, JobItem, JobStage, StageTemplate, TimeEntry } from '../../domain/types'
+import { newId, now } from '../ids'
+import { audit } from '../audit'
+import { live } from '../../domain/time'
+
+export type NewJob = Omit<Job, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>
+
+/** Stages for a job: model config, else type config, else all active templates. */
+export async function resolveStageTemplates(db: RotempoDB, jobTypeId: string, modelId?: string): Promise<StageTemplate[]> {
+  const templates = live(await db.stageTemplates.orderBy('order').toArray())
+  const byId = new Map(templates.map((t) => [t.id, t]))
+  const configs = live(await db.stageConfigs.where('jobTypeId').equals(jobTypeId).toArray())
+  const pick = (m?: string) => configs.filter((c) => (c.modelId ?? undefined) === m)
+  const chosen = (modelId && pick(modelId).length ? pick(modelId) : pick(undefined))
+  if (!chosen.length) return templates.filter((t) => t.active)
+  return chosen
+    .filter((c) => c.active)
+    .sort((a, b) => a.order - b.order)
+    .map((c) => byId.get(c.stageTemplateId))
+    .filter((t): t is StageTemplate => !!t && !t.deletedAt)
+}
+
+export const createJobRepo = (db: RotempoDB) => ({
+  async create(data: NewJob, items: Array<Pick<JobItem, 'serialNumber' | 'position'>> = []): Promise<Job> {
+    const t = now()
+    const job: Job = { ...data, id: newId(), createdAt: t, updatedAt: t }
+    await db.transaction('rw', [db.jobs, db.jobStages, db.jobItems, db.stageTemplates, db.stageConfigs, db.auditLog], async () => {
+      await db.jobs.add(job)
+      if (job.timingMode === 'stages') {
+        const templates = await resolveStageTemplates(db, job.jobTypeId, job.modelId)
+        await db.jobStages.bulkAdd(templates.map((tpl, i): JobStage => ({
+          id: newId(), createdAt: t, updatedAt: t, jobId: job.id, stageTemplateId: tpl.id, order: i, status: 'pending', excludeFromStats: false,
+        })))
+      }
+      if (items.length) await db.jobItems.bulkAdd(items.map((it) => ({ ...it, id: newId(), createdAt: t, updatedAt: t, jobId: job.id })))
+      await audit(db, 'job', job.id, 'create', undefined, job)
+    })
+    return job
+  },
+
+  async update(id: string, patch: Partial<Job>): Promise<Job> {
+    return db.transaction('rw', [db.jobs, db.auditLog], async () => {
+      const before = await db.jobs.get(id)
+      if (!before) throw new Error('job-not-found')
+      const after: Job = { ...before, ...patch, id, updatedAt: now() }
+      await db.jobs.put(after)
+      await audit(db, 'job', id, 'update', before, after)
+      return after
+    })
+  },
+
+  async remove(id: string): Promise<void> {
+    await db.transaction('rw', [db.jobs, db.auditLog, db.timeEntries], async () => {
+      const before = await db.jobs.get(id)
+      if (!before) return
+      const t = now()
+      await db.jobs.put({ ...before, deletedAt: t, updatedAt: t })
+      // Close any open session so no deleted job keeps a timer running.
+      const open = (await db.timeEntries.where('jobId').equals(id).toArray()).filter((e) => e.endAt === undefined)
+      for (const e of open) await db.timeEntries.put({ ...e, endAt: t, updatedAt: t })
+      await audit(db, 'job', id, 'delete', before)
+    })
+  },
+
+  get: (id: string) => db.jobs.get(id),
+  list: async () => live(await db.jobs.orderBy('updatedAt').reverse().toArray()),
+  stages: async (jobId: string) => live(await db.jobStages.where('jobId').equals(jobId).sortBy('order')),
+  items: async (jobId: string) => live(await db.jobItems.where('jobId').equals(jobId).toArray()),
+  entries: async (jobId: string) => live(await db.timeEntries.where('jobId').equals(jobId).sortBy('startAt')),
+
+  async updateStage(id: string, patch: Partial<JobStage>) {
+    await db.transaction('rw', [db.jobStages, db.auditLog], async () => {
+      const before = await db.jobStages.get(id)
+      if (!before) return
+      const after = { ...before, ...patch, id, updatedAt: now() }
+      await db.jobStages.put(after)
+      await audit(db, 'jobStage', id, 'update', before, after)
+    })
+  },
+
+  async saveItems(jobId: string, items: JobItem[]) {
+    const t = now()
+    await db.transaction('rw', [db.jobItems], async () => {
+      const existing = await db.jobItems.where('jobId').equals(jobId).toArray()
+      const keep = new Set(items.map((i) => i.id))
+      for (const e of existing) if (!keep.has(e.id) && !e.deletedAt) await db.jobItems.put({ ...e, deletedAt: t, updatedAt: t })
+      for (const i of items) await db.jobItems.put({ ...i, jobId, updatedAt: t })
+    })
+  },
+})
+
+export type JobRepository = ReturnType<typeof createJobRepo>
+
+/** Manual session capture & correction (retroactive time, forgotten clock-outs). */
+export const createEntryRepo = (db: RotempoDB) => ({
+  async add(data: Omit<TimeEntry, 'id' | 'createdAt' | 'updatedAt' | 'source'>): Promise<TimeEntry> {
+    if (data.endAt !== undefined && data.endAt <= data.startAt) throw new Error('end-before-start')
+    const t = now()
+    const e: TimeEntry = { ...data, source: 'manual', id: newId(), createdAt: t, updatedAt: t }
+    await db.transaction('rw', [db.timeEntries, db.auditLog], async () => {
+      await db.timeEntries.add(e)
+      await audit(db, 'timeEntry', e.id, 'create', undefined, e)
+    })
+    return e
+  },
+  async update(id: string, patch: Partial<TimeEntry>) {
+    await db.transaction('rw', [db.timeEntries, db.auditLog], async () => {
+      const before = await db.timeEntries.get(id)
+      if (!before) return
+      const after = { ...before, ...patch, id, updatedAt: now() }
+      if (after.endAt !== undefined && after.endAt <= after.startAt) throw new Error('end-before-start')
+      await db.timeEntries.put(after)
+      await audit(db, 'timeEntry', id, 'update', before, after)
+    })
+  },
+  async remove(id: string) {
+    await db.transaction('rw', [db.timeEntries, db.auditLog], async () => {
+      const before = await db.timeEntries.get(id)
+      if (!before) return
+      const t = now()
+      await db.timeEntries.put({ ...before, deletedAt: t, updatedAt: t, endAt: before.endAt ?? t })
+      await audit(db, 'timeEntry', id, 'delete', before)
+    })
+  },
+  all: async () => live(await db.timeEntries.toArray()),
+  between: async (from: number, to: number) =>
+    live(await db.timeEntries.where('startAt').below(to).toArray()).filter((e) => (e.endAt ?? Date.now()) > from),
+})
