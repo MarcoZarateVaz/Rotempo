@@ -1,0 +1,130 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Modal } from '../../ui/Modal'
+import { Button } from '../../ui/Button'
+import { db } from '../../data/db'
+import { backupFileName, createBackup, readBackup, restoreBackup, summarize, type BackupPayload, type RestoreMode } from '../../data/backup'
+import { InvalidBackupError, WrongPasswordError } from '../../security/crypto'
+import { downloadBytes, readFileBytes } from '../../ui/files'
+import { useSettings } from '../../stores/settingsStore'
+import { LOCALE_TAG } from '../../i18n'
+
+export const MIN_BACKUP_PASSWORD = 8
+
+export function ExportBackupDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t } = useTranslation()
+  const update = useSettings((s) => s.update)
+  const [pw, setPw] = useState('')
+  const [pw2, setPw2] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [done, setDone] = useState(false)
+  const valid = pw.length >= MIN_BACKUP_PASSWORD && pw === pw2
+  const close = () => {
+    setPw(''); setPw2(''); setDone(false); onClose()
+  }
+  const run = async () => {
+    setBusy(true)
+    try {
+      const bytes = await createBackup(db, pw)
+      downloadBytes(bytes, backupFileName())
+      await update({ lastBackupAt: Date.now() })
+      setDone(true)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Modal open={open} title={t('backup.exportTitle')} onClose={close}
+      footer={done ? <Button variant="primary" onClick={close}>{t('common.close')}</Button> : (
+        <>
+          <Button onClick={close}>{t('common.cancel')}</Button>
+          <Button variant="primary" disabled={!valid || busy} onClick={() => void run()}>{busy ? t('common.working') : t('backup.export')}</Button>
+        </>
+      )}>
+      {done ? <p role="status">{t('backup.exportDone')}</p> : (
+        <div className="space-y-3">
+          <p className="text-sm text-muted">{t('backup.passwordHelp', { min: MIN_BACKUP_PASSWORD })}</p>
+          <label className="label">{t('backup.password')}
+            <input type="password" className="input mt-1" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" />
+          </label>
+          <label className="label">{t('backup.passwordConfirm')}
+            <input type="password" className="input mt-1" value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" />
+          </label>
+          {pw2 && pw !== pw2 && <p className="text-sm text-alert">{t('backup.passwordMismatch')}</p>}
+        </div>
+      )}
+    </Modal>
+  )
+}
+
+export function ImportBackupDialog({ open, onClose, onRestored }: { open: boolean; onClose: () => void; onRestored?: () => Promise<void> | void }) {
+  const { t } = useTranslation()
+  const locale = LOCALE_TAG[useSettings((s) => s.settings.language)]
+  const [file, setFile] = useState<File | null>(null)
+  const [pw, setPw] = useState('')
+  const [payload, setPayload] = useState<BackupPayload | null>(null)
+  const [mode, setMode] = useState<RestoreMode>('merge')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const close = () => {
+    setFile(null); setPw(''); setPayload(null); setError(''); onClose()
+  }
+  const open_ = async () => {
+    if (!file) return
+    setBusy(true); setError('')
+    try {
+      setPayload(await readBackup(await readFileBytes(file), pw))
+    } catch (e) {
+      setError(e instanceof WrongPasswordError ? t('backup.wrongPassword') : e instanceof InvalidBackupError ? t('backup.invalidFile') : t('backup.invalidFile'))
+    } finally {
+      setBusy(false)
+    }
+  }
+  const restore = async () => {
+    if (!payload) return
+    setBusy(true)
+    await restoreBackup(db, payload, mode)
+    setBusy(false)
+    await onRestored?.()
+    close()
+    location.reload()
+  }
+  const summary = payload ? summarize(payload) : null
+  return (
+    <Modal open={open} title={t('backup.importTitle')} onClose={close}
+      footer={
+        <>
+          <Button onClick={close}>{t('common.cancel')}</Button>
+          {!payload
+            ? <Button variant="primary" disabled={!file || !pw || busy} onClick={() => void open_()}>{busy ? t('common.working') : t('backup.open')}</Button>
+            : <Button variant="primary" disabled={busy} onClick={() => void restore()}>{t('backup.restore')}</Button>}
+        </>
+      }>
+      {!summary ? (
+        <div className="space-y-3">
+          <label className="label">{t('backup.file')}
+            <input type="file" accept=".rtbk,application/octet-stream" className="input mt-1 py-2" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+          </label>
+          <label className="label">{t('backup.password')}
+            <input type="password" className="input mt-1" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" />
+          </label>
+          {error && <p role="alert" className="text-alert">{error}</p>}
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <p>{t('backup.createdAt', { date: new Date(summary.createdAt).toLocaleString(locale) })}</p>
+          <p className="text-sm text-muted">{t('backup.contains', { jobs: summary.counts.jobs ?? 0, entries: summary.counts.timeEntries ?? 0, photos: summary.counts.photos ?? 0 })}</p>
+          <fieldset className="space-y-2">
+            <legend className="label mb-1">{t('backup.mode')}</legend>
+            {(['merge', 'replace'] as const).map((m) => (
+              <label key={m} className="flex items-start gap-2 rounded-lg border border-border p-3">
+                <input type="radio" name="mode" checked={mode === m} onChange={() => setMode(m)} className="mt-1" />
+                <span><b>{t(`backup.${m}`)}</b><br /><span className="text-sm text-muted">{t(`backup.${m}Help`)}</span></span>
+              </label>
+            ))}
+          </fieldset>
+        </div>
+      )}
+    </Modal>
+  )
+}
