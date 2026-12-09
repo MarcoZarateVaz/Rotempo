@@ -861,7 +861,14 @@
     "stagePaused": "Paused",
     "stageTimes_one": "{{count}} session · {{hours}}",
     "stageTimes_other": "{{count}} sessions · {{hours}}",
-    "continueHint": "Stage finished. Moving on to the next one? Check the stage and people, or cancel to leave them free."
+    "continueHint": "Stage finished. Moving on to the next one? Check the stage and people, or cancel to leave them free.",
+    "stageMenu": "More stage options",
+    "skipStage": "Skip stage (mark it finished without working it)",
+    "cancelFinish": "Cancel finish (reopen stage)",
+    "cancelSkip": "Cancel skip (reopen stage)",
+    "deleteStage": "Delete stage",
+    "stageMenuHelp": "If it was a slip of the finger, you can also use Undo for 10 minutes.",
+    "deleteStageMessage": "“{{stage}}” is removed from this job. Any times on it stay on the job without a stage. You can undo this for 10 minutes."
   },
   "health": {
     "title": "Shop health",
@@ -921,5 +928,12 @@
       "wait": "On hold",
       "late": "Overdue"
     }
+  },
+  "samples": {
+    "title": "Sample PDFs",
+    "help": "Five fictitious jobs kept apart: your data is not touched. Try Download and Share on this device.",
+    "settingsHelp": "Try the PDF Download and Share buttons with five fictitious jobs, without touching your data.",
+    "open": "View 5 samples",
+    "loading": "Preparing the samples…"
   }
 }

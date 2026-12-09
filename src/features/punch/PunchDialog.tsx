@@ -112,7 +112,7 @@ export function PunchDialog({ open, onClose, personIds, jobId, stageId, hint }: 
         {!!stages?.length && (
           <label className="label">{t('punch.stage')}
             <select className="input mt-1" value={stage} onChange={(e) => setStage(e.target.value)}>
-              {stages.map((s, i) => <option key={s.id} value={s.id}>{i + 1}. {names.stage(s.stageTemplateId)}{s.status === 'done' ? ` (${t('stageStatus.done')})` : ''}</option>)}
+              {stages.map((s, i) => <option key={s.id} value={s.id}>{i + 1}. {names.stage(s.stageTemplateId)}{s.status === 'done' || s.status === 'skipped' ? ` (${t(`stageStatus.${s.status}`)})` : ''}</option>)}
             </select>
           </label>
         )}

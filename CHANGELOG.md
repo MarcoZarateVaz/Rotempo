@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.8.0] - 2026-12-09 · Saltar y borrar etapas, PDF de ejemplo
+
+- **Botón ⋯ en cada etapa** (tablero y detalle del trabajo): **Saltar etapa** (queda como terminada sin trabajarla; no cuenta en los promedios), **Cancelar terminado / Cancelar salto** (reabre una etapa terminada o saltada por error, con sus tiempos) y **Borrar etapa** (por error de dedo; pide confirmación y sus tiempos se quedan en el trabajo sin etapa). Todo se puede deshacer durante 10 minutos.
+- Si todas las etapas quedan terminadas o saltadas, el trabajo pasa a prueba; al reabrir una, vuelve a En proceso.
+- **Detalle del trabajo en Administración con las mismas acciones que el tablero**: Entrada, Salida, Terminar y ⋯ por etapa, Salida de todo el equipo, En espera / Quitar espera, Terminar trabajo y Deshacer. Se quitó el selector de estado de etapa, que podía dejar gente marcada; elegir "Terminado" en el estado del trabajo ahora cierra las marcas abiertas.
+- **Ajustes > PDF de ejemplo**: cinco trabajos ficticios, guardados en una base aparte, para probar Descargar y Compartir sin tocar tus datos.
+- Manual de usuario actualizado.
+
 ## [1.7.0] - 2026-12-09 · Punch por etapa y compartir PDF
 
 - **Punch solo por etapa**: cada etapa del tablero tiene su **Entrada** y **Salida**. Se puede entrar y salir de una etapa las veces que haga falta: salir es como se pausa, y todos los tiempos se suman. Cada etapa muestra cuántos tiempos lleva y sus horas, y queda **En pausa** cuando ya se trabajó y no hay nadie.

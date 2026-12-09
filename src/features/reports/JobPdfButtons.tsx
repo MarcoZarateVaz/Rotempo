@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useSettings } from '../../stores/settingsStore'
 import { Button } from '../../ui/Button'
 import { DownloadIcon, ShareIcon, SpinnerIcon } from '../../ui/icons'
+import type { RotempoDB } from '../../data/db'
 import { buildJobPdfFile, downloadFile } from './exportJobPdf'
 import { usePdfShare } from './usePdfShare'
 
@@ -10,7 +11,7 @@ import { usePdfShare } from './usePdfShare'
  * Download / Share the job's PDF report in one tap (English, with photos), at any
  * stage of the job. `compact` shows icon-only buttons for the punch board cards.
  */
-export function JobPdfButtons({ jobId, title, compact }: { jobId: string; title: string; compact?: boolean }) {
+export function JobPdfButtons({ jobId, title, compact, db }: { jobId: string; title: string; compact?: boolean; db?: RotempoDB }) {
   const { t } = useTranslation()
   const settings = useSettings((s) => s.settings)
   const [downloading, setDownloading] = useState(false)
@@ -19,7 +20,7 @@ export function JobPdfButtons({ jobId, title, compact }: { jobId: string; title:
   const download = () => {
     setDownloading(true)
     setFailed(false)
-    buildJobPdfFile(jobId, { settings, title })
+    buildJobPdfFile(jobId, { settings, title, db })
       .then(downloadFile)
       .catch((e: unknown) => { console.error(e); setFailed(true) })
       .finally(() => setDownloading(false))
@@ -34,7 +35,7 @@ export function JobPdfButtons({ jobId, title, compact }: { jobId: string; title:
         {!compact && t('pdf.download')}
       </Button>
       <Button variant={share.ready ? 'primary' : compact ? 'ghost' : 'secondary'} className={cls} disabled={busy} icon={share.busy ? SpinnerIcon : ShareIcon}
-        onClick={() => share.run(() => buildJobPdfFile(jobId, { settings, title }))}
+        onClick={() => share.run(() => buildJobPdfFile(jobId, { settings, title, db }))}
         aria-label={compact ? `${shareLabel}: ${title}` : undefined} title={shareLabel}>
         {(!compact || share.ready) && shareLabel}
       </Button>

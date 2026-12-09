@@ -7,6 +7,7 @@ Rotempo registra tempi e avanzamento della ricostruzione di teste, mandrini (spi
 2. Crea un PIN da 4 a 8 cifre.
 3. Leggi l'avviso: cancellando i dati del browser si perdono le informazioni. **Fai dei backup.**
 4. Per esplorare, vai in **Impostazioni > Carica dati demo**. I dati sono fittizi: Cliente A, Modelo Demo 1, Serie DEMO-001.
+5. Per provare **Scarica PDF** e **Condividi** senza toccare i tuoi dati: **Impostazioni > PDF di esempio > Vedi 5 esempi**. Sono cinque lavori fittizi tenuti a parte.
 
 ## 2. Due viste
 - **Lavoro:** la **bacheca presenze** del capo reparto, con pulsanti grandi per l'officina (anche con i guanti). Più lavori possono essere aperti insieme.
@@ -23,6 +24,7 @@ Rotempo registra tempi e avanzamento della ricostruzione di teste, mandrini (spi
    - **Entrata** in una fase: scegli le persone e l'ora (parte dall'ora attuale e si può spostare indietro se ci si è dimenticati). Chi era già in un'altra fase o lavoro ne esce automaticamente.
    - **Uscita** da una fase: è così che si **mette in pausa**. Si può entrare e uscire dalla stessa fase tutte le volte che serve; tutti i tempi si sommano. Una fase già lavorata senza nessuno appare **In pausa**.
    - **Finisci fase** è un'azione a parte: fa uscire chi è ancora nella fase e propone di farli entrare nella fase successiva. Una fase finita si riapre se qualcuno vi registra l'entrata.
+   - Il pulsante **⋯** di ogni fase permette **Salta fase** (risulta finita senza lavorarla e non conta nelle medie), **Annulla fine / Annulla salto** (riapre una fase finita o saltata per errore, con i suoi tempi) ed **Elimina fase** (se è stata aggiunta per errore; i suoi tempi restano sul lavoro senza fase). Tutto si può annullare per 10 minuti.
    - Più persone possono lavorare in fasi diverse dello stesso lavoro contemporaneamente.
    - **Foto** in ogni fase e foto generale del lavoro.
 5. Altri pulsanti:
@@ -31,7 +33,7 @@ Rotempo registra tempi e avanzamento della ricostruzione di teste, mandrini (spi
    - **Termina lavoro**.
    - **Annulla azione:** corregge l'ultima azione, fino a 10 minuti dopo.
    - **Inserimento manuale:** tempo di giorni passati, con inizio e fine o solo la durata.
-6. Il tempo si calcola dagli orari salvati: continua a contare anche se chiudi l'app. Conta solo il tempo dentro l'orario di lavoro (**Impostazioni**); quello fuori conta come straordinario se è segnato **Straordinario**. Nel dettaglio del lavoro puoi aggiungere o correggere sessioni.
+6. Il tempo si calcola dagli orari salvati: continua a contare anche se chiudi l'app. Conta solo il tempo dentro l'orario di lavoro (**Impostazioni**); quello fuori conta come straordinario se è segnato **Straordinario**. Il dettaglio del lavoro (Amministrazione) ha gli stessi pulsanti della bacheca: Entrata, Uscita, Termina e ⋯ per fase, In attesa, Termina lavoro e Annulla; lì puoi anche aggiungere o correggere sessioni.
 7. Se elimini un lavoro, anche i suoi tempi escono dal foglio ore, dalle medie e dai report.
 
 ## 4. Foglio ore e medie

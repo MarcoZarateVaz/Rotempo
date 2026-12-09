@@ -13,7 +13,7 @@ import { useNames } from '../../ui/useNames'
 import { useSettings } from '../../stores/settingsStore'
 import { Button, buttonBase, buttonSize, buttonVariants } from '../../ui/Button'
 import {
-  AlertIcon, ArrowIcon, CameraIcon, CheckCircleIcon, CheckIcon, HourglassIcon, PauseIcon, PencilIcon, PlayIcon, PlusIcon,
+  AlertIcon, ArrowIcon, CameraIcon, CheckCircleIcon, CheckIcon, HourglassIcon, NextIcon, PauseIcon, PencilIcon, PlayIcon, PlusIcon,
   PunchInIcon, PunchOutIcon, SwitchIcon, UndoIcon, UsersIcon,
 } from '../../ui/icons'
 import { Modal } from '../../ui/Modal'
@@ -25,6 +25,8 @@ import { SessionDialog } from '../../features/jobs/SessionDialog'
 import { PhotoPicker } from '../../features/photos/PhotoPicker'
 import { QuickAddPerson } from '../../features/people/QuickAddPerson'
 import { JobPdfButtons } from '../../features/reports/JobPdfButtons'
+import { StageActions } from '../../features/punch/StageActions'
+import { isComplete } from '../../data/punchService'
 
 interface Board {
   people: Person[]
@@ -49,7 +51,7 @@ export function WorkView() {
   const { t } = useTranslation()
   const now = useNow(60_000)
   const schedule = useSettings((s) => s.settings.workSchedule)
-  const [punch, setPunch] = useState<{ personIds?: string[]; jobId?: string; stageId?: string; next?: boolean } | null>(null)
+  const [punch, setPunch] = useState<{ personIds?: string[]; jobId?: string; stageId?: string } | null>(null)
   const [out, setOut] = useState<OutList | null>(null)
   const [manual, setManual] = useState(false)
   const [waitFor, setWaitFor] = useState<string | null>(null)
@@ -82,14 +84,6 @@ export function WorkView() {
   const outList = (entries: TimeEntry[]): OutList => entries.filter((e) => e.personId).map((e) => ({ id: e.personId!, name: data.people.find((p) => p.id === e.personId)?.name ?? '—', since: e.startAt }))
   const selected = data.people.find((p) => p.id === personId) ?? data.people[0]
   const pick = (id: string) => { setPersonId(id); localStorage.setItem(PERSON_KEY, id) }
-  // Finishing a stage punches its people out; offer to punch them into the next stage.
-  const finishStage = async (job: Job, stageId: string) => {
-    const left = await repos.punch.finishStage(job.id, stageId)
-    const list = data.stages.get(job.id) ?? []
-    const at = list.findIndex((s) => s.id === stageId)
-    const next = list.slice(at + 1).find((s) => s.status !== 'done') ?? list.find((s) => s.id !== stageId && s.status !== 'done')
-    if (left.length && next) setPunch({ personIds: left, jobId: job.id, stageId: next.id, next: true })
-  }
 
   return (
     <section className="mx-auto flex w-full max-w-5xl flex-col gap-5 p-4 sm:py-6">
@@ -139,17 +133,15 @@ export function WorkView() {
             return (
               <JobCard key={j.id} job={j} stages={data.stages.get(j.id) ?? []} open={open} people={data.people} now={now}
                 work={data.jobWork.filter((e) => e.jobId === j.id)}
-                onIn={(stageId) => setPunch({ jobId: j.id, stageId })}
-                onOut={(stageId) => setOut(outList(open.filter((e) => e.kind === 'work' && e.jobStageId === stageId)))}
-                onFinishStage={(stageId) => void finishStage(j, stageId)}
+                onIn={() => setPunch({ jobId: j.id })}
+                onOut={() => setOut(outList(open.filter((e) => e.kind === 'work')))}
                 onWait={() => setWaitFor(j.id)} onFinish={() => setFinish(j)} onPhoto={(stageId) => setPhoto({ jobId: j.id, stageId })} />
             )
           })}
         </ul>
       </section>
 
-      <PunchDialog open={!!punch} personIds={punch?.personIds} jobId={punch?.jobId} stageId={punch?.stageId}
-        hint={punch?.next ? t('punch.continueHint') : undefined} onClose={() => setPunch(null)} />
+      <PunchDialog open={!!punch} personIds={punch?.personIds} jobId={punch?.jobId} stageId={punch?.stageId} onClose={() => setPunch(null)} />
       <PunchOutDialog people={out} onClose={() => setOut(null)} />
       <SessionDialog open={manual} onClose={() => setManual(false)} />
       <PauseDialog open={!!waitFor} onClose={() => setWaitFor(null)}
@@ -234,9 +226,9 @@ function PersonPanel({ people, person, onPick, openWork, jobs, stages, todayMs, 
   )
 }
 
-function JobCard({ job, stages, open, work, people, now, onIn, onOut, onFinishStage, onWait, onFinish, onPhoto }: {
+function JobCard({ job, stages, open, work, people, now, onIn, onOut, onWait, onFinish, onPhoto }: {
   job: Job; stages: JobStage[]; open: TimeEntry[]; work: TimeEntry[]; people: Person[]; now: number
-  onIn: (stageId?: string) => void; onOut: (stageId?: string) => void; onFinishStage: (stageId: string) => void
+  onIn: () => void; onOut: () => void
   onWait: () => void; onFinish: () => void; onPhoto: (stageId?: string) => void
 }) {
   const { t } = useTranslation()
@@ -249,7 +241,7 @@ function JobCard({ job, stages, open, work, people, now, onIn, onOut, onFinishSt
   const idx = cur ? stages.indexOf(cur) : -1
   const name = (pid?: string) => people.find((p) => p.id === pid)?.name ?? '—'
   const tone = wait ? 'border-accent/70' : crew.length ? 'border-ok/50' : 'border-border'
-  const done = stages.filter((s) => s.status === 'done').length
+  const done = stages.filter(isComplete).length
   const whole = !(job.timingMode === 'stages' && stages.length > 0)
   return (
     <li className={`flex flex-col overflow-hidden rounded-xl border bg-surface-2 shadow-panel ${tone}`}>
@@ -295,7 +287,8 @@ function JobCard({ job, stages, open, work, people, now, onIn, onOut, onFinishSt
         <ol aria-label={t('punch.stagesOf', { job: names.jobTitle(job) })} className="border-t border-border">
           {stages.map((s, i) => {
             const here = crew.filter((e) => e.jobStageId === s.id)
-            const isDone = s.status === 'done'
+            const isDone = isComplete(s)
+            const skipped = s.status === 'skipped'
             const live = here.length > 0
             const stageName = names.stage(s.stageTemplateId)
             const sessions = work.filter((e) => e.jobStageId === s.id)
@@ -309,7 +302,7 @@ function JobCard({ job, stages, open, work, people, now, onIn, onOut, onFinishSt
               <li key={s.id} className={`flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-2 last:border-b-0 ${live ? 'bg-ok/[0.07]' : ''}`}>
                 <div className="flex min-w-[11rem] flex-1 items-center gap-3">
                   <span aria-hidden className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border text-xs font-bold ${isDone ? 'border-steel bg-steel text-surface-2' : live ? 'border-ok bg-ok text-on-ok' : paused ? 'border-accent text-warn' : 'border-border-strong text-muted'}`}>
-                    {isDone ? <CheckIcon size={14} /> : live ? <PlayIcon size={12} /> : paused ? <PauseIcon size={12} /> : i + 1}
+                    {skipped ? <NextIcon size={14} /> : isDone ? <CheckIcon size={14} /> : live ? <PlayIcon size={12} /> : paused ? <PauseIcon size={12} /> : i + 1}
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className={`truncate font-medium ${isDone ? 'text-muted' : ''}`}>{stageName}</p>
@@ -321,22 +314,7 @@ function JobCard({ job, stages, open, work, people, now, onIn, onOut, onFinishSt
                 </div>
                 <div className="ml-auto flex shrink-0 items-center gap-1 max-sm:w-full">
                   <Button variant="ghost" icon={CameraIcon} className="min-h-14 px-3" onClick={() => onPhoto(s.id)} aria-label={`${t('punch.photo')}: ${stageName}`} />
-                  <Button mutates variant={!live && s.id === cur?.id && !crew.length ? 'go' : 'secondary'} icon={PunchInIcon} className="min-h-14 px-3 max-sm:flex-1 max-sm:px-2"
-                    onClick={() => onIn(s.id)} aria-label={`${t('punch.in')}: ${stageName}`} title={t('punch.in')}>
-                    <span>{t('punch.in')}</span>
-                  </Button>
-                  {live && (
-                    <Button mutates variant="secondary" icon={PunchOutIcon} className="min-h-14 px-3 text-alert max-sm:flex-1 max-sm:px-2"
-                      onClick={() => onOut(s.id)} aria-label={`${t('punch.out')}: ${stageName}`} title={t('punch.out')}>
-                      <span>{t('punch.out')}</span>
-                    </Button>
-                  )}
-                  {!isDone && (
-                    <Button mutates variant="secondary" icon={isLast(stages, i) ? CheckCircleIcon : CheckIcon} className="min-h-14 px-3 max-sm:flex-1 max-sm:px-2"
-                      onClick={() => onFinishStage(s.id)} aria-label={`${t('punch.finishStage')}: ${stageName}`} title={t('punch.finishStage')}>
-                      <span>{t('punch.finishShort')}</span>
-                    </Button>
-                  )}
+                  <StageActions jobId={job.id} stage={s} stages={stages} here={here} people={people} suggestIn={s.id === cur?.id && !crew.length} />
                 </div>
               </li>
             )
@@ -348,8 +326,8 @@ function JobCard({ job, stages, open, work, people, now, onIn, onOut, onFinishSt
         {/* A job timed as a whole (no stages) still punches in and out here. */}
         {whole && (
           <>
-            <Button big mutates variant="ghost" icon={PunchInIcon} className="rounded-none bg-surface-2 text-ok" onClick={() => onIn()}>{t('punch.in')}</Button>
-            <Button big mutates variant="ghost" icon={PunchOutIcon} className="rounded-none bg-surface-2 text-alert" disabled={!crew.length} onClick={() => onOut(undefined)}>{t('punch.out')}</Button>
+            <Button big mutates variant="ghost" icon={PunchInIcon} className="rounded-none bg-surface-2 text-ok" onClick={onIn}>{t('punch.in')}</Button>
+            <Button big mutates variant="ghost" icon={PunchOutIcon} className="rounded-none bg-surface-2 text-alert" disabled={!crew.length} onClick={onOut}>{t('punch.out')}</Button>
           </>
         )}
         {wait ? (
@@ -363,4 +341,3 @@ function JobCard({ job, stages, open, work, people, now, onIn, onOut, onFinishSt
   )
 }
 
-const isLast = (stages: JobStage[], i: number) => !stages.slice(i + 1).some((s) => s.status !== 'done')

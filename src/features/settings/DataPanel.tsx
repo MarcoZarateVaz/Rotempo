@@ -3,11 +3,13 @@ import { useLock } from '../../stores/lockStore'
 import { PinCheckDialog } from '../lock/PinCheckDialog'
 import { useTranslation } from 'react-i18next'
 import { useSettings } from '../../stores/settingsStore'
-import { Button } from '../../ui/Button'
+import { Button, buttonBase, buttonSize, buttonVariants } from '../../ui/Button'
 import { ConfirmDialog } from '../../ui/ConfirmDialog'
 import { eraseAllData } from '../../data/maintenance'
 import { loadDemoData } from '../../data/demo'
 import { db } from '../../data/db'
+import { Link } from 'react-router'
+import { SampleIcon } from '../../ui/icons'
 
 export function DataPanel() {
   const { t } = useTranslation()
@@ -35,6 +37,11 @@ export function DataPanel() {
         <span>{t('data.presentation')}<br /><span className="text-sm text-muted">{t('data.presentationHelp')}</span></span>
         <input type="checkbox" className="h-6 w-6" checked={settings.presentationMode} onChange={(e) => togglePresentation(e.target.checked)} />
       </label>
+      <div className="rounded-lg border border-border p-3">
+        <p className="font-medium">{t('samples.title')}</p>
+        <p className="mt-1 text-sm text-muted">{t('samples.settingsHelp')}</p>
+        <Link to="/admin/settings/pdf-samples" className={`mt-2 ${buttonBase} ${buttonSize(false)} ${buttonVariants.secondary}`}><SampleIcon size={18} />{t('samples.open')}</Link>
+      </div>
       <div className="flex flex-wrap gap-2">
         <Button onClick={() => setConfirm('demo')}>{t('data.loadDemo')}</Button>
         <Button className="!border-alert !text-alert" onClick={() => setConfirm('erase')}>{t('data.eraseAll')}</Button>

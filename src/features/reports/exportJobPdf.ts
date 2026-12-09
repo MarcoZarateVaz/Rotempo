@@ -1,5 +1,5 @@
 import i18n, { LOCALE_TAG, type Language } from '../../i18n'
-import { db } from '../../data/db'
+import { db as appDb, type RotempoDB } from '../../data/db'
 import type { Settings } from '../../domain/types'
 import { downloadBytes } from '../../ui/files'
 import { buildJobPdf, pdfFileName } from './jobPdf'
@@ -13,11 +13,14 @@ export interface ExportOptions {
   settings: Settings
   /** Job title for the file name when there is no order number. */
   title: string
+  /** Database to read the job from (the PDF samples use their own). */
+  db?: RotempoDB
 }
 
 /** Builds a job's PDF report as a named file. Works for a job at any stage, open or finished. */
 export async function buildJobPdfFile(jobId: string, o: ExportOptions): Promise<File> {
   const lang = o.lang ?? DEFAULT_PDF_LANGUAGE
+  const db = o.db ?? appDb
   const job = await db.jobs.get(jobId)
   if (!job) throw new Error('job not found')
   const blob = await buildJobPdf(db, jobId, { t: i18n.getFixedT(lang) as never, locale: LOCALE_TAG[lang], includePhotos: o.includePhotos ?? true, settings: o.settings })

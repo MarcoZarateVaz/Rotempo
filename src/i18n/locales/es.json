@@ -125,7 +125,7 @@
     "pending": "Pendiente",
     "active": "En curso",
     "done": "Hecha",
-    "skipped": "Omitida"
+    "skipped": "Saltada"
   },
   "pin": {
     "enter": "Ingresa tu PIN",
@@ -861,7 +861,14 @@
     "stagePaused": "En pausa",
     "stageTimes_one": "{{count}} tiempo · {{hours}}",
     "stageTimes_other": "{{count}} tiempos · {{hours}}",
-    "continueHint": "Etapa terminada. ¿Siguen en la siguiente? Revisa la etapa y las personas, o cancela para dejarlos libres."
+    "continueHint": "Etapa terminada. ¿Siguen en la siguiente? Revisa la etapa y las personas, o cancela para dejarlos libres.",
+    "stageMenu": "Más opciones de la etapa",
+    "skipStage": "Saltar etapa (marcar como terminada sin trabajarla)",
+    "cancelFinish": "Cancelar terminado (reabrir etapa)",
+    "cancelSkip": "Cancelar salto (reabrir etapa)",
+    "deleteStage": "Borrar etapa",
+    "stageMenuHelp": "Si fue un error de dedo, también puedes usar Deshacer durante 10 minutos.",
+    "deleteStageMessage": "Se quita «{{stage}}» de este trabajo. Si tiene tiempos, se conservan en el trabajo sin etapa. Puedes deshacerlo durante 10 minutos."
   },
   "health": {
     "title": "Salud del taller",
@@ -921,5 +928,12 @@
       "wait": "En espera",
       "late": "Atrasado"
     }
+  },
+  "samples": {
+    "title": "PDF de ejemplo",
+    "help": "Cinco trabajos ficticios guardados aparte: tus datos no se tocan. Prueba Descargar y Compartir en este dispositivo.",
+    "settingsHelp": "Prueba los botones Descargar y Compartir del PDF con cinco trabajos ficticios, sin tocar tus datos.",
+    "open": "Ver 5 ejemplos",
+    "loading": "Preparando los ejemplos…"
   }
 }

@@ -16,6 +16,7 @@ import { JobReportPage } from '../features/reports/JobReportPage'
 import { ItemPage } from '../features/sheets/ItemPage'
 import { PeoplePage } from '../features/people/PeoplePage'
 import { HealthPage } from '../features/health/HealthPage'
+import { PdfSamplesPage } from '../features/settings/PdfSamplesPage'
 import { useSettings } from '../stores/settingsStore'
 
 function Home() {
@@ -49,6 +50,7 @@ export const router = createHashRouter([
           { path: 'models/:id', element: <ModelPage /> },
           { path: 'reports', element: <ReportsPage /> },
           { path: 'settings', element: <SettingsPage /> },
+          { path: 'settings/pdf-samples', element: <PdfSamplesPage /> },
         ],
       },
       // Manifest shortcut "Nuevo trabajo"

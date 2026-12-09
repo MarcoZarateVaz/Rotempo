@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { CameraIcon, CheckIcon, CircleIcon, CogIcon, HourglassIcon, PencilIcon, PlusIcon, PunchInIcon, UsersIcon } from '../../ui/icons'
+import { CameraIcon, CheckCircleIcon, CheckIcon, CircleIcon, CogIcon, HourglassIcon, NextIcon, PencilIcon, PlayIcon, PlusIcon, PunchInIcon, PunchOutIcon, UndoIcon, UsersIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -21,6 +21,9 @@ import { STATUSES } from './JobForm'
 import { AuditTrail } from './AuditTrail'
 import { JobExtras } from './JobExtras'
 import { PunchDialog } from '../punch/PunchDialog'
+import { PunchOutDialog } from '../punch/PunchOutDialog'
+import { StageActions } from '../punch/StageActions'
+import { PauseDialog } from '../timer/PauseDialog'
 import { PhotoGallery } from '../photos/PhotoGallery'
 import { JobPdfButtons } from '../reports/JobPdfButtons'
 
@@ -38,6 +41,9 @@ export function JobDetail() {
   const [editEntry, setEditEntry] = useState<TimeEntry | undefined>()
   const [delJob, setDelJob] = useState(false)
   const [delEntry, setDelEntry] = useState<TimeEntry | null>(null)
+  const [outOpen, setOutOpen] = useState(false)
+  const [waitOpen, setWaitOpen] = useState(false)
+  const [finishOpen, setFinishOpen] = useState(false)
 
   const data = useLiveQuery(async () => {
     const job = await db.jobs.get(id)
@@ -49,19 +55,25 @@ export function JobDetail() {
       items: await repos.jobs.items(id),
       people: await db.people.toArray(),
       photos: (await db.photos.where('jobId').equals(id).toArray()).filter((p) => !p.deletedAt),
+      open: (await repos.punch.openEntries()).filter((e) => e.jobId === id),
+      undo: await repos.punch.lastUndoable(),
       all: { jobs: await db.jobs.toArray(), stages: [], entries: await db.timeEntries.toArray(), people: await db.people.toArray() },
     }
   }, [id])
 
   if (data === undefined) return null
   if (data === null || data.job.deletedAt) return <p>{t('jobs.notFound')}</p>
-  const { job, stages, entries, items, people } = data
+  const { job, stages, entries, items, people, open } = data
+  const crew = open.filter((e) => e.kind === 'work')
+  const waiting = open.find((e) => e.kind === 'pause')
+  const cur = stages.find((s) => s.status === 'active') ?? stages.find((s) => s.status === 'pending')
+  const closed = job.status === 'done' || job.status === 'shipped'
   const person = (pid?: string) => people.find((p) => p.id === pid)?.name ?? '—'
   const isWork = (e: TimeEntry) => e.kind === 'work'
   const work = sumWork(entries, now, schedule, isWork)
   const manHours = work.ordinary + work.extra
   const wait = entries.filter((e) => e.kind === 'pause' && !e.deletedAt).reduce((a, e) => a + waitingMs(e, now, schedule), 0)
-  const crew = new Set(entries.filter((e) => isWork(e) && !e.deletedAt).map((e) => e.personId ?? '·')).size
+  const crewSize = new Set(entries.filter((e) => isWork(e) && !e.deletedAt).map((e) => e.personId ?? '·')).size
   const first = entries[0]?.startAt
   const last = entries.length ? Math.max(...entries.map((e) => e.endAt ?? now)) : undefined
   const est = estimate({ ...data.all, schedule, jobs: data.all.jobs.filter((j) => j.id !== job.id) }, job.jobTypeId, job.modelId, job.quantity, now)
@@ -96,10 +108,34 @@ export function JobDetail() {
         </div>
       </div>
 
+      {/* Same punch actions as the work board. */}
+      <section className="card space-y-3" aria-label={t('work.title')}>
+        {waiting && (
+          <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-warn">
+            <HourglassIcon size={16} className="shrink-0" />
+            {t('punch.waiting', { reason: names.reason(waiting.pauseReasonId) })}
+            <span className="font-normal text-muted">· {t('punch.since', { time: f.dateTime(waiting.startAt) })}</span>
+          </p>
+        )}
+        <p className="flex flex-wrap items-center gap-1.5 text-sm">
+          <UsersIcon size={15} className="text-muted" />
+          {crew.length ? crew.map((e) => <span key={e.id} className="chip chip-ok">{person(e.personId)}</span>) : <span className="text-muted">{t('punch.nobody')}</span>}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {crew.length > 0 && <Button mutates icon={PunchOutIcon} className="text-alert" onClick={() => setOutOpen(true)}>{t('punch.out')}</Button>}
+          {!closed && (waiting
+            ? <Button mutates icon={PlayIcon} onClick={() => void repos.punch.endWaiting(job.id)}>{t('punch.endWaiting')}</Button>
+            : <Button mutates icon={HourglassIcon} onClick={() => setWaitOpen(true)}>{t('punch.setWaiting')}</Button>)}
+          {!closed && <Button mutates icon={CheckCircleIcon} onClick={() => setFinishOpen(true)}>{t('timer.finishJob')}</Button>}
+          {data.undo && <Button mutates icon={UndoIcon} onClick={() => void repos.punch.undo()}>{t('timer.undo')}</Button>}
+        </div>
+      </section>
+
       <div className="card flex flex-wrap items-center gap-3">
         <label className="label flex items-center gap-2">{t('jobs.status')}
           <select className="input w-auto" value={job.status} onChange={(e) => {
             const status = e.target.value as JobStatus
+            if (status === 'done' && !closed) return void repos.punch.finish(job.id)
             void repos.jobs.update(job.id, { status, closedAt: status === 'done' ? job.closedAt ?? Date.now() : job.closedAt, shippedAt: status === 'shipped' ? Date.now() : job.shippedAt })
           }}>
             {STATUSES.map((s) => <option key={s} value={s}>{t(`status.${s}`)}</option>)}
@@ -118,7 +154,7 @@ export function JobDetail() {
         {tile(t('jobs.perPiece'), h(manHours / job.quantity))}
         {tile(t('jobs.extraHours'), h(work.extra))}
         {tile(t('jobs.waitHours'), h(wait))}
-        {tile(t('jobs.crew'), crew)}
+        {tile(t('jobs.crew'), crewSize)}
         {tile(t('jobs.firstSession'), first ? f.dateTime(first) : '—')}
         {tile(t('jobs.lastSession'), last ? f.dateTime(last) : '—')}
         {tile(t('jobs.workingDays'), first && last ? `${workingDaysBetween(first, last, schedule)} / ${calendarDaysBetween(first, last)}` : 0)}
@@ -143,13 +179,10 @@ export function JobDetail() {
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="w-6 font-mono text-sm text-muted">{String(i + 1).padStart(2, '0')}</span>
                     <span className="flex-1 font-medium">{names.stage(s.stageTemplateId)}</span>
-                    <span className={`chip ${s.status === 'done' ? 'chip-ok' : s.status === 'active' ? 'chip-warn' : 'chip-neutral'}`}>{s.status === 'done' ? <CheckIcon size={13} /> : s.status === 'active' ? <CogIcon size={13} /> : <CircleIcon size={13} />}{t(`stageStatus.${s.status}`)}</span>
+                    <span className={`chip ${s.status === 'done' ? 'chip-ok' : s.status === 'active' ? 'chip-warn' : 'chip-neutral'}`}>{s.status === 'done' ? <CheckIcon size={13} /> : s.status === 'active' ? <CogIcon size={13} /> : s.status === 'skipped' ? <NextIcon size={13} /> : <CircleIcon size={13} />}{t(`stageStatus.${s.status}`)}</span>
                     <span className="w-44 text-right font-mono text-sm tabular-nums" title={t('jobs.stageHoursHelp')}>
                       {h(elapsedEffective(list, now, schedule))}<span className="text-muted"> · {h(mh)} HH</span>
                     </span>
-                    <select aria-label={t('jobs.stageStatus')} className="input w-auto" value={s.status} onChange={(e) => void repos.jobs.updateStage(s.id, { status: e.target.value as typeof s.status })}>
-                      {(['pending', 'active', 'done', 'skipped'] as const).map((st) => <option key={st} value={st}>{t(`stageStatus.${st}`)}</option>)}
-                    </select>
                     <label className="flex items-center gap-1 text-sm">
                       <input type="checkbox" checked={s.excludeFromStats} onChange={(e) => void repos.jobs.updateStage(s.id, { excludeFromStats: e.target.checked })} />
                       {t('jobs.excludeStage')}
@@ -160,6 +193,10 @@ export function JobDetail() {
                       <UsersIcon size={15} />
                       {perPerson.size ? [...perPerson].map(([pid, ms]) => `${person(pid)} ${h(ms)}`).join(' · ') : t('punch.nobody')}
                     </p>
+                    <div className="flex flex-wrap items-center gap-1 max-sm:w-full">
+                      <StageActions jobId={job.id} stage={s} stages={stages} people={people} here={crew.filter((e) => e.jobStageId === s.id)}
+                        suggestIn={!closed && s.id === cur?.id && !crew.length} />
+                    </div>
                     <Button icon={CameraIcon} aria-expanded={photoStage === s.id} onClick={() => setPhotoStage(photoStage === s.id ? null : s.id)}
                       className={photoStage === s.id ? 'border-accent' : ''}>
                       {t('jobs.stagePhotosButton', { count: nPhotos })}
@@ -239,6 +276,10 @@ export function JobDetail() {
 
       <SessionDialog open={sessionOpen} jobId={job.id} entry={editEntry} onClose={() => setSessionOpen(false)} />
       <PunchDialog open={punchOpen} jobId={job.id} onClose={() => setPunchOpen(false)} />
+      <PunchOutDialog people={outOpen ? crew.filter((e) => e.personId).map((e) => ({ id: e.personId!, name: person(e.personId), since: e.startAt })) : null} onClose={() => setOutOpen(false)} />
+      <PauseDialog open={waitOpen} onClose={() => setWaitOpen(false)} onPause={(rid, note) => { void repos.punch.setWaiting(job.id, rid, note); setWaitOpen(false) }} />
+      <ConfirmDialog open={finishOpen} title={t('timer.finishJob')} message={t('timer.finishConfirm')} confirmLabel={t('timer.finishJob')}
+        onCancel={() => setFinishOpen(false)} onConfirm={() => { void repos.punch.finish(job.id); setFinishOpen(false) }} />
       <ConfirmDialog open={delJob} danger title={t('jobs.deleteTitle')} message={t('jobs.deleteMessage')} confirmLabel={t('common.delete')}
         onCancel={() => setDelJob(false)} onConfirm={async () => { await repos.jobs.remove(job.id); nav('/admin/jobs') }} />
       <ConfirmDialog open={!!delEntry} danger title={t('sessions.deleteTitle')} message={t('sessions.deleteMessage')} confirmLabel={t('common.delete')}

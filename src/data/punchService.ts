@@ -1,6 +1,6 @@
 import type { Table } from 'dexie'
 import type { RotempoDB } from './db'
-import type { JobStage, TimeEntry, TimerEvent } from '../domain/types'
+import type { Job, JobStage, TimeEntry, TimerEvent } from '../domain/types'
 import { newId } from './ids'
 
 /**
@@ -52,6 +52,9 @@ export interface PunchOptions {
   at?: number
 }
 
+/** Finished or skipped: nothing left to do on the stage. */
+export const isComplete = (s: Pick<JobStage, 'status'>) => s.status === 'done' || s.status === 'skipped'
+
 export function createPunchService(db: RotempoDB, clock: () => number = Date.now) {
   const openEntries = async (): Promise<TimeEntry[]> => db.timeEntries.filter((e) => e.endAt === undefined && !e.deletedAt).toArray()
 
@@ -83,8 +86,32 @@ export function createPunchService(db: RotempoDB, clock: () => number = Date.now
     return j
   }
 
+  const toTesting = (r: Recorder, job: Job, t: number) => r.put('jobs', { ...job, status: 'testing', updatedAt: t })
+
   async function endWaitingIn(r: Recorder, jobId: string, t: number) {
     for (const e of (await openEntries()).filter((x) => x.jobId === jobId && x.kind === 'pause')) await close(r, e, t)
+  }
+
+  /**
+   * Finish one stage, independently of punching: whoever is still on it is punched out
+   * and their ids are returned (so the board can offer to move them on). The stage can
+   * be reopened by punching into it again. With every stage done the job goes to testing.
+   * `skipped` marks it as not needed instead (it does not count toward averages).
+   */
+  async function finishStage(jobId: string, stageId: string, as: 'done' | 'skipped' = 'done'): Promise<string[]> {
+    let left: string[] = []
+    await run(jobId, 'nextStage', async (r, t) => {
+      const job = await getJob(jobId)
+      const list = await stages(jobId)
+      const st = list.find((s) => s.id === stageId)
+      if (!st || isComplete(st)) return
+      await r.put('jobStages', { ...st, status: as, updatedAt: t })
+      const onStage = (await openEntries()).filter((e) => e.kind === 'work' && e.jobId === jobId && e.jobStageId === stageId)
+      for (const e of onStage) await close(r, e, t)
+      left = onStage.flatMap((e) => (e.personId ? [e.personId] : []))
+      if (list.every((s) => s.id === stageId || isComplete(s))) await toTesting(r, job, t)
+    })
+    return left
   }
 
   return {
@@ -151,25 +178,42 @@ export function createPunchService(db: RotempoDB, clock: () => number = Date.now
       })
     },
 
+    finishStage,
+
+    /** Skip a stage that is not needed on this job: it counts as complete but not as worked. */
+    skipStage(jobId: string, stageId: string): Promise<string[]> {
+      return finishStage(jobId, stageId, 'skipped')
+    },
+
+    /** Cancel a finish or a skip tapped by mistake: the stage is open again, its times kept. */
+    async reopenStage(jobId: string, stageId: string) {
+      await run(jobId, 'nextStage', async (r, t) => {
+        const job = await getJob(jobId)
+        const st = (await stages(jobId)).find((s) => s.id === stageId)
+        if (!st || !isComplete(st)) return
+        const worked = (await db.timeEntries.where('jobStageId').equals(stageId).toArray()).some((e) => !e.deletedAt && e.kind === 'work')
+        await r.put('jobStages', { ...st, status: worked ? 'active' : 'pending', updatedAt: t })
+        if (job.status === 'testing') await r.put('jobs', { ...job, status: 'in_progress', updatedAt: t })
+      })
+    },
+
     /**
-     * Finish one stage, independently of punching: whoever is still on it is punched out
-     * and their ids are returned (so the board can offer to move them on). The stage can
-     * be reopened by punching into it again. With every stage done the job goes to testing.
+     * Remove a stage added by mistake. Whoever is on it is punched out; its sessions stay
+     * on the job (without a stage) so no worked time is lost. Can be undone.
      */
-    async finishStage(jobId: string, stageId: string): Promise<string[]> {
-      let left: string[] = []
+    async removeStage(jobId: string, stageId: string) {
       await run(jobId, 'nextStage', async (r, t) => {
         const job = await getJob(jobId)
         const list = await stages(jobId)
         const st = list.find((s) => s.id === stageId)
-        if (!st || st.status === 'done') return
-        await r.put('jobStages', { ...st, status: 'done', updatedAt: t })
-        const onStage = (await openEntries()).filter((e) => e.kind === 'work' && e.jobId === jobId && e.jobStageId === stageId)
-        for (const e of onStage) await close(r, e, t)
-        left = onStage.flatMap((e) => (e.personId ? [e.personId] : []))
-        if (list.every((s) => s.id === stageId || s.status === 'done')) await r.put('jobs', { ...job, status: 'testing', updatedAt: t })
+        if (!st) return
+        await r.put('jobStages', { ...st, deletedAt: t, updatedAt: t })
+        for (const e of (await db.timeEntries.where('jobStageId').equals(stageId).toArray()).filter((x) => !x.deletedAt)) {
+          await r.put('timeEntries', { ...e, jobStageId: undefined, endAt: e.kind === 'work' && e.endAt === undefined ? Math.max(t, e.startAt) : e.endAt, updatedAt: t })
+        }
+        const rest = list.filter((s) => s.id !== stageId)
+        if (rest.length && rest.every(isComplete)) await toTesting(r, job, t)
       })
-      return left
     },
 
     /** Mark the job finished: closes every open session on it and sets status "done". */

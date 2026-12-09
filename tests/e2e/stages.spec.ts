@@ -1,0 +1,93 @@
+import { expect, test } from '@playwright/test'
+import { completeSetup } from './helpers.ts'
+
+test('skips a stage, cancels the finish or skip, and deletes a stage tapped by mistake', async ({ page }) => {
+  await completeSetup(page, { demo: true })
+  await page.goto('./#/work')
+  const job = page.getByRole('listitem').filter({ hasText: 'ORD-DEMO-100' })
+  const stage = (n: number) => job.getByRole('list').getByRole('listitem').nth(n)
+  const dlg = page.getByRole('dialog')
+  await expect(job.getByText(/0 de 8 terminadas/)).toBeVisible()
+
+  // Skip the first stage: it counts as complete and the job moves on to stage 2.
+  await stage(0).getByRole('button', { name: /^Más opciones de la etapa/ }).click()
+  await dlg.getByRole('button', { name: /^Saltar etapa/ }).click()
+  await expect(stage(0).getByText('Saltada', { exact: true })).toBeVisible()
+  await expect(job.getByText(/Etapa 2 de 8/)).toBeVisible()
+  await expect(job.getByText(/1 de 8 terminadas/)).toBeVisible()
+
+  // Cancel the skip: the stage is open again.
+  await stage(0).getByRole('button', { name: /^Más opciones de la etapa/ }).click()
+  await dlg.getByRole('button', { name: /^Cancelar salto/ }).click()
+  await expect(job.getByText(/Etapa 1 de 8/)).toBeVisible()
+
+  // Finish a stage, then cancel the finish.
+  await stage(1).getByRole('button', { name: /^Terminar etapa/ }).click()
+  await expect(job.getByText(/1 de 8 terminadas/)).toBeVisible()
+  await stage(1).getByRole('button', { name: /^Más opciones de la etapa/ }).click()
+  await dlg.getByRole('button', { name: /^Cancelar terminado/ }).click()
+  await expect(job.getByText(/0 de 8 terminadas/)).toBeVisible()
+
+  // Delete a stage (after confirming): the job has one stage less; undo brings it back.
+  await stage(7).getByRole('button', { name: /^Más opciones de la etapa/ }).click()
+  await dlg.getByRole('button', { name: 'Borrar etapa' }).click()
+  await dlg.getByRole('button', { name: 'Borrar' }).click()
+  await expect(job.getByText(/0 de 7 terminadas/)).toBeVisible()
+  await page.getByRole('button', { name: /Deshacer/ }).click()
+  await expect(job.getByText(/0 de 8 terminadas/)).toBeVisible()
+})
+
+test('the job page in admin has the same punch actions as the board', async ({ page }) => {
+  await completeSetup(page, { demo: true })
+  await page.goto('./#/work')
+  await page.getByRole('listitem').filter({ hasText: 'ORD-DEMO-100' }).getByRole('link').first().click()
+  const stages = page.locator('section', { has: page.getByRole('heading', { name: 'Etapas' }) })
+  const dlg = page.getByRole('dialog')
+
+  await stages.getByRole('button', { name: /^Entrada: / }).first().click()
+  await dlg.getByText('Técnico Demo A').click()
+  await dlg.getByRole('button', { name: 'Entrada' }).click()
+  await expect(dlg).toBeHidden()
+  await expect(page.locator('.chip-ok', { hasText: 'Técnico Demo A' }).first()).toBeVisible()
+
+  // Finish the stage: Técnico Demo A is offered the next one.
+  await stages.getByRole('button', { name: /^Terminar etapa/ }).first().click()
+  await expect(dlg.getByText(/Etapa terminada/)).toBeVisible()
+  await dlg.getByRole('button', { name: 'Cancelar' }).click()
+
+  // On hold and back, then finish the job.
+  await page.getByRole('button', { name: 'En espera' }).click()
+  await dlg.getByRole('button', { name: 'Falta de partes' }).click()
+  await expect(page.getByText('En espera: Falta de partes')).toBeVisible()
+  await page.getByRole('button', { name: 'Quitar espera' }).click()
+  await expect(page.getByText('En espera: Falta de partes')).toBeHidden()
+  await page.getByRole('button', { name: 'Terminar trabajo' }).click()
+  await dlg.getByRole('button', { name: 'Terminar trabajo' }).click()
+  await expect(page.getByRole('combobox', { name: 'Estado' })).toHaveValue('done')
+})
+
+test('settings opens five sample PDFs to try Share without touching the data', async ({ page }) => {
+  await completeSetup(page)
+  await page.goto('./#/admin/settings')
+  await page.getByRole('link', { name: 'Ver 5 ejemplos' }).click()
+  await expect(page.getByRole('heading', { name: 'PDF de ejemplo' })).toBeVisible()
+  const cards = page.getByRole('listitem').filter({ hasText: 'ORD-DEMO-' })
+  await expect(cards).toHaveCount(5)
+
+  await page.evaluate(() => {
+    const w = window as unknown as { shared?: string[] }
+    w.shared = []
+    Object.assign(navigator, {
+      canShare: () => true,
+      share: async (d: { files: File[] }) => { w.shared!.push(...d.files.map((f) => `${f.name}|${f.type}|${f.size}`)) },
+    })
+  })
+  await cards.first().getByRole('button', { name: /^Compartir/ }).click()
+  await expect.poll(() => page.evaluate(() => (window as unknown as { shared: string[] }).shared)).toHaveLength(1)
+  const [file] = await page.evaluate(() => (window as unknown as { shared: string[] }).shared)
+  expect(file).toMatch(/ORD-DEMO-\d+-en\.pdf\|application\/pdf\|\d{4,}/)
+
+  // The user's own data is untouched: still no jobs on the board.
+  await page.goto('./#/work')
+  await expect(page.getByText('No hay trabajos abiertos', { exact: false })).toBeVisible()
+})

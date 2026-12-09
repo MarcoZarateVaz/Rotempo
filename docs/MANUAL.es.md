@@ -7,6 +7,7 @@ Rotempo registra el tiempo y el seguimiento de la reconstrucción de cabezales, 
 2. Crea un PIN de 4 a 8 dígitos.
 3. Lee el aviso: si borras los datos del navegador se pierde la información. **Haz respaldos.**
 4. Para explorar, ve a **Ajustes > Cargar datos de prueba**. Los datos son ficticios: Cliente A, Modelo Demo 1, Serie DEMO-001.
+5. Para probar **Descargar PDF** y **Compartir** sin tocar tus datos: **Ajustes > PDF de ejemplo > Ver 5 ejemplos**. Son cinco trabajos ficticios guardados aparte.
 
 ## 2. Dos vistas
 - **Trabajo:** el **tablero de punch** del jefe de área, con botones grandes para usar en el taller (con guantes). Varios trabajos pueden estar abiertos a la vez.
@@ -23,6 +24,7 @@ Rotempo registra el tiempo y el seguimiento de la reconstrucción de cabezales, 
    - **Entrada** en una etapa: eliges a las personas y la hora (viene la actual; se puede mover atrás si se olvidó marcar). Si alguien ya estaba en otra etapa o trabajo, ese registro se cierra solo.
    - **Salida** de una etapa: así se **pausa**. Se puede entrar y salir de la misma etapa las veces que haga falta; todos los tiempos se suman. Una etapa ya trabajada sin nadie marcado aparece **En pausa**.
    - **Terminar etapa** es aparte: saca a quien siga en ella y ofrece marcarlos en la siguiente etapa. Una etapa terminada se reabre si alguien marca entrada en ella.
+   - El botón **⋯** de cada etapa permite **Saltar etapa** (queda como terminada sin trabajarla y no cuenta en los promedios), **Cancelar terminado / Cancelar salto** (reabre una etapa terminada o saltada por error, con sus tiempos) y **Borrar etapa** (por si se agregó por error; sus tiempos se quedan en el trabajo sin etapa). Todo se puede deshacer durante 10 minutos.
    - Puede haber personas en distintas etapas del mismo trabajo al mismo tiempo.
    - **Foto** en cada etapa y foto general del trabajo.
 5. Otros botones:
@@ -31,7 +33,7 @@ Rotempo registra el tiempo y el seguimiento de la reconstrucción de cabezales, 
    - **Terminar trabajo**.
    - **Deshacer:** corrige la última acción, hasta 10 minutos después.
    - **Captura manual:** tiempo de días pasados, con inicio y fin o solo la duración.
-6. El tiempo se calcula con las horas guardadas: aunque cierres la app, sigue contando. Solo cuenta lo que cae dentro del horario laboral (**Ajustes**); lo de fuera cuenta como horas extra si se marca **Tiempo extra**. En el detalle del trabajo puedes agregar o corregir sesiones.
+6. El tiempo se calcula con las horas guardadas: aunque cierres la app, sigue contando. Solo cuenta lo que cae dentro del horario laboral (**Ajustes**); lo de fuera cuenta como horas extra si se marca **Tiempo extra**. En el detalle del trabajo (Administración) tienes los mismos botones de punch que en el tablero: Entrada, Salida, Terminar y ⋯ por etapa, En espera, Terminar trabajo y Deshacer; ahí también puedes agregar o corregir sesiones.
 7. Si borras un trabajo, sus tiempos también salen de la hoja de horas, los promedios y los reportes.
 
 ## 4. Hoja de horas y promedios

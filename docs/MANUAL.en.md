@@ -7,6 +7,7 @@ Rotempo tracks time and progress when rebuilding heads, spindles and chucks. It 
 2. Create a 4 to 8 digit PIN.
 3. Read the notice: clearing the browser's data deletes your information. **Make backups.**
 4. To explore, go to **Settings > Load demo data**. The data is fictitious: Cliente A, Modelo Demo 1, Serial DEMO-001.
+5. To try **Download PDF** and **Share** without touching your data: **Settings > Sample PDFs > View 5 samples**. They are five fictitious jobs kept apart.
 
 ## 2. Two views
 - **Work:** the area lead's **punch board**, with large buttons for the shop floor (glove friendly). Several jobs can be open at once.
@@ -23,6 +24,7 @@ Rotempo tracks time and progress when rebuilding heads, spindles and chucks. It 
    - **Punch in** to a stage: pick the people and the time (it starts at now and can be moved back if someone forgot to punch). Anyone already on another stage or job is punched out of it automatically.
    - **Punch out** of a stage: this is how a stage is **paused**. You can punch in and out of the same stage as many times as needed; every session adds up. A stage that was worked and has nobody on it shows as **Paused**.
    - **Finish stage** is separate: it punches out whoever is still on it and offers to punch them into the next stage. A finished stage reopens if someone punches into it.
+   - Each stage's **⋯** button offers **Skip stage** (marked finished without working it; it does not count toward averages), **Cancel finish / Cancel skip** (reopens a stage finished or skipped by mistake, keeping its times) and **Delete stage** (for one added by mistake; its times stay on the job without a stage). Everything can be undone for 10 minutes.
    - People can work different stages of the same job at the same time.
    - **Photo** on each stage, plus a general job photo.
 5. Other buttons:
@@ -31,7 +33,7 @@ Rotempo tracks time and progress when rebuilding heads, spindles and chucks. It 
    - **Finish job**.
    - **Undo:** fixes the last action, up to 10 minutes later.
    - **Manual entry:** time from past days, with start and end or just the duration.
-6. Time is computed from saved timestamps, so it keeps counting even if you close the app. Only time inside the work schedule counts (**Settings**); time outside it counts as overtime when **Overtime** is ticked. On the job page you can add or correct sessions.
+6. Time is computed from saved timestamps, so it keeps counting even if you close the app. Only time inside the work schedule counts (**Settings**); time outside it counts as overtime when **Overtime** is ticked. The job page (Admin) has the same punch buttons as the board: Punch in, Punch out, Finish and ⋯ per stage, On hold, Finish job and Undo; there you can also add or correct sessions.
 7. Deleting a job also removes its time from the timesheet, averages and reports.
 
 ## 4. Timesheet and averages
