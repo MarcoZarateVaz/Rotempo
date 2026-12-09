@@ -862,7 +862,9 @@
     "cancelSkip": "Annulla salto (riapri fase)",
     "deleteStage": "Elimina fase",
     "stageMenuHelp": "Se è stato un tocco sbagliato, puoi anche usare Annulla per 10 minuti.",
-    "deleteStageMessage": "«{{stage}}» viene tolta da questo lavoro. I tempi registrati restano sul lavoro senza fase. Puoi annullare per 10 minuti."
+    "deleteStageMessage": "«{{stage}}» viene tolta da questo lavoro. I tempi registrati restano sul lavoro senza fase. Puoi annullare per 10 minuti.",
+    "showAll": "Vedi tutte le {{count}} fasi ({{hidden}} nascoste)",
+    "showCurrent": "Mostra solo le fasi in corso"
   },
   "health": {
     "title": "Salute officina",

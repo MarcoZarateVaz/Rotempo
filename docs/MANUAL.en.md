@@ -20,7 +20,7 @@ Rotempo tracks time and progress when rebuilding heads, spindles and chucks. It 
    - In Company mode you also enter serial numbers or positions.
 2. Choose how to time it: **by stages** (disassembly, cleaning, inspection…) or **total only**.
 3. Add your people under **Admin > Staff** (technicians, area leads, managers). By default only technicians count toward averages.
-4. In **Work**, each open job lists **all its stages**. Time is punched **per stage**:
+4. In **Work**, each open job shows only **its current stages**: the current one, the next one, any with people on them and any left paused. **See all N stages** shows every stage, finished ones included. Time is punched **per stage**:
    - **Punch in** to a stage: pick the people and the time (it starts at now and can be moved back if someone forgot to punch). Anyone already on another stage or job is punched out of it automatically.
    - **Punch out** of a stage: this is how a stage is **paused**. You can punch in and out of the same stage as many times as needed; every session adds up. A stage that was worked and has nobody on it shows as **Paused**.
    - **A stage's times**: tap the "N times · hours" line under the stage (or **⋯ > View and correct times**). It lists each time with who and when, and you can **Punch out** at the time the person actually left, **Edit** the start and end, **Delete** a time started by mistake (it asks to confirm) or **Add time**. Everything is kept in the job's change history.

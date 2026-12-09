@@ -12,7 +12,7 @@ import { useNames } from '../../ui/useNames'
 import { useSettings } from '../../stores/settingsStore'
 import { Button, buttonBase, buttonSize, buttonVariants } from '../../ui/Button'
 import {
-  ArrowIcon, CameraIcon, CheckCircleIcon, CheckIcon, HourglassIcon, NextIcon, PauseIcon, PencilIcon, PlayIcon, PlusIcon,
+  ArrowIcon, CameraIcon, CheckCircleIcon, CheckIcon, CollapseIcon, ExpandIcon, HourglassIcon, NextIcon, PauseIcon, PencilIcon, PlayIcon, PlusIcon,
   PunchInIcon, PunchOutIcon, SwitchIcon, UndoIcon, UsersIcon,
 } from '../../ui/icons'
 import { Modal } from '../../ui/Modal'
@@ -233,6 +233,15 @@ function JobCard({ job, stages, open, work, people, now, onIn, onOut, onWait, on
   const tone = wait ? 'border-accent/70' : crew.length ? 'border-ok/50' : 'border-border'
   const done = stages.filter(isComplete).length
   const whole = !(job.timingMode === 'stages' && stages.length > 0)
+  // Compact by default: only the stages that matter now (someone on it, paused half-way,
+  // the current one and the next one). "See all" shows the rest, finished ones included.
+  const [all, setAll] = useState(false)
+  const [carry, setCarry] = useState<{ personIds: string[]; stageId: string } | null>(null)
+  const next = cur ? stages.slice(idx + 1).find((s) => !isComplete(s)) : undefined
+  const relevant = (s: JobStage) => s.id === cur?.id || s.id === next?.id ||
+    crew.some((e) => e.jobStageId === s.id) || (!isComplete(s) && work.some((e) => e.jobStageId === s.id))
+  const shown = all ? stages : stages.filter(relevant)
+  const hidden = stages.length - stages.filter(relevant).length
   return (
     <li className={`flex flex-col overflow-hidden rounded-xl border bg-surface-2 shadow-panel ${tone}`}>
       {wait && (
@@ -280,7 +289,8 @@ function JobCard({ job, stages, open, work, people, now, onIn, onOut, onWait, on
       {/* Every stage, one by one: punch in and out of it (as often as needed), finish it, photo. */}
       {!whole && (
         <ol aria-label={t('punch.stagesOf', { job: names.jobTitle(job) })} className="border-t border-border">
-          {stages.map((s, i) => {
+          {shown.map((s) => {
+            const i = stages.indexOf(s)
             const here = crew.filter((e) => e.jobStageId === s.id)
             const isDone = isComplete(s)
             const skipped = s.status === 'skipped'
@@ -307,12 +317,22 @@ function JobCard({ job, stages, open, work, people, now, onIn, onOut, onWait, on
                 </div>
                 <div className="ml-auto flex shrink-0 items-center gap-1 max-sm:w-full">
                   <Button variant="ghost" icon={CameraIcon} className="min-h-14 shrink-0 px-3 max-sm:px-2" onClick={() => onPhoto(s.id)} aria-label={`${t('punch.photo')}: ${stageName}`} />
-                  <StageActions jobId={job.id} stage={s} stages={stages} here={here} people={people} suggestIn={s.id === cur?.id && !crew.length} />
+                  <StageActions jobId={job.id} stage={s} stages={stages} here={here} people={people} suggestIn={s.id === cur?.id && !crew.length}
+                    onFinished={(personIds, stageId) => setCarry({ personIds, stageId })} />
                 </div>
               </li>
             )
           })}
         </ol>
+      )}
+      <PunchDialog open={!!carry} jobId={job.id} personIds={carry?.personIds} stageId={carry?.stageId}
+        hint={t('punch.continueHint')} onClose={() => setCarry(null)} />
+      {!whole && hidden > 0 && (
+        <button type="button" onClick={() => setAll((v) => !v)} aria-expanded={all}
+          className="flex min-h-12 items-center justify-center gap-2 border-t border-border px-4 text-sm font-medium text-muted hover:bg-surface-3 hover:text-text">
+          {all ? <CollapseIcon size={16} aria-hidden /> : <ExpandIcon size={16} aria-hidden />}
+          {all ? t('punch.showCurrent') : t('punch.showAll', { count: stages.length, hidden })}
+        </button>
       )}
 
       <div className="mt-auto grid grid-cols-2 gap-px border-t border-border bg-border">

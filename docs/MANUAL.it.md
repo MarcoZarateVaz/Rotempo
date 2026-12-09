@@ -20,7 +20,7 @@ Rotempo registra tempi e avanzamento della ricostruzione di teste, mandrini (spi
    - In modalità Azienda inserisci anche numeri di serie o posizioni.
 2. Scegli come misurare: **per fasi** (smontaggio, pulizia, ispezione…) o **solo tempo totale**.
 3. Aggiungi le persone in **Amministrazione > Personale** (tecnici, capi reparto, manager). Di default solo i tecnici contano per le medie.
-4. In **Lavoro**, ogni lavoro aperto mostra **tutte le sue fasi**. Il tempo si registra **per fase**:
+4. In **Lavoro**, ogni lavoro aperto mostra solo **le fasi in corso**: quella attuale, la successiva, quelle con persone e quelle rimaste in pausa. **Vedi tutte le N fasi** le mostra tutte, anche quelle finite. Il tempo si registra **per fase**:
    - **Entrata** in una fase: scegli le persone e l'ora (parte dall'ora attuale e si può spostare indietro se ci si è dimenticati). Chi era già in un'altra fase o lavoro ne esce automaticamente.
    - **Uscita** da una fase: è così che si **mette in pausa**. Si può entrare e uscire dalla stessa fase tutte le volte che serve; tutti i tempi si sommano. Una fase già lavorata senza nessuno appare **In pausa**.
    - **Tempi di una fase**: tocca la riga "N tempi · ore" sotto la fase (o **⋯ > Vedi e correggi i tempi**). Mostra ogni tempo con chi e quando, e puoi registrare l'**Uscita** all'ora in cui la persona è davvero uscita, **Modificare** inizio e fine, **Eliminare** un tempo avviato per errore (chiede conferma) o **Aggiungere un tempo**. Tutto resta nella cronologia delle modifiche del lavoro.

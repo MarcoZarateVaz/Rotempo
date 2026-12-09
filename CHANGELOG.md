@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.11.0] - 2026-12-09 · Tablero compacto
+
+- **El tablero muestra solo las etapas en curso** de cada trabajo: la actual, la siguiente, las que tienen gente y las que quedaron en pausa. Las terminadas y las que faltan se ocultan; **Ver las N etapas** las muestra todas y **Ver solo las etapas en curso** vuelve a la vista corta. En el celular, con los datos de prueba, el tablero pasó de unos 4 600 a 2 500 píxeles de alto.
+- Al terminar una etapa, la oferta de marcar a su gente en la siguiente sigue abierta aunque la etapa terminada se oculte.
+- Manual de usuario actualizado.
+
 ## [1.10.0] - 2026-12-09 · Corregir y borrar tiempos desde el tablero
 
 - **Tiempos de cada etapa en el tablero**: la línea "N tiempos · horas" de cada etapa se puede tocar (también **⋯ > Ver y corregir tiempos**). Muestra cada tiempo con quién y a qué hora, y permite **Salida** a la hora en que la persona se fue, **Editar** inicio y fin, **Borrar** un tiempo iniciado por error (con confirmación; deja de contar en horas y promedios) y **Agregar tiempo**. Funciona igual en el detalle del trabajo y en los trabajos sin etapas. Todo queda en el historial de cambios del trabajo.

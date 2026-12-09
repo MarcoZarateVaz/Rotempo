@@ -862,7 +862,9 @@
     "cancelSkip": "Cancel skip (reopen stage)",
     "deleteStage": "Delete stage",
     "stageMenuHelp": "If it was a slip of the finger, you can also use Undo for 10 minutes.",
-    "deleteStageMessage": "“{{stage}}” is removed from this job. Any times on it stay on the job without a stage. You can undo this for 10 minutes."
+    "deleteStageMessage": "“{{stage}}” is removed from this job. Any times on it stay on the job without a stage. You can undo this for 10 minutes.",
+    "showAll": "See all {{count}} stages ({{hidden}} hidden)",
+    "showCurrent": "Show only the current stages"
   },
   "health": {
     "title": "Shop health",

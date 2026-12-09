@@ -8,6 +8,7 @@ test('skips a stage, cancels the finish or skip, and deletes a stage tapped by m
   const stage = (n: number) => job.getByRole('list').getByRole('listitem').nth(n)
   const dlg = page.getByRole('dialog')
   await expect(job.getByText(/0 de 8 terminadas/)).toBeVisible()
+  await job.getByRole('button', { name: /^Ver las 8 etapas/ }).click()
 
   // Skip the first stage: it counts as complete and the job moves on to stage 2.
   await stage(0).getByRole('button', { name: /^Más opciones de la etapa/ }).click()
@@ -154,4 +155,23 @@ test('punches out, corrects and deletes a stage time right from the board', asyn
   await expect(times.getByText('Esta etapa todavía no tiene tiempos.')).toBeVisible()
   await times.getByRole('button', { name: 'Cerrar' }).click()
   await expect(stage.getByRole('button', { name: /^Ver y corregir tiempos: / })).toHaveCount(0)
+})
+
+test('the board is compact: only the current stages, with a button to see them all', async ({ page }) => {
+  await completeSetup(page, { demo: true })
+  await page.goto('./#/work')
+  const job = page.getByRole('listitem').filter({ hasText: 'ORD-DEMO-100' })
+  const stages = job.getByRole('list').getByRole('listitem')
+  // Nothing started yet: the current stage and the next one.
+  await expect(stages).toHaveCount(2)
+  await expect(stages.first()).toContainText('Desarmado')
+  await job.getByRole('button', { name: 'Ver las 8 etapas (6 ocultas)' }).click()
+  await expect(stages).toHaveCount(8)
+  await job.getByRole('button', { name: 'Ver solo las etapas en curso' }).click()
+  await expect(stages).toHaveCount(2)
+
+  // Finishing the current stage moves the window on; the finished one is hidden.
+  await stages.first().getByRole('button', { name: /^Terminar etapa/ }).click()
+  await expect(stages.first()).toContainText('Limpieza')
+  await expect(job.getByText(/1 de 8 terminadas/)).toBeVisible()
 })

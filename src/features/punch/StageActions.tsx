@@ -23,6 +23,11 @@ interface Props {
   people: Person[]
   /** Highlight Punch in (the job's current stage with nobody working on the job). */
   suggestIn?: boolean
+  /**
+   * Offer the next stage from the parent instead of here: on the compact board a finished
+   * stage is hidden at once, which would unmount this component and close the offer.
+   */
+  onFinished?: (personIds: string[], nextStageId: string) => void
 }
 
 /**
@@ -31,7 +36,7 @@ interface Props {
  * times, add overtime by hand, skip it, reopen it (a finish or skip tapped by mistake) or remove it from the job.
  * Everything can be undone.
  */
-export function StageActions({ jobId, stage, stages, here, people, suggestIn }: Props) {
+export function StageActions({ jobId, stage, stages, here, people, suggestIn, onFinished }: Props) {
   const { t } = useTranslation()
   const names = useNames()
   const [punch, setPunch] = useState<{ personIds?: string[]; stageId: string; next?: boolean } | null>(null)
@@ -51,7 +56,9 @@ export function StageActions({ jobId, stage, stages, here, people, suggestIn }: 
     setMenu(false)
     const left = as === 'done' ? await repos.punch.finishStage(jobId, stage.id) : await repos.punch.skipStage(jobId, stage.id)
     const next = stages.slice(i + 1).find((s) => !isComplete(s)) ?? stages.find((s) => s.id !== stage.id && !isComplete(s))
-    if (left.length && next) setPunch({ personIds: left, stageId: next.id, next: true })
+    if (!left.length || !next) return
+    if (onFinished) onFinished(left, next.id)
+    else setPunch({ personIds: left, stageId: next.id, next: true })
   }
   const outList = here.filter((e) => e.personId).map((e) => ({ id: e.personId!, name: people.find((p) => p.id === e.personId)?.name ?? '—', since: e.startAt }))
   // Phones: icon over label so Entrada, Salida and Terminar fit beside the camera and ⋯ (it used to be pushed off-screen).
