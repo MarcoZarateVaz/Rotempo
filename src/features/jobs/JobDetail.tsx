@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { CameraIcon, CheckCircleIcon, CheckIcon, CircleIcon, CogIcon, HourglassIcon, NextIcon, PencilIcon, PlayIcon, PlusIcon, PunchInIcon, PunchOutIcon, PackageCheckIcon, ReopenIcon, UndoIcon, UsersIcon } from '../../ui/icons'
+import { CameraIcon, CheckCircleIcon, CheckIcon, CircleIcon, CogIcon, HourglassIcon, NextIcon, PencilIcon, PlayIcon, PlusIcon, PunchInIcon, PunchOutIcon, PackageCheckIcon, CopyIcon, ReopenIcon, UndoIcon, UsersIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -102,6 +102,7 @@ export function JobDetail() {
           <Button mutates variant="go" icon={PunchInIcon} onClick={() => setPunchOpen(true)}>{t('punch.punchIn')}</Button>
           <Link to={`/admin/jobs/${job.id}/edit`} className="min-h-11 inline-flex items-center rounded-lg border border-border bg-surface-2 px-4 text-sm">{t('common.edit')}</Link>
           <JobPdfButtons jobId={job.id} title={names.jobTitle(job)} />
+          <Link to={`/admin/jobs/new?from=${job.id}`} className="min-h-11 inline-flex items-center gap-2 rounded-lg border border-border bg-surface-2 px-4 text-sm"><CopyIcon size={18} aria-hidden />{t('jobs.duplicate')}</Link>
           <Button mutates className="!text-alert" onClick={() => setDelJob(true)}>{t('common.delete')}</Button>
           {/* Download / Share give the English PDF in one tap; other options live on the report page. */}
           <Link to={`/admin/jobs/${job.id}/report`} className="inline-flex min-h-11 basis-full items-center text-sm text-muted underline underline-offset-4 hover:text-text">{t('jobs.pdfMore')}</Link>

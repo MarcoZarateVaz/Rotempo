@@ -310,7 +310,9 @@
     "elapsed": "Duration",
     "pdfMore": "More PDF options: another language, without photos, QR labels",
     "markShipped": "Mark as shipped",
-    "reopen": "Reopen job"
+    "reopen": "Reopen job",
+    "duplicate": "Duplicate",
+    "duplicateTitle": "New job (copy)"
   },
   "sessions": {
     "title": "Sessions (clock in / out)",
@@ -850,7 +852,9 @@
     "showAll": "See all {{count}} stages ({{hidden}} hidden)",
     "showCurrent": "Show only the current stages",
     "daysIn_one": "punched in since yesterday",
-    "daysIn_other": "punched in {{count}} days ago"
+    "daysIn_other": "punched in {{count}} days ago",
+    "vsEstimate": "{{real}} of ~{{est}} estimated",
+    "overEstimate": "above the usual"
   },
   "health": {
     "title": "Shop health",

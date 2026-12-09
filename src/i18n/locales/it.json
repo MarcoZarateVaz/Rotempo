@@ -310,7 +310,9 @@
     "elapsed": "Durata",
     "pdfMore": "Altre opzioni PDF: altra lingua, senza foto, etichette QR",
     "markShipped": "Segna come spedito",
-    "reopen": "Riapri lavoro"
+    "reopen": "Riapri lavoro",
+    "duplicate": "Duplica",
+    "duplicateTitle": "Nuovo lavoro (copia)"
   },
   "sessions": {
     "title": "Sessioni (entrate e uscite)",
@@ -850,7 +852,9 @@
     "showAll": "Vedi tutte le {{count}} fasi ({{hidden}} nascoste)",
     "showCurrent": "Mostra solo le fasi in corso",
     "daysIn_one": "registrato da ieri",
-    "daysIn_other": "registrato da {{count}} giorni"
+    "daysIn_other": "registrato da {{count}} giorni",
+    "vsEstimate": "{{real}} su ~{{est}} stimate",
+    "overEstimate": "sopra il solito"
   },
   "health": {
     "title": "Salute officina",

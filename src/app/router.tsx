@@ -31,6 +31,8 @@ export const router = createHashRouter([
     children: [
       { index: true, element: <Home /> },
       { path: 'work', element: <WorkView /> },
+      // New job from the punch board, without going through Admin (and its PIN).
+      { path: 'work/new', element: <section className="mx-auto w-full max-w-5xl p-4 sm:py-6"><JobForm back="/work" /></section> },
       {
         path: 'admin',
         element: <AdminLayout />,

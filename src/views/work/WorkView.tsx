@@ -7,6 +7,7 @@ import { repos } from '../../data/repositories'
 import type { Job, JobStage, Person, TimeEntry } from '../../domain/types'
 import { startOfDay, formatHours } from '../../domain/time'
 import { effectiveMs } from '../../domain/worktime'
+import { estimate, type Estimate } from '../../domain/stats'
 import { useFormat, useNow, useWakeLock } from '../../ui/hooks'
 import { useNames } from '../../ui/useNames'
 import { useSettings } from '../../stores/settingsStore'
@@ -103,6 +104,17 @@ export function WorkView() {
     }
   }, [])
   const undo = useLiveQuery(() => repos.punch.lastUndoable(), [data])
+  // Estimate of each open job from the history of its model (or type), like on the job page.
+  const estimates = useLiveQuery(async () => {
+    const jobs = await db.jobs.toArray()
+    const input = { jobs: jobs.filter((j) => !j.deletedAt), stages: [], entries: await db.timeEntries.toArray(), people: await repos.people.list(), schedule }
+    const out = new Map<string, Estimate>()
+    for (const j of input.jobs) {
+      if (j.status === 'done' || j.status === 'shipped') continue
+      out.set(j.id, estimate({ ...input, jobs: input.jobs.filter((x) => x.id !== j.id) }, j.jobTypeId, j.modelId, j.quantity))
+    }
+    return out
+  }, [schedule])
   if (!data) return null
 
   const from = startOfDay(now)
@@ -152,14 +164,14 @@ export function WorkView() {
       <section aria-labelledby="jobs-h" className="space-y-3">
         <div className="flex items-center gap-2">
           <h2 id="jobs-h" className="eyebrow mr-auto">{t('timer.openJobs')}</h2>
-          <Link to="/admin/jobs/new" className={`${buttonBase} ${buttonSize(false)} ${buttonVariants.secondary}`}><PlusIcon size={18} />{t('jobs.new')}</Link>
+          <Link to="/work/new" className={`${buttonBase} ${buttonSize(false)} ${buttonVariants.secondary}`}><PlusIcon size={18} />{t('jobs.new')}</Link>
         </div>
         {!data.jobs.length && <p className="card text-muted">{t('timer.noOpenJobs')}</p>}
         <ul className="grid gap-4 lg:grid-cols-2">
           {data.jobs.map((j) => {
             const open = data.open.filter((e) => e.jobId === j.id)
             return (
-              <JobCard key={j.id} highlight={found === j.id} job={j} stages={data.stages.get(j.id) ?? []} open={open} people={data.people} now={now}
+              <JobCard key={j.id} highlight={found === j.id} est={estimates?.get(j.id)} job={j} stages={data.stages.get(j.id) ?? []} open={open} people={data.people} now={now}
                 work={data.jobWork.filter((e) => e.jobId === j.id)}
                 onIn={() => setPunch({ jobId: j.id })}
                 onOut={() => setOut(outList(open.filter((e) => e.kind === 'work')))}
@@ -246,9 +258,11 @@ function PersonPanel({ people, person, onPick, openWork, jobs, stages, now, toda
   )
 }
 
-function JobCard({ highlight, job, stages, open, work, people, now, onIn, onOut, onWait, onFinish, onPhoto, onTimes }: {
+function JobCard({ highlight, est, job, stages, open, work, people, now, onIn, onOut, onWait, onFinish, onPhoto, onTimes }: {
   /** Just found by scanning one of its piece labels. */
   highlight?: boolean
+  /** Estimated man-hours from history, to compare with the hours so far. */
+  est?: Estimate
   job: Job; stages: JobStage[]; open: TimeEntry[]; work: TimeEntry[]; people: Person[]; now: number
   onIn: () => void; onOut: () => void
   onWait: () => void; onFinish: () => void; onPhoto: (stageId?: string) => void
@@ -309,6 +323,7 @@ function JobCard({ highlight, job, stages, open, work, people, now, onIn, onOut,
             <span className="text-muted"> · {t('punch.stagesDone', { n: done, total: stages.length })}</span>
           </p>
         )}
+        {est && est.source !== 'none' && <EstimateBar real={work.reduce((a, e) => a + effectiveMs(e, now, schedule), 0)} est={est} />}
         <p className="flex flex-wrap items-center gap-1.5 text-sm">
           <UsersIcon size={15} className="text-muted" />
           {crew.length ? crew.map((e) => {
@@ -435,6 +450,28 @@ function DataGuard({ hasData }: { hasData: boolean }) {
       </span>
       {unsafe && <Button onClick={() => void requestPersistence().then((ok) => setPersisted(ok))}>{t('work.protectData')}</Button>}
       {due && <Link to="/admin/settings" className={`${buttonBase} ${buttonSize(false)} ${buttonVariants.secondary}`}>{t('work.backupNow')}</Link>}
+    </div>
+  )
+}
+
+/** Man-hours so far against the estimate: green within the usual range, amber past it, red past the high end. */
+function EstimateBar({ real, est }: { real: number; est: Estimate }) {
+  const { t } = useTranslation()
+  const f = useFormat()
+  const over = real > est.high ? 'bg-alert' : real > est.estimate ? 'bg-accent' : 'bg-ok'
+  const pct = Math.min(100, (real / Math.max(est.high, 1)) * 100)
+  const mark = Math.min(100, (est.estimate / Math.max(est.high, 1)) * 100)
+  return (
+    <div className="space-y-1">
+      <p className="readout text-xs text-muted">
+        {t('punch.vsEstimate', { real: formatHours(real, f.locale), est: formatHours(est.estimate, f.locale) })}
+        {real > est.high && <span className="ml-1 font-sans font-semibold text-alert">· {t('punch.overEstimate')}</span>}
+      </p>
+      <div className="relative h-1.5 overflow-hidden rounded-full bg-surface-3" role="img"
+        aria-label={t('punch.vsEstimate', { real: formatHours(real, f.locale), est: formatHours(est.estimate, f.locale) })}>
+        <div className={`h-full rounded-full ${over}`} style={{ width: `${pct}%` }} />
+        <div aria-hidden className="absolute inset-y-0 w-px bg-text/60" style={{ left: `${mark}%` }} />
+      </div>
     </div>
   )
 }

@@ -310,7 +310,9 @@
     "elapsed": "Duración",
     "pdfMore": "Más opciones del PDF: otro idioma, sin fotos, etiquetas QR",
     "markShipped": "Marcar como enviado",
-    "reopen": "Reabrir trabajo"
+    "reopen": "Reabrir trabajo",
+    "duplicate": "Duplicar",
+    "duplicateTitle": "Nuevo trabajo (copia)"
   },
   "sessions": {
     "title": "Sesiones (entradas y salidas)",
@@ -850,7 +852,9 @@
     "showAll": "Ver las {{count}} etapas ({{hidden}} ocultas)",
     "showCurrent": "Ver solo las etapas en curso",
     "daysIn_one": "marcado desde ayer",
-    "daysIn_other": "marcado hace {{count}} días"
+    "daysIn_other": "marcado hace {{count}} días",
+    "vsEstimate": "{{real}} de ~{{est}} estimadas",
+    "overEstimate": "arriba de lo usual"
   },
   "health": {
     "title": "Salud del taller",
