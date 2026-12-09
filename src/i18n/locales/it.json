@@ -441,7 +441,11 @@
     "mealStart": "Pranzo dalle",
     "mealEnd": "Pranzo fino alle",
     "wakeLock": "Tieni lo schermo acceso sulla bacheca timbrature",
-    "help": "Conta solo il tempo dentro questo orario, senza la pausa pranzo: {{hours}} al giorno. Se qualcuno resta registrato da un giorno all'altro, il tempo fuori orario non conta. Lo straordinario si aggiunge a mano in ogni fase (pulsante ⋯)."
+    "help": "Conta solo il tempo dentro questo orario, senza la pausa pranzo: {{hours}} al giorno. Se qualcuno resta registrato da un giorno all'altro, il tempo fuori orario non conta. Lo straordinario si aggiunge a mano in ogni fase (pulsante ⋯).",
+    "holidays": "Festivi e chiusure",
+    "holidaysHelp": "Un festivo non è un giorno lavorativo: chi è rimasto registrato non somma tempo quel giorno. Conta solo il tempo extra aggiunto a mano.",
+    "holidayDate": "Data",
+    "addHoliday": "Aggiungi giorno"
   },
   "dashboard": {
     "active": "Persone al lavoro",

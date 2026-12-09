@@ -27,6 +27,8 @@ export interface WorkSchedule {
   end: string
   mealStart?: string
   mealEnd?: string
+  /** Days off on a work day (public holidays, shop closed), "YYYY-MM-DD" local. */
+  holidays?: string[]
 }
 
 export interface Settings {

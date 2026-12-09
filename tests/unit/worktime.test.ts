@@ -24,6 +24,15 @@ describe('work schedule', () => {
     expect(splitBySchedule(at(5, 11), at(5, 14), S)).toEqual({ inside: 2 * H, meal: H, outside: 0 })
   })
 
+  it('skips holidays: someone left punched in over a holiday adds nothing that day', () => {
+    // Monday 14:00 → Wednesday 9:00 is 12 h; with Tuesday a holiday it is 2 h Monday + 2 h Wednesday.
+    const open = e({ startAt: at(5, 14), endAt: at(7, 9) })
+    expect(effectiveMs(open, 0, S)).toBe(12 * H)
+    expect(effectiveMs(open, 0, { ...S, holidays: ['2026-01-06'] })).toBe(4 * H)
+    // Overtime marked on a holiday still counts, as extra.
+    expect(effectiveMs(e({ startAt: at(6, 8), endAt: at(6, 10), overtime: true }), 0, { ...S, holidays: ['2026-01-06'] })).toBe(2 * H)
+  })
+
   it('counts time outside the schedule only as overtime, never the meal break', () => {
     const late = { startAt: at(5, 15), endAt: at(5, 18) }
     expect(effectiveMs(e(late), 0, S)).toBe(H)

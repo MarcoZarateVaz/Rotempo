@@ -441,7 +441,11 @@
     "mealStart": "Lunch desde",
     "mealEnd": "Lunch hasta",
     "wakeLock": "Mantener la pantalla encendida en el tablero de punch",
-    "help": "Solo cuenta el tiempo dentro de este horario, sin la comida: {{hours}} por día. Si alguien se queda marcado de un día a otro, lo de fuera del horario no cuenta. El tiempo extra se agrega a mano en cada etapa (botón ⋯)."
+    "help": "Solo cuenta el tiempo dentro de este horario, sin la comida: {{hours}} por día. Si alguien se queda marcado de un día a otro, lo de fuera del horario no cuenta. El tiempo extra se agrega a mano en cada etapa (botón ⋯).",
+    "holidays": "Días festivos y cierres",
+    "holidaysHelp": "Un festivo no cuenta como día laboral: el tiempo de quien quedó marcado no suma ese día. Solo cuenta si se agrega como tiempo extra.",
+    "holidayDate": "Fecha",
+    "addHoliday": "Agregar día"
   },
   "dashboard": {
     "active": "Personas trabajando",

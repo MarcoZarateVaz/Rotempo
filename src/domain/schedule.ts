@@ -6,22 +6,19 @@ const hm = (s: string) => {
   return Number(h) * 60 + Number(m)
 }
 
-export const isWorkDay = (t: number, s: WorkSchedule) => s.workDays.includes(new Date(t).getDay())
+/** Local "YYYY-MM-DD" of the day containing t (the format of WorkSchedule.holidays). */
+export const localDayKey = (t: number) => {
+  const d = new Date(t)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** A work day of the week that is not a holiday. */
+export const isWorkDay = (t: number, s: WorkSchedule) =>
+  s.workDays.includes(new Date(t).getDay()) && !s.holidays?.includes(localDayKey(t))
 
 /** Shift end (local) on the day of t. */
 export const shiftEndOn = (t: number, s: WorkSchedule) => startOfDay(t) + hm(s.end) * 60_000
 export const shiftStartOn = (t: number, s: WorkSchedule) => startOfDay(t) + hm(s.start) * 60_000
-
-/**
- * True when a timer started at `startAt` is still running after its shift ended
- * (forgot to clock out). Returns the shift end it passed, to offer cutting there.
- */
-export function passedShiftEnd(startAt: number, now: number, s: WorkSchedule): number | null {
-  const end = shiftEndOn(startAt, s)
-  // Started after the shift ended (overtime): use midnight of that day as the limit.
-  const limit = startAt >= end ? startOfDay(addDays(startAt, 1)) : end
-  return now > limit ? limit : null
-}
 
 /** Working days touched between two instants (inclusive), per the schedule. */
 export function workingDaysBetween(from: number, to: number, s: WorkSchedule): number {
