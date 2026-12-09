@@ -768,7 +768,13 @@
     "labels": "Piece QR labels",
     "print": "Print label",
     "printAll": "Print labels",
-    "help": "Scanning it with the phone camera opens this piece in Rotempo (on the same device, or wherever the app is installed at the same address)."
+    "help": "Scanning it with the phone camera opens this piece in Rotempo (on the same device, or wherever the app is installed at the same address).",
+    "scan": "Scan QR",
+    "scanTitle": "Scan QR label",
+    "scanHelp": "Point the camera at the piece's QR label. Everything is processed on this device.",
+    "noCamera": "This browser cannot use the camera.",
+    "cameraDenied": "The camera could not be opened. Check the browser's camera permission.",
+    "unknown": "That code is not a Rotempo piece label on this device."
   },
   "people": {
     "title": "Staff",

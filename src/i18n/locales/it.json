@@ -768,7 +768,13 @@
     "labels": "Etichette QR dei pezzi",
     "print": "Stampa etichetta",
     "printAll": "Stampa etichette",
-    "help": "Scansionandolo con la fotocamera del telefono apre questo pezzo in Rotempo (sullo stesso dispositivo o dove l'app è installata allo stesso indirizzo)."
+    "help": "Scansionandolo con la fotocamera del telefono apre questo pezzo in Rotempo (sullo stesso dispositivo o dove l'app è installata allo stesso indirizzo).",
+    "scan": "Scansiona QR",
+    "scanTitle": "Scansiona etichetta QR",
+    "scanHelp": "Inquadra l'etichetta QR del pezzo. Tutto viene elaborato su questo dispositivo.",
+    "noCamera": "Questo browser non può usare la fotocamera.",
+    "cameraDenied": "Impossibile aprire la fotocamera. Controlla il permesso della fotocamera del browser.",
+    "unknown": "Questo codice non è un'etichetta di un pezzo Rotempo su questo dispositivo."
   },
   "people": {
     "title": "Personale",

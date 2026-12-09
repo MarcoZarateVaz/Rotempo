@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
 import { repos } from '../../data/repositories'
@@ -13,7 +13,7 @@ import { useSettings } from '../../stores/settingsStore'
 import { Button, buttonBase, buttonSize, buttonVariants } from '../../ui/Button'
 import {
   AlertIcon, ArrowIcon, CameraIcon, CheckCircleIcon, CheckIcon, CollapseIcon, ExpandIcon, HourglassIcon, NextIcon, PauseIcon, PencilIcon, PlayIcon, PlusIcon,
-  PunchInIcon, PunchOutIcon, SwitchIcon, UndoIcon, UsersIcon,
+  PunchInIcon, PunchOutIcon, QrIcon, SwitchIcon, UndoIcon, UsersIcon,
 } from '../../ui/icons'
 import { Modal } from '../../ui/Modal'
 import { ConfirmDialog } from '../../ui/ConfirmDialog'
@@ -26,6 +26,8 @@ import { QuickAddPerson } from '../../features/people/QuickAddPerson'
 import { JobPdfButtons } from '../../features/reports/JobPdfButtons'
 import { StageActions } from '../../features/punch/StageActions'
 import { StageTimesDialog } from '../../features/punch/StageTimesDialog'
+import { QrScanDialog } from '../../features/reports/QrScanDialog'
+import { itemIdFromQr } from '../../features/reports/qrText'
 import { isComplete } from '../../data/punchService'
 import { backupDue } from '../../features/settings/BackupPanel'
 import { getStorageInfo, requestPersistence } from '../../domain/storage'
@@ -59,6 +61,25 @@ export function WorkView() {
   // Settings > "Keep the screen on on the punch board" (it was saved but never applied before 1.10.0).
   useWakeLock(useSettings((s) => s.settings.wakeLock))
   const [times, setTimes] = useState<{ jobId: string; stageId?: string; title: string } | null>(null)
+  const company = useSettings((s) => s.settings.dataMode === 'company')
+  const nav = useNavigate()
+  const [scan, setScan] = useState(false)
+  const [scanError, setScanError] = useState('')
+  const [found, setFound] = useState<string | null>(null)
+  // A scanned piece label: jump to its job's card on the board (or to the piece if the job is closed).
+  const onScan = useCallback(async (text: string) => {
+    setScan(false)
+    const id = itemIdFromQr(text)
+    const item = id ? await db.jobItems.get(id) : undefined
+    const job = item && !item.deletedAt ? await db.jobs.get(item.jobId) : undefined
+    if (!item || !job || job.deletedAt) return setScanError(t('qr.unknown'))
+    setScanError('')
+    const card = document.getElementById(`job-${job.id}`)
+    if (!card) return void nav(`/admin/items/${item.id}`)
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    setFound(job.id)
+    window.setTimeout(() => setFound((f) => (f === job.id ? null : f)), 4000)
+  }, [nav, t])
   const [punch, setPunch] = useState<{ personIds?: string[]; jobId?: string; stageId?: string } | null>(null)
   const [out, setOut] = useState<OutList | null>(null)
   const [manual, setManual] = useState(false)
@@ -99,12 +120,14 @@ export function WorkView() {
           <h1 className="text-2xl font-bold tracking-tight">{t('work.title')}</h1>
           <p className="text-sm text-muted">{t('punch.subtitle')}</p>
         </div>
+        {company && <Button icon={QrIcon} onClick={() => setScan(true)}>{t('qr.scan')}</Button>}
         <Button mutates icon={PencilIcon} onClick={() => setManual(true)}>{t('punch.manual')}</Button>
         {undo && <Button mutates icon={UndoIcon} onClick={() => void repos.punch.undo()}>{t('timer.undo')}</Button>}
       </div>
 
 
       <DataGuard hasData={data.jobs.length > 0} />
+      {scanError && <p role="alert" className="notice notice-warn">{scanError}</p>}
 
       {/* One person at a time, picked from a list: their status and punch buttons. */}
       <section aria-labelledby="people-h" className="space-y-3">
@@ -120,7 +143,7 @@ export function WorkView() {
           </div>
         ) : (
           <PersonPanel people={data.people} person={selected} onPick={pick} openWork={openWork} jobs={data.jobs} stages={data.stages}
-            todayMs={todayMs(selected.id)} onIn={() => setPunch({ personIds: [selected.id] })}
+            now={now} todayMs={todayMs(selected.id)} onIn={() => setPunch({ personIds: [selected.id] })}
             onOut={(e) => setOut(outList([e]))} />
         )}
       </section>
@@ -136,7 +159,7 @@ export function WorkView() {
           {data.jobs.map((j) => {
             const open = data.open.filter((e) => e.jobId === j.id)
             return (
-              <JobCard key={j.id} job={j} stages={data.stages.get(j.id) ?? []} open={open} people={data.people} now={now}
+              <JobCard key={j.id} highlight={found === j.id} job={j} stages={data.stages.get(j.id) ?? []} open={open} people={data.people} now={now}
                 work={data.jobWork.filter((e) => e.jobId === j.id)}
                 onIn={() => setPunch({ jobId: j.id })}
                 onOut={() => setOut(outList(open.filter((e) => e.kind === 'work')))}
@@ -150,6 +173,7 @@ export function WorkView() {
       <PunchDialog open={!!punch} personIds={punch?.personIds} jobId={punch?.jobId} stageId={punch?.stageId} onClose={() => setPunch(null)} />
       <PunchOutDialog people={out} onClose={() => setOut(null)} />
       <SessionDialog open={manual} onClose={() => setManual(false)} />
+      <QrScanDialog open={scan} onClose={() => setScan(false)} onRead={onScan} />
       <StageTimesDialog open={!!times} jobId={times?.jobId ?? ''} stageId={times?.stageId} title={times?.title ?? ''} onClose={() => setTimes(null)} />
       <PauseDialog open={!!waitFor} onClose={() => setWaitFor(null)}
         onPause={(id, note) => { if (waitFor) void repos.punch.setWaiting(waitFor, id, note); setWaitFor(null) }} />
@@ -162,8 +186,8 @@ export function WorkView() {
   )
 }
 
-function PersonPanel({ people, person, onPick, openWork, jobs, stages, todayMs, onIn, onOut }: {
-  people: Person[]; person: Person; onPick: (id: string) => void; openWork: (pid: string) => TimeEntry | undefined
+function PersonPanel({ people, person, onPick, openWork, jobs, stages, now, todayMs, onIn, onOut }: {
+  people: Person[]; person: Person; now: number; onPick: (id: string) => void; openWork: (pid: string) => TimeEntry | undefined
   jobs: Job[]; stages: Map<string, JobStage[]>; todayMs: number; onIn: () => void; onOut: (e: TimeEntry) => void
 }) {
   const { t } = useTranslation()
@@ -199,8 +223,8 @@ function PersonPanel({ people, person, onPick, openWork, jobs, stages, todayMs, 
                 <span className="font-medium text-ok">{t('punch.working')}</span>{' · '}
                 <Link to={`/admin/jobs/${job.id}`} className="underline-offset-4 hover:underline">{names.jobTitle(job)}</Link>
                 {stage && <> · {names.stage(stage.stageTemplateId)}</>}
-                <span className="text-muted"> · {t('punch.since', { time: daysIn(entry.startAt, Date.now()) ? f.dateTime(entry.startAt) : f.time(entry.startAt) })}</span>
-                {daysIn(entry.startAt, Date.now()) > 0 && <span className="chip chip-warn ml-2">{t('punch.daysIn', { count: daysIn(entry.startAt, Date.now()) })}</span>}
+                <span className="text-muted"> · {t('punch.since', { time: daysIn(entry.startAt, now) ? f.dateTime(entry.startAt) : f.time(entry.startAt) })}</span>
+                {daysIn(entry.startAt, now) > 0 && <span className="chip chip-warn ml-2">{t('punch.daysIn', { count: daysIn(entry.startAt, now) })}</span>}
                 {entry.overtime && <span className="chip chip-warn ml-2">{t('punch.overtimeTag')}</span>}
               </p>
             ) : <p className="text-sm text-muted">{t('punch.free')}</p>}
@@ -222,7 +246,9 @@ function PersonPanel({ people, person, onPick, openWork, jobs, stages, todayMs, 
   )
 }
 
-function JobCard({ job, stages, open, work, people, now, onIn, onOut, onWait, onFinish, onPhoto, onTimes }: {
+function JobCard({ highlight, job, stages, open, work, people, now, onIn, onOut, onWait, onFinish, onPhoto, onTimes }: {
+  /** Just found by scanning one of its piece labels. */
+  highlight?: boolean
   job: Job; stages: JobStage[]; open: TimeEntry[]; work: TimeEntry[]; people: Person[]; now: number
   onIn: () => void; onOut: () => void
   onWait: () => void; onFinish: () => void; onPhoto: (stageId?: string) => void
@@ -251,7 +277,7 @@ function JobCard({ job, stages, open, work, people, now, onIn, onOut, onWait, on
   const shown = all ? stages : stages.filter(relevant)
   const hidden = stages.length - stages.filter(relevant).length
   return (
-    <li className={`flex flex-col overflow-hidden rounded-xl border bg-surface-2 shadow-panel ${tone}`}>
+    <li id={`job-${job.id}`} className={`flex scroll-mt-20 flex-col overflow-hidden rounded-xl border bg-surface-2 shadow-panel ${tone} ${highlight ? 'ring-4 ring-accent' : ''}`}>
       {wait && (
         <p className="flex flex-wrap items-center gap-2 border-b border-accent/40 bg-accent/15 px-4 py-2 text-sm font-semibold text-warn">
           <HourglassIcon size={16} className="shrink-0" />

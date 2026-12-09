@@ -768,7 +768,13 @@
     "labels": "Etiquetas QR de las piezas",
     "print": "Imprimir etiqueta",
     "printAll": "Imprimir etiquetas",
-    "help": "Al escanearlo con la cámara del teléfono abre esta pieza en Rotempo (en el mismo dispositivo o donde la app esté instalada con la misma dirección)."
+    "help": "Al escanearlo con la cámara del teléfono abre esta pieza en Rotempo (en el mismo dispositivo o donde la app esté instalada con la misma dirección).",
+    "scan": "Escanear QR",
+    "scanTitle": "Escanear etiqueta QR",
+    "scanHelp": "Apunta la cámara a la etiqueta QR de la pieza. Todo se procesa en este dispositivo.",
+    "noCamera": "Este navegador no puede usar la cámara.",
+    "cameraDenied": "No se pudo abrir la cámara. Revisa el permiso de cámara del navegador.",
+    "unknown": "Ese código no es una etiqueta de una pieza de Rotempo en este dispositivo."
   },
   "people": {
     "title": "Personal",
