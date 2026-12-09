@@ -9,6 +9,7 @@ import { formatHours, MS_DAY } from '../../domain/time'
 import { useSettings } from '../../stores/settingsStore'
 import { useFormat } from '../../ui/hooks'
 import { useNames } from '../../ui/useNames'
+import { QuantityInput } from '../../ui/QuantityInput'
 
 const PERIODS = [0, 30, 90, 180, 365] as const
 
@@ -204,9 +205,7 @@ export function StatsPage() {
         <h2 className="font-semibold">{t('stats.estimator')}</h2>
         {!typeId ? <p className="text-muted">{t('stats.pickType')}</p> : (
           <>
-            <label className="label max-w-40">{t('jobs.quantity')}
-              <input type="number" min={1} className="input mt-1" value={qty} onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))} />
-            </label>
+            <QuantityInput className="max-w-56" label={t('jobs.quantity')} value={qty} onChange={setQty} />
             {est && est.source !== 'none' ? (
               <div className="rounded-lg border-2 border-accent p-4">
                 <p className="text-3xl font-bold tabular-nums">{h(est.estimate)}</p>

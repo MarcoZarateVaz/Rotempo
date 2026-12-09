@@ -108,7 +108,9 @@
     "typeToConfirm": "Per confermare, scrivi {{word}}",
     "working": "Elaborazione…",
     "yes": "Sì",
-    "no": "No"
+    "no": "No",
+    "less": "Uno in meno",
+    "more": "Uno in più"
   },
   "status": {
     "received": "Ricevuto",

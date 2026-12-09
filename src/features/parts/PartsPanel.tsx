@@ -64,7 +64,7 @@ export function PartsPanel({ jobId }: { jobId: string }) {
       <form className="grid gap-2 sm:grid-cols-6" onSubmit={(e) => { e.preventDefault(); void add() }}>
         <input className="input sm:col-span-2" placeholder={t('parts.number')} aria-label={t('parts.number')} value={form.partNumber} onChange={(e) => set('partNumber', e.target.value)} />
         <input className="input sm:col-span-3" placeholder={t('parts.description')} aria-label={t('parts.description')} value={form.description} onChange={(e) => set('description', e.target.value)} />
-        <input className="input" type="number" min={1} inputMode="numeric" aria-label={t('parts.quantity')} value={form.quantity} onChange={(e) => set('quantity', e.target.value)} />
+        <input className="input" inputMode="numeric" pattern="[0-9]*" aria-label={t('parts.quantity')} value={form.quantity} onFocus={(e) => e.target.select()} onChange={(e) => set('quantity', e.target.value.replace(/\D/g, ''))} />
         <label className="flex min-h-11 items-center gap-2 sm:col-span-2"><input type="checkbox" className="h-5 w-5" checked={form.deliveredCorrect} onChange={(e) => set('deliveredCorrect', e.target.checked)} />{t('parts.deliveredCorrect')}</label>
         {!form.deliveredCorrect && <input className="input sm:col-span-2" placeholder={t('parts.errorReason')} aria-label={t('parts.errorReason')} value={form.errorReason} onChange={(e) => set('errorReason', e.target.value)} />}
         <input className="input" type="number" min={0} inputMode="numeric" placeholder={t('parts.waitMin')} aria-label={t('parts.waitMin')} value={form.waitMinutes} onChange={(e) => set('waitMinutes', e.target.value)} />

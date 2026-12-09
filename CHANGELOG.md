@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.2.1] - 2026-12-08 · Cantidad más fácil de capturar
+
+- Campo Cantidad (nuevo trabajo y estimador): teclado numérico en el celular, al tocarlo se selecciona el valor para escribir encima sin borrar el 1, y botones grandes − / + en lugar de las flechas pequeñas.
+- Cantidad de refacciones: también se selecciona al tocarla.
+
 ## [1.2.0] - 2026-12-08 · Registro de tiempos por persona
 
 - Sin cronómetro: la vista Trabajo es ahora el **tablero de punch**. El jefe de área marca entrada y salida de cada persona por trabajo y etapa, o captura el tiempo a mano (inicio y fin, o solo la duración).

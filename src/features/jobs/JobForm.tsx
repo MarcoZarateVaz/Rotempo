@@ -1,3 +1,4 @@
+import { QuantityInput } from '../../ui/QuantityInput'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DictateButton } from '../../ui/DictateButton'
@@ -107,9 +108,7 @@ export function JobForm() {
         <label className="label">{t('jobs.newModel')}
           <input className="input mt-1" value={form.newModel} onChange={(e) => set('newModel', e.target.value)} placeholder={t('jobs.newModelHint')} />
         </label>
-        <label className="label">{t('jobs.quantity')}
-          <input type="number" min={1} className="input mt-1" value={form.quantity} onChange={(e) => set('quantity', Math.max(1, Number(e.target.value) || 1))} />
-        </label>
+        <QuantityInput label={t('jobs.quantity')} value={form.quantity} onChange={(n) => set('quantity', n)} />
         <fieldset className="sm:col-span-2">
           <legend className="label">{t('jobs.timingMode')}</legend>
           <div className="mt-1 grid gap-2 sm:grid-cols-2">
