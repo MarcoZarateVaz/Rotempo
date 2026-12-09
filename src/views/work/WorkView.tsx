@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -12,7 +12,7 @@ import { useNames } from '../../ui/useNames'
 import { useSettings } from '../../stores/settingsStore'
 import { Button, buttonBase, buttonSize, buttonVariants } from '../../ui/Button'
 import {
-  ArrowIcon, CameraIcon, CheckCircleIcon, CheckIcon, CollapseIcon, ExpandIcon, HourglassIcon, NextIcon, PauseIcon, PencilIcon, PlayIcon, PlusIcon,
+  AlertIcon, ArrowIcon, CameraIcon, CheckCircleIcon, CheckIcon, CollapseIcon, ExpandIcon, HourglassIcon, NextIcon, PauseIcon, PencilIcon, PlayIcon, PlusIcon,
   PunchInIcon, PunchOutIcon, SwitchIcon, UndoIcon, UsersIcon,
 } from '../../ui/icons'
 import { Modal } from '../../ui/Modal'
@@ -27,6 +27,8 @@ import { JobPdfButtons } from '../../features/reports/JobPdfButtons'
 import { StageActions } from '../../features/punch/StageActions'
 import { StageTimesDialog } from '../../features/punch/StageTimesDialog'
 import { isComplete } from '../../data/punchService'
+import { backupDue } from '../../features/settings/BackupPanel'
+import { getStorageInfo, requestPersistence } from '../../domain/storage'
 
 interface Board {
   people: Person[]
@@ -98,6 +100,8 @@ export function WorkView() {
         {undo && <Button mutates icon={UndoIcon} onClick={() => void repos.punch.undo()}>{t('timer.undo')}</Button>}
       </div>
 
+
+      <DataGuard hasData={data.jobs.length > 0} />
 
       {/* One person at a time, picked from a list: their status and punch buttons. */}
       <section aria-labelledby="people-h" className="space-y-3">
@@ -365,5 +369,36 @@ function TimesButton({ count, ms, label, onClick }: { count: number; ms: number;
       <span className="truncate">{t('punch.stageTimes', { count, hours: formatHours(ms, f.locale) })}</span>
       <PencilIcon size={12} aria-hidden className="shrink-0" />
     </button>
+  )
+}
+
+/**
+ * Everything lives only on this device, and the board is where the area lead spends the day:
+ * remind them here when a backup is due, and offer to stop the browser from clearing the data.
+ */
+function DataGuard({ hasData }: { hasData: boolean }) {
+  const { t } = useTranslation()
+  const f = useFormat()
+  const settings = useSettings((s) => s.settings)
+  const [persisted, setPersisted] = useState<boolean | null>(null)
+  useEffect(() => {
+    let alive = true
+    void getStorageInfo().then((i) => { if (alive) setPersisted(!i.supported || i.persisted) })
+    return () => { alive = false }
+  }, [])
+  const due = hasData && backupDue(settings.lastBackupAt, settings.backupReminderDays)
+  const unsafe = hasData && persisted === false
+  if (!due && !unsafe) return null
+  return (
+    <div role="status" className="notice notice-warn flex-wrap items-center gap-x-3 gap-y-2">
+      <AlertIcon className="shrink-0 text-warn" />
+      <span className="flex-1">
+        {due && (settings.lastBackupAt ? t('backup.reminderDue', { date: f.date(settings.lastBackupAt) }) : t('backup.reminderNever'))}
+        {due && unsafe && ' '}
+        {unsafe && t('work.notPersisted')}
+      </span>
+      {unsafe && <Button onClick={() => void requestPersistence().then((ok) => setPersisted(ok))}>{t('work.protectData')}</Button>}
+      {due && <Link to="/admin/settings" className={`${buttonBase} ${buttonSize(false)} ${buttonVariants.secondary}`}>{t('work.backupNow')}</Link>}
+    </div>
   )
 }

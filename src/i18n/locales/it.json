@@ -30,7 +30,10 @@
     "toggle": "Cambia tema chiaro/scuro"
   },
   "work": {
-    "title": "Bacheca timbrature"
+    "title": "Bacheca timbrature",
+    "notPersisted": "Il browser potrebbe cancellare i dati se manca spazio.",
+    "backupNow": "Fai un backup",
+    "protectData": "Proteggi i dati"
   },
   "admin": {
     "title": "Vista Amministrativa",

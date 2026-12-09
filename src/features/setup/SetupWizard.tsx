@@ -10,6 +10,7 @@ import { PinPad } from '../../ui/PinPad'
 import { Button } from '../../ui/Button'
 import { ImportBackupDialog } from '../backup/BackupDialogs'
 import { ShieldIcon } from '../../ui/icons'
+import { requestPersistence } from '../../domain/storage'
 
 type Step = 'language' | 'pin' | 'confirm' | 'backup'
 
@@ -29,6 +30,8 @@ export function SetupWizard() {
   const idx = steps.indexOf(step)
 
   const finish = async () => {
+    // Ask the browser not to clear our data when space runs low (called from the tap, as browsers require).
+    void requestPersistence().catch(() => false)
     await update({ setupCompleted: true })
     await refreshHasPin()
     unlock()

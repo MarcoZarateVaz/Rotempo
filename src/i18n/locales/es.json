@@ -30,7 +30,10 @@
     "toggle": "Cambiar tema claro/oscuro"
   },
   "work": {
-    "title": "Tablero de punch"
+    "title": "Tablero de punch",
+    "notPersisted": "El navegador podría borrar los datos si le falta espacio.",
+    "backupNow": "Hacer respaldo",
+    "protectData": "Proteger datos"
   },
   "admin": {
     "title": "Vista Administrativa",

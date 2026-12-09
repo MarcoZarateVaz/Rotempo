@@ -30,7 +30,10 @@
     "toggle": "Toggle light/dark theme"
   },
   "work": {
-    "title": "Punch board"
+    "title": "Punch board",
+    "notPersisted": "The browser could clear the data if it runs out of space.",
+    "backupNow": "Back up now",
+    "protectData": "Protect data"
   },
   "admin": {
     "title": "Admin view",
