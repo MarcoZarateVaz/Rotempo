@@ -14,7 +14,8 @@
     "timesheet": "Foglio ore",
     "stats": "Medie",
     "catalogs": "Cataloghi",
-    "reports": "Report"
+    "reports": "Report",
+    "people": "Personale"
   },
   "lang": {
     "label": "Lingua",
@@ -29,7 +30,7 @@
     "toggle": "Cambia tema chiaro/scuro"
   },
   "work": {
-    "title": "Vista Lavoro",
+    "title": "Bacheca timbrature",
     "noActive": "Nessun lavoro in corso.",
     "comingSoon": "Il cronometro e i lavori arrivano nella Fase 1b."
   },
@@ -307,12 +308,21 @@
     "firstSession": "Inizio",
     "lastSession": "Fine / ultima sessione",
     "calendarDays": "Giorni di calendario",
-    "workingDays": "Giorni lavorativi",
+    "workingDays": "Giorni lavorativi / di calendario",
     "stageStatus": "Stato della fase",
     "excludeStage": "Escludi",
     "deleteTitle": "Elimina lavoro",
     "deleteMessage": "Il lavoro non apparirà più e non conterà nelle medie.",
-    "dueSoon": "In scadenza"
+    "dueSoon": "In scadenza",
+    "manHours": "Ore-uomo",
+    "extraHours": "Ore di straordinario",
+    "crew": "Persone",
+    "hoursHelp": "Ore-uomo: il tempo di ciascuno dentro l’orario (lunedì–venerdì, senza pranzo) più lo straordinario indicato. L’attesa conta solo in ore lavorative.",
+    "stageHoursHelp": "Durata della fase (chi lavora in contemporanea conta una volta) · ore-uomo",
+    "stagePhotos_one": "{{count}} foto",
+    "stagePhotos_other": "{{count}} foto",
+    "stagePhotosTitle": "Foto: {{stage}}",
+    "generalPhotos": "Foto generali del lavoro"
   },
   "sessions": {
     "title": "Sessioni (entrate e uscite)",
@@ -321,7 +331,7 @@
     "none": "Nessuna sessione.",
     "kind": "Tipo",
     "work": "Lavoro",
-    "pause": "Pausa",
+    "pause": "Attesa",
     "stage": "Fase",
     "start": "Inizio (data e ora)",
     "end": "Fine (data e ora)",
@@ -333,7 +343,15 @@
     "manual": "inserita a mano",
     "dayTotal": "{{hours}} h lavorate",
     "deleteTitle": "Elimina sessione",
-    "deleteMessage": "La sessione sarà tolta dai totali. Resta nello storico modifiche."
+    "deleteMessage": "La sessione sarà tolta dai totali. Resta nello storico modifiche.",
+    "person": "Persona",
+    "people": "Persone",
+    "mode": "Come inserire",
+    "mode_range": "Inizio e fine",
+    "mode_duration": "Solo durata",
+    "date": "Data",
+    "duration": "Durata (ore)",
+    "durationHelp": "Distribuita dall’inizio di quel giorno seguendo l’orario e la pausa pranzo. In un giorno non lavorativo conta come straordinario."
   },
   "timesheet": {
     "title": "Foglio ore",
@@ -349,7 +367,12 @@
     "wait": "Attesa",
     "dayTotal": "Totale del giorno",
     "noHours": "Nessuna ora",
-    "help": "Le ore sono in decimale (7,5 = 7 h 30 min). Le sessioni a cavallo della mezzanotte sono divise tra i due giorni. Pasti e altre pause non lavorative non contano."
+    "help": "Ore in decimale (7,5 = 7 h 30 min). Conta solo il tempo dentro l’orario, senza il pranzo; quello fuori conta come straordinario se indicato. Le sessioni oltre la mezzanotte si dividono tra i due giorni.",
+    "person": "Persona",
+    "allPeople": "Tutto il personale",
+    "extra": "Str.",
+    "weekExtra": "Ore di straordinario",
+    "jobWaiting": "Lavoro in attesa"
   },
   "stats": {
     "title": "Medie e stima",
@@ -358,12 +381,12 @@
     "lastDays_one": "Ultimo giorno",
     "lastDays_other": "Ultimi {{count}} giorni",
     "includeFlagged": "Includi rilavorazioni e casi speciali",
-    "perPieceTotal": "Tempo totale per pezzo",
-    "totalHelp": "Solo lavori terminati. Ore lavorate ÷ quantità.",
+    "perPieceTotal": "Ore-uomo per pezzo",
+    "totalHelp": "Solo lavori terminati. Ore di tutto il personale che conta nelle medie ÷ quantità.",
     "allJobs": "Tutti i lavori",
     "byModel": "Per modello",
     "byStage": "Per fase (per pezzo)",
-    "stageHelp": "I lavori misurati solo a tempo totale non contano qui.",
+    "stageHelp": "Durata: tempo della fase con la squadra al lavoro insieme. Ore-uomo: la somma di tutti. I lavori misurati solo a tempo totale non contano qui.",
     "mean": "Media",
     "median": "Mediana",
     "min": "Min",
@@ -377,7 +400,23 @@
     "basedOnModel_other": "Basato su {{count}} lavori di questo modello",
     "basedOnType_one": "Nessuno storico del modello; basato su {{count}} lavoro del tipo",
     "basedOnType_other": "Nessuno storico del modello; basato su {{count}} lavori del tipo",
-    "estimateLine": "Stima: {{estimate}} (intervallo {{low}} – {{high}}, {{n}} registri)"
+    "estimateLine": "Stima: {{estimate}} (intervallo {{low}} – {{high}}, {{n}} registri)",
+    "allTypes": "Tutti i tipi",
+    "scope": "Visualizzi: {{scope}}.",
+    "hoursHelp": "Tempi per pezzo, dentro l’orario più lo straordinario indicato.",
+    "byType": "Per tipo di pezzo",
+    "elapsed": "Durata",
+    "manHours": "Ore-uomo",
+    "crewAvg": "Persone (media)",
+    "byCrew": "Per fase e dimensione della squadra",
+    "crewHelp": "Quanto dura ogni fase in base a quante persone ci hanno lavorato.",
+    "crewSize": "Squadra",
+    "crewOf_one": "{{count}} persona",
+    "crewOf_other": "{{count}} persone",
+    "byPerson": "Per persona e fase",
+    "personHelp": "Media individuale di ore-uomo per pezzo. Tra parentesi, su quante fasi si basa.",
+    "waiting": "Tempo di attesa per motivo",
+    "waitHelp": "Solo ore lavorative: un fine settimana in attesa di ricambi non somma 48 h."
   },
   "catalogs": {
     "title": "Cataloghi",
@@ -406,27 +445,31 @@
     "stageConfigHelp": "Scegli quali fasi si applicano e in che ordine. Le impostazioni del modello prevalgono sul tipo. Vale per i nuovi lavori."
   },
   "schedule": {
-    "title": "Turno e cronometro",
+    "title": "Orario di lavoro",
     "workDays": "Giorni lavorativi",
     "start": "Entrata",
     "end": "Uscita",
-    "mealStart": "Pasto dalle",
-    "mealEnd": "Pasto fino alle",
+    "mealStart": "Pranzo dalle",
+    "mealEnd": "Pranzo fino alle",
     "longTimer": "Avvisa se una sessione dura più di",
     "hours_one": "{{count}} ora",
     "hours_other": "{{count}} ore",
     "never": "Mai",
-    "wakeLock": "Mantieni lo schermo acceso mentre il cronometro è attivo"
+    "wakeLock": "Tieni lo schermo acceso sulla bacheca timbrature",
+    "help": "Conta solo il tempo dentro questo orario, senza il pranzo: {{hours}} al giorno. Il tempo fuori conta solo se indicato come straordinario."
   },
   "dashboard": {
-    "active": "Cronometro attivo",
+    "active": "Persone al lavoro",
     "openJobs": "Lavori aperti",
     "weekHours": "Ore questa settimana",
     "overdue": "In ritardo",
     "openList": "Lavori aperti",
     "weekWait": "Attesa questa settimana: {{hours}} h",
     "dueSoon_one": "{{count}} lavoro scade entro 2 giorni",
-    "dueSoon_other": "{{count}} lavori scadono entro 2 giorni"
+    "dueSoon_other": "{{count}} lavori scadono entro 2 giorni",
+    "waitingJobs_one": "{{count}} lavoro in attesa",
+    "waitingJobs_other": "{{count}} lavori in attesa",
+    "toBoard": "Bacheca timbrature"
   },
   "audit": {
     "title": "Storico modifiche",
@@ -715,5 +758,54 @@
     "print": "Stampa etichetta",
     "printAll": "Stampa etichette",
     "help": "Scansionandolo con la fotocamera del telefono apre questo pezzo in Rotempo (sullo stesso dispositivo o dove l'app è installata allo stesso indirizzo)."
+  },
+  "people": {
+    "title": "Personale",
+    "help": "Tecnici, capi reparto e manager. Il capo reparto registra entrata e uscita di ognuno sulla bacheca timbrature.",
+    "add": "Aggiungi persona",
+    "name": "Nome",
+    "role": "Ruolo",
+    "roles": {
+      "technician": "Tecnico",
+      "area_lead": "Capo reparto",
+      "manager": "Manager"
+    },
+    "countsForStats": "Conta nelle medie",
+    "countsHelp": "Per impostazione predefinita solo i tecnici contano nelle medie individuali e di squadra. Capi reparto e manager possono essere timbrati su un lavoro; il loro tempo viene registrato ma non cambia le medie, a meno che tu non attivi questa opzione.",
+    "active": "Attivo",
+    "none": "Nessun membro del personale.",
+    "nameRequired": "Scrivi il nome.",
+    "deleteTitle": "Rimuovi persona",
+    "deleteMessage": "Non appare più sulla bacheca. Le ore passate restano nello storico e nelle medie."
+  },
+  "punch": {
+    "subtitle": "Registra entrata e uscita di ognuno per lavoro e fase. Conta solo il tempo dentro l’orario, salvo straordinario.",
+    "people": "Personale",
+    "managePeople": "Gestisci personale",
+    "noPeople": "Nessun membro del personale. Aggiungi chi deve timbrare.",
+    "manual": "Inserimento manuale",
+    "working": "Al lavoro",
+    "free": "Libero",
+    "since": "dalle {{time}}",
+    "today": "Oggi: {{hours}}",
+    "in": "Entrata",
+    "out": "Uscita",
+    "change": "Cambia",
+    "punchIn": "Registra entrata",
+    "who": "Chi?",
+    "job": "Lavoro",
+    "stage": "Fase",
+    "overtime": "Straordinario",
+    "overtimeHelp": "Il tempo fuori orario conta come straordinario. Senza questa opzione non viene contato.",
+    "overtimeTag": "Str.",
+    "pickPeople": "Scegli almeno una persona.",
+    "pickJob": "Scegli un lavoro.",
+    "nobody": "Nessuno timbrato",
+    "waiting": "In attesa: {{reason}}",
+    "setWaiting": "In attesa",
+    "endWaiting": "Riprendi",
+    "waitReason": "Perché è in attesa?",
+    "photo": "Foto",
+    "pastShift": "{{name}} risulta ancora timbrato dopo la fine del turno ({{time}})."
   }
 }

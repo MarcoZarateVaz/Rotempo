@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.2.0] - 2026-12-08 · Registro de tiempos por persona
+
+- Sin cronómetro: la vista Trabajo es ahora el **tablero de punch**. El jefe de área marca entrada y salida de cada persona por trabajo y etapa, o captura el tiempo a mano (inicio y fin, o solo la duración).
+- **Personal** (nuevo en Administración): técnicos, jefes de área y managers. Por defecto solo los técnicos cuentan para los promedios; los demás se pueden marcar en un trabajo sin alterar los promedios (se puede cambiar por persona).
+- Varios trabajos abiertos a la vez. Un trabajo se pone **en espera** con su motivo (partes, visto bueno del cliente, paro); el tiempo de espera se guarda aparte. Una persona solo está marcada en un lugar a la vez: al marcarla en otro trabajo se cierra su registro anterior.
+- **Horario laboral**: lunes a viernes de 7:00 a 16:00 con lunch de 12:00 a 13:00 (8 h efectivas). Solo cuenta el tiempo dentro del horario; lo de fuera cuenta como **horas extra** si el registro se marca como tiempo extra. La espera cuenta solo en horas laborales.
+- **Promedios** por tipo de pieza y por modelo, por etapa (duración y horas-hombre), por tamaño de equipo y por persona; tiempo en espera por motivo. El estimador usa horas-hombre por pieza.
+- **Fotos por etapa**: botón de cámara en cada trabajo del tablero y galería por etapa en el detalle del trabajo (en ambos modos).
+- Hoja de horas por persona con columna de horas extra; el Excel y el PDF incluyen persona y horas efectivas.
+- Migración sin pérdida de datos (base de datos v4): los registros anteriores quedan asignados a la persona "Sin asignar" y el horario por defecto anterior (8–17) pasa a 7–16 solo si no se había cambiado.
+- Corrección: las fuentes ya no se incrustan como data: URL (la CSP las bloqueaba).
+
 ## [1.1.0] - 2026-12-08 · Rediseño visual
 
 - Paleta industrial: acero y grafito para fondos y paneles; amarillo, verde y rojo de seguridad solo para estados y la acción principal (Iniciar/Reanudar en verde, Siguiente etapa en amarillo, borrar en rojo). Modo claro y oscuro.

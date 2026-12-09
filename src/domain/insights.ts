@@ -1,5 +1,6 @@
-import type { Job, PartUsed, ItemSheet, TimeEntry } from './types'
-import { addDays, startOfWeek, entryMs } from './time'
+import type { Job, PartUsed, ItemSheet, TimeEntry, WorkSchedule } from './types'
+import { addDays, startOfWeek } from './time'
+import { effectiveMs, waitingMs } from './worktime'
 
 export const DUE_SOON_MS = 2 * 24 * 3600 * 1000
 
@@ -14,7 +15,7 @@ export function dueState(job: Job, now: number): 'overdue' | 'soon' | undefined 
 export interface Bar { key: string; value: number }
 
 /** Work hours (ms) per week for the last `weeks` weeks, oldest first. Splits sessions that cross week boundaries. */
-export function weeklyWork(entries: TimeEntry[], now: number, weeks = 8): Bar[] {
+export function weeklyWork(entries: TimeEntry[], now: number, weeks = 8, schedule?: WorkSchedule): Bar[] {
   const end = addDays(startOfWeek(now), 7)
   const out: Bar[] = []
   for (let i = weeks; i >= 1; i--) {
@@ -25,7 +26,7 @@ export function weeklyWork(entries: TimeEntry[], now: number, weeks = 8): Bar[] 
       if (e.deletedAt || e.kind !== 'work') continue
       const s = Math.max(e.startAt, from)
       const f = Math.min(e.endAt ?? now, to)
-      if (f > s) ms += f - s
+      if (f > s) ms += effectiveMs({ startAt: s, endAt: f, overtime: e.overtime }, now, schedule)
     }
     out.push({ key: String(from), value: ms })
   }
@@ -33,12 +34,12 @@ export function weeklyWork(entries: TimeEntry[], now: number, weeks = 8): Bar[] 
 }
 
 /** Paused time (ms) by pause reason, excluding non-working pauses (meals etc.). Largest first. */
-export function delayCauses(entries: TimeEntry[], now: number, isNonWorking: (reasonId: string) => boolean, from?: number): Bar[] {
+export function delayCauses(entries: TimeEntry[], now: number, isNonWorking: (reasonId: string) => boolean, from?: number, schedule?: WorkSchedule): Bar[] {
   const m = new Map<string, number>()
   for (const e of entries) {
     if (e.deletedAt || e.kind !== 'pause' || !e.pauseReasonId || isNonWorking(e.pauseReasonId)) continue
     if (from !== undefined && e.startAt < from) continue
-    m.set(e.pauseReasonId, (m.get(e.pauseReasonId) ?? 0) + entryMs(e, now))
+    m.set(e.pauseReasonId, (m.get(e.pauseReasonId) ?? 0) + waitingMs(e, now, schedule))
   }
   return [...m].map(([key, value]) => ({ key, value })).sort((a, b) => b.value - a.value)
 }

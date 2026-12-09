@@ -6,7 +6,8 @@ import { Link } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
 import type { JobStatus } from '../../domain/types'
-import { sumMs, formatHours } from '../../domain/time'
+import { formatHours } from '../../domain/time'
+import { effectiveMs } from '../../domain/worktime'
 import { useNames } from '../../ui/useNames'
 import { useFormat } from '../../ui/hooks'
 import { STATUSES } from './JobForm'
@@ -19,6 +20,7 @@ export function JobsList() {
   const names = useNames()
   const f = useFormat()
   const company = useSettings((s) => s.settings.dataMode === 'company')
+  const schedule = useSettings((s) => s.settings.workSchedule)
   const [q, setQ] = useState('')
   const [status, setStatus] = useState<'' | 'open' | JobStatus>('open')
   const [typeId, setTypeId] = useState('')
@@ -35,7 +37,7 @@ export function JobsList() {
     const needle = q.trim().toLowerCase()
     const workBy = new Map<string, number>()
     const now = Date.now()
-    for (const e of data.entries) if (!e.deletedAt && e.kind === 'work') workBy.set(e.jobId, (workBy.get(e.jobId) ?? 0) + sumMs([e], now))
+    for (const e of data.entries) if (!e.deletedAt && e.kind === 'work') workBy.set(e.jobId, (workBy.get(e.jobId) ?? 0) + effectiveMs(e, now, schedule))
     return data.jobs
       .filter((j) => !status || (status === 'open' ? j.status !== 'done' && j.status !== 'shipped' : j.status === status))
       .filter((j) => !typeId || j.jobTypeId === typeId)
@@ -48,7 +50,7 @@ export function JobsList() {
       })
       .sort((a, b) => b.receivedAt - a.receivedAt)
       .map((j) => ({ job: j, work: workBy.get(j.id) ?? 0 }))
-  }, [data, q, status, typeId, from, to, names])
+  }, [data, q, status, typeId, from, to, names, schedule])
 
   return (
     <div className="space-y-4">

@@ -1,0 +1,114 @@
+import { describe, expect, it } from 'vitest'
+import { addWorkTime, dailyHoursMs, effectiveMs, elapsedEffective, isOutsideSchedule, splitBySchedule } from '../../src/domain/worktime'
+import { crewStats, personStageStats, stageStats, totalStats } from '../../src/domain/stats'
+import { buildTimesheet } from '../../src/domain/timesheet'
+import type { Job, JobStage, Person, TimeEntry, WorkSchedule } from '../../src/domain/types'
+
+const H = 3_600_000
+const M = 60_000
+// Monday to Friday, 7:00–16:00, meal 12:00–13:00 = 8 h a day.
+const S: WorkSchedule = { workDays: [1, 2, 3, 4, 5], start: '07:00', end: '16:00', mealStart: '12:00', mealEnd: '13:00' }
+const at = (day: number, h: number, m = 0) => new Date(2026, 0, day, h, m).getTime() // 2026-01-05 is a Monday
+let n = 0
+const e = (p: Partial<TimeEntry>): TimeEntry => ({ id: `e${n++}`, createdAt: 0, updatedAt: 0, jobId: 'j', kind: 'work', startAt: 0, endAt: 0, source: 'manual', ...p })
+
+describe('work schedule', () => {
+  it('a full day is 8 h', () => {
+    expect(dailyHoursMs(S)).toBe(8 * H)
+    expect(effectiveMs(e({ startAt: at(5, 7), endAt: at(5, 16) }), 0, S)).toBe(8 * H)
+  })
+
+  it('drops the meal break, nights and weekends', () => {
+    // Friday 15:00 → Monday 9:00 = 1 h Friday + 2 h Monday.
+    expect(effectiveMs(e({ startAt: at(9, 15), endAt: at(12, 9) }), 0, S)).toBe(3 * H)
+    expect(splitBySchedule(at(5, 11), at(5, 14), S)).toEqual({ inside: 2 * H, meal: H, outside: 0 })
+  })
+
+  it('counts time outside the schedule only as overtime, never the meal break', () => {
+    const late = { startAt: at(5, 15), endAt: at(5, 18) }
+    expect(effectiveMs(e(late), 0, S)).toBe(H)
+    expect(effectiveMs(e({ ...late, overtime: true }), 0, S)).toBe(3 * H)
+    expect(effectiveMs(e({ startAt: at(10, 8), endAt: at(10, 12), overtime: true }), 0, S)).toBe(4 * H) // Saturday
+    expect(effectiveMs(e({ startAt: at(5, 11), endAt: at(5, 14), overtime: true }), 0, S)).toBe(2 * H)
+  })
+
+  it('knows when a moment is outside the schedule', () => {
+    expect(isOutsideSchedule(at(5, 9), S)).toBe(false)
+    expect(isOutsideSchedule(at(5, 12, 30), S)).toBe(false)
+    expect(isOutsideSchedule(at(5, 17), S)).toBe(true)
+    expect(isOutsideSchedule(at(10, 9), S)).toBe(true)
+  })
+
+  it('lays a duration along the schedule (manual entry by hours)', () => {
+    expect(addWorkTime(at(5, 7), 6 * H, S)).toBe(at(5, 14))
+    expect(addWorkTime(at(9, 7), 10 * H, S)).toBe(at(12, 9)) // Friday 8 h + Monday 2 h
+  })
+
+  it('counts a team working side by side once for the elapsed time', () => {
+    const list = [e({ startAt: at(5, 7), endAt: at(5, 9) }), e({ startAt: at(5, 8), endAt: at(5, 10) })]
+    expect(elapsedEffective(list, 0, S)).toBe(3 * H)
+  })
+
+  it('timesheet keeps hours per person and splits extra hours', () => {
+    const rows = buildTimesheet([
+      e({ personId: 'a', startAt: at(5, 7), endAt: at(5, 18), overtime: true }),
+      e({ personId: 'b', startAt: at(5, 7), endAt: at(5, 18) }),
+    ], at(5, 0), at(6, 0), at(6, 0), () => true, S)
+    expect(rows.find((r) => r.personId === 'a')).toMatchObject({ workMs: 10 * H, extraMs: 2 * H })
+    expect(rows.find((r) => r.personId === 'b')).toMatchObject({ workMs: 8 * H, extraMs: 0 })
+  })
+})
+
+describe('averages by person, team, type and model', () => {
+  const job = (id: string, p: Partial<Job> = {}): Job => ({
+    id, createdAt: 0, updatedAt: 0, jobTypeId: 'spindle', modelId: 'S1', quantity: 1, status: 'done', timingMode: 'stages',
+    isRework: false, excludeFromStats: false, isRetroactive: false, receivedAt: 1000, ...p,
+  })
+  const stage = (id: string, jobId: string): JobStage => ({ id, createdAt: 0, updatedAt: 0, jobId, stageTemplateId: 'disassembly', order: 0, status: 'done', excludeFromStats: false })
+  const people: Person[] = [
+    { id: 'a', createdAt: 0, updatedAt: 0, name: 'A', role: 'technician', countsForStats: true, active: true },
+    { id: 'b', createdAt: 0, updatedAt: 0, name: 'B', role: 'technician', countsForStats: true, active: true },
+    { id: 'boss', createdAt: 0, updatedAt: 0, name: 'Jefe', role: 'area_lead', countsForStats: false, active: true },
+  ]
+  // Job 1: A alone, 2 h. Job 2: A + B together 1 h each (+ the area lead, who does not count). Job 3: head model, B alone 4 h.
+  const input = {
+    jobs: [job('j1'), job('j2'), job('j3', { jobTypeId: 'head', modelId: 'H1' })],
+    stages: [stage('s1', 'j1'), stage('s2', 'j2'), stage('s3', 'j3')],
+    entries: [
+      e({ jobId: 'j1', jobStageId: 's1', personId: 'a', startAt: at(5, 7), endAt: at(5, 9) }),
+      e({ jobId: 'j2', jobStageId: 's2', personId: 'a', startAt: at(6, 7), endAt: at(6, 8) }),
+      e({ jobId: 'j2', jobStageId: 's2', personId: 'b', startAt: at(6, 7), endAt: at(6, 8) }),
+      e({ jobId: 'j2', jobStageId: 's2', personId: 'boss', startAt: at(6, 7), endAt: at(6, 8) }),
+      e({ jobId: 'j3', jobStageId: 's3', personId: 'b', startAt: at(7, 7), endAt: at(7, 11) }),
+    ],
+    people,
+    schedule: S,
+  }
+
+  it('averages man-hours per piece by part type and model', () => {
+    expect(totalStats(input, { jobTypeId: 'spindle' })).toMatchObject({ n: 2, mean: 2 * H })
+    expect(totalStats(input, { jobTypeId: 'head', modelId: 'H1' })).toMatchObject({ n: 1, mean: 4 * H })
+  })
+
+  it('splits a stage by team size, leaving out people who do not count', () => {
+    const crew = crewStats(input, { jobTypeId: 'spindle' }).get('disassembly')!
+    expect(crew.get(1)?.elapsed.mean).toBe(2 * H)
+    expect(crew.get(2)).toMatchObject({ elapsed: { mean: H }, manHours: { mean: 2 * H } })
+    expect(crew.has(3)).toBe(false)
+    const st = stageStats(input, { jobTypeId: 'spindle' }).get('disassembly')!
+    expect(st.crew).toBe(1.5)
+  })
+
+  it('gives each person their own average per stage', () => {
+    const p = personStageStats(input, {})
+    expect(p.get('a')?.get('disassembly')).toMatchObject({ n: 2, mean: 1.5 * H })
+    expect(p.get('b')?.get('disassembly')).toMatchObject({ n: 2, mean: 2.5 * H })
+    expect(p.has('boss')).toBe(false)
+  })
+
+  it('divides by quantity for the per-piece figure', () => {
+    const two = { ...input, jobs: [job('j1', { quantity: 2 })], stages: [stage('s1', 'j1')], entries: [input.entries[0]!] }
+    expect(totalStats(two, {})).toMatchObject({ mean: H })
+    expect(M).toBe(60_000)
+  })
+})

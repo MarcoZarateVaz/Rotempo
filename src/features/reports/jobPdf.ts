@@ -1,7 +1,8 @@
 import type { RotempoDB } from '../../data/db'
 import { resolveFields } from '../../data/repositories/sheetRepo'
 import type { Settings } from '../../domain/types'
-import { decimalHours, sumMs } from '../../domain/time'
+import { decimalHours } from '../../domain/time'
+import { sumEffective, waitingMs } from '../../domain/worktime'
 import { average, fieldValue } from '../../domain/sheets'
 import { pdfSafe } from '../../domain/pdfText'
 import { renderAnnotated } from '../photos/ShapesOverlay'
@@ -91,20 +92,21 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
   if (o.settings.reportCompanyName) doc.text(S(o.settings.reportCompanyName), W - M, y + 12, { align: 'right' })
   y += 22
 
-  const work = sumMs(entries, Date.now(), (e) => e.kind === 'work')
-  const wait = sumMs(entries, Date.now(), (e) => e.kind === 'pause' && !nonWorking.has(e.pauseReasonId ?? ''))
+  const ws = o.settings.workSchedule
+  const work = sumEffective(entries, Date.now(), ws, (e) => e.kind === 'work')
+  const wait = entries.filter((e) => !e.deletedAt && e.kind === 'pause' && !nonWorking.has(e.pauseReasonId ?? '')).reduce((a, e) => a + waitingMs(e, Date.now(), ws), 0)
   table([t('pdf.field'), t('pdf.value'), t('pdf.field'), t('pdf.value')], [
     [t('jobs.orderNumber'), job.orderNumber ?? '-', t('jobs.customer'), c.customer(job.customerId) || '-'],
     [t('jobs.type'), c.jobType(job.jobTypeId), t('jobs.model'), c.model(job.modelId) || '-'],
     [t('jobs.quantity'), job.quantity, t('jobs.status'), t(`status.${job.status}`)],
     [t('jobs.receivedAt'), fmtDate(job.receivedAt), t('jobs.dueAt'), fmtDate(job.dueAt)],
     [t('excel.closedAt'), fmtDate(job.closedAt), t('pdf.generated'), fmtDateTime(Date.now())],
-    [t('jobs.workedHours'), hrs(work), t('jobs.waitHours'), hrs(wait)],
+    [t('jobs.manHours'), hrs(work), t('jobs.waitHours'), hrs(wait)],
   ], { theme: 'plain', columnStyles: { 0: { fontStyle: 'bold' }, 2: { fontStyle: 'bold' } } })
 
   if (stages.length) {
     heading(t('admin.stages'))
-    table([t('sessions.stage'), t('jobs.stageStatus'), t('excel.workH')], stages.map((s) => [c.stage(s.stageTemplateId), t(`stageStatus.${s.status}`), hrs(sumMs(entries, Date.now(), (e) => e.kind === 'work' && e.jobStageId === s.id))]))
+    table([t('sessions.stage'), t('jobs.stageStatus'), t('excel.workH')], stages.map((s) => [c.stage(s.stageTemplateId), t(`stageStatus.${s.status}`), hrs(sumEffective(entries, Date.now(), ws, (e) => e.kind === 'work' && e.jobStageId === s.id))]))
   }
 
   const label = (f: (typeof fields)[number]) => f.label || (f.builtinKey ? t(`sheets.field.${f.builtinKey}`) : f.key)

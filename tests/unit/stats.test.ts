@@ -36,7 +36,7 @@ describe('stats', () => {
     const st: JobStage = { id: 's1', createdAt: 0, updatedAt: 0, jobId: s.id, stageTemplateId: 'clean', order: 0, status: 'done', excludeFromStats: false }
     const input = { jobs: [s, t], stages: [st], entries: [entry(s.id, H, { jobStageId: 's1' }), entry(t.id, 5 * H)] }
     const m = stageStats(input, {})
-    expect(m.get('clean')).toMatchObject({ n: 1, mean: H })
+    expect(m.get('clean')?.manHours).toMatchObject({ n: 1, mean: H })
   })
 
   it('filters by period', () => {

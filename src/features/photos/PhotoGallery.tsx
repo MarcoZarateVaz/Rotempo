@@ -18,7 +18,7 @@ import { Annotator } from './Annotator'
 import { PhotoPicker } from './PhotoPicker'
 
 /** Gallery for any link (job, piece, stage, model, laser mark) with tag filter and zoom. */
-export function PhotoGallery({ links, title, defaultTags }: { links: PhotoLinks; title?: string; defaultTags?: PhotoTag[] }) {
+export function PhotoGallery({ links, title, defaultTags, noStage }: { links: PhotoLinks; title?: string; defaultTags?: PhotoTag[]; /** Only photos not tied to a stage. */ noStage?: boolean }) {
   const { t } = useTranslation()
   const [filter, setFilter] = useState<PhotoTag | ''>('')
   const [openId, setOpenId] = useState<string | null>(null)
@@ -26,8 +26,8 @@ export function PhotoGallery({ links, title, defaultTags }: { links: PhotoLinks;
   const photos = useLiveQuery(async () => {
     if (!key || !val) return []
     const rows = await db.photos.where(key).equals(val as string).toArray()
-    return rows.filter((p) => !p.deletedAt && Object.entries(links).every(([k, v]) => !v || (p as unknown as Record<string, unknown>)[k] === v)).sort((a, b) => a.createdAt - b.createdAt)
-  }, [key, val, JSON.stringify(links)])
+    return rows.filter((p) => !p.deletedAt && !(noStage && p.jobStageId) && Object.entries(links).every(([k, v]) => !v || (p as unknown as Record<string, unknown>)[k] === v)).sort((a, b) => a.createdAt - b.createdAt)
+  }, [key, val, JSON.stringify(links), noStage])
   const shown = photos?.filter((p) => !filter || p.tags.includes(filter)) ?? []
   const open = photos?.find((p) => p.id === openId)
   return (

@@ -20,6 +20,8 @@ import pkg from './package.json' with { type: 'json' }
 export default defineConfig({
   base: './',
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+  // Fonts are never inlined as data: URLs, which the CSP (font-src 'self') would block.
+  build: { assetsInlineLimit: (file: string) => (/\.woff2?$/.test(file) ? false : undefined) },
   plugins: [
     react(),
     devCsp(),

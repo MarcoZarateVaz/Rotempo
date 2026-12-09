@@ -28,7 +28,12 @@ describe('database migrations never delete data', () => {
     expect(await cur.timeEntries.get('e1')).toMatchObject({ endAt: 3600_000 })
     expect((await cur.security.get('pin'))?.pinHash).toBe('h')
     expect(await cur.photos.count()).toBe(0)
-    expect(cur.verno).toBe(3)
+    expect(cur.verno).toBe(4)
+    // v4: the old work session is assigned to an "unassigned" person, nothing is lost.
+    const e1 = await cur.timeEntries.get('e1')
+    expect(e1?.personId).toBeTruthy()
+    expect(await cur.people.get(e1!.personId!)).toMatchObject({ role: 'technician', countsForStats: true })
+    expect(await cur.timeEntries.where('personId').equals(e1!.personId!).count()).toBe(1)
     expect(await cur.parts.count()).toBe(0)
     // The new dueAt index works on old rows.
     expect(await cur.jobs.where('dueAt').above(0).count()).toBe(0)

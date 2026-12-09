@@ -1,13 +1,12 @@
 import { expect, test } from '@playwright/test'
-import { completeSetup, PIN } from './helpers.ts'
+import { completeSetup, PIN, punchIn } from './helpers.ts'
 
-test('asks for the PIN on open, waits after wrong attempts and keeps the timer running', async ({ page }) => {
+test('asks for the PIN on open, waits after wrong attempts and keeps people punched in', async ({ page }) => {
   await completeSetup(page, { demo: true })
-  // Start a timer on the demo open job.
+  // Punch a demo technician into the demo open job.
   await page.goto('./#/work')
-  await page.getByRole('button', { name: /Iniciar/ }).first().click()
+  await punchIn(page, 'Técnico Demo A')
   await expect(page.getByText('Trabajando')).toBeVisible()
-  const clock = page.getByLabel('Tiempo de trabajo acumulado')
   // Reopen the app: locked.
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Ingresa tu PIN' })).toBeVisible()
@@ -34,10 +33,8 @@ test('asks for the PIN on open, waits after wrong attempts and keeps the timer r
   await expect(page.getByText(/Espera/)).toBeHidden()
   await page.keyboard.type(PIN)
   await page.keyboard.press('Enter')
+  // The punch survived the reload: it is stored, not counted in memory.
   await expect(page.getByText('Trabajando')).toBeVisible()
-  const t1 = await clock.textContent()
-  await page.waitForTimeout(2100)
-  expect(await clock.textContent()).not.toBe(t1)
 })
 
 test('changes the PIN only with the current one', async ({ page }) => {

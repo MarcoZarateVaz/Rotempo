@@ -13,8 +13,17 @@ export async function completeSetup(page: Page, opts: { demo?: boolean } = {}) {
   await page.keyboard.type(PIN)
   await page.keyboard.press('Enter')
   await page.getByRole('button', { name: 'Empezar' }).click()
-  await expect(page.getByRole('heading', { name: 'Vista Trabajo' })).toBeAttached()
+  await expect(page.getByRole('heading', { name: 'Tablero de punch' })).toBeAttached()
   if (opts.demo) await loadDemo(page)
+}
+
+/** On the punch board: punch a person into the first open job from their card. */
+export async function punchIn(page: Page, person: string) {
+  await page.getByRole('button', { name: `Entrada: ${person}` }).click()
+  const dlg = page.getByRole('dialog')
+  await dlg.getByRole('combobox', { name: 'Trabajo' }).selectOption({ index: 1 })
+  await dlg.getByRole('button', { name: 'Entrada' }).click()
+  await expect(dlg).toBeHidden()
 }
 
 export async function loadDemo(page: Page) {

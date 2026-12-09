@@ -3,7 +3,8 @@ import { createSettingsRepo } from './settingsRepo'
 import { createCatalogRepo } from './catalogRepo'
 import { createSecurityRepo } from './securityRepo'
 import { createEntryRepo, createJobRepo } from './jobRepo'
-import { createTimerService } from '../timerService'
+import { createPunchService } from '../punchService'
+import { createPeopleRepo } from './peopleRepo'
 import { createSheetRepo } from './sheetRepo'
 import { createPhotoRepo } from './photoRepo'
 
@@ -14,7 +15,8 @@ export const repos = {
   security: createSecurityRepo(db),
   jobs: createJobRepo(db),
   entries: createEntryRepo(db),
-  timer: createTimerService(db),
+  punch: createPunchService(db),
+  people: createPeopleRepo(db),
   sheets: createSheetRepo(db),
   photos: createPhotoRepo(db),
 }

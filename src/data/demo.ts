@@ -2,13 +2,20 @@ import type { RotempoDB } from './db'
 import { eraseAllData } from './maintenance'
 import { createJobRepo } from './repositories/jobRepo'
 import { newId } from './ids'
-import type { Customer, Model, TimeEntry } from '../domain/types'
+import type { Customer, Model, Person, TimeEntry } from '../domain/types'
 import { addDays, startOfDay, MS_HOUR, MS_MIN } from '../domain/time'
 
 /**
  * Replaces all data with clearly fictitious demo records
  * (Cliente A, Modelo Demo 1, DEMO-001…). No real names, specs or torque values.
  */
+/** 7:00 of the next Monday–Friday after the day of t. */
+const nextWorkDay = (t: number) => {
+  let d = startOfDay(addDays(t, 1))
+  while ([0, 6].includes(new Date(d).getDay())) d = addDays(d, 1)
+  return d + 7 * MS_HOUR
+}
+
 export async function loadDemoData(db: RotempoDB, today = Date.now()): Promise<void> {
   await eraseAllData(db, { keepPin: true })
   const t = Date.now()
@@ -24,6 +31,12 @@ export async function loadDemoData(db: RotempoDB, today = Date.now()): Promise<v
   const customers: Customer[] = ['Cliente A', 'Cliente B'].map((name) => ({ id: newId(), createdAt: t, updatedAt: t, name }))
   await db.customers.bulkAdd(customers)
 
+  // Fictitious staff: three technicians and an area lead (who does not count toward averages).
+  const person = (name: string, role: Person['role']): Person => ({ id: newId(), createdAt: t, updatedAt: t, name, role, countsForStats: role === 'technician', active: true })
+  const staff = [person('Técnico Demo A', 'technician'), person('Técnico Demo B', 'technician'), person('Técnico Demo C', 'technician'), person('Jefe Demo', 'area_lead')]
+  await db.people.bulkAdd(staff)
+  const [ta, tb, tc] = staff as [Person, Person, Person, Person]
+
   const jobs = createJobRepo(db)
   const reasons = await db.pauseReasons.toArray()
   const missing = reasons.find((r) => r.builtinKey === 'missingParts')
@@ -35,7 +48,7 @@ export async function loadDemoData(db: RotempoDB, today = Date.now()): Promise<v
     [models[1]!, 1, 14, false], [models[2]!, 1, 10, false], [models[3]!, 2, 6, false],
   ]
   for (const [m, qty, daysAgo, rework] of plan) {
-    const start = startOfDay(addDays(today, -daysAgo)) + 8 * MS_HOUR
+    const start = nextWorkDay(addDays(today, -daysAgo - 1))
     const job = await jobs.create({
       jobTypeId: m.jobTypeId, modelId: m.id, quantity: qty, status: 'done', timingMode: 'stages', isRework: rework,
       excludeFromStats: false, isRetroactive: true, receivedAt: start, closedAt: addDays(start, 3),
@@ -46,15 +59,20 @@ export async function loadDemoData(db: RotempoDB, today = Date.now()): Promise<v
     const entries: TimeEntry[] = []
     stages.forEach((st, i) => {
       const dur = (35 + ((i * 17 + qty * 13 + daysAgo) % 50)) * MS_MIN * qty * (rework ? 1.6 : 1)
-      entries.push({ id: newId(), createdAt: t, updatedAt: t, jobId: job.id, jobStageId: st.id, kind: 'work', startAt: cursor, endAt: cursor + dur, source: 'manual' })
-      cursor += dur
+      // Some stages are done by two technicians side by side (shorter, but more man-hours).
+      const pair = (i + daysAgo) % 3 === 0
+      const crew = pair ? [ta, tb] : [[ta, tb, tc][(i + qty) % 3]!]
+      const elapsed = pair ? dur * 0.62 : dur
+      for (const p of crew) entries.push({ id: newId(), createdAt: t, updatedAt: t, jobId: job.id, jobStageId: st.id, personId: p.id, kind: 'work', startAt: cursor, endAt: cursor + elapsed, source: 'manual' })
+      cursor += elapsed
       if (i === 3 && missing) {
         entries.push({ id: newId(), createdAt: t, updatedAt: t, jobId: job.id, jobStageId: st.id, kind: 'pause', pauseReasonId: missing.id, startAt: cursor, endAt: cursor + 90 * MS_MIN, source: 'manual' })
         cursor += 90 * MS_MIN
       }
-      // Next working day after 17:00.
+      // Skip the 12–13 meal break; after 16:00 move to the next work day at 7:00.
       const d = new Date(cursor)
-      if (d.getHours() >= 17) cursor = startOfDay(addDays(cursor, 1)) + 8 * MS_HOUR
+      if (d.getHours() === 12) cursor = startOfDay(cursor) + 13 * MS_HOUR
+      if (d.getHours() >= 16) cursor = nextWorkDay(cursor)
     })
     await db.timeEntries.bulkAdd(entries)
     for (const st of stages) await db.jobStages.put({ ...st, status: 'done' })

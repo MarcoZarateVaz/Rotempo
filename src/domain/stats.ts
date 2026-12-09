@@ -1,5 +1,5 @@
-import type { Job, JobStage, TimeEntry } from './types'
-import { sumMs } from './time'
+import type { Job, JobStage, Person, TimeEntry, WorkSchedule } from './types'
+import { effectiveMs, elapsedEffective, waitingMs } from './worktime'
 
 export interface Stat {
   n: number
@@ -35,6 +35,10 @@ export interface StatsInput {
   jobs: Job[]
   stages: JobStage[]
   entries: TimeEntry[]
+  /** People, to leave out those whose hours do not count (area leads, managers). */
+  people?: Person[]
+  /** Work schedule: only time inside it (plus marked overtime) counts. Omitted = raw time. */
+  schedule?: WorkSchedule
 }
 
 export interface StatsFilter {
@@ -65,47 +69,146 @@ function eligibleJobs(input: StatsInput, f: StatsFilter): Job[] {
   )
 }
 
-const byJob = (entries: TimeEntry[]) => {
-  const m = new Map<string, TimeEntry[]>()
-  for (const e of entries) if (!e.deletedAt) (m.get(e.jobId) ?? m.set(e.jobId, []).get(e.jobId)!).push(e)
+/** Work entries whose hours count toward averages (legacy entries without a person count). */
+function countingWork(input: StatsInput): TimeEntry[] {
+  const skip = new Set((input.people ?? []).filter((p) => !p.countsForStats).map((p) => p.id))
+  return input.entries.filter((e) => !e.deletedAt && e.kind === 'work' && !(e.personId && skip.has(e.personId)))
+}
+
+const groupBy = <K>(entries: TimeEntry[], key: (e: TimeEntry) => K | undefined) => {
+  const m = new Map<K, TimeEntry[]>()
+  for (const e of entries) {
+    const k = key(e)
+    if (k === undefined) continue
+    ;(m.get(k) ?? m.set(k, []).get(k)!).push(e)
+  }
   return m
 }
 
-/** Per-piece total work time for each eligible job (ms). */
+const manHours = (entries: TimeEntry[], now: number, s?: WorkSchedule) => entries.reduce((a, e) => a + effectiveMs(e, now, s), 0)
+
+/** Man-hours per piece for each eligible job (ms). */
 export function perPieceTotals(input: StatsInput, f: StatsFilter, now = Date.now()): Array<{ job: Job; perPiece: number }> {
-  const entries = byJob(input.entries)
+  const entries = groupBy(countingWork(input), (e) => e.jobId)
   return eligibleJobs(input, f)
-    .map((job) => {
-      const work = sumMs(entries.get(job.id) ?? [], now, (e) => e.kind === 'work')
-      return { job, perPiece: work / Math.max(1, job.quantity) }
-    })
+    .map((job) => ({ job, perPiece: manHours(entries.get(job.id) ?? [], now, input.schedule) / Math.max(1, job.quantity) }))
     .filter((r) => r.perPiece > 0)
 }
 
 export const totalStats = (input: StatsInput, f: StatsFilter, now = Date.now()) =>
   describe(perPieceTotals(input, f, now).map((r) => r.perPiece))
 
-/**
- * Per-stage, per-piece stats. Jobs timed as "total only" never count here.
- * Returns a map stageTemplateId -> Stat.
- */
-export function stageStats(input: StatsInput, f: StatsFilter, now = Date.now()): Map<string, Stat> {
+/** One finished stage of an eligible job with the counting sessions on it. */
+interface StageSample {
+  job: Job
+  stage: JobStage
+  entries: TimeEntry[]
+  /** Distinct people (legacy entries without a person count as one). */
+  crew: number
+}
+
+function stageSamples(input: StatsInput, f: StatsFilter): StageSample[] {
   const excl = f.excludeFlagged ?? true
   const jobs = new Map(eligibleJobs(input, { ...f, finishedOnly: false }).filter((j) => j.timingMode === 'stages').map((j) => [j.id, j]))
-  const entries = byJob(input.entries)
-  const values = new Map<string, number[]>()
-  for (const st of input.stages) {
-    const job = jobs.get(st.jobId)
-    if (!job || st.deletedAt || st.status !== 'done' || (excl && st.excludeFromStats)) continue
-    const ms = sumMs(entries.get(job.id) ?? [], now, (e) => e.kind === 'work' && e.jobStageId === st.id)
-    if (ms <= 0) continue
-    const arr = values.get(st.stageTemplateId) ?? []
-    arr.push(ms / Math.max(1, job.quantity))
-    values.set(st.stageTemplateId, arr)
+  const byStage = groupBy(countingWork(input), (e) => e.jobStageId)
+  const out: StageSample[] = []
+  for (const stage of input.stages) {
+    const job = jobs.get(stage.jobId)
+    if (!job || stage.deletedAt || stage.status !== 'done' || (excl && stage.excludeFromStats)) continue
+    const entries = byStage.get(stage.id) ?? []
+    if (!entries.length) continue
+    const crew = new Set(entries.map((e) => e.personId ?? '·')).size
+    out.push({ job, stage, entries, crew })
   }
-  const out = new Map<string, Stat>()
-  for (const [k, v] of values) out.set(k, describe(v)!)
   return out
+}
+
+export interface StageStat {
+  /** Elapsed time per piece (the team working side by side counts once). */
+  elapsed: Stat
+  /** Man-hours per piece (everyone's time added up). */
+  manHours: Stat
+  /** Average number of people on the stage. */
+  crew: number
+}
+
+function collect(samples: StageSample[], now: number, s?: WorkSchedule): StageStat | null {
+  const el: number[] = []
+  const mh: number[] = []
+  for (const x of samples) {
+    const q = Math.max(1, x.job.quantity)
+    const e = elapsedEffective(x.entries, now, s) / q
+    const m = manHours(x.entries, now, s) / q
+    if (m <= 0) continue
+    el.push(e)
+    mh.push(m)
+  }
+  const elapsed = describe(el)
+  const manH = describe(mh)
+  if (!elapsed || !manH) return null
+  return { elapsed, manHours: manH, crew: samples.reduce((a, x) => a + x.crew, 0) / samples.length }
+}
+
+/** Per-stage, per-piece stats by stage template. Jobs timed as "total only" never count here. */
+export function stageStats(input: StatsInput, f: StatsFilter, now = Date.now()): Map<string, StageStat> {
+  const out = new Map<string, StageStat>()
+  const byTpl = new Map<string, StageSample[]>()
+  for (const x of stageSamples(input, f)) (byTpl.get(x.stage.stageTemplateId) ?? byTpl.set(x.stage.stageTemplateId, []).get(x.stage.stageTemplateId)!).push(x)
+  for (const [k, v] of byTpl) {
+    const st = collect(v, now, input.schedule)
+    if (st) out.set(k, st)
+  }
+  return out
+}
+
+/** Per-stage stats split by team size: stageTemplateId -> crew size -> stats. */
+export function crewStats(input: StatsInput, f: StatsFilter, now = Date.now()): Map<string, Map<number, StageStat>> {
+  const out = new Map<string, Map<number, StageStat>>()
+  const groups = new Map<string, StageSample[]>()
+  for (const x of stageSamples(input, f)) {
+    const k = `${x.stage.stageTemplateId}|${x.crew}`
+    ;(groups.get(k) ?? groups.set(k, []).get(k)!).push(x)
+  }
+  for (const [k, v] of groups) {
+    const [tpl = '', crew = '1'] = k.split('|')
+    const st = collect(v, now, input.schedule)
+    if (!st) continue
+    ;(out.get(tpl) ?? out.set(tpl, new Map()).get(tpl)!).set(Number(crew), st)
+  }
+  return out
+}
+
+/** Individual man-hours per piece: personId -> stageTemplateId -> stats (one value per stage worked). */
+export function personStageStats(input: StatsInput, f: StatsFilter, now = Date.now()): Map<string, Map<string, Stat>> {
+  const values = new Map<string, Map<string, number[]>>()
+  for (const x of stageSamples(input, f)) {
+    const q = Math.max(1, x.job.quantity)
+    for (const [pid, list] of groupBy(x.entries, (e) => e.personId)) {
+      const ms = manHours(list, now, input.schedule) / q
+      if (ms <= 0) continue
+      const byTpl = values.get(pid) ?? values.set(pid, new Map()).get(pid)!
+      ;(byTpl.get(x.stage.stageTemplateId) ?? byTpl.set(x.stage.stageTemplateId, []).get(x.stage.stageTemplateId)!).push(ms)
+    }
+  }
+  const out = new Map<string, Map<string, Stat>>()
+  for (const [pid, byTpl] of values) {
+    const m = new Map<string, Stat>()
+    for (const [tpl, v] of byTpl) m.set(tpl, describe(v)!)
+    out.set(pid, m)
+  }
+  return out
+}
+
+/** Waiting time (working hours only) by reason for the filtered jobs, largest first. */
+export function waitByReason(input: StatsInput, f: StatsFilter, now = Date.now()): Array<{ key: string; value: number }> {
+  const jobs = new Set(eligibleJobs(input, { ...f, finishedOnly: false }).map((j) => j.id))
+  const m = new Map<string, number>()
+  for (const e of input.entries) {
+    if (e.deletedAt || e.kind !== 'pause' || !jobs.has(e.jobId)) continue
+    const k = e.pauseReasonId ?? ''
+    m.set(k, (m.get(k) ?? 0) + waitingMs(e, now, input.schedule))
+  }
+  return [...m].map(([key, value]) => ({ key, value })).filter((b) => b.value > 0).sort((a, b) => b.value - a.value)
 }
 
 export interface Estimate {
@@ -117,7 +220,7 @@ export interface Estimate {
 }
 
 /**
- * Estimated total time for `quantity` pieces of a model: median per piece × qty,
+ * Estimated man-hours for `quantity` pieces of a model: median per piece × qty,
  * range from the 25th to 75th percentile (min–max when fewer than 4 records).
  * Falls back to the job type when the model has no history.
  */

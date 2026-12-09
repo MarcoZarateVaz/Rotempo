@@ -7,6 +7,7 @@ import {
   FileText, FolderOpen, Gauge, Hourglass, Image, Inbox, LayoutDashboard, ListChecks, Loader, Mic, Moon,
   Package, PackageCheck, Pause, PenLine, Pencil, Play, Plus, Printer, RefreshCw, Settings, Shield,
   SkipForward, Square, Star, Sun, Type, Undo2, Wrench, X, AlarmClock, Microscope, Cog, Bolt, Timer, BookOpen, File,
+  Users, UserRound, LogIn, LogOut, ArrowRightLeft, Trash2,
 } from 'lucide-react'
 
 type IconProps = SVGProps<SVGSVGElement> & { size?: number | string; strokeWidth?: number | string }
@@ -73,3 +74,9 @@ export const SpinnerIcon = make(Loader)
 export const DeleteKeyIcon = make(Delete)
 export const PrevIcon = make(ChevronLeft)
 export const NextChevronIcon = make(ChevronRight)
+export const UsersIcon = make(Users)
+export const UserIcon = make(UserRound)
+export const PunchInIcon = make(LogIn)
+export const PunchOutIcon = make(LogOut)
+export const SwitchIcon = make(ArrowRightLeft)
+export const TrashIcon = make(Trash2)

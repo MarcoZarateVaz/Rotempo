@@ -1,6 +1,7 @@
 import type { RotempoDB } from '../../data/db'
 import type { CatalogItem, Job } from '../../domain/types'
-import { sumMs, decimalHours } from '../../domain/time'
+import { decimalHours } from '../../domain/time'
+import { effectiveMs, sumEffective, waitingMs } from '../../domain/worktime'
 import { describe, perPieceTotals } from '../../domain/stats'
 import { BUILTIN_FIELDS, average } from '../../domain/sheets'
 
@@ -23,6 +24,8 @@ export async function loadReportData(db: RotempoDB, f: ReportFilter = {}) {
     parts: inJobs(await db.parts.toArray()),
     approvals: inJobs(await db.approvals.toArray()),
     reasons: await db.pauseReasons.toArray(),
+    people: await db.people.toArray(),
+    schedule: (await db.settings.get('app'))?.workSchedule,
     fields: live(await db.sheetFields.toArray()),
     catalogs: {
       jobTypes: await db.jobTypes.toArray(),
@@ -83,8 +86,8 @@ export function buildWorkbookTables(data: ReportData, c: ReportCtx): Record<stri
   ]
   out[t('excel.sheetJobs')] = [jobHead, ...data.jobs.map((j) => {
     const es = data.entries.filter((e) => e.jobId === j.id)
-    const work = sumMs(es, c.now, (e) => e.kind === 'work')
-    const wait = sumMs(es, c.now, (e) => e.kind === 'pause' && !nonWorking.has(e.pauseReasonId ?? ''))
+    const work = sumEffective(es, c.now, data.schedule, (e) => e.kind === 'work')
+    const wait = es.filter((e) => e.kind === 'pause' && !nonWorking.has(e.pauseReasonId ?? '')).reduce((a, e) => a + waitingMs(e, c.now, data.schedule), 0)
     return [
       ...(c.company ? [j.orderNumber ?? '', c.customer(j.customerId)] : []),
       c.jobType(j.jobTypeId), c.model(j.modelId), j.quantity, t(`status.${j.status}`), d(j.receivedAt), d(j.dueAt), d(j.closedAt),
@@ -94,15 +97,15 @@ export function buildWorkbookTables(data: ReportData, c: ReportCtx): Record<stri
 
   out[t('excel.sheetStages')] = [
     [t('excel.job'), t('sessions.stage'), t('jobs.stageStatus'), t('excel.workH')],
-    ...data.stages.map((s) => [ref(jobById.get(s.jobId)), c.stage(s.stageTemplateId), t(`stageStatus.${s.status}`), h(sumMs(data.entries, c.now, (e) => e.kind === 'work' && e.jobStageId === s.id))]),
+    ...data.stages.map((s) => [ref(jobById.get(s.jobId)), c.stage(s.stageTemplateId), t(`stageStatus.${s.status}`), h(sumEffective(data.entries, c.now, data.schedule, (e) => e.kind === 'work' && e.jobStageId === s.id))]),
   ]
 
   const stageName = new Map(data.stages.map((s) => [s.id, c.stage(s.stageTemplateId)]))
   out[t('excel.sheetSessions')] = [
-    [t('excel.job'), t('sessions.stage'), t('excel.kind'), t('excel.reason'), t('sessions.start'), t('sessions.end'), t('excel.hours'), t('excel.source'), t('sessions.note')],
+    [t('excel.job'), t('sessions.stage'), t('sessions.person'), t('excel.kind'), t('excel.reason'), t('sessions.start'), t('sessions.end'), t('excel.hours'), t('punch.overtime'), t('excel.source'), t('sessions.note')],
     ...data.entries.map((e) => [
-      ref(jobById.get(e.jobId)), stageName.get(e.jobStageId ?? '') ?? '', e.kind === 'work' ? t('sessions.work') : t('excel.pause'),
-      e.kind === 'pause' ? c.reason(e.pauseReasonId) : '', d(e.startAt), d(e.endAt), h((e.endAt ?? c.now) - e.startAt),
+      ref(jobById.get(e.jobId)), stageName.get(e.jobStageId ?? '') ?? '', data.people.find((p) => p.id === e.personId)?.name ?? '', e.kind === 'work' ? t('sessions.work') : t('excel.pause'),
+      e.kind === 'pause' ? c.reason(e.pauseReasonId) : '', d(e.startAt), d(e.endAt), h(e.kind === 'work' ? effectiveMs(e, c.now, data.schedule) : waitingMs(e, c.now, data.schedule)), e.overtime ? t('common.yes') : '',
       e.source === 'manual' ? t('sessions.manual') : t('excel.timer'), e.note ?? '',
     ]),
   ]
@@ -129,7 +132,7 @@ export function buildWorkbookTables(data: ReportData, c: ReportCtx): Record<stri
     ]
   }
 
-  const totals = perPieceTotals({ jobs: data.jobs, stages: data.stages, entries: data.entries }, {}, c.now)
+  const totals = perPieceTotals({ jobs: data.jobs, stages: data.stages, entries: data.entries, people: data.people, schedule: data.schedule }, {}, c.now)
   const groups = new Map<string, { job: Job; v: number[] }>()
   for (const r of totals) {
     const k = `${r.job.jobTypeId}|${r.job.modelId ?? ''}`

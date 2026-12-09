@@ -14,7 +14,8 @@
     "timesheet": "Hoja de horas",
     "stats": "Promedios",
     "catalogs": "Catálogos",
-    "reports": "Reportes"
+    "reports": "Reportes",
+    "people": "Personal"
   },
   "lang": {
     "label": "Idioma",
@@ -29,7 +30,7 @@
     "toggle": "Cambiar tema claro/oscuro"
   },
   "work": {
-    "title": "Vista Trabajo",
+    "title": "Tablero de punch",
     "noActive": "No hay ningún trabajo en curso.",
     "comingSoon": "El cronómetro y los trabajos llegan en la Fase 1b."
   },
@@ -307,12 +308,21 @@
     "firstSession": "Inicio",
     "lastSession": "Fin / última sesión",
     "calendarDays": "Días calendario",
-    "workingDays": "Días laborales",
+    "workingDays": "Días laborales / naturales",
     "stageStatus": "Estado de la etapa",
     "excludeStage": "Excluir",
     "deleteTitle": "Borrar trabajo",
     "deleteMessage": "El trabajo dejará de aparecer y no contará en promedios.",
-    "dueSoon": "Vence pronto"
+    "dueSoon": "Vence pronto",
+    "manHours": "Horas-hombre",
+    "extraHours": "Horas extra",
+    "crew": "Personas",
+    "hoursHelp": "Horas-hombre: la suma del tiempo de cada persona dentro del horario (lunes a viernes, sin lunch) más el tiempo extra marcado. La espera cuenta solo en horas laborales.",
+    "stageHoursHelp": "Duración de la etapa (el equipo trabajando a la vez cuenta una vez) · horas-hombre",
+    "stagePhotos_one": "{{count}} foto",
+    "stagePhotos_other": "{{count}} fotos",
+    "stagePhotosTitle": "Fotos: {{stage}}",
+    "generalPhotos": "Fotos generales del trabajo"
   },
   "sessions": {
     "title": "Sesiones (entradas y salidas)",
@@ -321,7 +331,7 @@
     "none": "Sin sesiones todavía.",
     "kind": "Tipo",
     "work": "Trabajo",
-    "pause": "Pausa",
+    "pause": "Espera",
     "stage": "Etapa",
     "start": "Inicio (fecha y hora)",
     "end": "Fin (fecha y hora)",
@@ -333,7 +343,15 @@
     "manual": "capturada a mano",
     "dayTotal": "{{hours}} h trabajadas",
     "deleteTitle": "Borrar sesión",
-    "deleteMessage": "La sesión se quitará de los totales. Queda registrada en el historial de cambios."
+    "deleteMessage": "La sesión se quitará de los totales. Queda registrada en el historial de cambios.",
+    "person": "Persona",
+    "people": "Personas",
+    "mode": "Cómo capturar",
+    "mode_range": "Inicio y fin",
+    "mode_duration": "Solo duración",
+    "date": "Fecha",
+    "duration": "Duración (horas)",
+    "durationHelp": "Se acomoda desde la entrada de ese día siguiendo el horario y el lunch. En un día no laboral cuenta como tiempo extra."
   },
   "timesheet": {
     "title": "Hoja de horas",
@@ -349,7 +367,12 @@
     "wait": "Espera",
     "dayTotal": "Total del día",
     "noHours": "Sin horas",
-    "help": "Las horas se muestran en decimal (7.5 = 7 h 30 min). Las sesiones que cruzan la medianoche se reparten entre ambos días. La comida y otras pausas no laborables no cuentan."
+    "help": "Horas en decimal (7.5 = 7 h 30 min). Solo cuenta el tiempo dentro del horario, sin el lunch; lo de fuera cuenta como extra si se marcó como tiempo extra. Las sesiones que cruzan la medianoche se reparten entre ambos días.",
+    "person": "Persona",
+    "allPeople": "Todo el personal",
+    "extra": "Extra",
+    "weekExtra": "Horas extra",
+    "jobWaiting": "Trabajo en espera"
   },
   "stats": {
     "title": "Promedios y estimador",
@@ -358,12 +381,12 @@
     "lastDays_one": "Último día",
     "lastDays_other": "Últimos {{count}} días",
     "includeFlagged": "Incluir retrabajos y casos especiales",
-    "perPieceTotal": "Tiempo total por pieza",
-    "totalHelp": "Solo trabajos terminados. Horas trabajadas ÷ cantidad.",
+    "perPieceTotal": "Horas-hombre por pieza",
+    "totalHelp": "Solo trabajos terminados. Horas de todo el personal que cuenta para promedios ÷ cantidad.",
     "allJobs": "Todos los trabajos",
     "byModel": "Por modelo",
     "byStage": "Por etapa (por pieza)",
-    "stageHelp": "Los trabajos medidos solo con tiempo total no cuentan aquí.",
+    "stageHelp": "Duración: tiempo de la etapa con el equipo trabajando a la vez. Horas-hombre: la suma de todos. Los trabajos medidos solo con tiempo total no cuentan aquí.",
     "mean": "Promedio",
     "median": "Mediana",
     "min": "Mín.",
@@ -377,7 +400,23 @@
     "basedOnModel_other": "Basado en {{count}} trabajos de este modelo",
     "basedOnType_one": "Sin historial del modelo; basado en {{count}} trabajo del tipo",
     "basedOnType_other": "Sin historial del modelo; basado en {{count}} trabajos del tipo",
-    "estimateLine": "Estimado: {{estimate}} (rango {{low}} – {{high}}, {{n}} registros)"
+    "estimateLine": "Estimado: {{estimate}} (rango {{low}} – {{high}}, {{n}} registros)",
+    "allTypes": "Todos los tipos",
+    "scope": "Viendo: {{scope}}.",
+    "hoursHelp": "Tiempos por pieza, solo dentro del horario más tiempo extra marcado.",
+    "byType": "Por tipo de pieza",
+    "elapsed": "Duración",
+    "manHours": "Horas-hombre",
+    "crewAvg": "Personas (prom.)",
+    "byCrew": "Por etapa y tamaño de equipo",
+    "crewHelp": "Cuánto dura cada etapa según cuántas personas trabajaron en ella.",
+    "crewSize": "Equipo",
+    "crewOf_one": "{{count}} persona",
+    "crewOf_other": "{{count}} personas",
+    "byPerson": "Por persona y etapa",
+    "personHelp": "Promedio individual de horas-hombre por pieza. Entre paréntesis, cuántas etapas lo respaldan.",
+    "waiting": "Tiempo en espera por motivo",
+    "waitHelp": "Solo horas laborales: un fin de semana esperando partes no suma 48 h."
   },
   "catalogs": {
     "title": "Catálogos",
@@ -406,27 +445,31 @@
     "stageConfigHelp": "Elige qué etapas aplican y en qué orden. Lo configurado para un modelo tiene prioridad sobre el tipo. Aplica a trabajos nuevos."
   },
   "schedule": {
-    "title": "Jornada y cronómetro",
+    "title": "Horario laboral",
     "workDays": "Días laborales",
     "start": "Entrada",
     "end": "Salida",
-    "mealStart": "Comida desde",
-    "mealEnd": "Comida hasta",
+    "mealStart": "Lunch desde",
+    "mealEnd": "Lunch hasta",
     "longTimer": "Avisar si una sesión dura más de",
     "hours_one": "{{count}} hora",
     "hours_other": "{{count}} horas",
     "never": "Nunca",
-    "wakeLock": "Mantener la pantalla encendida mientras corre el cronómetro"
+    "wakeLock": "Mantener la pantalla encendida en el tablero de punch",
+    "help": "Solo cuenta el tiempo dentro de este horario, sin el lunch: {{hours}} por día. Lo de fuera cuenta solo si se marca como tiempo extra."
   },
   "dashboard": {
-    "active": "Cronómetro activo",
+    "active": "Personas trabajando",
     "openJobs": "Trabajos abiertos",
     "weekHours": "Horas esta semana",
     "overdue": "Atrasados",
     "openList": "Trabajos abiertos",
     "weekWait": "Espera esta semana: {{hours}} h",
     "dueSoon_one": "{{count}} trabajo vence en los próximos 2 días",
-    "dueSoon_other": "{{count}} trabajos vencen en los próximos 2 días"
+    "dueSoon_other": "{{count}} trabajos vencen en los próximos 2 días",
+    "waitingJobs_one": "{{count}} trabajo en espera",
+    "waitingJobs_other": "{{count}} trabajos en espera",
+    "toBoard": "Tablero de punch"
   },
   "audit": {
     "title": "Historial de cambios",
@@ -715,5 +758,54 @@
     "print": "Imprimir etiqueta",
     "printAll": "Imprimir etiquetas",
     "help": "Al escanearlo con la cámara del teléfono abre esta pieza en Rotempo (en el mismo dispositivo o donde la app esté instalada con la misma dirección)."
+  },
+  "people": {
+    "title": "Personal",
+    "help": "Técnicos, jefes de área y managers. El jefe de área marca la entrada y salida de cada quien en el tablero de punch.",
+    "add": "Agregar persona",
+    "name": "Nombre",
+    "role": "Puesto",
+    "roles": {
+      "technician": "Técnico",
+      "area_lead": "Jefe de área",
+      "manager": "Manager"
+    },
+    "countsForStats": "Cuenta para promedios",
+    "countsHelp": "Por defecto solo los técnicos cuentan para los promedios individuales y por equipo. Los jefes de área y managers se pueden marcar en un trabajo; su tiempo queda registrado pero no altera los promedios salvo que actives esta opción.",
+    "active": "Activo",
+    "none": "Todavía no hay personal.",
+    "nameRequired": "Escribe el nombre.",
+    "deleteTitle": "Quitar persona",
+    "deleteMessage": "Deja de aparecer en el tablero. Sus horas pasadas se conservan en el historial y en los promedios."
+  },
+  "punch": {
+    "subtitle": "Marca la entrada y salida de cada quien por trabajo y etapa. Solo cuenta el tiempo dentro del horario, salvo tiempo extra.",
+    "people": "Personal",
+    "managePeople": "Administrar personal",
+    "noPeople": "Todavía no hay personal. Agrega a quienes van a marcar.",
+    "manual": "Captura manual",
+    "working": "Trabajando",
+    "free": "Libre",
+    "since": "desde {{time}}",
+    "today": "Hoy: {{hours}}",
+    "in": "Entrada",
+    "out": "Salida",
+    "change": "Cambiar",
+    "punchIn": "Marcar entrada",
+    "who": "¿Quiénes?",
+    "job": "Trabajo",
+    "stage": "Etapa",
+    "overtime": "Tiempo extra",
+    "overtimeHelp": "Cuenta como horas extra el tiempo fuera del horario. Sin esta opción, ese tiempo no se cuenta.",
+    "overtimeTag": "Extra",
+    "pickPeople": "Elige al menos una persona.",
+    "pickJob": "Elige un trabajo.",
+    "nobody": "Nadie marcado",
+    "waiting": "En espera: {{reason}}",
+    "setWaiting": "En espera",
+    "endWaiting": "Quitar espera",
+    "waitReason": "¿Por qué queda en espera?",
+    "photo": "Foto",
+    "pastShift": "{{name}} sigue marcado después de la salida ({{time}})."
   }
 }

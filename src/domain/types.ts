@@ -134,17 +134,36 @@ export interface JobStage extends BaseEntity {
   excludeFromStats: boolean
 }
 
-/** One work or pause session (a clock-in/clock-out pair). Jobs span many sessions over days or weeks. */
+export type PersonRole = 'technician' | 'area_lead' | 'manager'
+
+/** Someone whose time is punched: technicians, area leads and managers. */
+export interface Person extends BaseEntity {
+  name: string
+  role: PersonRole
+  /** Hours count toward individual and team averages (default: technicians only). */
+  countsForStats: boolean
+  active: boolean
+}
+
+/**
+ * One work or waiting session.
+ *  - kind 'work': one person's punch (in/out) on a job stage. At most one open per person.
+ *  - kind 'pause': the job is on hold (waiting for parts, customer OK…); no person.
+ * Only time inside the work schedule counts, unless `overtime` is set.
+ */
 export interface TimeEntry extends BaseEntity {
   jobId: string
   /** null/undefined = whole-job (total-only) timing */
   jobStageId?: string
+  personId?: string
   kind: 'work' | 'pause'
   pauseReasonId?: string
   startAt: number
   /** undefined = session still open */
   endAt?: number
   source: 'live' | 'manual'
+  /** Time outside the schedule counts as overtime instead of being dropped. */
+  overtime?: boolean
   note?: string
 }
 

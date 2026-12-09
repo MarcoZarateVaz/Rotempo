@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
 import { repos } from '../../data/repositories'
-import { addDays, decimalHours, formatClock, startOfWeek, sumMs } from '../../domain/time'
+import { addDays, decimalHours, startOfWeek } from '../../domain/time'
 import { buildTimesheet } from '../../domain/timesheet'
 import { useFormat, useNow } from '../../ui/hooks'
 import { useNames } from '../../ui/useNames'
@@ -11,11 +11,11 @@ import { useSettings } from '../../stores/settingsStore'
 import { backupDue } from '../../features/settings/BackupPanel'
 import { StatusBadge } from '../../ui/StatusBadge'
 import type { ComponentType, SVGProps } from 'react'
-import { AlarmIcon, AlertIcon, CheckIcon, ClockIcon, CogIcon, JobsIcon, PauseIcon, ArrowIcon } from '../../ui/icons'
+import { AlarmIcon, AlertIcon, CheckIcon, ClockIcon, JobsIcon, ArrowIcon, UsersIcon } from '../../ui/icons'
 import { dueState } from '../../domain/insights'
 import { DashboardInsights } from '../../features/dashboard/DashboardInsights'
 
-/** Control-panel overview: active timer, open jobs, week hours, alerts. */
+/** Control-panel overview: people on the floor, open jobs, week hours, alerts. */
 export function Dashboard() {
   const { t } = useTranslation()
   const f = useFormat()
@@ -25,7 +25,8 @@ export function Dashboard() {
   const data = useLiveQuery(async () => {
     const ws = startOfWeek(Date.now())
     return {
-      active: await repos.timer.active(),
+      open: await repos.punch.openEntries(),
+      people: await db.people.toArray(),
       jobs: (await db.jobs.toArray()).filter((j) => !j.deletedAt),
       entries: (await db.timeEntries.toArray()).filter((e) => !e.deletedAt),
       reasons: await db.pauseReasons.toArray(),
@@ -37,10 +38,12 @@ export function Dashboard() {
   const overdue = open.filter((j) => dueState(j, now) === 'overdue')
   const soon = open.filter((j) => dueState(j, now) === 'soon')
   const cat = new Map(data.reasons.map((r) => [r.id, r.category]))
-  const week = buildTimesheet(data.entries, data.weekStart, addDays(data.weekStart, 7), now, (e) => cat.get(e.pauseReasonId ?? '') !== 'nonWorking')
+  const week = buildTimesheet(data.entries, data.weekStart, addDays(data.weekStart, 7), now, (e) => cat.get(e.pauseReasonId ?? '') !== 'nonWorking', settings.workSchedule)
   const weekWork = week.reduce((a, r) => a + r.workMs, 0)
   const weekWait = week.reduce((a, r) => a + r.waitMs, 0)
-  const activeWork = data.active ? sumMs(data.entries.filter((e) => e.jobId === data.active!.job.id), now, (e) => e.kind === 'work') : 0
+  const working = data.open.filter((e) => e.kind === 'work')
+  const waiting = data.open.filter((e) => e.kind === 'pause').length
+  const jobById = new Map(data.jobs.map((j) => [j.id, j]))
   const due = backupDue(settings.lastBackupAt, settings.backupReminderDays, now)
 
   // HMI gauge: a status LED bar on top, label with icon, big mono readout.
@@ -67,17 +70,22 @@ export function Dashboard() {
         </p>
       )}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {gauge(t('dashboard.active'), data.active ? formatClock(activeWork) : '—', data.active ? (data.active.entry.kind === 'work' ? 'ok' : 'warn') : 'neutral', data.active?.entry.kind === 'work' || !data.active ? CogIcon : PauseIcon)}
+        {gauge(t('dashboard.active'), String(working.length), working.length ? 'ok' : 'neutral', UsersIcon)}
         {gauge(t('dashboard.openJobs'), String(open.length), 'neutral', JobsIcon)}
         {gauge(t('dashboard.weekHours'), `${f.number(decimalHours(weekWork), 1)} h`, 'neutral', ClockIcon)}
         {gauge(t('dashboard.overdue'), String(overdue.length), overdue.length ? 'alert' : 'ok', overdue.length ? AlertIcon : CheckIcon)}
       </div>
-      {data.active && (
-        <Link to="/work" className="card card-link flex flex-wrap items-center gap-2">
-          <span aria-hidden className={`h-2.5 w-2.5 rounded-full ${data.active.entry.kind === 'work' ? 'bg-ok' : 'bg-accent'}`} />
-          <span className="font-semibold">{names.jobTitle(data.active.job)}</span>
-          {data.active.stage && <span className="text-muted">· {names.stage(data.active.stage.stageTemplateId)}</span>}
-          <span className="ml-auto inline-flex items-center gap-1.5 text-sm font-medium">{data.active.entry.kind === 'work' ? t('timer.running') : t('timer.paused', { reason: names.reason(data.active.entry.pauseReasonId) })}<ArrowIcon size={16} className="text-muted" /></span>
+      {(working.length > 0 || waiting > 0) && (
+        <Link to="/work" className="card card-link flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span aria-hidden className={`h-2.5 w-2.5 rounded-full ${working.length ? 'bg-ok' : 'bg-accent'}`} />
+          <span className="min-w-0 flex-1">
+            {working.map((e) => {
+              const j = jobById.get(e.jobId)
+              return <span key={e.id} className="mr-3 inline-block"><b className="font-semibold">{data.people.find((p) => p.id === e.personId)?.name ?? '—'}</b> <span className="text-muted">· {j ? names.jobTitle(j) : '—'}</span></span>
+            })}
+            {waiting > 0 && <span className="text-warn">{t('dashboard.waitingJobs', { count: waiting })}</span>}
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-sm font-medium">{t('dashboard.toBoard')}<ArrowIcon size={16} className="text-muted" /></span>
         </Link>
       )}
       <section className="card">

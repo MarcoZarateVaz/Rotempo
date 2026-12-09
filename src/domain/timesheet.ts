@@ -1,33 +1,53 @@
-import type { TimeEntry } from './types'
+import type { TimeEntry, WorkSchedule } from './types'
 import { splitByDay } from './time'
+import { entryWork, waitingMs } from './worktime'
 
 export interface TimesheetRow {
   day: string
   jobId: string
+  /** undefined for job-level waiting time and legacy sessions */
+  personId?: string
+  /** ordinary + extra */
   workMs: number
+  extraMs: number
   waitMs: number
   firstStart: number
   lastEnd: number
 }
 
 /**
- * Hours per day and job between [from, to). Sessions crossing midnight are split.
+ * Hours per day, person and job between [from, to). Sessions crossing midnight are split.
+ * With a schedule, only time inside it counts (plus overtime-marked sessions as extra).
  * `isWaiting(e)` decides whether a pause counts as waiting time (vs. non-working, e.g. meal).
  */
-export function buildTimesheet(entries: TimeEntry[], from: number, to: number, now: number, isWaiting: (e: TimeEntry) => boolean): TimesheetRow[] {
+export function buildTimesheet(entries: TimeEntry[], from: number, to: number, now: number, isWaiting: (e: TimeEntry) => boolean, schedule?: WorkSchedule): TimesheetRow[] {
   const rows = new Map<string, TimesheetRow>()
   for (const e of entries) {
     if (e.deletedAt) continue
     const s = Math.max(e.startAt, from)
     const end = Math.min(e.endAt ?? now, to)
     if (end <= s) continue
+    if (e.kind === 'pause' && !isWaiting(e)) continue
     for (const piece of splitByDay(s, end)) {
-      const key = `${piece.day}|${e.jobId}`
-      const row = rows.get(key) ?? { day: piece.day, jobId: e.jobId, workMs: 0, waitMs: 0, firstStart: s, lastEnd: end }
-      if (e.kind === 'work') row.workMs += piece.ms
-      else if (isWaiting(e)) row.waitMs += piece.ms
-      row.firstStart = Math.min(row.firstStart, s)
-      row.lastEnd = Math.max(row.lastEnd, end)
+      const pStart = Math.max(s, new Date(`${piece.day}T00:00`).getTime())
+      const pEnd = Math.min(end, pStart + piece.ms)
+      let work = 0
+      let extra = 0
+      let wait = 0
+      if (e.kind === 'work') {
+        const w = entryWork({ startAt: pStart, endAt: pEnd, overtime: e.overtime }, now, schedule)
+        work = w.ordinary + w.extra
+        extra = w.extra
+      } else wait = waitingMs({ startAt: pStart, endAt: pEnd }, now, schedule)
+      if (!work && !wait) continue
+      const pid = e.kind === 'work' ? e.personId : undefined
+      const key = `${piece.day}|${pid ?? ''}|${e.jobId}`
+      const row = rows.get(key) ?? { day: piece.day, jobId: e.jobId, personId: pid, workMs: 0, extraMs: 0, waitMs: 0, firstStart: pStart, lastEnd: pEnd }
+      row.workMs += work
+      row.extraMs += extra
+      row.waitMs += wait
+      row.firstStart = Math.min(row.firstStart, pStart)
+      row.lastEnd = Math.max(row.lastEnd, pEnd)
       rows.set(key, row)
     }
   }

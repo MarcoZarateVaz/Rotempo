@@ -14,7 +14,8 @@
     "timesheet": "Timesheet",
     "stats": "Averages",
     "catalogs": "Catalogs",
-    "reports": "Reports"
+    "reports": "Reports",
+    "people": "Staff"
   },
   "lang": {
     "label": "Language",
@@ -29,7 +30,7 @@
     "toggle": "Toggle light/dark theme"
   },
   "work": {
-    "title": "Work view",
+    "title": "Punch board",
     "noActive": "No job in progress.",
     "comingSoon": "The timer and jobs arrive in Phase 1b."
   },
@@ -307,12 +308,21 @@
     "firstSession": "Start",
     "lastSession": "End / last session",
     "calendarDays": "Calendar days",
-    "workingDays": "Working days",
+    "workingDays": "Working / calendar days",
     "stageStatus": "Stage status",
     "excludeStage": "Exclude",
     "deleteTitle": "Delete job",
     "deleteMessage": "The job will no longer appear and won't count in averages.",
-    "dueSoon": "Due soon"
+    "dueSoon": "Due soon",
+    "manHours": "Man-hours",
+    "extraHours": "Overtime hours",
+    "crew": "People",
+    "hoursHelp": "Man-hours: everyone’s time inside the schedule (Monday to Friday, no meal break) plus marked overtime. Waiting counts working hours only.",
+    "stageHoursHelp": "Stage duration (people working at the same time count once) · man-hours",
+    "stagePhotos_one": "{{count}} photo",
+    "stagePhotos_other": "{{count}} photos",
+    "stagePhotosTitle": "Photos: {{stage}}",
+    "generalPhotos": "General job photos"
   },
   "sessions": {
     "title": "Sessions (clock in / out)",
@@ -321,7 +331,7 @@
     "none": "No sessions yet.",
     "kind": "Kind",
     "work": "Work",
-    "pause": "Pause",
+    "pause": "On hold",
     "stage": "Stage",
     "start": "Start (date and time)",
     "end": "End (date and time)",
@@ -333,7 +343,15 @@
     "manual": "entered manually",
     "dayTotal": "{{hours}} h worked",
     "deleteTitle": "Delete session",
-    "deleteMessage": "The session will be removed from totals. It stays in the change history."
+    "deleteMessage": "The session will be removed from totals. It stays in the change history.",
+    "person": "Person",
+    "people": "People",
+    "mode": "How to enter",
+    "mode_range": "Start and end",
+    "mode_duration": "Duration only",
+    "date": "Date",
+    "duration": "Duration (hours)",
+    "durationHelp": "Laid out from the start of that day following the schedule and the meal break. On a non-working day it counts as overtime."
   },
   "timesheet": {
     "title": "Timesheet",
@@ -349,7 +367,12 @@
     "wait": "Wait",
     "dayTotal": "Day total",
     "noHours": "No hours",
-    "help": "Hours are shown as decimals (7.5 = 7 h 30 min). Sessions crossing midnight are split between both days. Meals and other non-working pauses don't count."
+    "help": "Decimal hours (7.5 = 7 h 30 min). Only time inside the schedule counts, without the meal break; time outside counts as overtime when marked. Sessions crossing midnight are split between both days.",
+    "person": "Person",
+    "allPeople": "All staff",
+    "extra": "OT",
+    "weekExtra": "Overtime hours",
+    "jobWaiting": "Job on hold"
   },
   "stats": {
     "title": "Averages and estimator",
@@ -358,12 +381,12 @@
     "lastDays_one": "Last day",
     "lastDays_other": "Last {{count}} days",
     "includeFlagged": "Include rework and special cases",
-    "perPieceTotal": "Total time per piece",
-    "totalHelp": "Finished jobs only. Hours worked ÷ quantity.",
+    "perPieceTotal": "Man-hours per piece",
+    "totalHelp": "Finished jobs only. Hours of all staff who count toward averages ÷ quantity.",
     "allJobs": "All jobs",
     "byModel": "By model",
     "byStage": "By stage (per piece)",
-    "stageHelp": "Jobs timed as total only don't count here.",
+    "stageHelp": "Duration: stage time with the team working side by side. Man-hours: everyone added up. Jobs timed as a total only do not count here.",
     "mean": "Average",
     "median": "Median",
     "min": "Min",
@@ -377,7 +400,23 @@
     "basedOnModel_other": "Based on {{count}} jobs of this model",
     "basedOnType_one": "No history for the model; based on {{count}} job of the type",
     "basedOnType_other": "No history for the model; based on {{count}} jobs of the type",
-    "estimateLine": "Estimate: {{estimate}} (range {{low}} – {{high}}, {{n}} records)"
+    "estimateLine": "Estimate: {{estimate}} (range {{low}} – {{high}}, {{n}} records)",
+    "allTypes": "All types",
+    "scope": "Showing: {{scope}}.",
+    "hoursHelp": "Times per piece, inside the schedule plus marked overtime.",
+    "byType": "By part type",
+    "elapsed": "Duration",
+    "manHours": "Man-hours",
+    "crewAvg": "People (avg.)",
+    "byCrew": "By stage and team size",
+    "crewHelp": "How long each stage takes depending on how many people worked on it.",
+    "crewSize": "Team",
+    "crewOf_one": "{{count}} person",
+    "crewOf_other": "{{count}} people",
+    "byPerson": "By person and stage",
+    "personHelp": "Individual average man-hours per piece. In brackets, how many stages it is based on.",
+    "waiting": "Waiting time by reason",
+    "waitHelp": "Working hours only: a weekend waiting for parts does not add 48 h."
   },
   "catalogs": {
     "title": "Catalogs",
@@ -406,27 +445,31 @@
     "stageConfigHelp": "Choose which stages apply and in which order. Model settings take priority over the type. Applies to new jobs."
   },
   "schedule": {
-    "title": "Work schedule and timer",
+    "title": "Work schedule",
     "workDays": "Working days",
     "start": "Start",
     "end": "End",
     "mealStart": "Meal from",
     "mealEnd": "Meal until",
-    "longTimer": "Warn if a session lasts more than",
+    "longTimer": "Warn when a session lasts more than",
     "hours_one": "{{count}} hour",
     "hours_other": "{{count}} hours",
     "never": "Never",
-    "wakeLock": "Keep the screen on while the timer runs"
+    "wakeLock": "Keep the screen on on the punch board",
+    "help": "Only time inside this schedule counts, without the meal break: {{hours}} a day. Time outside counts only when marked as overtime."
   },
   "dashboard": {
-    "active": "Active timer",
+    "active": "People working",
     "openJobs": "Open jobs",
     "weekHours": "Hours this week",
     "overdue": "Overdue",
     "openList": "Open jobs",
     "weekWait": "Waiting this week: {{hours}} h",
     "dueSoon_one": "{{count}} job is due within 2 days",
-    "dueSoon_other": "{{count}} jobs are due within 2 days"
+    "dueSoon_other": "{{count}} jobs are due within 2 days",
+    "waitingJobs_one": "{{count}} job on hold",
+    "waitingJobs_other": "{{count}} jobs on hold",
+    "toBoard": "Punch board"
   },
   "audit": {
     "title": "Change history",
@@ -715,5 +758,54 @@
     "print": "Print label",
     "printAll": "Print labels",
     "help": "Scanning it with the phone camera opens this piece in Rotempo (on the same device, or wherever the app is installed at the same address)."
+  },
+  "people": {
+    "title": "Staff",
+    "help": "Technicians, area leads and managers. The area lead punches everyone in and out on the punch board.",
+    "add": "Add person",
+    "name": "Name",
+    "role": "Role",
+    "roles": {
+      "technician": "Technician",
+      "area_lead": "Area lead",
+      "manager": "Manager"
+    },
+    "countsForStats": "Counts toward averages",
+    "countsHelp": "By default only technicians count toward individual and team averages. Area leads and managers can be punched into a job; their time is recorded but does not change the averages unless you turn this on.",
+    "active": "Active",
+    "none": "No staff yet.",
+    "nameRequired": "Enter the name.",
+    "deleteTitle": "Remove person",
+    "deleteMessage": "They no longer appear on the board. Their past hours stay in the history and the averages."
+  },
+  "punch": {
+    "subtitle": "Punch each person in and out by job and stage. Only time inside the schedule counts, unless it is overtime.",
+    "people": "Staff",
+    "managePeople": "Manage staff",
+    "noPeople": "No staff yet. Add the people who will punch in.",
+    "manual": "Manual entry",
+    "working": "Working",
+    "free": "Free",
+    "since": "since {{time}}",
+    "today": "Today: {{hours}}",
+    "in": "Punch in",
+    "out": "Punch out",
+    "change": "Switch",
+    "punchIn": "Punch in",
+    "who": "Who?",
+    "job": "Job",
+    "stage": "Stage",
+    "overtime": "Overtime",
+    "overtimeHelp": "Time outside the schedule counts as overtime. Without this, that time is not counted.",
+    "overtimeTag": "OT",
+    "pickPeople": "Pick at least one person.",
+    "pickJob": "Pick a job.",
+    "nobody": "Nobody punched in",
+    "waiting": "On hold: {{reason}}",
+    "setWaiting": "On hold",
+    "endWaiting": "Resume",
+    "waitReason": "Why is it on hold?",
+    "photo": "Photo",
+    "pastShift": "{{name}} is still punched in after the end of the shift ({{time}})."
   }
 }

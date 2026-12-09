@@ -28,7 +28,7 @@ export const defaultSettings = (): Settings => ({
   backupReminderDays: 7,
   wakeLock: true,
   encryptionEnabled: false,
-  workSchedule: { workDays: [1, 2, 3, 4, 5], start: '08:00', end: '17:00', mealStart: '13:00', mealEnd: '14:00' },
+  workSchedule: { workDays: [1, 2, 3, 4, 5], start: '07:00', end: '16:00', mealStart: '12:00', mealEnd: '13:00' },
   photoMaxDim: 2560,
   photoQuality: 0.85,
   photoKeepOriginal: false,

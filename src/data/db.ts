@@ -1,12 +1,15 @@
 import Dexie, { type EntityTable } from 'dexie'
+import { newId } from './ids'
 import type {
   AuditEntry, Customer, Job, JobItem, JobStage, JobType, Model, PauseReason, SecurityRecord,
   Settings, StageConfig, StageTemplate, TimeEntry, TimerEvent,
   ModelAttachment, ReferenceSpec, SheetFieldConfig, ItemSheet, LaserMark, LaserPreset, Photo,
-  ChecklistTemplate, ChecklistResult, PartUsed, Approval,
+  ChecklistTemplate, ChecklistResult, PartUsed, Approval, Person,
 } from '../domain/types'
 
 export const DB_NAME = 'rotempo'
+
+const UNASSIGNED_NAME = { es: 'Sin asignar', en: 'Unassigned', it: 'Non assegnato' }
 
 /**
  * Local IndexedDB database.
@@ -44,6 +47,8 @@ export class RotempoDB extends Dexie {
   checklistResults!: EntityTable<ChecklistResult, 'id'>
   parts!: EntityTable<PartUsed, 'id'>
   approvals!: EntityTable<Approval, 'id'>
+  // v4
+  people!: EntityTable<Person, 'id'>
 
   constructor(name = DB_NAME) {
     super(name)
@@ -82,6 +87,27 @@ export class RotempoDB extends Dexie {
       checklistResults: 'id, jobId, templateId, [jobId+templateId+itemId]',
       parts: 'id, jobId, partNumber',
       approvals: 'id, jobId',
+    })
+    // v4 (1.2.0): people and per-person punches. Adds a table and a personId index.
+    // Existing work sessions are assigned to an "Unassigned" person so nothing is lost,
+    // and the old default schedule (8–17, meal 13–14) moves to the new one (7–16, meal 12–13)
+    // only when the user never changed it.
+    this.version(4).stores({
+      people: 'id, role, active',
+      timeEntries: 'id, jobId, jobStageId, personId, startAt, endAt, [jobId+startAt]',
+    }).upgrade(async (tx) => {
+      const settings = await tx.table('settings').get('app')
+      const ws = settings?.workSchedule
+      if (ws && ws.start === '08:00' && ws.end === '17:00' && ws.mealStart === '13:00' && ws.mealEnd === '14:00') {
+        await tx.table('settings').put({ ...settings, workSchedule: { ...ws, start: '07:00', end: '16:00', mealStart: '12:00', mealEnd: '13:00' } })
+      }
+      const legacy = await tx.table('timeEntries').filter((e) => e.kind === 'work' && !e.personId).count()
+      if (!legacy) return
+      const t = Date.now()
+      const name = UNASSIGNED_NAME[settings?.language as keyof typeof UNASSIGNED_NAME] ?? UNASSIGNED_NAME.es
+      const id = newId()
+      await tx.table('people').add({ id, createdAt: t, updatedAt: t, name, role: 'technician', countsForStats: true, active: true })
+      await tx.table('timeEntries').filter((e) => e.kind === 'work' && !e.personId).modify({ personId: id })
     })
   }
 }

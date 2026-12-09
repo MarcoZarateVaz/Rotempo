@@ -21,9 +21,9 @@ test.describe('app shell', () => {
     await completeSetup(page)
     await page.getByRole('button', { name: 'it', exact: true }).click()
     await expect(page.locator('html')).toHaveAttribute('lang', 'it')
-    await expect(page.getByText('Nessun lavoro in corso.')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Bacheca timbrature' })).toBeVisible()
     await page.getByRole('button', { name: 'en', exact: true }).click()
-    await expect(page.getByText('No job in progress.')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Punch board' })).toBeVisible()
   })
 
   test('toggles dark and light theme', async ({ page }) => {

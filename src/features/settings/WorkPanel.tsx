@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { useSettings } from '../../stores/settingsStore'
 import { useFormat } from '../../ui/hooks'
+import { dailyHoursMs } from '../../domain/worktime'
+import { formatHours } from '../../domain/time'
 
-/** Work schedule (for "forgot to clock out" alerts and working days) and timer options. */
+/** Work schedule: only time inside it counts (plus marked overtime); also drives the forgotten punch-out alert. */
 export function WorkPanel() {
   const { t } = useTranslation()
   const f = useFormat()
@@ -15,6 +17,7 @@ export function WorkPanel() {
   return (
     <section className="card space-y-4" aria-labelledby="work-h">
       <h2 id="work-h" className="font-semibold">{t('schedule.title')}</h2>
+      <p className="text-sm text-muted">{t('schedule.help', { hours: formatHours(dailyHoursMs(s), f.locale) })}</p>
       <fieldset>
         <legend className="label mb-1">{t('schedule.workDays')}</legend>
         <div className="flex flex-wrap gap-2">

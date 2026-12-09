@@ -1,0 +1,114 @@
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { db } from '../../data/db'
+import { repos } from '../../data/repositories'
+import { isOutsideSchedule } from '../../domain/worktime'
+import { useSettings } from '../../stores/settingsStore'
+import { useNames } from '../../ui/useNames'
+import { Modal } from '../../ui/Modal'
+import { Button } from '../../ui/Button'
+import { CheckIcon, PunchInIcon } from '../../ui/icons'
+
+interface Props {
+  open: boolean
+  onClose: () => void
+  /** People ticked when the dialog opens. */
+  personIds?: string[]
+  /** Job chosen when the dialog opens (hides the job list). */
+  jobId?: string
+}
+
+/** Punch one or more people into a job stage, now. The area lead does it for each person. */
+export function PunchDialog({ open, onClose, personIds, jobId }: Props) {
+  const { t } = useTranslation()
+  const names = useNames()
+  const schedule = useSettings((s) => s.settings.workSchedule)
+  const [who, setWho] = useState<string[]>([])
+  const [job, setJob] = useState('')
+  const [stage, setStage] = useState('')
+  const [overtime, setOvertime] = useState(false)
+  const [error, setError] = useState('')
+
+  const data = useLiveQuery(async () => ({
+    people: (await repos.people.list()).filter((p) => p.active),
+    jobs: (await db.jobs.toArray()).filter((j) => !j.deletedAt && j.status !== 'done' && j.status !== 'shipped').sort((a, b) => b.updatedAt - a.updatedAt),
+  }), [])
+  const stages = useLiveQuery(async () => (job ? (await db.jobStages.where('jobId').equals(job).sortBy('order')).filter((s) => !s.deletedAt) : []), [job])
+
+  useEffect(() => {
+    if (!open) return
+    setWho(personIds ?? [])
+    setJob(jobId ?? '')
+    setOvertime(isOutsideSchedule(Date.now(), schedule))
+    setError('')
+  }, [open, personIds, jobId, schedule])
+
+  // Default stage: the job's active stage, else its first pending one.
+  useEffect(() => {
+    if (!stages) return
+    const cur = stages.find((s) => s.status === 'active') ?? stages.find((s) => s.status === 'pending') ?? stages[0]
+    setStage(cur?.id ?? '')
+  }, [stages])
+
+  const toggle = (id: string) => setWho((w) => (w.includes(id) ? w.filter((x) => x !== id) : [...w, id]))
+  const save = async () => {
+    if (!who.length) return setError(t('punch.pickPeople'))
+    if (!job) return setError(t('punch.pickJob'))
+    await repos.punch.punchIn(who, job, { stageId: stage || undefined, overtime })
+    onClose()
+  }
+
+  return (
+    <Modal open={open} title={t('punch.punchIn')} onClose={onClose}
+      footer={<><Button big onClick={onClose}>{t('common.cancel')}</Button><Button big mutates variant="go" icon={PunchInIcon} onClick={() => void save()}>{t('punch.in')}</Button></>}>
+      <div className="space-y-4">
+        <fieldset>
+          <legend className="label mb-2">{t('punch.who')}</legend>
+          {!data?.people.length && <p className="text-muted">{t('punch.noPeople')}</p>}
+          <div className="grid grid-cols-2 gap-2">
+            {data?.people.map((p) => {
+              const on = who.includes(p.id)
+              return (
+                <label key={p.id} className={`flex min-h-14 cursor-pointer items-center gap-2 rounded-lg border px-3 transition-colors ${on ? 'border-ok bg-ok/10' : 'border-border hover:bg-surface-3'}`}>
+                  <input type="checkbox" className="sr-only" checked={on} onChange={() => toggle(p.id)} />
+                  <span aria-hidden className={`grid h-5 w-5 shrink-0 place-items-center rounded border ${on ? 'border-ok bg-ok text-on-ok' : 'border-border-strong'}`}>{on && <CheckIcon size={14} />}</span>
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium">{p.name}</span>
+                    <span className="block truncate text-xs text-muted">{t(`people.roles.${p.role}`)}</span>
+                  </span>
+                </label>
+              )
+            })}
+          </div>
+        </fieldset>
+
+        {!jobId && (
+          <label className="label">{t('punch.job')}
+            <select className="input mt-1" value={job} onChange={(e) => setJob(e.target.value)}>
+              <option value="">—</option>
+              {data?.jobs.map((j) => <option key={j.id} value={j.id}>{names.jobTitle(j)}{j.orderNumber ? ` · ${j.orderNumber}` : ''}</option>)}
+            </select>
+          </label>
+        )}
+
+        {!!stages?.length && (
+          <label className="label">{t('punch.stage')}
+            <select className="input mt-1" value={stage} onChange={(e) => setStage(e.target.value)}>
+              {stages.map((s, i) => <option key={s.id} value={s.id}>{i + 1}. {names.stage(s.stageTemplateId)}{s.status === 'done' ? ` (${t('stageStatus.done')})` : ''}</option>)}
+            </select>
+          </label>
+        )}
+
+        <label className="flex min-h-11 items-start gap-3">
+          <input type="checkbox" className="mt-1 h-5 w-5" checked={overtime} onChange={(e) => setOvertime(e.target.checked)} />
+          <span>
+            <span className="font-medium">{t('punch.overtime')}</span>
+            <span className="block text-sm text-muted">{t('punch.overtimeHelp')}</span>
+          </span>
+        </label>
+        {error && <p role="alert" className="text-alert">{error}</p>}
+      </div>
+    </Modal>
+  )
+}
