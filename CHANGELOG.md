@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.5.0] - 2026-12-08 · Reporte PDF del trabajo
+
+- **Reporte PDF rediseñado**: encabezado grafito con logo, estado y número de orden; tarjetas con horas-hombre, por pieza, contra el promedio, duración, espera, horas extra, personas y días; datos del trabajo; etapas con barras de horas-hombre por pieza contra el promedio del modelo; equipo con horas por persona; registro de tiempos; esperas; fichas, refacciones, checklists y notas; **fotos agrupadas por etapa** con su etiqueta y fecha; y la firma del cliente.
+- Botón **Imprimir** junto a Descargar PDF: abre el reporte en otra pestaña para imprimirlo desde el navegador.
+- El reporte PDF está disponible en ambos modos (antes solo en modo Empresa).
+
 ## [1.4.0] - 2026-12-08 · Tablero por etapas
 
 - Tablero de punch: el personal ya no se muestra en tarjetas. Se elige a la persona en un **menú desplegable** (agrupado en "Trabajando" y "Libre") y aparecen sus botones grandes Entrada, Cambiar y Salida.

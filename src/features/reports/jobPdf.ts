@@ -1,14 +1,17 @@
 import type { RotempoDB } from '../../data/db'
 import { resolveFields } from '../../data/repositories/sheetRepo'
-import type { Settings } from '../../domain/types'
+import type { Job, Photo, Settings, TimeEntry } from '../../domain/types'
 import { decimalHours } from '../../domain/time'
-import { sumEffective, waitingMs } from '../../domain/worktime'
+import { effectiveMs, elapsedEffective, entryWork, waitingMs } from '../../domain/worktime'
+import { calendarDaysBetween, workingDaysBetween } from '../../domain/schedule'
+import { jobHealth } from '../../domain/health'
 import { average, fieldValue } from '../../domain/sheets'
 import { pdfSafe } from '../../domain/pdfText'
 import { renderAnnotated } from '../photos/ShapesOverlay'
 import { makeCtx, loadReportData } from './reportData'
 
 type TFn = (k: string, o?: Record<string, unknown>) => string
+type RGB = [number, number, number]
 
 export interface PdfOptions {
   t: TFn
@@ -17,6 +20,17 @@ export interface PdfOptions {
   settings: Settings
 }
 
+// Rotempo palette on paper: graphite and steel, safety yellow as the accent.
+const INK: RGB = [23, 27, 33]
+const STEEL: RGB = [74, 85, 97]
+const MUTED: RGB = [96, 106, 117]
+const LINE: RGB = [214, 220, 226]
+const SOFT: RGB = [241, 243, 246]
+const YELLOW: RGB = [240, 180, 0]
+const OK: RGB = [23, 128, 74]
+const ALERT: RGB = [192, 38, 31]
+const WHITE: RGB = [255, 255, 255]
+
 const blobToDataUrl = (b: Blob) => new Promise<string>((res, rej) => {
   const r = new FileReader()
   r.onload = () => res(String(r.result))
@@ -24,91 +38,268 @@ const blobToDataUrl = (b: Blob) => new Promise<string>((res, rej) => {
   r.readAsDataURL(b)
 })
 
+/** Any image blob as a JPEG data URL no larger than `max` px on its long side. */
+async function toJpeg(blob: Blob, max = 1400): Promise<{ url: string; w: number; h: number }> {
+  const bmp = await createImageBitmap(blob)
+  const s = Math.min(1, max / Math.max(bmp.width, bmp.height))
+  const w = Math.max(1, Math.round(bmp.width * s))
+  const h = Math.max(1, Math.round(bmp.height * s))
+  const c = document.createElement('canvas')
+  c.width = w
+  c.height = h
+  const g = c.getContext('2d')!
+  g.fillStyle = '#fff'
+  g.fillRect(0, 0, w, h)
+  g.drawImage(bmp, 0, 0, w, h)
+  bmp.close()
+  return { url: c.toDataURL('image/jpeg', 0.86), w, h }
+}
+
 /**
- * Builds the order report PDF entirely in the browser (jsPDF + autotable, loaded on demand).
- * Prints only what the user captured; nothing is invented or looked up.
+ * Builds the job report PDF entirely in the browser (jsPDF + autotable, loaded on
+ * demand): header, key figures, job data, stages against the model's average, crew,
+ * time log, waits, piece sheets, parts, checklists, notes, photos by stage and the
+ * customer's signature. Prints only what was captured; nothing is invented.
  */
 export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): Promise<Blob> {
   const [{ jsPDF }, { autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')])
   const { t, locale } = o
   const S = pdfSafe
+  const now = Date.now()
   const job = await db.jobs.get(jobId)
   if (!job) throw new Error('job not found')
   const all = await loadReportData(db)
-  const c = makeCtx(all, t, true)
+  const c = makeCtx(all, t, true, now)
+  const ws = o.settings.workSchedule
   const stages = all.stages.filter((s) => s.jobId === jobId)
   const entries = all.entries.filter((e) => e.jobId === jobId)
+  const work = entries.filter((e) => e.kind === 'work')
+  const pauses = entries.filter((e) => e.kind === 'pause')
   const items = all.items.filter((i) => i.jobId === jobId)
   const sheets = all.sheets.filter((s) => s.jobId === jobId)
   const parts = all.parts.filter((p) => p.jobId === jobId)
   const approval = all.approvals.filter((a) => a.jobId === jobId).sort((a, b) => b.at - a.at)[0]
   const lasers = (await db.laserMarks.where('jobId').equals(jobId).toArray()).filter((l) => !l.deletedAt)
-  const photos = o.includePhotos ? (await db.photos.where('jobId').equals(jobId).toArray()).filter((p) => !p.deletedAt) : []
+  const photos = o.includePhotos ? (await db.photos.where('jobId').equals(jobId).toArray()).filter((p) => !p.deletedAt).sort((a, b) => a.createdAt - b.createdAt) : []
   const fields = await resolveFields(db, job.jobTypeId, job.modelId)
   const lists = (await db.checklistTemplates.toArray()).filter((l) => !l.deletedAt)
-  const results = (await db.checklistResults.where('jobId').equals(jobId).toArray())
+  const results = await db.checklistResults.where('jobId').equals(jobId).toArray()
   const nonWorking = new Set(all.reasons.filter((r) => r.category === 'nonWorking').map((r) => r.id))
+  const health = jobHealth({ ...all, schedule: ws }, [job], now)[0]
+  const person = (id?: string) => all.people.find((p) => p.id === id)
 
+  const nf = (n: number, d = 1) => new Intl.NumberFormat(locale, { maximumFractionDigits: d }).format(n)
+  const hrs = (ms: number) => `${nf(decimalHours(ms), 2)} h`
   const fmtDate = (ms?: number) => (ms ? new Date(ms).toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' }) : '-')
-  const fmtDateTime = (ms?: number) => (ms ? new Date(ms).toLocaleString(locale, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-')
-  const hrs = (ms: number) => `${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(decimalHours(ms))} h`
+  const fmtTime = (ms?: number) => (ms ? new Date(ms).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }) : '-')
+  const fmtDateTime = (ms?: number) => (ms ? `${fmtDate(ms)} ${fmtTime(ms)}` : '-')
+  const title = `${c.jobType(job.jobTypeId)}${job.modelId ? ` - ${c.model(job.modelId)}` : ''}${job.quantity > 1 ? ` x${job.quantity}` : ''}`
 
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
   const W = doc.internal.pageSize.getWidth()
   const H = doc.internal.pageSize.getHeight()
   const M = 14
-  let y = M
+  const TOP = 22 // content top on pages after the first (below the slim header)
+  const BOTTOM = H - 16
+  let y = 0
+  const fill = (c: RGB) => doc.setFillColor(c[0], c[1], c[2])
+  const draw = (c: RGB) => doc.setDrawColor(c[0], c[1], c[2])
+  const ink = (c: RGB) => doc.setTextColor(c[0], c[1], c[2])
+  const font = (style: 'normal' | 'bold' | 'italic', size: number, color: RGB = INK) => { doc.setFont('helvetica', style).setFontSize(size); ink(color) }
   const lastY = () => (doc as unknown as { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? y
-  const ensure = (h: number) => { if (y + h > H - 16) { doc.addPage(); y = M } }
-  const heading = (txt: string) => {
-    ensure(14)
-    y += 4
-    doc.setFont('helvetica', 'bold').setFontSize(12).setTextColor(30, 35, 41)
-    doc.text(S(txt), M, y)
-    doc.setDrawColor(232, 168, 0).setLineWidth(0.6).line(M, y + 1.5, M + 30, y + 1.5)
-    y += 6
+  const ensure = (h: number) => { if (y + h > BOTTOM) { doc.addPage(); y = TOP } }
+
+  /** Section title: a yellow tab, bold title and a hairline. `keep` mm of content stay with it. */
+  const heading = (txt: string, sub?: string, keep = 22) => {
+    ensure(12 + keep)
+    y += 5
+    fill(YELLOW)
+    doc.rect(M, y - 3.6, 1.6, 4.6, 'F')
+    font('bold', 12.5)
+    doc.text(S(txt), M + 4, y)
+    if (sub) { font('normal', 8.5, MUTED); doc.text(S(sub), W - M, y, { align: 'right' }) }
+    draw(LINE)
+    doc.setLineWidth(0.3).line(M, y + 2.4, W - M, y + 2.4)
+    y += 7
   }
   const table = (head: string[], body: Array<Array<string | number>>, extra: Record<string, unknown> = {}) => {
     autoTable(doc, {
-      startY: y, margin: { left: M, right: M }, head: [head.map(S)], body: body.map((r) => r.map((v) => S(v))),
-      styles: { fontSize: 9, cellPadding: 1.6 }, headStyles: { fillColor: [58, 66, 76] }, theme: 'grid', ...extra,
+      startY: y, margin: { left: M, right: M, top: TOP, bottom: H - BOTTOM }, head: [head.map(S)], body: body.map((r) => r.map((v) => S(v))),
+      theme: 'plain',
+      styles: { fontSize: 8.5, cellPadding: { top: 1.8, bottom: 1.8, left: 2, right: 2 }, textColor: INK, lineColor: LINE },
+      headStyles: { fillColor: INK, textColor: WHITE, fontStyle: 'bold', fontSize: 8 },
+      alternateRowStyles: { fillColor: SOFT },
+      ...extra,
     })
-    y = lastY() + 4
+    y = lastY() + 5
+  }
+  const pill = (txt: string, x: number, yy: number, bg: RGB, fg: RGB, align: 'left' | 'right' = 'left') => {
+    font('bold', 8, fg)
+    const w = doc.getTextWidth(S(txt)) + 6
+    const x0 = align === 'right' ? x - w : x
+    fill(bg)
+    doc.roundedRect(x0, yy - 4, w, 5.8, 2.9, 2.9, 'F')
+    doc.text(S(txt), x0 + 3, yy)
+    return w
   }
 
-  // Header: user's logo (or the app icon) and company name.
+  // ---------- Header band ----------
+  fill(INK)
+  doc.rect(0, 0, W, 40, 'F')
+  fill(YELLOW)
+  doc.rect(0, 40, W, 1.4, 'F')
   let logo: string | undefined
   try {
     logo = o.settings.reportLogo ? await blobToDataUrl(o.settings.reportLogo) : await blobToDataUrl(await (await fetch('./icons/icon-192.png')).blob())
   } catch { /* no logo */ }
+  let tx = M
   if (logo) {
     const props = doc.getImageProperties(logo)
-    const lh = 16
-    doc.addImage(logo, props.fileType, M, y, (props.width / props.height) * lh, lh)
+    const lh = 15
+    const lw = Math.min(40, (props.width / props.height) * lh)
+    fill(WHITE)
+    doc.roundedRect(M, 9, lw + 4, lh + 4, 2, 2, 'F')
+    doc.addImage(logo, props.fileType, M + 2, 11, lw, lh)
+    tx = M + lw + 10
   }
-  doc.setFont('helvetica', 'bold').setFontSize(16).setTextColor(30, 35, 41)
-  doc.text(S(t('pdf.title')), W - M, y + 6, { align: 'right' })
-  doc.setFont('helvetica', 'normal').setFontSize(10)
-  if (o.settings.reportCompanyName) doc.text(S(o.settings.reportCompanyName), W - M, y + 12, { align: 'right' })
-  y += 22
+  font('bold', 8, YELLOW)
+  doc.text(S(t('pdf.title').toUpperCase()), tx, 13, { charSpace: 0.6 })
+  font('bold', 18, WHITE)
+  const titleLines = (doc.splitTextToSize(S(title), W - tx - M - 42) as string[]).slice(0, 2)
+  doc.text(titleLines, tx, 21)
+  font('normal', 10, [200, 206, 212])
+  const subLine = [job.orderNumber ? `${t('jobs.orderNumber')}: ${job.orderNumber}` : '', c.customer(job.customerId)].filter(Boolean).join('  -  ')
+  if (subLine) doc.text(S(subLine), tx, 21 + titleLines.length * 7)
+  const statusColor: RGB = job.status === 'done' || job.status === 'shipped' ? OK : job.status === 'waiting_parts' ? YELLOW : [96, 110, 124]
+  pill(t(`status.${job.status}`), W - M, 15, statusColor, statusColor === YELLOW ? INK : WHITE, 'right')
+  font('normal', 7.5, [170, 178, 186])
+  if (o.settings.reportCompanyName) doc.text(S(o.settings.reportCompanyName), W - M, 24, { align: 'right' })
+  doc.text(S(`${t('pdf.generated')}: ${fmtDateTime(now)}`), W - M, 29, { align: 'right' })
+  y = 50
 
-  const ws = o.settings.workSchedule
-  const work = sumEffective(entries, Date.now(), ws, (e) => e.kind === 'work')
-  const wait = entries.filter((e) => !e.deletedAt && e.kind === 'pause' && !nonWorking.has(e.pauseReasonId ?? '')).reduce((a, e) => a + waitingMs(e, Date.now(), ws), 0)
-  table([t('pdf.field'), t('pdf.value'), t('pdf.field'), t('pdf.value')], [
-    [t('jobs.orderNumber'), job.orderNumber ?? '-', t('jobs.customer'), c.customer(job.customerId) || '-'],
-    [t('jobs.type'), c.jobType(job.jobTypeId), t('jobs.model'), c.model(job.modelId) || '-'],
-    [t('jobs.quantity'), job.quantity, t('jobs.status'), t(`status.${job.status}`)],
-    [t('jobs.receivedAt'), fmtDate(job.receivedAt), t('jobs.dueAt'), fmtDate(job.dueAt)],
-    [t('excel.closedAt'), fmtDate(job.closedAt), t('pdf.generated'), fmtDateTime(Date.now())],
-    [t('jobs.manHours'), hrs(work), t('jobs.waitHours'), hrs(wait)],
-  ], { theme: 'plain', columnStyles: { 0: { fontStyle: 'bold' }, 2: { fontStyle: 'bold' } } })
+  // ---------- Key figures ----------
+  const manHours = health?.manHours ?? 0
+  const waitMs = pauses.filter((e) => !nonWorking.has(e.pauseReasonId ?? '')).reduce((a, e) => a + waitingMs(e, now, ws), 0)
+  const extraMs = work.reduce((a, e) => a + entryWork(e, now, ws).extra, 0)
+  const first = entries.length ? Math.min(...entries.map((e) => e.startAt)) : undefined
+  const last = entries.length ? Math.max(...entries.map((e) => e.endAt ?? now)) : undefined
+  const crewIds = [...new Set(work.map((e) => e.personId ?? ''))]
+  const dev = health?.dev
+  const tiles: Array<[string, string, string?, RGB?]> = [
+    [t('jobs.manHours'), hrs(manHours)],
+    [t('pdf.perPiece'), hrs(health?.perPiece ?? 0), health?.reference ? `${t('pdf.vsAverage')} ${hrs(health.reference)}` : undefined],
+    [t('pdf.deviation'), dev !== undefined ? `${dev > 0 ? '+' : ''}${Math.round(dev * 100)} %` : '-', dev !== undefined ? (dev > 0.1 ? t('pdf.slower') : dev < -0.1 ? t('pdf.faster') : t('pdf.onAverage')) : t('pdf.noReference'), dev === undefined ? undefined : dev > 0.25 ? ALERT : dev < -0.1 ? OK : undefined],
+    [t('jobs.elapsed'), hrs(elapsedEffective(work, now, ws))],
+    [t('jobs.waitHours'), hrs(waitMs)],
+    [t('jobs.extraHours'), hrs(extraMs)],
+    [t('jobs.crew'), String(crewIds.length)],
+    [t('jobs.workingDays'), first && last ? `${workingDaysBetween(first, last, ws)} / ${calendarDaysBetween(first, last)}` : '-', first && last ? `${fmtDate(first)} - ${fmtDate(last)}` : undefined],
+  ]
+  const tw = (W - 2 * M - 3 * 4) / 4
+  tiles.forEach(([label, value, sub, color], i) => {
+    const x = M + (i % 4) * (tw + 4)
+    const yy = y + Math.floor(i / 4) * 24
+    fill(SOFT)
+    doc.roundedRect(x, yy, tw, 20, 2.5, 2.5, 'F')
+    font('bold', 6.8, MUTED)
+    doc.text(S(label.toUpperCase()), x + 3.5, yy + 5.5, { charSpace: 0.3, maxWidth: tw - 6 })
+    font('bold', 14, color ?? INK)
+    doc.text(S(value), x + 3.5, yy + 13)
+    if (sub) { font('normal', 6.8, MUTED); doc.text(S(sub), x + 3.5, yy + 17.3, { maxWidth: tw - 6 }) }
+  })
+  y += 50
 
-  if (stages.length) {
-    heading(t('admin.stages'))
-    table([t('sessions.stage'), t('jobs.stageStatus'), t('excel.workH')], stages.map((s) => [c.stage(s.stageTemplateId), t(`stageStatus.${s.status}`), hrs(sumEffective(entries, Date.now(), ws, (e) => e.kind === 'work' && e.jobStageId === s.id))]))
+  // ---------- Job data ----------
+  heading(t('pdf.jobData'))
+  const kv: Array<[string, string]> = [
+    [t('jobs.orderNumber'), job.orderNumber ?? '-'], [t('jobs.customer'), c.customer(job.customerId) || '-'],
+    [t('jobs.type'), c.jobType(job.jobTypeId)], [t('jobs.model'), c.model(job.modelId) || '-'],
+    [t('jobs.quantity'), String(job.quantity)], [t('jobs.timingMode'), t(`jobs.timing.${job.timingMode}`)],
+    [t('jobs.receivedAt'), fmtDateTime(job.receivedAt)], [t('jobs.dueAt'), fmtDateTime(job.dueAt)],
+    [t('excel.closedAt'), fmtDateTime(job.closedAt)], [t('jobs.status'), t(`status.${job.status}`)],
+  ]
+  if (job.isRework) kv.push([t('jobs.isRework'), t('common.yes')])
+  if (job.excludeFromStats) kv.push([t('jobs.excludeFromStats'), t('common.yes')])
+  const cw = (W - 2 * M - 8) / 2
+  for (let i = 0; i < kv.length; i += 2) {
+    ensure(8)
+    for (const [k, [label, value]] of kv.slice(i, i + 2).entries()) {
+      const x = M + k * (cw + 8)
+      font('normal', 8.5, MUTED)
+      doc.text(S(label), x, y)
+      font('bold', 9.5)
+      doc.text(S(value), x + cw, y, { align: 'right', maxWidth: cw * 0.62 })
+      draw(LINE)
+      doc.setLineWidth(0.2).line(x, y + 2.2, x + cw, y + 2.2)
+    }
+    y += 7
   }
 
+  // ---------- Stages: man-hours per piece against the reference ----------
+  if (stages.length && health) {
+    heading(t('admin.stages'), health.reference !== undefined || health.stages.some((s) => s.avg) ? t('pdf.stagesLegend') : undefined)
+    const max = Math.max(1, ...health.stages.map((s) => Math.max(s.real, s.avg ?? 0))) * 1.12
+    const barX = M + 70
+    const barW = W - M - 44 - barX
+    for (const [i, s] of health.stages.entries()) {
+      ensure(10)
+      const st = stages.find((x) => x.id === s.jobStageId)!
+      const list = work.filter((e) => e.jobStageId === s.jobStageId)
+      const isDone = s.status === 'done'
+      fill(isDone ? STEEL : s.status === 'active' ? OK : SOFT)
+      doc.circle(M + 3, y - 1.2, 3, 'F')
+      font('bold', 7.5, isDone || s.status === 'active' ? WHITE : MUTED)
+      doc.text(String(i + 1), M + 3, y, { align: 'center' })
+      font('bold', 9.5)
+      doc.text(S(c.stage(st.stageTemplateId)), M + 8.5, y - 0.6, { maxWidth: 58 })
+      font('normal', 7, MUTED)
+      const who = [...new Set(list.map((e) => person(e.personId)?.name ?? '-'))].join(', ')
+      doc.text(S(`${t(`stageStatus.${s.status}`)}${who ? ` - ${who}` : ''}`), M + 8.5, y + 3, { maxWidth: 58 })
+      fill(SOFT)
+      doc.roundedRect(barX, y - 3, barW, 4.2, 1.2, 1.2, 'F')
+      if (s.real > 0) { fill(isDone ? STEEL : OK); doc.roundedRect(barX, y - 3, Math.max(1.2, (s.real / max) * barW), 4.2, 1.2, 1.2, 'F') }
+      if (s.avg) { fill(YELLOW); doc.rect(barX + (s.avg / max) * barW - 0.5, y - 4.4, 1, 7, 'F') }
+      font('bold', 8.5)
+      doc.text(S(s.real ? hrs(s.real) : '-'), W - M - 22, y, { align: 'right' })
+      font('normal', 7, MUTED)
+      doc.text(S(`${t('pdf.elapsedShort')} ${hrs(elapsedEffective(list, now, ws))}`), W - M, y, { align: 'right' })
+      y += 10
+    }
+  }
+
+  // ---------- Crew ----------
+  if (crewIds.length) {
+    heading(t('pdf.crewTitle'), undefined, 30)
+    table([t('sessions.person'), t('people.role'), t('pdf.ordinary'), t('jobs.extraHours'), t('jobs.manHours'), t('pdf.stagesWorked')],
+      crewIds.map((pid) => {
+        const mine = work.filter((e) => (e.personId ?? '') === pid)
+        const ord = mine.reduce((a, e) => a + entryWork(e, now, ws).ordinary, 0)
+        const ext = mine.reduce((a, e) => a + entryWork(e, now, ws).extra, 0)
+        const p = person(pid)
+        const sts = [...new Set(mine.map((e) => stages.find((s) => s.id === e.jobStageId)).filter(Boolean).map((s) => c.stage(s!.stageTemplateId)))]
+        return [p?.name ?? '-', p ? t(`people.roles.${p.role}`) : '-', hrs(ord), ext ? hrs(ext) : '-', hrs(ord + ext), sts.join(', ') || '-']
+      }), { columnStyles: { 0: { cellWidth: 34 }, 1: { cellWidth: 26 }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right', fontStyle: 'bold' } } })
+  }
+
+  // ---------- Time log ----------
+  if (work.length) {
+    heading(t('pdf.timeLog'), t('pdf.timeLogCount', { count: work.length }))
+    table([t('pdf.date'), t('sessions.person'), t('sessions.stage'), t('pdf.in'), t('pdf.out'), t('pdf.hours'), ''],
+      work.map((e: TimeEntry) => [
+        fmtDate(e.startAt), person(e.personId)?.name ?? '-', c.stage(stages.find((s) => s.id === e.jobStageId)?.stageTemplateId) || '-',
+        fmtTime(e.startAt), e.endAt ? fmtTime(e.endAt) : t('pdf.open'), hrs(effectiveMs(e, now, ws)), e.overtime ? t('punch.overtimeTag') : '',
+      ]), { columnStyles: { 5: { halign: 'right', fontStyle: 'bold' }, 6: { textColor: [138, 93, 0], fontStyle: 'bold' } } })
+  }
+
+  // ---------- Waits ----------
+  if (pauses.length) {
+    heading(t('pdf.waits'))
+    table([t('pdf.reason'), t('pdf.from'), t('pdf.to'), t('pdf.workHoursShort'), t('jobs.notes')],
+      pauses.map((e) => [c.reason(e.pauseReasonId) || '-', fmtDateTime(e.startAt), e.endAt ? fmtDateTime(e.endAt) : t('pdf.open'), hrs(waitingMs(e, now, ws)), e.note ?? '']),
+      { columnStyles: { 3: { halign: 'right', fontStyle: 'bold' } } })
+  }
+
+  // ---------- Piece sheets and laser marks ----------
   const label = (f: (typeof fields)[number]) => f.label || (f.builtinKey ? t(`sheets.field.${f.builtinKey}`) : f.key)
   items.forEach((it, idx) => {
     const arr = sheets.find((s) => s.jobItemId === it.id && s.phase === 'arrival')
@@ -118,7 +309,7 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
     heading(`${t('sheets.piece')} ${idx + 1}${it.serialNumber ? ` - ${t('jobs.serial')}: ${it.serialNumber}` : ''}`)
     const val = (d: typeof arr, f: (typeof fields)[number]) => {
       if (!d) return ''
-      if (f.type === 'torque' && d.torqueReadings.length) return `${d.torqueReadings.join(' / ')} (${t('sheets.average')} ${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(average(d.torqueReadings) ?? 0)}) ${t(`sheets.unit.${d.torqueUnit}`)}`
+      if (f.type === 'torque' && d.torqueReadings.length) return `${d.torqueReadings.join(' / ')} (${t('sheets.average')} ${nf(average(d.torqueReadings) ?? 0, 2)}) ${t(`sheets.unit.${d.torqueUnit}`)}`
       return String(fieldValue(d, f) ?? '')
     }
     const rows = fields.map((f) => [label(f), val(arr, f), val(dep, f)]).filter((r) => r[1] || r[2])
@@ -130,71 +321,118 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
 
   if (parts.length) {
     heading(t('parts.title'))
-    table([t('parts.number'), t('parts.description'), t('parts.quantity'), t('parts.delivery')], parts.map((p) => [p.partNumber, p.description ?? '', p.quantity, p.deliveredCorrect ? t('parts.correct') : `${t('parts.wrong')}${p.errorReason ? `: ${p.errorReason}` : ''}`]))
+    table([t('parts.number'), t('parts.description'), t('parts.quantity'), t('parts.delivery')], parts.map((p) => [p.partNumber, p.description ?? '', p.quantity, p.deliveredCorrect ? t('parts.correct') : `${t('parts.wrong')}${p.errorReason ? `: ${p.errorReason}` : ''}`]),
+      { columnStyles: { 2: { halign: 'right' } } })
   }
 
-  const usedLists = lists.filter((l) => results.some((r) => r.templateId === l.id))
-  for (const l of usedLists) {
+  for (const l of lists.filter((x) => results.some((r) => r.templateId === x.id))) {
     heading(l.name)
-    table(['', t('pdf.item')], l.items.map((i) => [results.find((r) => r.templateId === l.id && r.itemId === i.id)?.checked ? 'X' : '', i.text]), { columnStyles: { 0: { cellWidth: 10, halign: 'center' } } })
+    table(['', t('pdf.item')], l.items.map((i) => [results.find((r) => r.templateId === l.id && r.itemId === i.id)?.checked ? t('pdf.check') : '', i.text]),
+      { columnStyles: { 0: { cellWidth: 12, halign: 'center', fontStyle: 'bold', textColor: OK } } })
   }
 
   if (job.notes) {
     heading(t('jobs.notes'))
-    doc.setFont('helvetica', 'normal').setFontSize(10)
-    const lines = doc.splitTextToSize(S(job.notes), W - 2 * M) as string[]
-    ensure(lines.length * 5)
-    doc.text(lines, M, y)
-    y += lines.length * 5 + 2
+    font('normal', 9.5)
+    const lines = doc.splitTextToSize(S(job.notes), W - 2 * M - 8) as string[]
+    ensure(lines.length * 4.8 + 6)
+    fill(SOFT)
+    doc.roundedRect(M, y - 4, W - 2 * M, lines.length * 4.8 + 5, 2, 2, 'F')
+    doc.text(lines, M + 4, y + 0.5)
+    y += lines.length * 4.8 + 6
   }
 
+  // ---------- Photos, grouped by stage ----------
   if (photos.length) {
-    heading(t('photos.title'))
-    const colW = (W - 2 * M - 6) / 2
-    let col = 0
-    let rowH = 0
-    for (const p of photos) {
-      const scale = Math.min(1, 1400 / Math.max(p.width, p.height))
-      const w = Math.round(p.width * scale)
-      const h = Math.round(p.height * scale)
-      const img = await blobToDataUrl(p.shapes.length ? await renderAnnotated(p.blob, p.shapes, w, h) : p.blob)
-      const ih = Math.min(colW * (p.height / p.width), 90)
-      const iw = ih * (p.width / p.height)
-      if (col === 0) ensure(ih + 10)
-      const x = M + col * (colW + 6)
-      doc.addImage(img, 'JPEG', x, y, iw, ih)
-      doc.setFontSize(8).setTextColor(85, 96, 107)
-      doc.text(S([p.tags.map((tg) => t(`photos.tag.${tg}`)).join(', '), p.caption].filter(Boolean).join(' - ')), x, y + ih + 4, { maxWidth: colW })
-      doc.setTextColor(30, 35, 41)
-      rowH = Math.max(rowH, ih + 8)
-      col++
-      if (col === 2) { col = 0; y += rowH; rowH = 0 }
+    const groups: Array<{ name: string; list: Photo[] }> = []
+    for (const [i, st] of stages.entries()) {
+      const list = photos.filter((p) => p.jobStageId === st.id)
+      if (list.length) groups.push({ name: `${String(i + 1).padStart(2, '0')}  ${c.stage(st.stageTemplateId)}`, list })
     }
-    if (col) y += rowH
+    const general = photos.filter((p) => !p.jobStageId || !stages.some((s) => s.id === p.jobStageId))
+    if (general.length) groups.push({ name: t('jobs.generalPhotos'), list: general })
+    const gap = 6
+    const fw = (W - 2 * M - gap) / 2
+    const fh = fw * 0.72
+    heading(t('photos.title'), t('pdf.photoCount', { count: photos.length }), fh + 16)
+    for (const g of groups) {
+      ensure(fh + 22)
+      font('bold', 9.5, STEEL)
+      doc.text(S(`${g.name}  (${g.list.length})`), M, y)
+      y += 3.5
+      for (let i = 0; i < g.list.length; i += 2) {
+        ensure(fh + 12)
+        for (const [k, p] of g.list.slice(i, i + 2).entries()) {
+          const x = M + k * (fw + gap)
+          const src = p.shapes.length ? await renderAnnotated(p.blob, p.shapes, Math.min(1400, p.width), Math.round(Math.min(1400, p.width) * (p.height / p.width))) : p.blob
+          const img = await toJpeg(src)
+          fill(SOFT)
+          doc.roundedRect(x, y, fw, fh, 2, 2, 'F')
+          const s = Math.min((fw - 4) / img.w, (fh - 4) / img.h)
+          const iw = img.w * s
+          const ih = img.h * s
+          doc.addImage(img.url, 'JPEG', x + (fw - iw) / 2, y + (fh - ih) / 2, iw, ih)
+          font('normal', 7.2, MUTED)
+          const cap = [p.tags.map((tg) => t(`photos.tag.${tg}`)).join(', '), p.caption, fmtDateTime(p.createdAt)].filter(Boolean).join('  -  ')
+          doc.text(S(cap), x, y + fh + 4, { maxWidth: fw })
+        }
+        y += fh + 9
+      }
+      y += 2
+    }
   }
 
-  heading(t('approval.title'))
+  // ---------- Customer approval ----------
+  heading(t('approval.title'), undefined, 38)
+  draw(LINE)
+  doc.setLineWidth(0.3).roundedRect(M, y - 3, W - 2 * M, 34, 2, 2, 'S')
   if (approval) {
-    doc.setFont('helvetica', 'normal').setFontSize(10)
-    doc.text(S(`${t('approval.name')}: ${approval.name}`), M, y)
-    doc.text(S(`${t('pdf.date')}: ${fmtDateTime(approval.at)}`), M, y + 5)
-    if (approval.note) doc.text(S(approval.note), M, y + 10, { maxWidth: W - 2 * M })
-    y += approval.note ? 14 : 9
-    ensure(30)
-    doc.addImage(await blobToDataUrl(approval.signature), 'PNG', M, y, 60, 24)
-    doc.setDrawColor(85, 96, 107).setLineWidth(0.3).line(M, y + 25, M + 70, y + 25)
-    y += 30
+    font('normal', 8.5, MUTED)
+    doc.text(S(t('approval.name')), M + 4, y + 2)
+    font('bold', 10)
+    doc.text(S(approval.name), M + 4, y + 7)
+    font('normal', 8.5, MUTED)
+    doc.text(S(`${t('pdf.date')}: ${fmtDateTime(approval.at)}`), M + 4, y + 13)
+    if (approval.note) doc.text(S(approval.note), M + 4, y + 19, { maxWidth: 80 })
+    doc.addImage(await blobToDataUrl(approval.signature), 'PNG', W - M - 74, y - 1, 66, 24)
+    draw(STEEL)
+    doc.line(W - M - 76, y + 24, W - M - 6, y + 24)
+    font('normal', 7, MUTED)
+    doc.text(S(t('pdf.signature')), W - M - 41, y + 28, { align: 'center' })
   } else {
-    doc.setFont('helvetica', 'italic').setFontSize(10).text(S(t('pdf.notApproved')), M, y)
-    y += 8
+    font('italic', 9.5, MUTED)
+    doc.text(S(t('pdf.notApproved')), M + 4, y + 4)
+    draw(STEEL)
+    doc.line(W - M - 76, y + 24, W - M - 6, y + 24)
+    font('normal', 7, MUTED)
+    doc.text(S(t('pdf.signature')), W - M - 41, y + 28, { align: 'center' })
   }
+  y += 36
 
+  // ---------- Slim header on later pages, footer on every page ----------
   const pages = doc.getNumberOfPages()
   for (let i = 1; i <= pages; i++) {
     doc.setPage(i)
-    doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(85, 96, 107)
-    doc.text(S(`${job.orderNumber ?? ''}  ${t('pdf.page', { n: i, total: pages })}`), W - M, H - 8, { align: 'right' })
-    doc.text('Rotempo', M, H - 8)
+    if (i > 1) {
+      fill(INK)
+      doc.rect(0, 0, W, 12, 'F')
+      fill(YELLOW)
+      doc.rect(0, 12, W, 0.8, 'F')
+      font('bold', 9, WHITE)
+      doc.text(S(title), M, 7.8, { maxWidth: W - 2 * M - 50 })
+      font('normal', 8, [200, 206, 212])
+      if (job.orderNumber) doc.text(S(job.orderNumber), W - M, 7.8, { align: 'right' })
+    }
+    draw(LINE)
+    doc.setLineWidth(0.3).line(M, H - 11, W - M, H - 11)
+    font('bold', 7.5, STEEL)
+    doc.text('Rotempo', M, H - 7)
+    font('normal', 7.5, MUTED)
+    doc.text(S(`${job.orderNumber ?? title}  -  ${fmtDate(now)}`), W / 2, H - 7, { align: 'center' })
+    doc.text(S(t('pdf.page', { n: i, total: pages })), W - M, H - 7, { align: 'right' })
   }
   return doc.output('blob')
 }
+
+/** File name for a job's report: order number (or title) and language. */
+export const pdfFileName = (job: Job, title: string, lang: string) => `rotempo-${(job.orderNumber || title).replace(/[^\w.-]+/g, '_')}-${lang}.pdf`

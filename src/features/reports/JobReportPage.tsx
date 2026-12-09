@@ -9,7 +9,7 @@ import { useSettings } from '../../stores/settingsStore'
 import { useNames } from '../../ui/useNames'
 import { Button } from '../../ui/Button'
 import { downloadBytes } from '../../ui/files'
-import { buildJobPdf } from './jobPdf'
+import { buildJobPdf, pdfFileName } from './jobPdf'
 import { QrLabel } from './QrLabel'
 
 /** Per-order PDF report (in any of the 3 languages) and printable QR labels for its pieces. */
@@ -20,24 +20,33 @@ export function JobReportPage() {
   const names = useNames()
   const [lang, setLang] = useState<Language>(settings.language)
   const [photos, setPhotos] = useState(true)
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState<'' | 'download' | 'print'>('')
   const [error, setError] = useState('')
   const data = useLiveQuery(async () => ({ job: await db.jobs.get(id), items: (await db.jobItems.where('jobId').equals(id).toArray()).filter((i) => !i.deletedAt) }), [id])
   if (!data) return null
   const { job, items } = data
   if (!job) return <p>{t('jobs.notFound')}</p>
-  const generate = async () => {
-    setBusy(true)
+  const generate = async (mode: 'download' | 'print') => {
+    // Printing opens the PDF in its own tab (the browser's viewer prints it); the tab is
+    // opened before the PDF is built so pop-up blockers allow it.
+    const tab = mode === 'print' ? window.open('', '_blank') : null
+    setBusy(mode)
     setError('')
     try {
       const blob = await buildJobPdf(db, id, { t: i18n.getFixedT(lang) as never, locale: LOCALE_TAG[lang], includePhotos: photos, settings })
-      const name = (job.orderNumber || names.jobTitle(job)).replace(/[^\w.-]+/g, '_')
-      downloadBytes(blob, `rotempo-${name}-${lang}.pdf`)
+      if (mode === 'download') downloadBytes(blob, pdfFileName(job, names.jobTitle(job), lang))
+      else {
+        const url = URL.createObjectURL(blob)
+        if (tab) tab.location.href = url
+        else window.open(url, '_blank')
+        setTimeout(() => URL.revokeObjectURL(url), 5 * 60_000)
+      }
     } catch (e) {
       console.error(e)
+      tab?.close()
       setError(t('pdf.error'))
     } finally {
-      setBusy(false)
+      setBusy('')
     }
   }
   return (
@@ -52,7 +61,11 @@ export function JobReportPage() {
         </label>
         <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className="h-5 w-5" checked={photos} onChange={(e) => setPhotos(e.target.checked)} />{t('pdf.includePhotos')}</label>
         <p className="text-sm text-muted">{t('pdf.help')}</p>
-        <Button variant="primary" big icon={busy ? SpinnerIcon : DownloadIcon} disabled={busy} onClick={() => void generate()}>{busy ? t('pdf.generating') : t('pdf.download')}</Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="primary" big icon={busy === 'download' ? SpinnerIcon : DownloadIcon} disabled={!!busy} onClick={() => void generate('download')}>{busy === 'download' ? t('pdf.generating') : t('pdf.download')}</Button>
+          <Button big icon={busy === 'print' ? SpinnerIcon : PrinterIcon} disabled={!!busy} onClick={() => void generate('print')}>{busy === 'print' ? t('pdf.generating') : t('pdf.print')}</Button>
+        </div>
+        <p className="text-xs text-muted">{t('pdf.printHelp')}</p>
         {error && <p role="alert" className="text-alert">{error}</p>}
       </section>
       {items.length > 0 && (

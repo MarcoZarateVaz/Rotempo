@@ -89,7 +89,7 @@ export function JobDetail() {
         <div className="flex flex-wrap gap-2">
           <Button mutates variant="go" icon={PunchInIcon} onClick={() => setPunchOpen(true)}>{t('punch.punchIn')}</Button>
           <Link to={`/admin/jobs/${job.id}/edit`} className="min-h-11 inline-flex items-center rounded-lg border border-border bg-surface-2 px-4 text-sm">{t('common.edit')}</Link>
-          {dataMode === 'company' && <Link to={`/admin/jobs/${job.id}/report`} className="min-h-11 inline-flex items-center rounded-lg border border-border bg-surface-2 px-4 text-sm">{t('reports.pdf')}</Link>}
+          {<Link to={`/admin/jobs/${job.id}/report`} className="min-h-11 inline-flex items-center rounded-lg border border-border bg-surface-2 px-4 text-sm">{t('reports.pdf')}</Link>}
           <Button mutates className="!text-alert" onClick={() => setDelJob(true)}>{t('common.delete')}</Button>
         </div>
       </div>
