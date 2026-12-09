@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { LANGUAGES } from '../i18n'
 import { useSettings } from '../stores/settingsStore'
 
-/** One-tap language selector, visible on every screen. `bar`: styled for the graphite top bar. */
+/** One-tap language selector (Settings and lock screen). `bar`: styled for the graphite top bar. */
 export function LanguageSwitcher({ bar }: { bar?: boolean }) {
   const { t } = useTranslation()
   const language = useSettings((s) => s.settings.language)

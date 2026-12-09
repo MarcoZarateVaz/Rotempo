@@ -9,6 +9,7 @@ import { BackupPanel } from '../../features/settings/BackupPanel'
 import { DataPanel } from '../../features/settings/DataPanel'
 import { WorkPanel } from '../../features/settings/WorkPanel'
 import { PhotoSettingsPanel } from '../../features/settings/PhotoSettingsPanel'
+import { LanguageSwitcher } from '../../ui/LanguageSwitcher'
 
 export function SettingsPage() {
   const { t } = useTranslation()
@@ -20,6 +21,11 @@ export function SettingsPage() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t('settings.title')}</h1>
+
+      <section className="card flex flex-wrap items-center gap-3" aria-labelledby="lang-h">
+        <h2 id="lang-h" className="mr-auto font-semibold">{t('lang.label')}</h2>
+        <LanguageSwitcher />
+      </section>
 
       <section className="card">
         <p className="flex items-center gap-2 font-semibold"><ShieldIcon /> {t('settings.localOnly')}</p>

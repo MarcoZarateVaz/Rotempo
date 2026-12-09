@@ -1,7 +1,6 @@
 {
   "app": {
-    "name": "Rotempo",
-    "tagline": "Tiempos y seguimiento de reconstrucción"
+    "name": "Rotempo"
   },
   "nav": {
     "work": "Trabajo",
@@ -31,13 +30,10 @@
     "toggle": "Cambiar tema claro/oscuro"
   },
   "work": {
-    "title": "Tablero de punch",
-    "noActive": "No hay ningún trabajo en curso.",
-    "comingSoon": "El cronómetro y los trabajos llegan en la Fase 1b."
+    "title": "Tablero de punch"
   },
   "admin": {
     "title": "Vista Administrativa",
-    "comingSoon": "Tablero, historial, catálogos y reportes llegan en las siguientes fases.",
     "catalogs": "Catálogos iniciales",
     "jobTypes": "Tipos de trabajo",
     "stages": "Etapas",
@@ -239,29 +235,14 @@
     "exitPresentation": "PIN para salir del modo presentación"
   },
   "timer": {
-    "running": "Trabajando",
-    "paused": "En pausa: {{reason}}",
     "stageOf": "Etapa {{n}} de {{total}}",
-    "totalWork": "Tiempo de trabajo acumulado",
-    "thisStage": "Esta etapa",
-    "sessionSince": "Sesión desde las {{time}}",
-    "pausedFor": "Tiempo en pausa",
     "pause": "Pausa",
-    "resume": "Reanudar",
-    "clockOut": "Terminar sesión",
-    "nextStage": "Siguiente etapa",
-    "finishLastStage": "Cerrar última etapa",
     "finishJob": "Terminar trabajo",
     "finishConfirm": "El trabajo se marcará como terminado. Podrás reabrirlo cambiando su estado.",
-    "switchJob": "Cambiar de trabajo",
-    "start": "Iniciar",
     "undo": "Deshacer",
     "noOpenJobs": "No hay trabajos abiertos.",
     "openJobs": "Trabajos abiertos",
-    "pauseReason": "Motivo de la pausa",
-    "pauseNote": "Nota (opcional)",
-    "quickNote": "Nota rápida",
-    "tooLong": "Esta sesión lleva {{duration}} encendida."
+    "pauseNote": "Nota (opcional)"
   },
   "jobs": {
     "new": "Nuevo trabajo",
@@ -301,10 +282,8 @@
     "notFound": "No se encontró el trabajo.",
     "receivedOn": "Llegó el {{date}}",
     "dueOn": "Compromiso: {{date}}",
-    "workedHours": "Horas trabajadas",
     "perPiece": "Por pieza",
     "waitHours": "Horas de espera",
-    "nonWorkingHours": "No laborable",
     "firstSession": "Inicio",
     "lastSession": "Fin / última sesión",
     "calendarDays": "Días calendario",
@@ -325,7 +304,10 @@
     "generalPhotos": "Fotos generales del trabajo",
     "stagePhotosButton_one": "Fotos ({{count}})",
     "stagePhotosButton_other": "Fotos ({{count}})",
-    "elapsed": "Duración"
+    "elapsed": "Duración",
+    "pdfMore": "Más opciones del PDF: otro idioma, sin fotos, etiquetas QR",
+    "markShipped": "Marcar como enviado",
+    "reopen": "Reabrir trabajo"
   },
   "sessions": {
     "title": "Sesiones (entradas y salidas)",
@@ -388,7 +370,6 @@
     "includeFlagged": "Incluir retrabajos y casos especiales",
     "perPieceTotal": "Horas-hombre por pieza",
     "totalHelp": "Solo trabajos terminados. Horas de todo el personal que cuenta para promedios ÷ cantidad.",
-    "allJobs": "Todos los trabajos",
     "byModel": "Por modelo",
     "byStage": "Por etapa (por pieza)",
     "stageHelp": "Duración: tiempo de la etapa con el equipo trabajando a la vez. Horas-hombre: la suma de todos. Los trabajos medidos solo con tiempo total no cuentan aquí.",
@@ -491,11 +472,6 @@
       "photo": "Foto"
     }
   },
-  "dictation": {
-    "start": "Dictar",
-    "stop": "Detener dictado",
-    "useKeyboard": "Para dictar, usa el micrófono del teclado de tu celular. El dictado del navegador solo se activa si funciona sin internet."
-  },
   "reports": {
     "pdf": "Reporte PDF",
     "pdfHint": "El reporte PDF de una orden y sus etiquetas QR están en el detalle de cada trabajo.",
@@ -503,12 +479,7 @@
     "headerHelp": "Tu nombre de taller y logo para los PDF. Se guardan solo en este dispositivo.",
     "companyName": "Nombre del taller",
     "logo": "Logo",
-    "chooseLogo": "Elegir logo (PNG o JPG)",
-    "history": "Historial global de cambios",
-    "filterEntity": "Filtrar por tipo de registro",
-    "noHistory": "Sin cambios registrados.",
-    "openJob": "Abrir trabajo",
-    "more": "Ver más ({{count}})"
+    "chooseLogo": "Elegir logo (PNG o JPG)"
   },
   "sheets": {
     "open": "Abrir ficha",

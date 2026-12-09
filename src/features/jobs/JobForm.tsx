@@ -1,7 +1,6 @@
 import { QuantityInput } from '../../ui/QuantityInput'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { DictateButton } from '../../ui/DictateButton'
 import { useNavigate, useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
@@ -179,7 +178,7 @@ export function JobForm() {
       )}
 
       <label className="card block">
-        <span className="label flex items-center gap-2">{t('jobs.notes')}<DictateButton onText={(s) => set('notes', (form.notes ? form.notes + ' ' : '') + s)} /></span>
+        <span className="label">{t('jobs.notes')}</span>
         <textarea className="input mt-1 min-h-24 py-2" value={form.notes} onChange={(e) => set('notes', e.target.value)} />
       </label>
       {error && <p role="alert" className="text-alert">{error}</p>}

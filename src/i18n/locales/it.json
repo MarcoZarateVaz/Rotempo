@@ -1,7 +1,6 @@
 {
   "app": {
-    "name": "Rotempo",
-    "tagline": "Tempi e tracciamento della ricostruzione"
+    "name": "Rotempo"
   },
   "nav": {
     "work": "Lavoro",
@@ -31,13 +30,10 @@
     "toggle": "Cambia tema chiaro/scuro"
   },
   "work": {
-    "title": "Bacheca timbrature",
-    "noActive": "Nessun lavoro in corso.",
-    "comingSoon": "Il cronometro e i lavori arrivano nella Fase 1b."
+    "title": "Bacheca timbrature"
   },
   "admin": {
     "title": "Vista Amministrativa",
-    "comingSoon": "Cruscotto, storico, cataloghi e report arrivano nelle prossime fasi.",
     "catalogs": "Cataloghi iniziali",
     "jobTypes": "Tipi di lavoro",
     "stages": "Fasi",
@@ -239,29 +235,14 @@
     "exitPresentation": "PIN per uscire dalla modalità presentazione"
   },
   "timer": {
-    "running": "Al lavoro",
-    "paused": "In pausa: {{reason}}",
     "stageOf": "Fase {{n}} di {{total}}",
-    "totalWork": "Tempo di lavoro totale",
-    "thisStage": "Questa fase",
-    "sessionSince": "Sessione dalle {{time}}",
-    "pausedFor": "In pausa da",
     "pause": "Pausa",
-    "resume": "Riprendi",
-    "clockOut": "Fine sessione",
-    "nextStage": "Fase successiva",
-    "finishLastStage": "Chiudi ultima fase",
     "finishJob": "Termina lavoro",
     "finishConfirm": "Il lavoro sarà segnato come terminato. Puoi riaprirlo cambiando lo stato.",
-    "switchJob": "Cambia lavoro",
-    "start": "Avvia",
     "undo": "Annulla azione",
     "noOpenJobs": "Nessun lavoro aperto.",
     "openJobs": "Lavori aperti",
-    "pauseReason": "Motivo della pausa",
-    "pauseNote": "Nota (facoltativa)",
-    "quickNote": "Nota rapida",
-    "tooLong": "Questa sessione è attiva da {{duration}}."
+    "pauseNote": "Nota (facoltativa)"
   },
   "jobs": {
     "new": "Nuovo lavoro",
@@ -301,10 +282,8 @@
     "notFound": "Lavoro non trovato.",
     "receivedOn": "Arrivato il {{date}}",
     "dueOn": "Consegna: {{date}}",
-    "workedHours": "Ore lavorate",
     "perPiece": "Per pezzo",
     "waitHours": "Ore di attesa",
-    "nonWorkingHours": "Non lavorative",
     "firstSession": "Inizio",
     "lastSession": "Fine / ultima sessione",
     "calendarDays": "Giorni di calendario",
@@ -325,7 +304,10 @@
     "generalPhotos": "Foto generali del lavoro",
     "stagePhotosButton_one": "Foto ({{count}})",
     "stagePhotosButton_other": "Foto ({{count}})",
-    "elapsed": "Durata"
+    "elapsed": "Durata",
+    "pdfMore": "Altre opzioni PDF: altra lingua, senza foto, etichette QR",
+    "markShipped": "Segna come spedito",
+    "reopen": "Riapri lavoro"
   },
   "sessions": {
     "title": "Sessioni (entrate e uscite)",
@@ -388,7 +370,6 @@
     "includeFlagged": "Includi rilavorazioni e casi speciali",
     "perPieceTotal": "Ore-uomo per pezzo",
     "totalHelp": "Solo lavori terminati. Ore di tutto il personale che conta nelle medie ÷ quantità.",
-    "allJobs": "Tutti i lavori",
     "byModel": "Per modello",
     "byStage": "Per fase (per pezzo)",
     "stageHelp": "Durata: tempo della fase con la squadra al lavoro insieme. Ore-uomo: la somma di tutti. I lavori misurati solo a tempo totale non contano qui.",
@@ -491,11 +472,6 @@
       "photo": "Foto"
     }
   },
-  "dictation": {
-    "start": "Detta",
-    "stop": "Ferma dettatura",
-    "useKeyboard": "Per dettare usa il microfono della tastiera del telefono. La dettatura del browser si attiva solo se funziona offline."
-  },
   "reports": {
     "pdf": "Report PDF",
     "pdfHint": "Il rapporto PDF di un ordine e le etichette QR sono nel dettaglio di ogni lavoro.",
@@ -503,12 +479,7 @@
     "headerHelp": "Nome dell'officina e logo per i PDF. Salvati solo su questo dispositivo.",
     "companyName": "Nome dell'officina",
     "logo": "Logo",
-    "chooseLogo": "Scegli logo (PNG o JPG)",
-    "history": "Cronologia globale delle modifiche",
-    "filterEntity": "Filtra per tipo di record",
-    "noHistory": "Nessuna modifica registrata.",
-    "openJob": "Apri lavoro",
-    "more": "Mostra altri ({{count}})"
+    "chooseLogo": "Scegli logo (PNG o JPG)"
   },
   "sheets": {
     "open": "Apri scheda",

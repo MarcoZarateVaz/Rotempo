@@ -40,12 +40,13 @@ export interface Settings {
   lockEnabled: boolean
   lockTimeoutMin: LockTimeoutMin
   adminRequiresPin: boolean
-  /** No longer used (the long-session alert was removed in 1.9.0); kept so stored settings stay valid. */
-  longTimerWarnMin: number
+  /** No longer used (the long-session alert was removed in 1.9.0); older devices may still store it. */
+  longTimerWarnMin?: number
   backupReminderDays: number
   lastBackupAt?: number
   wakeLock: boolean
-  encryptionEnabled: boolean
+  /** Never used (local encryption with the PIN was not built); older devices may still store it. */
+  encryptionEnabled?: boolean
   workSchedule: WorkSchedule
   /** Photo compression: longest side in px and JPEG quality (0..1). */
   photoMaxDim: number

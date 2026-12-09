@@ -42,7 +42,7 @@ test('checklist, parts, signature, PDF report, QR labels, Excel, history and ins
   await expect(page.getByTestId('approval-signed')).toContainText('Persona Demo')
 
   // PDF in Italian + QR labels
-  await page.getByRole('link', { name: 'Reporte PDF' }).click()
+  await page.getByRole('link', { name: /^Más opciones del PDF/ }).click()
   await expect(page.getByAltText('QR')).toHaveCount(1)
   await page.getByLabel('Idioma del reporte').selectOption('it')
   const [pdf] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Descargar PDF/ }).click()])
@@ -71,14 +71,12 @@ test('checklist, parts, signature, PDF report, QR labels, Excel, history and ins
   const [sharedFile] = await page.evaluate(() => (window as unknown as { shared: string[] }).shared)
   expect(sharedFile).toMatch(/^.*ORD-DEMO-100-en\.pdf\|application\/pdf\|\d{4,}/)
 
-  // Excel + global history
+  // Excel (the change history lives on each job's page)
   await page.goto('./#/admin/reports')
   const [xlsx] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Descargar Excel/ }).click()])
   expect(xlsx.suggestedFilename()).toMatch(/\.xlsx$/)
   expect(readFileSync((await xlsx.path())!).subarray(0, 2).toString()).toBe('PK')
-  await expect(page.getByRole('heading', { name: 'Historial global de cambios' })).toBeVisible()
-  await expect(page.getByRole('listitem').filter({ hasText: /Refacción\s*creado/  }).first()).toBeVisible()
-  await expect(page.getByRole('listitem').filter({ hasText: /Aprobación\s*creado/  }).first()).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Historial global de cambios' })).toHaveCount(0)
 })
 
 test('leaving presentation mode asks for the PIN', async ({ page }) => {

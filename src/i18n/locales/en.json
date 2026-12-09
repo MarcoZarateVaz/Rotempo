@@ -1,7 +1,6 @@
 {
   "app": {
-    "name": "Rotempo",
-    "tagline": "Rebuild time tracking"
+    "name": "Rotempo"
   },
   "nav": {
     "work": "Work",
@@ -31,13 +30,10 @@
     "toggle": "Toggle light/dark theme"
   },
   "work": {
-    "title": "Punch board",
-    "noActive": "No job in progress.",
-    "comingSoon": "The timer and jobs arrive in Phase 1b."
+    "title": "Punch board"
   },
   "admin": {
     "title": "Admin view",
-    "comingSoon": "Dashboard, history, catalogs and reports arrive in the next phases.",
     "catalogs": "Starter catalogs",
     "jobTypes": "Job types",
     "stages": "Stages",
@@ -239,29 +235,14 @@
     "exitPresentation": "PIN to leave presentation mode"
   },
   "timer": {
-    "running": "Working",
-    "paused": "Paused: {{reason}}",
     "stageOf": "Stage {{n}} of {{total}}",
-    "totalWork": "Total work time",
-    "thisStage": "This stage",
-    "sessionSince": "Session since {{time}}",
-    "pausedFor": "Paused for",
     "pause": "Pause",
-    "resume": "Resume",
-    "clockOut": "Clock out",
-    "nextStage": "Next stage",
-    "finishLastStage": "Close last stage",
     "finishJob": "Finish job",
     "finishConfirm": "The job will be marked as done. You can reopen it by changing its status.",
-    "switchJob": "Switch job",
-    "start": "Start",
     "undo": "Undo",
     "noOpenJobs": "No open jobs.",
     "openJobs": "Open jobs",
-    "pauseReason": "Pause reason",
-    "pauseNote": "Note (optional)",
-    "quickNote": "Quick note",
-    "tooLong": "This session has been running for {{duration}}."
+    "pauseNote": "Note (optional)"
   },
   "jobs": {
     "new": "New job",
@@ -301,10 +282,8 @@
     "notFound": "Job not found.",
     "receivedOn": "Arrived {{date}}",
     "dueOn": "Due: {{date}}",
-    "workedHours": "Hours worked",
     "perPiece": "Per piece",
     "waitHours": "Waiting hours",
-    "nonWorkingHours": "Non-working",
     "firstSession": "Start",
     "lastSession": "End / last session",
     "calendarDays": "Calendar days",
@@ -325,7 +304,10 @@
     "generalPhotos": "General job photos",
     "stagePhotosButton_one": "Photos ({{count}})",
     "stagePhotosButton_other": "Photos ({{count}})",
-    "elapsed": "Duration"
+    "elapsed": "Duration",
+    "pdfMore": "More PDF options: another language, without photos, QR labels",
+    "markShipped": "Mark as shipped",
+    "reopen": "Reopen job"
   },
   "sessions": {
     "title": "Sessions (clock in / out)",
@@ -388,7 +370,6 @@
     "includeFlagged": "Include rework and special cases",
     "perPieceTotal": "Man-hours per piece",
     "totalHelp": "Finished jobs only. Hours of all staff who count toward averages ÷ quantity.",
-    "allJobs": "All jobs",
     "byModel": "By model",
     "byStage": "By stage (per piece)",
     "stageHelp": "Duration: stage time with the team working side by side. Man-hours: everyone added up. Jobs timed as a total only do not count here.",
@@ -491,11 +472,6 @@
       "photo": "Photo"
     }
   },
-  "dictation": {
-    "start": "Dictate",
-    "stop": "Stop dictation",
-    "useKeyboard": "To dictate, use your phone keyboard's microphone. Browser dictation is only enabled when it works offline."
-  },
   "reports": {
     "pdf": "PDF report",
     "pdfHint": "An order's PDF report and QR labels are on each job's detail page.",
@@ -503,12 +479,7 @@
     "headerHelp": "Your workshop name and logo for PDFs. Stored only on this device.",
     "companyName": "Workshop name",
     "logo": "Logo",
-    "chooseLogo": "Choose logo (PNG or JPG)",
-    "history": "Global change history",
-    "filterEntity": "Filter by record type",
-    "noHistory": "No changes recorded.",
-    "openJob": "Open job",
-    "more": "Show more ({{count}})"
+    "chooseLogo": "Choose logo (PNG or JPG)"
   },
   "sheets": {
     "open": "Open sheet",

@@ -1,11 +1,11 @@
 import { useState, type ReactNode } from 'react'
-import { CameraIcon, CheckCircleIcon, CheckIcon, CircleIcon, CogIcon, HourglassIcon, NextIcon, PencilIcon, PlayIcon, PlusIcon, PunchInIcon, PunchOutIcon, UndoIcon, UsersIcon } from '../../ui/icons'
+import { CameraIcon, CheckCircleIcon, CheckIcon, CircleIcon, CogIcon, HourglassIcon, NextIcon, PencilIcon, PlayIcon, PlusIcon, PunchInIcon, PunchOutIcon, PackageCheckIcon, ReopenIcon, UndoIcon, UsersIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
 import { repos } from '../../data/repositories'
-import type { JobStatus, TimeEntry } from '../../domain/types'
+import type { TimeEntry } from '../../domain/types'
 import { dayKey, formatHours, decimalHours } from '../../domain/time'
 import { effectiveMs, elapsedEffective, sumWork, waitingMs } from '../../domain/worktime'
 import { calendarDaysBetween, workingDaysBetween } from '../../domain/schedule'
@@ -17,7 +17,6 @@ import { Button } from '../../ui/Button'
 import { ConfirmDialog } from '../../ui/ConfirmDialog'
 import { StatusBadge } from '../../ui/StatusBadge'
 import { SessionDialog } from './SessionDialog'
-import { STATUSES } from './JobForm'
 import { AuditTrail } from './AuditTrail'
 import { JobExtras } from './JobExtras'
 import { PunchDialog } from '../punch/PunchDialog'
@@ -103,8 +102,9 @@ export function JobDetail() {
           <Button mutates variant="go" icon={PunchInIcon} onClick={() => setPunchOpen(true)}>{t('punch.punchIn')}</Button>
           <Link to={`/admin/jobs/${job.id}/edit`} className="min-h-11 inline-flex items-center rounded-lg border border-border bg-surface-2 px-4 text-sm">{t('common.edit')}</Link>
           <JobPdfButtons jobId={job.id} title={names.jobTitle(job)} />
-          {<Link to={`/admin/jobs/${job.id}/report`} className="min-h-11 inline-flex items-center rounded-lg border border-border bg-surface-2 px-4 text-sm">{t('reports.pdf')}</Link>}
           <Button mutates className="!text-alert" onClick={() => setDelJob(true)}>{t('common.delete')}</Button>
+          {/* Download / Share give the English PDF in one tap; other options live on the report page. */}
+          <Link to={`/admin/jobs/${job.id}/report`} className="inline-flex min-h-11 basis-full items-center text-sm text-muted underline underline-offset-4 hover:text-text">{t('jobs.pdfMore')}</Link>
         </div>
       </div>
 
@@ -132,15 +132,13 @@ export function JobDetail() {
       </section>
 
       <div className="card flex flex-wrap items-center gap-3">
-        <label className="label flex items-center gap-2">{t('jobs.status')}
-          <select className="input w-auto" value={job.status} onChange={(e) => {
-            const status = e.target.value as JobStatus
-            if (status === 'done' && !closed) return void repos.punch.finish(job.id)
-            void repos.jobs.update(job.id, { status, closedAt: status === 'done' ? job.closedAt ?? Date.now() : job.closedAt, shippedAt: status === 'shipped' ? Date.now() : job.shippedAt })
-          }}>
-            {STATUSES.map((s) => <option key={s} value={s}>{t(`status.${s}`)}</option>)}
-          </select>
-        </label>
+        {/* The status follows the punch actions; only shipping and reopening are set by hand. */}
+        {job.status === 'done' && (
+          <Button mutates icon={PackageCheckIcon} onClick={() => void repos.jobs.update(job.id, { status: 'shipped', shippedAt: Date.now() })}>{t('jobs.markShipped')}</Button>
+        )}
+        {closed && (
+          <Button mutates icon={ReopenIcon} onClick={() => void repos.jobs.update(job.id, { status: 'in_progress', closedAt: undefined, shippedAt: undefined })}>{t('jobs.reopen')}</Button>
+        )}
         {(['isRework', 'excludeFromStats'] as const).map((k) => (
           <label key={k} className="flex min-h-11 items-center gap-2">
             <input type="checkbox" className="h-5 w-5" checked={job[k]} onChange={(e) => void repos.jobs.update(job.id, { [k]: e.target.checked })} />

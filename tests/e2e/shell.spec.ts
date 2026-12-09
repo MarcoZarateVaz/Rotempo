@@ -23,13 +23,15 @@ test.describe('app shell', () => {
     await expect(page.getByRole('heading', { name: 'Welcome to Rotempo' })).toBeVisible()
   })
 
-  test('switches language with one tap and remembers it', async ({ page }) => {
+  test('switches language in Settings and remembers it', async ({ page }) => {
     await completeSetup(page)
+    // Not in the top bar any more: it is chosen once, in Settings.
+    await expect(page.getByRole('banner').getByRole('button', { name: 'it', exact: true })).toHaveCount(0)
+    await page.goto('./#/admin/settings')
     await page.getByRole('button', { name: 'it', exact: true }).click()
     await expect(page.locator('html')).toHaveAttribute('lang', 'it')
+    await page.goto('./#/work')
     await expect(page.getByRole('heading', { name: 'Bacheca timbrature' })).toBeVisible()
-    await page.getByRole('button', { name: 'en', exact: true }).click()
-    await expect(page.getByRole('heading', { name: 'Punch board' })).toBeVisible()
   })
 
   test('toggles dark and light theme', async ({ page }) => {
