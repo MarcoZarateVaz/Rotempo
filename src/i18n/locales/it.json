@@ -279,7 +279,6 @@
     "status": "Stato",
     "receivedAt": "Data e ora di arrivo",
     "dueAt": "Data di consegna",
-    "isRetroactive": "Lavoro passato (inserirò le sessioni a mano)",
     "isRework": "Rilavorazione",
     "excludeFromStats": "Caso speciale: escludi dalle medie",
     "companyData": "Dati aziendali",
@@ -355,7 +354,9 @@
     "mode_duration": "Solo durata",
     "date": "Data",
     "duration": "Durata (ore)",
-    "durationHelp": "Distribuita dall’inizio di quel giorno seguendo l’orario e la pausa pranzo. In un giorno non lavorativo conta come straordinario."
+    "durationHelp": "Distribuita dall’inizio di quel giorno seguendo l’orario e la pausa pranzo. In un giorno non lavorativo conta come straordinario.",
+    "alreadyOpen": "Questa persona è già registrata altrove. Inserisci l'ora di fine o registra prima la sua uscita lì.",
+    "openEndHelp": "Lascialo vuoto se la persona sta ancora lavorando. Se è già uscita, inserisci l'ora in cui è uscita."
   },
   "timesheet": {
     "title": "Foglio ore",
@@ -938,5 +939,14 @@
     "save": "Salva straordinario",
     "badDay": "Scegli oggi o un giorno precedente.",
     "badHours": "Inserisci tra 0,25 e {{max}} ore."
+  },
+  "stageTimes": {
+    "open": "Vedi e correggi i tempi",
+    "title": "Tempi: {{stage}}",
+    "add": "Aggiungi tempo",
+    "none": "Questa fase non ha ancora tempi.",
+    "working": "al lavoro",
+    "help": "Uscita registra l'ora in cui la persona ha lasciato la fase. Modifica cambia inizio e fine. Elimina toglie un tempo avviato per errore. Tutto resta nella cronologia delle modifiche del lavoro.",
+    "deleteMessage": "Il tempo di {{person}} iniziato il {{time}} verrà eliminato. Non conterà più nelle ore né nelle medie e resta registrato nella cronologia delle modifiche."
   }
 }

@@ -116,3 +116,42 @@ test('adds overtime by hand on a stage: who, day and hours', async ({ page }) =>
   await job.getByRole('link').first().click()
   await expect(page.locator('.chip-warn', { hasText: 'Extra' }).first()).toBeVisible()
 })
+
+test('punches out, corrects and deletes a stage time right from the board', async ({ page }) => {
+  await completeSetup(page, { demo: true })
+  await page.goto('./#/work')
+  const job = page.getByRole('listitem').filter({ hasText: 'ORD-DEMO-100' })
+  const stage = job.getByRole('list').getByRole('listitem').first()
+  const dlg = page.getByRole('dialog').last()
+
+  await stage.getByRole('button', { name: /^Entrada: / }).click()
+  await dlg.getByText('Técnico Demo A').click()
+  await dlg.getByRole('button', { name: 'Entrada' }).click()
+  await expect(stage.getByRole('button', { name: /^Salida: / })).toBeVisible()
+  // With someone on the stage the ⋯ menu still fits on screen (it used to be pushed off on phones).
+  await expect(stage.getByRole('button', { name: /^Más opciones de la etapa/ })).toBeInViewport()
+
+  // Open the stage's times from its "1 tiempo" line and punch out from there.
+  await stage.getByRole('button', { name: /^Ver y corregir tiempos: / }).click()
+  await expect(dlg.getByText('trabajando')).toBeVisible()
+  await dlg.getByRole('button', { name: 'Salida: Técnico Demo A' }).click()
+  await page.getByRole('dialog').last().getByRole('button', { name: 'Salida' }).click()
+  await expect(page.getByRole('dialog').last().getByText('trabajando')).toBeHidden()
+
+  // Correct it: start and end.
+  const times = page.getByRole('dialog', { name: /^Tiempos: / })
+  await times.getByRole('button', { name: /^Editar: Técnico Demo A/ }).click()
+  const edit = page.getByRole('dialog', { name: 'Corregir sesión' })
+  await edit.getByLabel('Inicio (fecha y hora)').fill('2026-01-05T08:00')
+  await edit.getByLabel('Fin (fecha y hora)').fill('2026-01-05T10:00')
+  await edit.getByRole('button', { name: 'Guardar' }).click()
+  await expect(edit).toBeHidden()
+  await expect(times.getByText(/1 tiempo · 2 h/)).toBeVisible()
+
+  // Delete it (started by mistake): the stage has no times left.
+  await times.getByRole('button', { name: /^Borrar: Técnico Demo A/ }).click()
+  await page.getByRole('dialog', { name: 'Borrar sesión' }).getByRole('button', { name: 'Borrar' }).click()
+  await expect(times.getByText('Esta etapa todavía no tiene tiempos.')).toBeVisible()
+  await times.getByRole('button', { name: 'Cerrar' }).click()
+  await expect(stage.getByRole('button', { name: /^Ver y corregir tiempos: / })).toHaveCount(0)
+})

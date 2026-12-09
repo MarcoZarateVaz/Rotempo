@@ -94,6 +94,19 @@ export const createJobRepo = (db: RotempoDB) => ({
 
 export type JobRepository = ReturnType<typeof createJobRepo>
 
+/**
+ * A session edited or deleted by hand must not come back with the board's Undo, which
+ * restores the state saved before the last punch: drop recent punch actions that touched it.
+ */
+async function forgetUndo(db: RotempoDB, entryId: string) {
+  // Undo only ever reverts the latest action, so the last few are enough.
+  const recent = await db.timerEvents.orderBy('at').reverse().limit(20).toArray()
+  for (const ev of recent) {
+    const changes = (ev.payload as { changes?: Array<{ id: string }> } | undefined)?.changes ?? []
+    if (changes.some((c) => c.id === entryId)) await db.timerEvents.delete(ev.id)
+  }
+}
+
 /** Manual session capture & correction (retroactive time, forgotten clock-outs). */
 export const createEntryRepo = (db: RotempoDB) => ({
   async add(data: Omit<TimeEntry, 'id' | 'createdAt' | 'updatedAt' | 'source'>): Promise<TimeEntry> {
@@ -107,19 +120,26 @@ export const createEntryRepo = (db: RotempoDB) => ({
     return e
   },
   async update(id: string, patch: Partial<TimeEntry>) {
-    await db.transaction('rw', [db.timeEntries, db.auditLog], async () => {
+    await db.transaction('rw', [db.timeEntries, db.auditLog, db.timerEvents], async () => {
       const before = await db.timeEntries.get(id)
       if (!before) return
       const after = { ...before, ...patch, id, updatedAt: now() }
       if (after.endAt !== undefined && after.endAt <= after.startAt) throw new Error('end-before-start')
+      // A person can only be punched in one place at a time.
+      if (after.kind === 'work' && after.endAt === undefined && after.personId) {
+        const other = await db.timeEntries.filter((e) => e.id !== id && !e.deletedAt && e.kind === 'work' && e.endAt === undefined && e.personId === after.personId).first()
+        if (other) throw new Error('already-open')
+      }
+      await forgetUndo(db, id)
       await db.timeEntries.put(after)
       await audit(db, 'timeEntry', id, 'update', before, after)
     })
   },
   async remove(id: string) {
-    await db.transaction('rw', [db.timeEntries, db.auditLog], async () => {
+    await db.transaction('rw', [db.timeEntries, db.auditLog, db.timerEvents], async () => {
       const before = await db.timeEntries.get(id)
       if (!before) return
+      await forgetUndo(db, id)
       const t = now()
       await db.timeEntries.put({ ...before, deletedAt: t, updatedAt: t, endAt: before.endAt ?? t })
       await audit(db, 'timeEntry', id, 'delete', before)

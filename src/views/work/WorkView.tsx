@@ -7,7 +7,7 @@ import { repos } from '../../data/repositories'
 import type { Job, JobStage, Person, TimeEntry } from '../../domain/types'
 import { startOfDay, formatHours } from '../../domain/time'
 import { effectiveMs } from '../../domain/worktime'
-import { useFormat, useNow } from '../../ui/hooks'
+import { useFormat, useNow, useWakeLock } from '../../ui/hooks'
 import { useNames } from '../../ui/useNames'
 import { useSettings } from '../../stores/settingsStore'
 import { Button, buttonBase, buttonSize, buttonVariants } from '../../ui/Button'
@@ -25,6 +25,7 @@ import { PhotoPicker } from '../../features/photos/PhotoPicker'
 import { QuickAddPerson } from '../../features/people/QuickAddPerson'
 import { JobPdfButtons } from '../../features/reports/JobPdfButtons'
 import { StageActions } from '../../features/punch/StageActions'
+import { StageTimesDialog } from '../../features/punch/StageTimesDialog'
 import { isComplete } from '../../data/punchService'
 
 interface Board {
@@ -50,6 +51,9 @@ export function WorkView() {
   const { t } = useTranslation()
   const now = useNow(60_000)
   const schedule = useSettings((s) => s.settings.workSchedule)
+  // Settings > "Keep the screen on on the punch board" (it was saved but never applied before 1.10.0).
+  useWakeLock(useSettings((s) => s.settings.wakeLock))
+  const [times, setTimes] = useState<{ jobId: string; stageId?: string; title: string } | null>(null)
   const [punch, setPunch] = useState<{ personIds?: string[]; jobId?: string; stageId?: string } | null>(null)
   const [out, setOut] = useState<OutList | null>(null)
   const [manual, setManual] = useState(false)
@@ -129,7 +133,8 @@ export function WorkView() {
                 work={data.jobWork.filter((e) => e.jobId === j.id)}
                 onIn={() => setPunch({ jobId: j.id })}
                 onOut={() => setOut(outList(open.filter((e) => e.kind === 'work')))}
-                onWait={() => setWaitFor(j.id)} onFinish={() => setFinish(j)} onPhoto={(stageId) => setPhoto({ jobId: j.id, stageId })} />
+                onWait={() => setWaitFor(j.id)} onFinish={() => setFinish(j)} onPhoto={(stageId) => setPhoto({ jobId: j.id, stageId })}
+                onTimes={(stageId, title) => setTimes({ jobId: j.id, stageId, title })} />
             )
           })}
         </ul>
@@ -138,6 +143,7 @@ export function WorkView() {
       <PunchDialog open={!!punch} personIds={punch?.personIds} jobId={punch?.jobId} stageId={punch?.stageId} onClose={() => setPunch(null)} />
       <PunchOutDialog people={out} onClose={() => setOut(null)} />
       <SessionDialog open={manual} onClose={() => setManual(false)} />
+      <StageTimesDialog open={!!times} jobId={times?.jobId ?? ''} stageId={times?.stageId} title={times?.title ?? ''} onClose={() => setTimes(null)} />
       <PauseDialog open={!!waitFor} onClose={() => setWaitFor(null)}
         onPause={(id, note) => { if (waitFor) void repos.punch.setWaiting(waitFor, id, note); setWaitFor(null) }} />
       <ConfirmDialog open={!!finish} title={t('timer.finishJob')} message={t('timer.finishConfirm')} confirmLabel={t('timer.finishJob')}
@@ -208,10 +214,12 @@ function PersonPanel({ people, person, onPick, openWork, jobs, stages, todayMs, 
   )
 }
 
-function JobCard({ job, stages, open, work, people, now, onIn, onOut, onWait, onFinish, onPhoto }: {
+function JobCard({ job, stages, open, work, people, now, onIn, onOut, onWait, onFinish, onPhoto, onTimes }: {
   job: Job; stages: JobStage[]; open: TimeEntry[]; work: TimeEntry[]; people: Person[]; now: number
   onIn: () => void; onOut: () => void
   onWait: () => void; onFinish: () => void; onPhoto: (stageId?: string) => void
+  /** Open the times of a stage (or of the whole job) to punch out, correct or delete them. */
+  onTimes: (stageId: string | undefined, title: string) => void
 }) {
   const { t } = useTranslation()
   const f = useFormat()
@@ -262,6 +270,11 @@ function JobCard({ job, stages, open, work, people, now, onIn, onOut, onWait, on
           <UsersIcon size={15} className="text-muted" />
           {crew.length ? crew.map((e) => <span key={e.id} className="chip chip-ok">{name(e.personId)}</span>) : <span className="text-muted">{t('punch.nobody')}</span>}
         </p>
+        {whole && work.some((e) => !e.jobStageId) && (
+          <TimesButton count={work.filter((e) => !e.jobStageId).length}
+            ms={work.filter((e) => !e.jobStageId).reduce((a, e) => a + effectiveMs(e, now, schedule), 0)}
+            label={names.jobTitle(job)} onClick={() => onTimes(undefined, names.jobTitle(job))} />
+        )}
       </div>
 
       {/* Every stage, one by one: punch in and out of it (as often as needed), finish it, photo. */}
@@ -289,13 +302,11 @@ function JobCard({ job, stages, open, work, people, now, onIn, onOut, onWait, on
                   <div className="min-w-0 flex-1">
                     <p className={`truncate font-medium ${isDone ? 'text-muted' : ''}`}>{stageName}</p>
                     <p className="truncate text-xs text-muted">{status}</p>
-                    {sessions.length > 0 && (
-                      <p className="readout truncate text-xs text-muted">{t('punch.stageTimes', { count: sessions.length, hours: formatHours(hours, f.locale) })}</p>
-                    )}
+                    {sessions.length > 0 && <TimesButton count={sessions.length} ms={hours} label={stageName} onClick={() => onTimes(s.id, stageName)} />}
                   </div>
                 </div>
                 <div className="ml-auto flex shrink-0 items-center gap-1 max-sm:w-full">
-                  <Button variant="ghost" icon={CameraIcon} className="min-h-14 px-3" onClick={() => onPhoto(s.id)} aria-label={`${t('punch.photo')}: ${stageName}`} />
+                  <Button variant="ghost" icon={CameraIcon} className="min-h-14 shrink-0 px-3 max-sm:px-2" onClick={() => onPhoto(s.id)} aria-label={`${t('punch.photo')}: ${stageName}`} />
                   <StageActions jobId={job.id} stage={s} stages={stages} here={here} people={people} suggestIn={s.id === cur?.id && !crew.length} />
                 </div>
               </li>
@@ -323,3 +334,16 @@ function JobCard({ job, stages, open, work, people, now, onIn, onOut, onWait, on
   )
 }
 
+
+/** "3 times · 2 h 10 min" under a stage: tap it to see, correct or delete those times. */
+function TimesButton({ count, ms, label, onClick }: { count: number; ms: number; label: string; onClick: () => void }) {
+  const { t } = useTranslation()
+  const f = useFormat()
+  return (
+    <button type="button" onClick={onClick} aria-label={`${t('stageTimes.open')}: ${label}`}
+      className="readout -mx-1 inline-flex max-w-full items-center gap-1 rounded px-1 py-0.5 text-xs text-muted underline decoration-dotted underline-offset-4 hover:bg-surface-3 hover:text-text">
+      <span className="truncate">{t('punch.stageTimes', { count, hours: formatHours(ms, f.locale) })}</span>
+      <PencilIcon size={12} aria-hidden className="shrink-0" />
+    </button>
+  )
+}

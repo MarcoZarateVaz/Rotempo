@@ -279,7 +279,6 @@
     "status": "Status",
     "receivedAt": "Arrival date and time",
     "dueAt": "Due date",
-    "isRetroactive": "Past job (I'll enter sessions manually)",
     "isRework": "Rework",
     "excludeFromStats": "Special case: exclude from averages",
     "companyData": "Company data",
@@ -355,7 +354,9 @@
     "mode_duration": "Duration only",
     "date": "Date",
     "duration": "Duration (hours)",
-    "durationHelp": "Laid out from the start of that day following the schedule and the meal break. On a non-working day it counts as overtime."
+    "durationHelp": "Laid out from the start of that day following the schedule and the meal break. On a non-working day it counts as overtime.",
+    "alreadyOpen": "That person is already punched in somewhere else. Enter an end time, or punch them out there first.",
+    "openEndHelp": "Leave it empty if the person is still working. If they already left, enter the time they left."
   },
   "timesheet": {
     "title": "Timesheet",
@@ -938,5 +939,14 @@
     "save": "Save overtime",
     "badDay": "Pick today or an earlier day.",
     "badHours": "Enter between 0.25 and {{max}} hours."
+  },
+  "stageTimes": {
+    "open": "View and correct times",
+    "title": "Times: {{stage}}",
+    "add": "Add time",
+    "none": "This stage has no times yet.",
+    "working": "working",
+    "help": "Punch out records when the person left the stage. Edit changes the start and end. Delete removes a time started by mistake. Everything is kept in the job's change history.",
+    "deleteMessage": "The time {{person}} started on {{time}} will be deleted. It will no longer count toward hours or averages, and it stays recorded in the change history."
   }
 }

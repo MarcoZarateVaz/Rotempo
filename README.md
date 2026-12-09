@@ -3,7 +3,7 @@
 Tiempos y seguimiento de reconstrucción de cabezales, spindles y chucks.
 PWA instalable (Windows, Android, iOS) que funciona **100 % sin internet**: todos los datos se guardan solo en el dispositivo.
 
-Versión 1.9.0 (Fases 0 a 3 completas; Fase 4 documentada; rediseño visual; registro de tiempos por persona; salud del taller; punch por etapa; saltar y borrar etapas; tiempo extra manual). Ver [CHANGELOG.md](CHANGELOG.md).
+Versión 1.10.0 (Fases 0 a 3 completas; Fase 4 documentada; rediseño visual; registro de tiempos por persona; salud del taller; punch por etapa; saltar y borrar etapas; tiempo extra manual; corregir y borrar tiempos desde el tablero). Ver [CHANGELOG.md](CHANGELOG.md).
 
 ## Qué hace
 - Cronómetro por etapas o total, con sesiones de entrada y salida para trabajos de días o semanas, pausas con motivo, captura manual y deshacer.

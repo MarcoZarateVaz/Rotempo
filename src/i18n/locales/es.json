@@ -279,7 +279,6 @@
     "status": "Estado",
     "receivedAt": "Fecha y hora de llegada",
     "dueAt": "Fecha compromiso",
-    "isRetroactive": "Trabajo pasado (capturaré las sesiones a mano)",
     "isRework": "Retrabajo",
     "excludeFromStats": "Caso especial: excluir de promedios",
     "companyData": "Datos de empresa",
@@ -355,7 +354,9 @@
     "mode_duration": "Solo duración",
     "date": "Fecha",
     "duration": "Duración (horas)",
-    "durationHelp": "Se acomoda desde la entrada de ese día siguiendo el horario y el lunch. En un día no laboral cuenta como tiempo extra."
+    "durationHelp": "Se acomoda desde la entrada de ese día siguiendo el horario y el lunch. En un día no laboral cuenta como tiempo extra.",
+    "alreadyOpen": "Esa persona ya está marcada en otro lugar. Pon la hora de fin o márcale salida allá primero.",
+    "openEndHelp": "Déjalo vacío si la persona sigue trabajando. Si ya se fue, pon la hora en que salió."
   },
   "timesheet": {
     "title": "Hoja de horas",
@@ -938,5 +939,14 @@
     "save": "Guardar tiempo extra",
     "badDay": "Elige un día de hoy o anterior.",
     "badHours": "Escribe entre 0.25 y {{max}} horas."
+  },
+  "stageTimes": {
+    "open": "Ver y corregir tiempos",
+    "title": "Tiempos: {{stage}}",
+    "add": "Agregar tiempo",
+    "none": "Esta etapa todavía no tiene tiempos.",
+    "working": "trabajando",
+    "help": "Salida marca la hora en que la persona dejó la etapa. Editar cambia el inicio y el fin. Borrar quita un tiempo iniciado por error. Todo queda en el historial de cambios del trabajo.",
+    "deleteMessage": "Se borrará el tiempo de {{person}} que empezó el {{time}}. Ya no contará en las horas ni en los promedios, y queda registrado en el historial de cambios."
   }
 }

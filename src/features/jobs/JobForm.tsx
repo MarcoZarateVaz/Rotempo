@@ -35,7 +35,7 @@ export function JobForm() {
 
   const [form, setForm] = useState({
     jobTypeId: '', modelId: '', newModel: '', quantity: 1, timingMode: 'stages' as TimingMode, status: 'received' as JobStatus,
-    notes: '', receivedAt: toLocalInput(now()), dueAt: '', isRework: false, excludeFromStats: false, isRetroactive: false,
+    notes: '', receivedAt: toLocalInput(now()), dueAt: '', isRework: false, excludeFromStats: false,
     customerId: '', newCustomer: '', orderNumber: '',
   })
   const [items, setItems] = useState<JobItem[]>([])
@@ -45,7 +45,7 @@ export function JobForm() {
     if (existing) setForm((s) => ({
       ...s, jobTypeId: existing.jobTypeId, modelId: existing.modelId ?? '', quantity: existing.quantity, timingMode: existing.timingMode,
       status: existing.status, notes: existing.notes ?? '', receivedAt: toLocalInput(existing.receivedAt), dueAt: existing.dueAt ? toLocalInput(existing.dueAt) : '',
-      isRework: existing.isRework, excludeFromStats: existing.excludeFromStats, isRetroactive: existing.isRetroactive,
+      isRework: existing.isRework, excludeFromStats: existing.excludeFromStats,
       customerId: existing.customerId ?? '', orderNumber: existing.orderNumber ?? '',
     }))
   }, [existing])
@@ -74,7 +74,7 @@ export function JobForm() {
     const data: Omit<Job, 'id' | 'createdAt' | 'updatedAt'> = {
       jobTypeId: form.jobTypeId, modelId, quantity: form.quantity, timingMode: form.timingMode, status: form.status,
       notes: form.notes || undefined, receivedAt: fromLocalInput(form.receivedAt), dueAt: form.dueAt ? fromLocalInput(form.dueAt) : undefined,
-      isRework: form.isRework, excludeFromStats: form.excludeFromStats, isRetroactive: form.isRetroactive,
+      isRework: form.isRework, excludeFromStats: form.excludeFromStats,
       // Order and customer are kept in both modes; serial numbers only in company mode.
       customerId, orderNumber: form.orderNumber.trim() || undefined,
     }
@@ -144,7 +144,7 @@ export function JobForm() {
           <input type="datetime-local" className="input mt-1" value={form.dueAt} onChange={(e) => set('dueAt', e.target.value)} />
         </label>
         <div className="flex flex-col gap-2 sm:col-span-2">
-          {(['isRetroactive', 'isRework', 'excludeFromStats'] as const).map((k) => (
+          {(['isRework', 'excludeFromStats'] as const).map((k) => (
             <label key={k} className="flex min-h-11 items-center gap-3">
               <input type="checkbox" className="h-5 w-5" checked={form[k]} onChange={(e) => set(k, e.target.checked)} />
               <span>{t(`jobs.${k}`)}</span>

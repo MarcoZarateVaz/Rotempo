@@ -105,7 +105,8 @@ export interface Job extends BaseEntity {
   timingMode: TimingMode
   isRework: boolean
   excludeFromStats: boolean
-  isRetroactive: boolean
+  /** No longer used (its checkbox did nothing and was removed in 1.10.0); old records may still carry it. */
+  isRetroactive?: boolean
   receivedAt: number
   closedAt?: number
   /** Promised delivery date (Phase 3 alerts). */

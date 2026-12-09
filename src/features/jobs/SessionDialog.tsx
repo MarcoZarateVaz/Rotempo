@@ -16,6 +16,8 @@ interface Props {
   /** Job the session belongs to; omitted = pick it in the dialog (manual capture from the punch board). */
   jobId?: string
   entry?: TimeEntry
+  /** Stage preselected for a new session (from a stage's times on the board). */
+  stageId?: string
   onClose: () => void
 }
 
@@ -26,7 +28,7 @@ const today = () => toLocalInput(Date.now()).slice(0, 10)
  * and end or just a duration (laid out from the start of that day along the schedule).
  * A new work session for several people creates one session per person.
  */
-export function SessionDialog({ open, jobId, entry, onClose }: Props) {
+export function SessionDialog({ open, jobId, entry, stageId: presetStage, onClose }: Props) {
   const { t } = useTranslation()
   const names = useNames()
   const schedule = useSettings((s) => s.settings.workSchedule)
@@ -57,7 +59,7 @@ export function SessionDialog({ open, jobId, entry, onClose }: Props) {
     setJob(entry?.jobId ?? jobId ?? '')
     setKind(entry?.kind ?? 'work')
     setWho(entry?.personId ? [entry.personId] : [])
-    setStageId(entry?.jobStageId ?? '')
+    setStageId(entry?.jobStageId ?? presetStage ?? '')
     setReasonId(entry?.pauseReasonId ?? '')
     setMode('range')
     setStart(toLocalInput(entry?.startAt ?? now - MS_HOUR))
@@ -67,7 +69,7 @@ export function SessionDialog({ open, jobId, entry, onClose }: Props) {
     setOvertime(!!entry?.overtime)
     setNote(entry?.note ?? '')
     setError('')
-  }, [open, entry, jobId])
+  }, [open, entry, jobId, presetStage])
 
   // Default stage for a new session: the job's active stage, else the first pending one.
   useEffect(() => {
@@ -115,8 +117,13 @@ export function SessionDialog({ open, jobId, entry, onClose }: Props) {
       pauseReasonId: kind === 'pause' ? reasonId || undefined : undefined,
       overtime: kind === 'work' && (overtime || forceOvertime) ? true : undefined,
     }
-    if (entry) await repos.entries.update(entry.id, { ...base, jobId: job, personId: kind === 'work' ? who[0] : undefined })
-    else if (kind === 'pause') await repos.entries.add({ jobId: job, ...base })
+    if (entry) {
+      try {
+        await repos.entries.update(entry.id, { ...base, jobId: job, personId: kind === 'work' ? who[0] : undefined })
+      } catch (err) {
+        return setError(t((err as Error).message === 'already-open' ? 'sessions.alreadyOpen' : 'sessions.invalid'))
+      }
+    } else if (kind === 'pause') await repos.entries.add({ jobId: job, ...base })
     else for (const personId of who) await repos.entries.add({ jobId: job, personId, ...base })
     onClose()
   }
@@ -186,6 +193,7 @@ export function SessionDialog({ open, jobId, entry, onClose }: Props) {
             </label>
             <label className="label">{t('sessions.end')}
               <input type="datetime-local" className="input mt-1" value={end} onChange={(e) => setEnd(e.target.value)} />
+              {entry && !entry.endAt && <span className="mt-1 block text-xs font-normal">{t('sessions.openEndHelp')}</span>}
             </label>
           </div>
         ) : (

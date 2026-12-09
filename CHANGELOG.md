@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.10.0] - 2026-12-09 · Corregir y borrar tiempos desde el tablero
+
+- **Tiempos de cada etapa en el tablero**: la línea "N tiempos · horas" de cada etapa se puede tocar (también **⋯ > Ver y corregir tiempos**). Muestra cada tiempo con quién y a qué hora, y permite **Salida** a la hora en que la persona se fue, **Editar** inicio y fin, **Borrar** un tiempo iniciado por error (con confirmación; deja de contar en horas y promedios) y **Agregar tiempo**. Funciona igual en el detalle del trabajo y en los trabajos sin etapas. Todo queda en el historial de cambios del trabajo.
+- Un tiempo corregido o borrado a mano ya no regresa con **Deshacer**. Al editar no se puede dejar a una persona marcada en dos lugares.
+- Corrección: en el celular, con alguien trabajando en la etapa, los botones Entrada, Salida y Terminar empujaban el botón **⋯** fuera de la pantalla. Ahora los tres caben, con el ícono sobre el texto.
+- Corrección: **Mantener la pantalla encendida en el tablero de punch** (Ajustes) se guardaba pero no hacía nada. Ahora sí mantiene la pantalla encendida en la vista Trabajo.
+- Se quitó la casilla **Trabajo pasado (capturaré las sesiones a mano)** del formulario del trabajo: no tenía ningún efecto.
+- Manual de usuario actualizado.
+
 ## [1.9.0] - 2026-12-09 · Tiempo del trabajo, extra a mano
 
 - La app mide **cuánto tarda cada trabajo**, no es para nómina. El tiempo corre desde la entrada hasta la salida (o el cierre manual) y solo cuenta el horario laboral, sin la comida, aunque nadie marque salida en varios días (lunes 14:00 a miércoles 9:00 = 12 horas).

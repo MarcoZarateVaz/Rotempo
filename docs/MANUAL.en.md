@@ -23,6 +23,7 @@ Rotempo tracks time and progress when rebuilding heads, spindles and chucks. It 
 4. In **Work**, each open job lists **all its stages**. Time is punched **per stage**:
    - **Punch in** to a stage: pick the people and the time (it starts at now and can be moved back if someone forgot to punch). Anyone already on another stage or job is punched out of it automatically.
    - **Punch out** of a stage: this is how a stage is **paused**. You can punch in and out of the same stage as many times as needed; every session adds up. A stage that was worked and has nobody on it shows as **Paused**.
+   - **A stage's times**: tap the "N times · hours" line under the stage (or **⋯ > View and correct times**). It lists each time with who and when, and you can **Punch out** at the time the person actually left, **Edit** the start and end, **Delete** a time started by mistake (it asks to confirm) or **Add time**. Everything is kept in the job's change history.
    - **Finish stage** is separate: it punches out whoever is still on it and offers to punch them into the next stage. A finished stage reopens if someone punches into it.
    - Each stage's **⋯** button offers **Skip stage** (marked finished without working it; it does not count toward averages), **Cancel finish / Cancel skip** (reopens a stage finished or skipped by mistake, keeping its times) and **Delete stage** (for one added by mistake; its times stay on the job without a stage). Everything can be undone for 10 minutes.
    - People can work different stages of the same job at the same time.
