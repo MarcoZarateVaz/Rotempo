@@ -842,7 +842,9 @@
     "stageMenuHelp": "Si fue un error de dedo, también puedes usar Deshacer durante 10 minutos.",
     "deleteStageMessage": "Se quita «{{stage}}» de este trabajo. Si tiene tiempos, se conservan en el trabajo sin etapa. Puedes deshacerlo durante 10 minutos.",
     "showAll": "Ver las {{count}} etapas ({{hidden}} ocultas)",
-    "showCurrent": "Ver solo las etapas en curso"
+    "showCurrent": "Ver solo las etapas en curso",
+    "daysIn_one": "marcado desde ayer",
+    "daysIn_other": "marcado hace {{count}} días"
   },
   "health": {
     "title": "Salud del taller",

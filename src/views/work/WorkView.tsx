@@ -43,6 +43,9 @@ type OutList = Array<{ id: string; name: string; since: number }>
 
 const PERSON_KEY = 'rotempo.punchPerson'
 
+/** Whole days someone has stayed punched in since an earlier day (0 = punched in today). */
+const daysIn = (startAt: number, now: number) => Math.max(0, Math.round((startOfDay(now) - startOfDay(startAt)) / 86_400_000))
+
 /**
  * Punch board for the area lead: pick a person from the list to punch them in, move
  * them or punch them out (now or at a forgotten time). Each open job lists its stages,
@@ -196,7 +199,8 @@ function PersonPanel({ people, person, onPick, openWork, jobs, stages, todayMs, 
                 <span className="font-medium text-ok">{t('punch.working')}</span>{' · '}
                 <Link to={`/admin/jobs/${job.id}`} className="underline-offset-4 hover:underline">{names.jobTitle(job)}</Link>
                 {stage && <> · {names.stage(stage.stageTemplateId)}</>}
-                <span className="text-muted"> · {t('punch.since', { time: f.time(entry.startAt) })}</span>
+                <span className="text-muted"> · {t('punch.since', { time: daysIn(entry.startAt, Date.now()) ? f.dateTime(entry.startAt) : f.time(entry.startAt) })}</span>
+                {daysIn(entry.startAt, Date.now()) > 0 && <span className="chip chip-warn ml-2">{t('punch.daysIn', { count: daysIn(entry.startAt, Date.now()) })}</span>}
                 {entry.overtime && <span className="chip chip-warn ml-2">{t('punch.overtimeTag')}</span>}
               </p>
             ) : <p className="text-sm text-muted">{t('punch.free')}</p>}
@@ -281,7 +285,13 @@ function JobCard({ job, stages, open, work, people, now, onIn, onOut, onWait, on
         )}
         <p className="flex flex-wrap items-center gap-1.5 text-sm">
           <UsersIcon size={15} className="text-muted" />
-          {crew.length ? crew.map((e) => <span key={e.id} className="chip chip-ok">{name(e.personId)}</span>) : <span className="text-muted">{t('punch.nobody')}</span>}
+          {crew.length ? crew.map((e) => {
+            // Left punched in since an earlier day: easy to spot, since it inflates the job's hours.
+            const days = daysIn(e.startAt, now)
+            return days
+              ? <span key={e.id} className="chip chip-warn" title={t('punch.since', { time: f.dateTime(e.startAt) })}>{name(e.personId)} · {t('punch.daysIn', { count: days })}</span>
+              : <span key={e.id} className="chip chip-ok">{name(e.personId)}</span>
+          }) : <span className="text-muted">{t('punch.nobody')}</span>}
         </p>
         {whole && work.some((e) => !e.jobStageId) && (
           <TimesButton count={work.filter((e) => !e.jobStageId).length}
@@ -305,7 +315,7 @@ function JobCard({ job, stages, open, work, people, now, onIn, onOut, onWait, on
             // Started, nobody on it now and not finished: paused.
             const paused = !live && !isDone && sessions.length > 0
             const status = live
-              ? `${here.map((e) => name(e.personId)).join(', ')} · ${t('punch.since', { time: f.time(Math.min(...here.map((e) => e.startAt))) })}`
+              ? `${here.map((e) => name(e.personId)).join(', ')} · ${t('punch.since', { time: ((first) => (daysIn(first, now) ? f.dateTime(first) : f.time(first)))(Math.min(...here.map((e) => e.startAt))) })}`
               : paused ? t('punch.stagePaused') : t(`stageStatus.${s.status}`)
             return (
               <li key={s.id} className={`flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-2 last:border-b-0 ${live ? 'bg-ok/[0.07]' : ''}`}>
