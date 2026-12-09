@@ -9,26 +9,34 @@ Rotempo tracks time and progress when rebuilding heads, spindles and chucks. It 
 4. To explore, go to **Settings > Load demo data**. The data is fictitious: Cliente A, Modelo Demo 1, Serial DEMO-001.
 
 ## 2. Two views
-- **Work:** large buttons for the shop floor (glove friendly). Only one timer at a time.
+- **Work:** the area lead's **punch board**, with large buttons for the shop floor (glove friendly). Several jobs can be open at once.
 - **Admin:**
-  - **Dashboard:** active timer, open jobs, hours this week, overdue jobs and trends.
-  - **Jobs**, **Timesheet**, **Averages**, **Catalogs**, **Reports** and **Settings**.
+  - **Dashboard:** open jobs, hours this week, overdue jobs and trends.
+  - **Jobs**, **Timesheet**, **Averages**, **Shop health**, **Staff**, **Catalogs**, **Reports** and **Settings**.
 
 ## 3. Recording a job
-1. **New job:** type, model, quantity, received date and due date (optional).
-   - In Company mode you also enter customer, order and serial numbers or positions.
+1. **New job:** type, model, quantity, work order, customer, received date and due date (optional).
+   - In Company mode you also enter serial numbers or positions.
 2. Choose how to time it: **by stages** (disassembly, cleaning, inspection…) or **total only**.
-3. In **Work**, press **Start**. Time is computed from saved timestamps, so it keeps counting even if you close the app or it locks.
-4. Job buttons:
-   - **Pause:** pick a reason (missing parts, meal…).
-   - **Next stage**.
-   - **Clock out:** at the end of your shift.
+3. Add your people under **Admin > Staff** (technicians, area leads, managers). By default only technicians count toward averages.
+4. In **Work**, each open job lists **all its stages**. Time is punched **per stage**:
+   - **Punch in** to a stage: pick the people and the time (it starts at now and can be moved back if someone forgot to punch). Anyone already on another stage or job is punched out of it automatically.
+   - **Punch out** of a stage: this is how a stage is **paused**. You can punch in and out of the same stage as many times as needed; every session adds up. A stage that was worked and has nobody on it shows as **Paused**.
+   - **Finish stage** is separate: it punches out whoever is still on it and offers to punch them into the next stage. A finished stage reopens if someone punches into it.
+   - People can work different stages of the same job at the same time.
+   - **Photo** on each stage, plus a general job photo.
+5. Other buttons:
+   - At the top, the **Person** menu shows where each person is, with **Punch in**, **Switch** and **Punch out**.
+   - **On hold** (with a reason: parts, customer approval, stoppage): waiting time is kept separately. **Resume** takes it off hold.
    - **Finish job**.
    - **Undo:** fixes the last action, up to 10 minutes later.
-5. Jobs last days or weeks: each clock-in and clock-out is a **session**. On the job page you can add or correct sessions with start and end date and time.
+   - **Manual entry:** time from past days, with start and end or just the duration.
+6. Time is computed from saved timestamps, so it keeps counting even if you close the app. Only time inside the work schedule counts (**Settings**); time outside it counts as overtime when **Overtime** is ticked. On the job page you can add or correct sessions.
+7. Deleting a job also removes its time from the timesheet, averages and reports.
 
 ## 4. Timesheet and averages
-- **Timesheet:** work, waiting and non-working hours per day and week, like a time clock. Exportable.
+- **Timesheet:** hours per day, person and job, with overtime and waiting, like a time clock. Filter by person and export.
+- **Shop health:** each job is a dot placed by how far it is from its model's average, with a watchlist (overdue, on hold or well above average).
 - **Averages:**
   - time per piece by type, model and stage (mean, median, min, max);
   - an estimate for a new job.
@@ -47,7 +55,7 @@ Rotempo tracks time and progress when rebuilding heads, spindles and chucks. It 
 - **Checklists:** defined in **Catalogs > Checklists** by type, model and stage. You tick them in the Work view and on the job page.
 - **Parts:** part number, quantity, whether the warehouse delivered it correctly, what was wrong and how long you waited.
 - **Final approval:** name, date and a finger-drawn signature.
-- **Order PDF report** in Spanish, English or Italian, with your logo (**Reports > Report header**). It includes sheets, annotated photos and the signature.
+- **Job PDF report**, at any stage, in English by default (Spanish or Italian from the report page), with your logo (**Reports > Report header**). It includes time by stage and by person, sheets, photos by stage and the signature. **Download PDF** or **Share** (on a phone it opens the share menu: WhatsApp, email…) from the board or the job page.
 - Printable **QR labels**: scanning one opens the piece's sheet.
 - **Excel:** **Reports > Export to Excel** exports jobs, stages, sessions, parts, sheets and averages.
 - **Global change history** in Reports.

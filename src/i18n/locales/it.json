@@ -786,8 +786,9 @@
     "photoCount_one": "{{count}} foto",
     "photoCount_other": "{{count}} foto",
     "signature": "Firma del cliente",
-    "print": "Stampa",
-    "printHelp": "Apre il PDF in un’altra scheda; usa lì il pulsante di stampa del browser."
+    "share": "Condividi",
+    "shareNow": "Condividi ora",
+    "shareHelp": "Sul telefono apre il menu di condivisione (WhatsApp, e-mail…). Dove non si può condividere, il PDF viene scaricato."
   },
   "qr": {
     "title": "Etichetta QR",
@@ -816,7 +817,7 @@
     "deleteMessage": "Non appare più sulla bacheca. Le ore passate restano nello storico e nelle medie."
   },
   "punch": {
-    "subtitle": "Registra entrata e uscita di ognuno per lavoro e fase. Conta solo il tempo dentro l’orario, salvo straordinario.",
+    "subtitle": "Registra entrata e uscita di ognuno in ogni fase, tutte le volte che serve. Conta solo il tempo dentro l’orario, salvo straordinari.",
     "people": "Personale",
     "managePeople": "Gestisci personale",
     "noPeople": "Nessun membro del personale. Aggiungi chi deve timbrare.",
@@ -856,9 +857,11 @@
     "stagesDone": "{{n}} di {{total}} finite",
     "stagesOf": "Fasi di {{job}}",
     "finishStage": "Finisci fase",
-    "moveHere": "Passa qui",
-    "startHere": "Inizia qui",
-    "outAll": "Uscita di tutti su questo lavoro"
+    "finishShort": "Finisci",
+    "stagePaused": "In pausa",
+    "stageTimes_one": "{{count}} sessione · {{hours}}",
+    "stageTimes_other": "{{count}} sessioni · {{hours}}",
+    "continueHint": "Fase finita. Passano alla successiva? Controlla fase e persone, oppure annulla per lasciarle libere."
   },
   "health": {
     "title": "Salute officina",

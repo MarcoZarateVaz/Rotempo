@@ -786,8 +786,9 @@
     "photoCount_one": "{{count}} photo",
     "photoCount_other": "{{count}} photos",
     "signature": "Customer's signature",
-    "print": "Print",
-    "printHelp": "Opens the PDF in another tab; use the browser's print button there."
+    "share": "Share",
+    "shareNow": "Share now",
+    "shareHelp": "On a phone it opens the share menu (WhatsApp, email…). Where sharing is not available, the PDF downloads."
   },
   "qr": {
     "title": "QR label",
@@ -816,7 +817,7 @@
     "deleteMessage": "They no longer appear on the board. Their past hours stay in the history and the averages."
   },
   "punch": {
-    "subtitle": "Punch each person in and out by job and stage. Only time inside the schedule counts, unless it is overtime.",
+    "subtitle": "Punch each person in and out of each stage, as many times as needed. Only time inside the schedule counts, unless it is overtime.",
     "people": "Staff",
     "managePeople": "Manage staff",
     "noPeople": "No staff yet. Add the people who will punch in.",
@@ -856,9 +857,11 @@
     "stagesDone": "{{n}} of {{total}} done",
     "stagesOf": "Stages of {{job}}",
     "finishStage": "Finish stage",
-    "moveHere": "Move here",
-    "startHere": "Start here",
-    "outAll": "Punch out everyone on this job"
+    "finishShort": "Finish",
+    "stagePaused": "Paused",
+    "stageTimes_one": "{{count}} session · {{hours}}",
+    "stageTimes_other": "{{count}} sessions · {{hours}}",
+    "continueHint": "Stage finished. Moving on to the next one? Check the stage and people, or cancel to leave them free."
   },
   "health": {
     "title": "Shop health",

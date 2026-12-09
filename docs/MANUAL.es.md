@@ -9,26 +9,34 @@ Rotempo registra el tiempo y el seguimiento de la reconstrucción de cabezales, 
 4. Para explorar, ve a **Ajustes > Cargar datos de prueba**. Los datos son ficticios: Cliente A, Modelo Demo 1, Serie DEMO-001.
 
 ## 2. Dos vistas
-- **Trabajo:** botones grandes para usar en el taller (con guantes). Un solo cronómetro a la vez.
+- **Trabajo:** el **tablero de punch** del jefe de área, con botones grandes para usar en el taller (con guantes). Varios trabajos pueden estar abiertos a la vez.
 - **Administración:**
-  - **Tablero:** cronómetro activo, trabajos abiertos, horas de la semana, atrasos y tendencias.
-  - **Trabajos**, **Hoja de horas**, **Promedios**, **Catálogos**, **Reportes** y **Ajustes**.
+  - **Tablero:** trabajos abiertos, horas de la semana, atrasos y tendencias.
+  - **Trabajos**, **Hoja de horas**, **Promedios**, **Salud del taller**, **Personal**, **Catálogos**, **Reportes** y **Ajustes**.
 
 ## 3. Registrar un trabajo
-1. **Nuevo trabajo:** tipo, modelo, cantidad, fecha de llegada y fecha compromiso (opcional).
-   - En modo Empresa también capturas cliente, orden y números de serie o posiciones.
+1. **Nuevo trabajo:** tipo, modelo, cantidad, orden de trabajo, cliente, fecha de llegada y fecha compromiso (opcional).
+   - En modo Empresa también capturas números de serie o posiciones.
 2. Elige cómo medir: **por etapas** (desarmado, limpieza, inspección…) o **solo tiempo total**.
-3. En **Trabajo**, pulsa **Iniciar**. El tiempo se calcula con la hora guardada: aunque cierres la app o se bloquee, sigue contando.
-4. Botones del trabajo:
-   - **Pausa:** elige el motivo (falta de partes, comida…).
-   - **Siguiente etapa**.
-   - **Terminar sesión:** al terminar tu turno.
+3. Da de alta a tu gente en **Administración > Personal** (técnicos, jefes de área, managers). Por defecto solo los técnicos cuentan para los promedios.
+4. En **Trabajo**, cada trabajo abierto muestra **todas sus etapas**. El tiempo se marca **por etapa**:
+   - **Entrada** en una etapa: eliges a las personas y la hora (viene la actual; se puede mover atrás si se olvidó marcar). Si alguien ya estaba en otra etapa o trabajo, ese registro se cierra solo.
+   - **Salida** de una etapa: así se **pausa**. Se puede entrar y salir de la misma etapa las veces que haga falta; todos los tiempos se suman. Una etapa ya trabajada sin nadie marcado aparece **En pausa**.
+   - **Terminar etapa** es aparte: saca a quien siga en ella y ofrece marcarlos en la siguiente etapa. Una etapa terminada se reabre si alguien marca entrada en ella.
+   - Puede haber personas en distintas etapas del mismo trabajo al mismo tiempo.
+   - **Foto** en cada etapa y foto general del trabajo.
+5. Otros botones:
+   - Arriba, el menú **Persona** muestra dónde está cada quien, con **Entrada**, **Cambiar** y **Salida**.
+   - **En espera** (con su motivo: partes, visto bueno del cliente, paro): el tiempo de espera se guarda aparte. **Quitar espera** lo regresa.
    - **Terminar trabajo**.
    - **Deshacer:** corrige la última acción, hasta 10 minutos después.
-5. Los trabajos duran días o semanas: cada entrada y salida queda como **sesión**. En el detalle del trabajo puedes agregar o corregir sesiones con fecha y hora de inicio y fin.
+   - **Captura manual:** tiempo de días pasados, con inicio y fin o solo la duración.
+6. El tiempo se calcula con las horas guardadas: aunque cierres la app, sigue contando. Solo cuenta lo que cae dentro del horario laboral (**Ajustes**); lo de fuera cuenta como horas extra si se marca **Tiempo extra**. En el detalle del trabajo puedes agregar o corregir sesiones.
+7. Si borras un trabajo, sus tiempos también salen de la hoja de horas, los promedios y los reportes.
 
 ## 4. Hoja de horas y promedios
-- **Hoja de horas:** horas trabajadas, de espera y no laborables por día y semana, como un reloj checador. Se puede exportar.
+- **Hoja de horas:** horas por día, persona y trabajo, con horas extra y espera, como un reloj checador. Se puede filtrar por persona y exportar.
+- **Salud del taller:** cada trabajo es un punto según cuánto se desvió del promedio de su modelo, con lista de trabajos para vigilar (atrasados, en espera o muy arriba del promedio).
 - **Promedios:**
   - tiempo por pieza por tipo, modelo y etapa (media, mediana, mínimo y máximo);
   - estimado para un trabajo nuevo.
@@ -47,7 +55,7 @@ Rotempo registra el tiempo y el seguimiento de la reconstrucción de cabezales, 
 - **Checklists:** se definen en **Catálogos > Checklists** por tipo, modelo y etapa. Se marcan en la vista Trabajo y en el detalle del trabajo.
 - **Refacciones:** número de parte, cantidad, si almacén la entregó correcta, qué falló y cuánto esperaste.
 - **Aprobación final:** nombre, fecha y firma con el dedo en la pantalla.
-- **Reporte PDF por orden** en español, inglés o italiano, con tu logo (**Reportes > Encabezado de reportes**). Incluye fichas, fotos anotadas y firma.
+- **Reporte PDF por trabajo**, en cualquier etapa, en inglés por defecto (español o italiano desde la página del reporte), con tu logo (**Reportes > Encabezado de reportes**). Incluye tiempos por etapa y por persona, fichas, fotos por etapa y firma. **Descargar PDF** o **Compartir** (en el celular abre el menú para enviarlo por WhatsApp, correo…) desde el tablero o el detalle del trabajo.
 - **Etiquetas QR** imprimibles: al escanearlas abren la ficha de la pieza.
 - **Excel:** **Reportes > Exportar a Excel** genera trabajos, etapas, sesiones, refacciones, fichas y promedios.
 - **Historial global de cambios** en Reportes.

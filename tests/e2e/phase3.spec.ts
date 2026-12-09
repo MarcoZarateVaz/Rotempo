@@ -57,6 +57,20 @@ test('checklist, parts, signature, PDF report, QR labels, Excel, history and ins
   const [quick] = await Promise.all([page.waitForEvent('download'), card.getByRole('button', { name: /^Descargar PDF/ }).click()])
   expect(quick.suggestedFilename()).toMatch(/ORD-DEMO-100-en\.pdf$/)
 
+  // Share hands the PDF to the device's share sheet (stubbed here: there is no real one).
+  await page.evaluate(() => {
+    const w = window as unknown as { shared?: string[] }
+    w.shared = []
+    Object.assign(navigator, {
+      canShare: () => true,
+      share: async (d: { files: File[] }) => { w.shared!.push(...d.files.map((f) => `${f.name}|${f.type}|${f.size}`)) },
+    })
+  })
+  await card.getByRole('button', { name: /^Compartir/ }).click()
+  await expect.poll(() => page.evaluate(() => (window as unknown as { shared: string[] }).shared)).toHaveLength(1)
+  const [sharedFile] = await page.evaluate(() => (window as unknown as { shared: string[] }).shared)
+  expect(sharedFile).toMatch(/^.*ORD-DEMO-100-en\.pdf\|application\/pdf\|\d{4,}/)
+
   // Excel + global history
   await page.goto('./#/admin/reports')
   const [xlsx] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Descargar Excel/ }).click()])

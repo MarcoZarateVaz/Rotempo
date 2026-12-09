@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BackIcon, DownloadIcon, PrinterIcon, SpinnerIcon } from '../../ui/icons'
+import { BackIcon, DownloadIcon, PrinterIcon, ShareIcon, SpinnerIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -8,7 +8,8 @@ import { db } from '../../data/db'
 import { useSettings } from '../../stores/settingsStore'
 import { useNames } from '../../ui/useNames'
 import { Button } from '../../ui/Button'
-import { DEFAULT_PDF_LANGUAGE, exportJobPdf } from './exportJobPdf'
+import { DEFAULT_PDF_LANGUAGE, buildJobPdfFile, downloadFile } from './exportJobPdf'
+import { usePdfShare } from './usePdfShare'
 import { QrLabel } from './QrLabel'
 
 /** Per-order PDF report (in any of the 3 languages) and printable QR labels for its pieces. */
@@ -19,24 +20,28 @@ export function JobReportPage() {
   const names = useNames()
   const [lang, setLang] = useState<Language>(DEFAULT_PDF_LANGUAGE)
   const [photos, setPhotos] = useState(true)
-  const [busy, setBusy] = useState<'' | 'download' | 'print'>('')
+  const [downloading, setDownloading] = useState(false)
   const [error, setError] = useState('')
+  const job0 = useLiveQuery(() => db.jobs.get(id), [id])
+  const share = usePdfShare(job0 ? names.jobTitle(job0) : '')
   const data = useLiveQuery(async () => ({ job: await db.jobs.get(id), items: (await db.jobItems.where('jobId').equals(id).toArray()).filter((i) => !i.deletedAt) }), [id])
   if (!data) return null
   const { job, items } = data
   if (!job) return <p>{t('jobs.notFound')}</p>
-  const generate = async (mode: 'download' | 'print') => {
-    setBusy(mode)
+  const opts = { lang, includePhotos: photos, settings, title: names.jobTitle(job) }
+  const download = async () => {
+    setDownloading(true)
     setError('')
     try {
-      await exportJobPdf(id, mode, { lang, includePhotos: photos, settings, title: names.jobTitle(job) })
+      downloadFile(await buildJobPdfFile(id, opts))
     } catch (e) {
       console.error(e)
       setError(t('pdf.error'))
     } finally {
-      setBusy('')
+      setDownloading(false)
     }
   }
+  const busy = downloading || share.busy
   return (
     <div className="space-y-4">
       <Link to={`/admin/jobs/${id}`} className="group inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted hover:text-text"><BackIcon size={16} className="transition-transform group-hover:-translate-x-0.5" />{names.jobTitle(job)}</Link>
@@ -50,11 +55,12 @@ export function JobReportPage() {
         <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className="h-5 w-5" checked={photos} onChange={(e) => setPhotos(e.target.checked)} />{t('pdf.includePhotos')}</label>
         <p className="text-sm text-muted">{t('pdf.help')}</p>
         <div className="flex flex-wrap gap-2">
-          <Button variant="primary" big icon={busy === 'download' ? SpinnerIcon : DownloadIcon} disabled={!!busy} onClick={() => void generate('download')}>{busy === 'download' ? t('pdf.generating') : t('pdf.download')}</Button>
-          <Button big icon={busy === 'print' ? SpinnerIcon : PrinterIcon} disabled={!!busy} onClick={() => void generate('print')}>{busy === 'print' ? t('pdf.generating') : t('pdf.print')}</Button>
+          <Button variant="primary" big icon={downloading ? SpinnerIcon : DownloadIcon} disabled={busy} onClick={() => void download()}>{downloading ? t('pdf.generating') : t('pdf.download')}</Button>
+          <Button variant={share.ready ? 'primary' : 'secondary'} big icon={share.busy ? SpinnerIcon : ShareIcon} disabled={busy}
+            onClick={() => share.run(() => buildJobPdfFile(id, opts))}>{share.busy ? t('pdf.generating') : share.ready ? t('pdf.shareNow') : t('pdf.share')}</Button>
         </div>
-        <p className="text-xs text-muted">{t('pdf.printHelp')}</p>
-        {error && <p role="alert" className="text-alert">{error}</p>}
+        <p className="text-xs text-muted">{t('pdf.shareHelp')}</p>
+        {(error || share.failed) && <p role="alert" className="text-alert">{error || t('pdf.error')}</p>}
       </section>
       {items.length > 0 && (
         <section className="card">

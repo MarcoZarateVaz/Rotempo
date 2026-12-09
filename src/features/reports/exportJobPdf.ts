@@ -15,29 +15,44 @@ export interface ExportOptions {
   title: string
 }
 
-/**
- * Builds a job's PDF and downloads it, or opens it in its own tab to print (the
- * browser's PDF viewer prints it). Works for a job at any stage, open or finished.
- * For printing, call it straight from the click: the tab opens before the PDF is built
- * so pop-up blockers allow it.
- */
-export async function exportJobPdf(jobId: string, mode: 'download' | 'print', o: ExportOptions): Promise<void> {
+/** Builds a job's PDF report as a named file. Works for a job at any stage, open or finished. */
+export async function buildJobPdfFile(jobId: string, o: ExportOptions): Promise<File> {
   const lang = o.lang ?? DEFAULT_PDF_LANGUAGE
-  const tab = mode === 'print' ? window.open('', '_blank') : null
+  const job = await db.jobs.get(jobId)
+  if (!job) throw new Error('job not found')
+  const blob = await buildJobPdf(db, jobId, { t: i18n.getFixedT(lang) as never, locale: LOCALE_TAG[lang], includePhotos: o.includePhotos ?? true, settings: o.settings })
+  return new File([blob], pdfFileName(job, o.title, lang), { type: 'application/pdf' })
+}
+
+export function downloadFile(file: File) {
+  downloadBytes(file, file.name)
+}
+
+/** Whether this device can hand a PDF to its share sheet (phones and tablets, some desktops). */
+export function canSharePdf(): boolean {
+  const probe = new File([''], 'x.pdf', { type: 'application/pdf' })
+  return typeof navigator !== 'undefined' && typeof navigator.share === 'function' && !!navigator.canShare?.({ files: [probe] })
+}
+
+export type ShareResult = 'shared' | 'cancelled' | 'downloaded' | 'needsTap'
+
+/**
+ * Opens the device's share sheet (WhatsApp, mail…) with the PDF. Where files cannot be
+ * shared it downloads the PDF instead. Building a big report can outlast the tap that
+ * allows sharing; then it answers "needsTap" and a second tap shares the ready file.
+ */
+export async function shareFile(file: File, title: string): Promise<ShareResult> {
+  if (!canSharePdf()) {
+    downloadFile(file)
+    return 'downloaded'
+  }
   try {
-    const job = await db.jobs.get(jobId)
-    if (!job) throw new Error('job not found')
-    const blob = await buildJobPdf(db, jobId, { t: i18n.getFixedT(lang) as never, locale: LOCALE_TAG[lang], includePhotos: o.includePhotos ?? true, settings: o.settings })
-    if (mode === 'download') {
-      downloadBytes(blob, pdfFileName(job, o.title, lang))
-      return
-    }
-    const url = URL.createObjectURL(blob)
-    if (tab) tab.location.href = url
-    else window.open(url, '_blank')
-    setTimeout(() => URL.revokeObjectURL(url), 5 * 60_000)
+    await navigator.share({ files: [file], title })
+    return 'shared'
   } catch (e) {
-    tab?.close()
+    const name = (e as { name?: string })?.name
+    if (name === 'AbortError') return 'cancelled'
+    if (name === 'NotAllowedError') return 'needsTap'
     throw e
   }
 }

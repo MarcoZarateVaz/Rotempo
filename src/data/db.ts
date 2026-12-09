@@ -109,6 +109,16 @@ export class RotempoDB extends Dexie {
       await tx.table('people').add({ id, createdAt: t, updatedAt: t, name, role: 'technician', countsForStats: true, active: true })
       await tx.table('timeEntries').filter((e) => e.kind === 'work' && !e.personId).modify({ personId: id })
     })
+    // v5 (1.7.0): sessions of jobs deleted before this version stayed in the timesheet.
+    // They are marked deleted with their job (kept on the device, like the job itself).
+    this.version(5).stores({}).upgrade(async (tx) => {
+      const deleted = new Map<string, number>()
+      await tx.table('jobs').each((j: { id: string; deletedAt?: number }) => { if (j.deletedAt) deleted.set(j.id, j.deletedAt) })
+      if (!deleted.size) return
+      await tx.table('timeEntries')
+        .filter((e: TimeEntry) => !e.deletedAt && deleted.has(e.jobId))
+        .modify((e: TimeEntry) => { const t = deleted.get(e.jobId)!; e.deletedAt = t; e.endAt ??= t; e.updatedAt = t })
+    })
   }
 }
 

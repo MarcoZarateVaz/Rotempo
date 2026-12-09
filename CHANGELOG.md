@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.7.0] - 2026-12-09 · Punch por etapa y compartir PDF
+
+- **Punch solo por etapa**: cada etapa del tablero tiene su **Entrada** y **Salida**. Se puede entrar y salir de una etapa las veces que haga falta: salir es como se pausa, y todos los tiempos se suman. Cada etapa muestra cuántos tiempos lleva y sus horas, y queda **En pausa** cuando ya se trabajó y no hay nadie.
+- Se quitaron la Entrada y la Salida generales del trabajo y el botón Pasar aquí. Los trabajos sin etapas (solo tiempo total) siguen marcándose desde la tarjeta.
+- **Terminar etapa** es una acción aparte, en cada etapa: saca a quien siga en ella y ofrece marcarlos en la siguiente etapa (se puede cancelar). Una etapa terminada se reabre al marcar entrada en ella. Varias etapas de un mismo trabajo pueden trabajarse a la vez.
+- **Compartir PDF** en lugar de Imprimir: en el celular abre el menú de compartir (WhatsApp, correo…); donde no se puede compartir, descarga el PDF.
+- Manual de usuario actualizado (tablero de punch por etapa, personal, salud del taller, PDF).
+- Corrección: al **borrar un trabajo**, sus registros de tiempo ya no siguen en la hoja de horas, promedios ni reportes. Los registros de trabajos borrados antes se limpian solos al actualizar (base de datos v5; quedan guardados en el dispositivo, solo se marcan como borrados).
+
 ## [1.6.0] - 2026-12-09 · Inglés por defecto y PDF en cualquier etapa
 
 - La app arranca en **inglés** en un dispositivo nuevo (el asistente inicial permite cambiarlo; quien ya la usa conserva su idioma).

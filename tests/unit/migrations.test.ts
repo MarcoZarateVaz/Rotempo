@@ -28,7 +28,7 @@ describe('database migrations never delete data', () => {
     expect(await cur.timeEntries.get('e1')).toMatchObject({ endAt: 3600_000 })
     expect((await cur.security.get('pin'))?.pinHash).toBe('h')
     expect(await cur.photos.count()).toBe(0)
-    expect(cur.verno).toBe(4)
+    expect(cur.verno).toBe(5)
     // v4: the old work session is assigned to an "unassigned" person, nothing is lost.
     const e1 = await cur.timeEntries.get('e1')
     expect(e1?.personId).toBeTruthy()
@@ -37,6 +37,31 @@ describe('database migrations never delete data', () => {
     expect(await cur.parts.count()).toBe(0)
     // The new dueAt index works on old rows.
     expect(await cur.jobs.where('dueAt').above(0).count()).toBe(0)
+    await cur.delete()
+  })
+
+  it('v5 marks the sessions of jobs deleted earlier as deleted, keeping them on the device', async () => {
+    const name = `mig5-${Date.now()}`
+    // A v4 database (1.6.0) with one job deleted before deletion took its time along.
+    const v4 = new Dexie(name)
+    v4.version(4).stores({ jobs: 'id, status', timeEntries: 'id, jobId, jobStageId, personId, startAt, endAt, [jobId+startAt]' })
+    await v4.open()
+    await v4.table('jobs').bulkAdd([
+      { id: 'gone', status: 'received', jobTypeId: 't', receivedAt: 1, createdAt: 1, updatedAt: 9, deletedAt: 9 },
+      { id: 'kept', status: 'received', jobTypeId: 't', receivedAt: 1, createdAt: 1, updatedAt: 1 },
+    ])
+    await v4.table('timeEntries').bulkAdd([
+      { id: 'a', jobId: 'gone', kind: 'work', startAt: 0, endAt: 5 },
+      { id: 'b', jobId: 'gone', kind: 'work', startAt: 6 },
+      { id: 'c', jobId: 'kept', kind: 'work', startAt: 0, endAt: 5 },
+    ])
+    v4.close()
+
+    const cur = new RotempoDB(name)
+    await cur.open()
+    expect(await cur.timeEntries.get('a')).toMatchObject({ deletedAt: 9, endAt: 5 })
+    expect(await cur.timeEntries.get('b')).toMatchObject({ deletedAt: 9, endAt: 9 })
+    expect((await cur.timeEntries.get('c'))?.deletedAt).toBeUndefined()
     await cur.delete()
   })
 })

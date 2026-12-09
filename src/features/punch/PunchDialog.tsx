@@ -20,13 +20,15 @@ interface Props {
   jobId?: string
   /** Stage chosen when the dialog opens. */
   stageId?: string
+  /** A line shown at the top (e.g. after finishing a stage). */
+  hint?: string
 }
 
 /**
  * Punch one or more people into a job stage. The time defaults to now and can be moved
  * back when someone forgot to punch. The area lead does it for each person.
  */
-export function PunchDialog({ open, onClose, personIds, jobId, stageId }: Props) {
+export function PunchDialog({ open, onClose, personIds, jobId, stageId, hint }: Props) {
   const { t } = useTranslation()
   const names = useNames()
   const schedule = useSettings((s) => s.settings.workSchedule)
@@ -77,6 +79,7 @@ export function PunchDialog({ open, onClose, personIds, jobId, stageId }: Props)
     <Modal open={open} title={t('punch.punchIn')} onClose={onClose}
       footer={<><Button big onClick={onClose}>{t('common.cancel')}</Button><Button big mutates variant="go" icon={PunchInIcon} onClick={() => void save()}>{t('punch.in')}</Button></>}>
       <div className="space-y-4">
+        {hint && <p className="notice">{hint}</p>}
         <fieldset>
           <legend className="label mb-2">{t('punch.who')}</legend>
           {!data?.people.length && <p className="text-muted">{t('punch.noPeople')}</p>}

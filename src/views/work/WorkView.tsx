@@ -13,7 +13,7 @@ import { useNames } from '../../ui/useNames'
 import { useSettings } from '../../stores/settingsStore'
 import { Button, buttonBase, buttonSize, buttonVariants } from '../../ui/Button'
 import {
-  AlertIcon, ArrowIcon, CameraIcon, CheckCircleIcon, CheckIcon, HourglassIcon, NextIcon, PencilIcon, PlayIcon, PlusIcon,
+  AlertIcon, ArrowIcon, CameraIcon, CheckCircleIcon, CheckIcon, HourglassIcon, PauseIcon, PencilIcon, PlayIcon, PlusIcon,
   PunchInIcon, PunchOutIcon, SwitchIcon, UndoIcon, UsersIcon,
 } from '../../ui/icons'
 import { Modal } from '../../ui/Modal'
@@ -32,6 +32,8 @@ interface Board {
   stages: Map<string, JobStage[]>
   open: TimeEntry[]
   today: TimeEntry[]
+  /** Work sessions of the open jobs, for each stage's times and hours. */
+  jobWork: TimeEntry[]
 }
 type OutList = Array<{ id: string; name: string; since: number }>
 
@@ -39,14 +41,15 @@ const PERSON_KEY = 'rotempo.punchPerson'
 
 /**
  * Punch board for the area lead: pick a person from the list to punch them in, move
- * them or punch them out (now or at a forgotten time), and run each open job stage by
- * stage: jump the crew to any stage, finish a stage, take photos, put the job on hold.
+ * them or punch them out (now or at a forgotten time). Each open job lists its stages,
+ * and time is punched per stage: in and out as many times as needed (out pauses it),
+ * finish the stage separately, take photos; the job itself can go on hold.
  */
 export function WorkView() {
   const { t } = useTranslation()
   const now = useNow(60_000)
   const schedule = useSettings((s) => s.settings.workSchedule)
-  const [punch, setPunch] = useState<{ personIds?: string[]; jobId?: string; stageId?: string } | null>(null)
+  const [punch, setPunch] = useState<{ personIds?: string[]; jobId?: string; stageId?: string; next?: boolean } | null>(null)
   const [out, setOut] = useState<OutList | null>(null)
   const [manual, setManual] = useState(false)
   const [waitFor, setWaitFor] = useState<string | null>(null)
@@ -65,6 +68,7 @@ export function WorkView() {
       stages,
       open: await repos.punch.openEntries(),
       today: (await db.timeEntries.where('startAt').above(from - 7 * 86_400_000).toArray()).filter((e) => !e.deletedAt && e.kind === 'work' && (e.endAt ?? Date.now()) > from),
+      jobWork: (await db.timeEntries.where('jobId').anyOf(jobs.map((j) => j.id)).toArray()).filter((e) => !e.deletedAt && e.kind === 'work'),
     }
   }, [])
   const undo = useLiveQuery(() => repos.punch.lastUndoable(), [data])
@@ -78,6 +82,14 @@ export function WorkView() {
   const outList = (entries: TimeEntry[]): OutList => entries.filter((e) => e.personId).map((e) => ({ id: e.personId!, name: data.people.find((p) => p.id === e.personId)?.name ?? '—', since: e.startAt }))
   const selected = data.people.find((p) => p.id === personId) ?? data.people[0]
   const pick = (id: string) => { setPersonId(id); localStorage.setItem(PERSON_KEY, id) }
+  // Finishing a stage punches its people out; offer to punch them into the next stage.
+  const finishStage = async (job: Job, stageId: string) => {
+    const left = await repos.punch.finishStage(job.id, stageId)
+    const list = data.stages.get(job.id) ?? []
+    const at = list.findIndex((s) => s.id === stageId)
+    const next = list.slice(at + 1).find((s) => s.status !== 'done') ?? list.find((s) => s.id !== stageId && s.status !== 'done')
+    if (left.length && next) setPunch({ personIds: left, jobId: job.id, stageId: next.id, next: true })
+  }
 
   return (
     <section className="mx-auto flex w-full max-w-5xl flex-col gap-5 p-4 sm:py-6">
@@ -125,15 +137,19 @@ export function WorkView() {
           {data.jobs.map((j) => {
             const open = data.open.filter((e) => e.jobId === j.id)
             return (
-              <JobCard key={j.id} job={j} stages={data.stages.get(j.id) ?? []} open={open} people={data.people}
-                onIn={(stageId) => setPunch({ jobId: j.id, stageId })} onOut={() => setOut(outList(open.filter((e) => e.kind === 'work')))}
+              <JobCard key={j.id} job={j} stages={data.stages.get(j.id) ?? []} open={open} people={data.people} now={now}
+                work={data.jobWork.filter((e) => e.jobId === j.id)}
+                onIn={(stageId) => setPunch({ jobId: j.id, stageId })}
+                onOut={(stageId) => setOut(outList(open.filter((e) => e.kind === 'work' && e.jobStageId === stageId)))}
+                onFinishStage={(stageId) => void finishStage(j, stageId)}
                 onWait={() => setWaitFor(j.id)} onFinish={() => setFinish(j)} onPhoto={(stageId) => setPhoto({ jobId: j.id, stageId })} />
             )
           })}
         </ul>
       </section>
 
-      <PunchDialog open={!!punch} personIds={punch?.personIds} jobId={punch?.jobId} stageId={punch?.stageId} onClose={() => setPunch(null)} />
+      <PunchDialog open={!!punch} personIds={punch?.personIds} jobId={punch?.jobId} stageId={punch?.stageId}
+        hint={punch?.next ? t('punch.continueHint') : undefined} onClose={() => setPunch(null)} />
       <PunchOutDialog people={out} onClose={() => setOut(null)} />
       <SessionDialog open={manual} onClose={() => setManual(false)} />
       <PauseDialog open={!!waitFor} onClose={() => setWaitFor(null)}
@@ -218,13 +234,15 @@ function PersonPanel({ people, person, onPick, openWork, jobs, stages, todayMs, 
   )
 }
 
-function JobCard({ job, stages, open, people, onIn, onOut, onWait, onFinish, onPhoto }: {
-  job: Job; stages: JobStage[]; open: TimeEntry[]; people: Person[]
-  onIn: (stageId?: string) => void; onOut: () => void; onWait: () => void; onFinish: () => void; onPhoto: (stageId?: string) => void
+function JobCard({ job, stages, open, work, people, now, onIn, onOut, onFinishStage, onWait, onFinish, onPhoto }: {
+  job: Job; stages: JobStage[]; open: TimeEntry[]; work: TimeEntry[]; people: Person[]; now: number
+  onIn: (stageId?: string) => void; onOut: (stageId?: string) => void; onFinishStage: (stageId: string) => void
+  onWait: () => void; onFinish: () => void; onPhoto: (stageId?: string) => void
 }) {
   const { t } = useTranslation()
   const f = useFormat()
   const names = useNames()
+  const schedule = useSettings((s) => s.settings.workSchedule)
   const wait = open.find((e) => e.kind === 'pause')
   const crew = open.filter((e) => e.kind === 'work')
   const cur = stages.find((s) => s.status === 'active') ?? stages.find((s) => s.status === 'pending')
@@ -232,6 +250,7 @@ function JobCard({ job, stages, open, people, onIn, onOut, onWait, onFinish, onP
   const name = (pid?: string) => people.find((p) => p.id === pid)?.name ?? '—'
   const tone = wait ? 'border-accent/70' : crew.length ? 'border-ok/50' : 'border-border'
   const done = stages.filter((s) => s.status === 'done').length
+  const whole = !(job.timingMode === 'stages' && stages.length > 0)
   return (
     <li className={`flex flex-col overflow-hidden rounded-xl border bg-surface-2 shadow-panel ${tone}`}>
       {wait && (
@@ -271,38 +290,54 @@ function JobCard({ job, stages, open, people, onIn, onOut, onWait, onFinish, onP
         </p>
       </div>
 
-      {/* Every stage, one by one: jump the crew there, finish it or take a photo of it. */}
-      {job.timingMode === 'stages' && stages.length > 0 && (
+      {/* Every stage, one by one: punch in and out of it (as often as needed), finish it, photo. */}
+      {!whole && (
         <ol aria-label={t('punch.stagesOf', { job: names.jobTitle(job) })} className="border-t border-border">
           {stages.map((s, i) => {
             const here = crew.filter((e) => e.jobStageId === s.id)
-            const active = s.status === 'active'
             const isDone = s.status === 'done'
+            const live = here.length > 0
             const stageName = names.stage(s.stageTemplateId)
+            const sessions = work.filter((e) => e.jobStageId === s.id)
+            const hours = sessions.reduce((a, e) => a + effectiveMs(e, now, schedule), 0)
+            // Started, nobody on it now and not finished: paused.
+            const paused = !live && !isDone && sessions.length > 0
+            const status = live
+              ? `${here.map((e) => name(e.personId)).join(', ')} · ${t('punch.since', { time: f.time(Math.min(...here.map((e) => e.startAt))) })}`
+              : paused ? t('punch.stagePaused') : t(`stageStatus.${s.status}`)
             return (
-              <li key={s.id} className={`flex items-center gap-3 border-b border-border px-4 py-2 last:border-b-0 ${active ? 'bg-ok/[0.07]' : ''}`}>
-                <span aria-hidden className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border text-xs font-bold ${isDone ? 'border-steel bg-steel text-surface-2' : active ? 'border-ok bg-ok text-on-ok' : 'border-border-strong text-muted'}`}>
-                  {isDone ? <CheckIcon size={14} /> : active ? <PlayIcon size={12} /> : i + 1}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className={`truncate font-medium ${isDone ? 'text-muted' : ''}`}>{stageName}</p>
-                  <p className="truncate text-xs text-muted">
-                    {here.length ? `${here.map((e) => name(e.personId)).join(', ')} · ${t('punch.since', { time: f.time(Math.min(...here.map((e) => e.startAt))) })}` : t(`stageStatus.${s.status}`)}
-                  </p>
+              <li key={s.id} className={`flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-2 last:border-b-0 ${live ? 'bg-ok/[0.07]' : ''}`}>
+                <div className="flex min-w-[11rem] flex-1 items-center gap-3">
+                  <span aria-hidden className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border text-xs font-bold ${isDone ? 'border-steel bg-steel text-surface-2' : live ? 'border-ok bg-ok text-on-ok' : paused ? 'border-accent text-warn' : 'border-border-strong text-muted'}`}>
+                    {isDone ? <CheckIcon size={14} /> : live ? <PlayIcon size={12} /> : paused ? <PauseIcon size={12} /> : i + 1}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className={`truncate font-medium ${isDone ? 'text-muted' : ''}`}>{stageName}</p>
+                    <p className="truncate text-xs text-muted">{status}</p>
+                    {sessions.length > 0 && (
+                      <p className="readout truncate text-xs text-muted">{t('punch.stageTimes', { count: sessions.length, hours: formatHours(hours, f.locale) })}</p>
+                    )}
+                  </div>
                 </div>
-                <Button variant="ghost" icon={CameraIcon} className="min-h-14 shrink-0 px-3" onClick={() => onPhoto(s.id)} aria-label={`${t('punch.photo')}: ${stageName}`} />
-                {active ? (
-                  <Button mutates variant="go" icon={isLast(stages, i) ? CheckCircleIcon : NextIcon} className="min-h-14 shrink-0"
-                    onClick={() => void repos.punch.nextStage(job.id)} aria-label={`${t('punch.finishStage')}: ${stageName}`}>
-                    <span className="max-sm:sr-only">{t('punch.finishStage')}</span>
+                <div className="ml-auto flex shrink-0 items-center gap-1 max-sm:w-full">
+                  <Button variant="ghost" icon={CameraIcon} className="min-h-14 px-3" onClick={() => onPhoto(s.id)} aria-label={`${t('punch.photo')}: ${stageName}`} />
+                  <Button mutates variant={!live && s.id === cur?.id && !crew.length ? 'go' : 'secondary'} icon={PunchInIcon} className="min-h-14 px-3 max-sm:flex-1 max-sm:px-2"
+                    onClick={() => onIn(s.id)} aria-label={`${t('punch.in')}: ${stageName}`} title={t('punch.in')}>
+                    <span>{t('punch.in')}</span>
                   </Button>
-                ) : (
-                  <Button mutates variant="secondary" icon={crew.length ? SwitchIcon : PunchInIcon} className="min-h-14 shrink-0"
-                    onClick={() => (crew.length ? void repos.punch.moveToStage(job.id, s.id) : onIn(s.id))}
-                    aria-label={`${crew.length ? t('punch.moveHere') : t('punch.startHere')}: ${stageName}`}>
-                    <span className="max-sm:sr-only">{crew.length ? t('punch.moveHere') : t('punch.startHere')}</span>
-                  </Button>
-                )}
+                  {live && (
+                    <Button mutates variant="secondary" icon={PunchOutIcon} className="min-h-14 px-3 text-alert max-sm:flex-1 max-sm:px-2"
+                      onClick={() => onOut(s.id)} aria-label={`${t('punch.out')}: ${stageName}`} title={t('punch.out')}>
+                      <span>{t('punch.out')}</span>
+                    </Button>
+                  )}
+                  {!isDone && (
+                    <Button mutates variant="secondary" icon={isLast(stages, i) ? CheckCircleIcon : CheckIcon} className="min-h-14 px-3 max-sm:flex-1 max-sm:px-2"
+                      onClick={() => onFinishStage(s.id)} aria-label={`${t('punch.finishStage')}: ${stageName}`} title={t('punch.finishStage')}>
+                      <span>{t('punch.finishShort')}</span>
+                    </Button>
+                  )}
+                </div>
               </li>
             )
           })}
@@ -310,9 +345,13 @@ function JobCard({ job, stages, open, people, onIn, onOut, onWait, onFinish, onP
       )}
 
       <div className="mt-auto grid grid-cols-2 gap-px border-t border-border bg-border">
-        <Button big mutates variant="ghost" icon={PunchInIcon} className="rounded-none bg-surface-2 text-ok" onClick={() => onIn()}>{t('punch.in')}</Button>
-        <Button big mutates variant="ghost" icon={PunchOutIcon} className="rounded-none bg-surface-2 text-alert" disabled={!crew.length} onClick={onOut}
-          aria-label={t('punch.outAll')}>{t('punch.out')}</Button>
+        {/* A job timed as a whole (no stages) still punches in and out here. */}
+        {whole && (
+          <>
+            <Button big mutates variant="ghost" icon={PunchInIcon} className="rounded-none bg-surface-2 text-ok" onClick={() => onIn()}>{t('punch.in')}</Button>
+            <Button big mutates variant="ghost" icon={PunchOutIcon} className="rounded-none bg-surface-2 text-alert" disabled={!crew.length} onClick={() => onOut(undefined)}>{t('punch.out')}</Button>
+          </>
+        )}
         {wait ? (
           <Button big mutates variant="ghost" icon={PlayIcon} className="rounded-none bg-surface-2" onClick={() => void repos.punch.endWaiting(job.id)}>{t('punch.endWaiting')}</Button>
         ) : (

@@ -786,8 +786,9 @@
     "photoCount_one": "{{count}} foto",
     "photoCount_other": "{{count}} fotos",
     "signature": "Firma del cliente",
-    "print": "Imprimir",
-    "printHelp": "Abre el PDF en otra pestaña; usa ahí el botón de imprimir del navegador."
+    "share": "Compartir",
+    "shareNow": "Compartir ahora",
+    "shareHelp": "En el celular abre el menú para compartir (WhatsApp, correo…). Donde no se puede compartir, se descarga el PDF."
   },
   "qr": {
     "title": "Etiqueta QR",
@@ -816,7 +817,7 @@
     "deleteMessage": "Deja de aparecer en el tablero. Sus horas pasadas se conservan en el historial y en los promedios."
   },
   "punch": {
-    "subtitle": "Marca la entrada y salida de cada quien por trabajo y etapa. Solo cuenta el tiempo dentro del horario, salvo tiempo extra.",
+    "subtitle": "Marca la entrada y salida de cada quien en cada etapa, las veces que haga falta. Solo cuenta el tiempo dentro del horario, salvo tiempo extra.",
     "people": "Personal",
     "managePeople": "Administrar personal",
     "noPeople": "Todavía no hay personal. Agrega a quienes van a marcar.",
@@ -856,9 +857,11 @@
     "stagesDone": "{{n}} de {{total}} terminadas",
     "stagesOf": "Etapas de {{job}}",
     "finishStage": "Terminar etapa",
-    "moveHere": "Pasar aquí",
-    "startHere": "Empezar aquí",
-    "outAll": "Salida de todos en este trabajo"
+    "finishShort": "Terminar",
+    "stagePaused": "En pausa",
+    "stageTimes_one": "{{count}} tiempo · {{hours}}",
+    "stageTimes_other": "{{count}} tiempos · {{hours}}",
+    "continueHint": "Etapa terminada. ¿Siguen en la siguiente? Revisa la etapa y las personas, o cancela para dejarlos libres."
   },
   "health": {
     "title": "Salud del taller",

@@ -8,9 +8,13 @@ import { newId } from './ids'
  * every action writes timestamps, so worked time is always recomputed from the
  * database and survives closing the app or rebooting the device.
  *
+ * Time is punched per stage: each person punches in and out of a stage as many
+ * times as needed (going out of a stage is how it is paused), and finishing a stage
+ * is a separate action. Several stages of one job can be worked at once.
+ *
  * Invariants:
- *  - At most ONE open work session per person: punching someone into another job
- *    closes their previous session at the same instant.
+ *  - At most ONE open work session per person: punching someone into another stage
+ *    or job closes their previous session at the same instant.
  *  - Any number of jobs can be open at once. A job "on hold" (waiting for parts,
  *    customer approval…) has one open pause session without a person.
  * Every action records its changes so the last one can be undone.
@@ -87,7 +91,7 @@ export function createPunchService(db: RotempoDB, clock: () => number = Date.now
     openEntries,
     currentStage,
 
-    /** Punch one or more people into a job stage. Closes whatever each person had open. */
+    /** Punch one or more people into a job stage (a finished stage reopens). Closes whatever each person had open. */
     async punchIn(personIds: string[], jobId: string, opts: PunchOptions = {}) {
       if (!personIds.length) return
       await run(jobId, 'start', async (r, now) => {
@@ -110,32 +114,8 @@ export function createPunchService(db: RotempoDB, clock: () => number = Date.now
           } satisfies TimeEntry)
         }
         await endWaitingIn(r, jobId, t)
-        if (job.status === 'received' || job.status === 'waiting_parts') await r.put('jobs', { ...job, status: 'in_progress', updatedAt: now })
-      })
-    },
-
-    /**
-     * Jump the job's crew to any stage. Moving forward finishes the stage they leave;
-     * moving back returns it to pending. Without a crew it only makes that stage current.
-     */
-    async moveToStage(jobId: string, stageId: string) {
-      await run(jobId, 'nextStage', async (r, t) => {
-        await getJob(jobId)
-        const list = await stages(jobId)
-        const target = list.find((s) => s.id === stageId)
-        if (!target) return
-        const crew = (await openEntries()).filter((e) => e.kind === 'work' && e.jobId === jobId)
-        for (const s of list.filter((x) => x.status === 'active' && x.id !== stageId)) {
-          await r.put('jobStages', { ...s, status: s.order < target.order ? 'done' : 'pending', updatedAt: t })
-        }
-        if (target.status !== 'active') await r.put('jobStages', { ...target, status: 'active', updatedAt: t })
-        for (const e of crew.filter((x) => x.jobStageId !== stageId)) {
-          await close(r, e, t)
-          await r.put('timeEntries', {
-            id: newId(), createdAt: t, updatedAt: t, jobId, jobStageId: stageId, personId: e.personId, kind: 'work', startAt: t, source: 'live',
-            ...(e.overtime ? { overtime: true } : {}),
-          } satisfies TimeEntry)
-        }
+        // Back to work on a job that was waiting or whose stages were all done (a reopened stage).
+        if (job.status === 'received' || job.status === 'waiting_parts' || job.status === 'testing') await r.put('jobs', { ...job, status: 'in_progress', updatedAt: now })
       })
     },
 
@@ -171,29 +151,25 @@ export function createPunchService(db: RotempoDB, clock: () => number = Date.now
       })
     },
 
-    /** Finish the current stage; people working on it move to the next stage. */
-    async nextStage(jobId: string) {
+    /**
+     * Finish one stage, independently of punching: whoever is still on it is punched out
+     * and their ids are returned (so the board can offer to move them on). The stage can
+     * be reopened by punching into it again. With every stage done the job goes to testing.
+     */
+    async finishStage(jobId: string, stageId: string): Promise<string[]> {
+      let left: string[] = []
       await run(jobId, 'nextStage', async (r, t) => {
         const job = await getJob(jobId)
-        const st = await currentStage(jobId)
-        if (!st) return
+        const list = await stages(jobId)
+        const st = list.find((s) => s.id === stageId)
+        if (!st || st.status === 'done') return
         await r.put('jobStages', { ...st, status: 'done', updatedAt: t })
-        const next = (await stages(jobId)).find((s) => s.order > st.order && s.status === 'pending')
-        const onStage = (await openEntries()).filter((e) => e.kind === 'work' && e.jobId === jobId && e.jobStageId === st.id)
-        if (next) {
-          await r.put('jobStages', { ...next, status: 'active', updatedAt: t })
-          for (const e of onStage) {
-            await close(r, e, t)
-            await r.put('timeEntries', {
-              id: newId(), createdAt: t, updatedAt: t, jobId, jobStageId: next.id, personId: e.personId, kind: 'work', startAt: t, source: 'live',
-              ...(e.overtime ? { overtime: true } : {}),
-            } satisfies TimeEntry)
-          }
-        } else {
-          for (const e of onStage) await close(r, e, t)
-          await r.put('jobs', { ...job, status: 'testing', updatedAt: t })
-        }
+        const onStage = (await openEntries()).filter((e) => e.kind === 'work' && e.jobId === jobId && e.jobStageId === stageId)
+        for (const e of onStage) await close(r, e, t)
+        left = onStage.flatMap((e) => (e.personId ? [e.personId] : []))
+        if (list.every((s) => s.id === stageId || s.status === 'done')) await r.put('jobs', { ...job, status: 'testing', updatedAt: t })
       })
+      return left
     },
 
     /** Mark the job finished: closes every open session on it and sets status "done". */

@@ -15,7 +15,7 @@ test('adds staff on an empty board', async ({ page }) => {
   await expect(page.locator('input[value="Jefe Prueba"]')).toBeVisible()
 })
 
-test('punches people in by job and stage, puts a job on hold, moves stages, undoes and captures time by hand', async ({ page }) => {
+test('punches people in and out per stage, puts a job on hold, finishes a stage, undoes and captures time by hand', async ({ page }) => {
   await completeSetup(page, { demo: true })
   await page.goto('./#/work')
   await punchIn(page, 'Técnico Demo A')
@@ -29,23 +29,34 @@ test('punches people in by job and stage, puts a job on hold, moves stages, undo
   await expect(job.getByText('En espera: Falta de partes')).toBeVisible()
   await expect(job.getByText('Nadie marcado')).toBeVisible()
 
-  // Two technicians back on the job from the job card: the hold ends.
-  await job.getByRole('button', { name: 'Entrada', exact: true }).click()
+  // Two technicians back on the job, punched into its first stage: the hold ends.
+  await job.getByRole('button', { name: /^Entrada: / }).first().click()
   const dlg = page.getByRole('dialog')
   await dlg.getByText('Técnico Demo A').click()
   await dlg.getByText('Técnico Demo B').click()
   await dlg.getByRole('button', { name: 'Entrada' }).click()
   await expect(job.getByText('En espera: Falta de partes')).toBeHidden()
   await expect(job.getByText('Técnico Demo B', { exact: true })).toBeVisible()
+  // No punch in / out for the whole job: only per stage.
+  await expect(job.getByRole('button', { name: 'Entrada', exact: true })).toHaveCount(0)
 
-  // Stage by stage: finish the current one, undo, then jump the crew straight to a later stage.
-  await job.getByRole('button', { name: /^Terminar etapa/ }).click()
+  // A stage's Salida lists only the people on that stage (going out is how a stage is paused).
+  const stage1 = job.getByRole('listitem').first()
+  await stage1.getByRole('button', { name: /^Salida: / }).click()
+  await dlg.getByText('Técnico Demo B').waitFor()
+  await expect(dlg.getByText('Técnico Demo A')).toBeVisible()
+  await dlg.getByRole('button', { name: 'Cancelar' }).click()
+
+  // Finish the stage on its own: its people are offered the next stage, undo brings it back.
+  await stage1.getByRole('button', { name: /^Terminar etapa/ }).click()
+  await expect(dlg.getByText(/Etapa terminada/)).toBeVisible()
+  await dlg.getByRole('button', { name: 'Entrada' }).click()
   await expect(job.getByText(/Etapa 2 de 8/)).toBeVisible()
+  await expect(job.getByText(/1 de 8 terminadas/)).toBeVisible()
+  await page.getByRole('button', { name: /Deshacer/ }).click()
   await page.getByRole('button', { name: /Deshacer/ }).click()
   await expect(job.getByText(/Etapa 1 de 8/)).toBeVisible()
-  await job.getByRole('button', { name: /^Pasar aquí: Armado/ }).click()
-  await expect(job.getByText(/Etapa 5 de 8/)).toBeVisible()
-  await expect(job.getByText(/1 de 8 terminadas/)).toBeVisible()
+  await expect(job.getByText(/0 de 8 terminadas/)).toBeVisible()
 
   // Punch out from the person list, at a forgotten earlier time.
   await page.getByRole('combobox', { name: 'Persona' }).selectOption({ label: 'Técnico Demo A' })

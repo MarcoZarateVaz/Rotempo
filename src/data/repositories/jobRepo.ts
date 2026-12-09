@@ -56,9 +56,11 @@ export const createJobRepo = (db: RotempoDB) => ({
       if (!before) return
       const t = now()
       await db.jobs.put({ ...before, deletedAt: t, updatedAt: t })
-      // Close any open session so no deleted job keeps a timer running.
-      const open = (await db.timeEntries.where('jobId').equals(id).toArray()).filter((e) => e.endAt === undefined)
-      for (const e of open) await db.timeEntries.put({ ...e, endAt: t, updatedAt: t })
+      // Its time goes with it: the sessions are marked deleted (closed if still open) so they
+      // leave the timesheet, averages and reports. Nothing is erased from the device.
+      for (const e of await db.timeEntries.where('jobId').equals(id).toArray()) {
+        if (!e.deletedAt) await db.timeEntries.put({ ...e, endAt: e.endAt ?? t, deletedAt: t, updatedAt: t })
+      }
       await audit(db, 'job', id, 'delete', before)
     })
   },

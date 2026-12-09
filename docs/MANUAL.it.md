@@ -9,26 +9,34 @@ Rotempo registra tempi e avanzamento della ricostruzione di teste, mandrini (spi
 4. Per esplorare, vai in **Impostazioni > Carica dati demo**. I dati sono fittizi: Cliente A, Modelo Demo 1, Serie DEMO-001.
 
 ## 2. Due viste
-- **Lavoro:** pulsanti grandi per l'officina (anche con i guanti). Un solo cronometro alla volta.
+- **Lavoro:** la **bacheca presenze** del capo reparto, con pulsanti grandi per l'officina (anche con i guanti). Più lavori possono essere aperti insieme.
 - **Amministrazione:**
-  - **Cruscotto:** cronometro attivo, lavori aperti, ore della settimana, ritardi e tendenze.
-  - **Lavori**, **Foglio ore**, **Medie**, **Cataloghi**, **Report** e **Impostazioni**.
+  - **Cruscotto:** lavori aperti, ore della settimana, ritardi e tendenze.
+  - **Lavori**, **Foglio ore**, **Medie**, **Salute officina**, **Personale**, **Cataloghi**, **Report** e **Impostazioni**.
 
 ## 3. Registrare un lavoro
-1. **Nuovo lavoro:** tipo, modello, quantità, data di arrivo e data di consegna (facoltativa).
-   - In modalità Azienda inserisci anche cliente, ordine e numeri di serie o posizioni.
+1. **Nuovo lavoro:** tipo, modello, quantità, ordine di lavoro, cliente, data di arrivo e data di consegna (facoltativa).
+   - In modalità Azienda inserisci anche numeri di serie o posizioni.
 2. Scegli come misurare: **per fasi** (smontaggio, pulizia, ispezione…) o **solo tempo totale**.
-3. In **Lavoro**, premi **Avvia**. Il tempo si calcola dagli orari salvati: continua a contare anche se chiudi l'app o si blocca.
-4. Pulsanti del lavoro:
-   - **Pausa:** scegli il motivo (ricambi mancanti, pasto…).
-   - **Fase successiva**.
-   - **Fine sessione:** a fine turno.
+3. Aggiungi le persone in **Amministrazione > Personale** (tecnici, capi reparto, manager). Di default solo i tecnici contano per le medie.
+4. In **Lavoro**, ogni lavoro aperto mostra **tutte le sue fasi**. Il tempo si registra **per fase**:
+   - **Entrata** in una fase: scegli le persone e l'ora (parte dall'ora attuale e si può spostare indietro se ci si è dimenticati). Chi era già in un'altra fase o lavoro ne esce automaticamente.
+   - **Uscita** da una fase: è così che si **mette in pausa**. Si può entrare e uscire dalla stessa fase tutte le volte che serve; tutti i tempi si sommano. Una fase già lavorata senza nessuno appare **In pausa**.
+   - **Finisci fase** è un'azione a parte: fa uscire chi è ancora nella fase e propone di farli entrare nella fase successiva. Una fase finita si riapre se qualcuno vi registra l'entrata.
+   - Più persone possono lavorare in fasi diverse dello stesso lavoro contemporaneamente.
+   - **Foto** in ogni fase e foto generale del lavoro.
+5. Altri pulsanti:
+   - In alto, il menu **Persona** mostra dove si trova ciascuno, con **Entrata**, **Cambia** e **Uscita**.
+   - **In attesa** (con motivo: ricambi, approvazione del cliente, fermo): il tempo di attesa si salva a parte. **Riprendi** la toglie.
    - **Termina lavoro**.
    - **Annulla azione:** corregge l'ultima azione, fino a 10 minuti dopo.
-5. I lavori durano giorni o settimane: ogni entrata e uscita è una **sessione**. Nel dettaglio del lavoro puoi aggiungere o correggere sessioni con data e ora di inizio e fine.
+   - **Inserimento manuale:** tempo di giorni passati, con inizio e fine o solo la durata.
+6. Il tempo si calcola dagli orari salvati: continua a contare anche se chiudi l'app. Conta solo il tempo dentro l'orario di lavoro (**Impostazioni**); quello fuori conta come straordinario se è segnato **Straordinario**. Nel dettaglio del lavoro puoi aggiungere o correggere sessioni.
+7. Se elimini un lavoro, anche i suoi tempi escono dal foglio ore, dalle medie e dai report.
 
 ## 4. Foglio ore e medie
-- **Foglio ore:** ore di lavoro, di attesa e non lavorative per giorno e settimana, come un marcatempo. Esportabile.
+- **Foglio ore:** ore per giorno, persona e lavoro, con straordinari e attese, come un marcatempo. Filtrabile per persona ed esportabile.
+- **Salute officina:** ogni lavoro è un punto in base a quanto si discosta dalla media del suo modello, con una lista da tenere d'occhio (in ritardo, in attesa o molto sopra la media).
 - **Medie:**
   - tempo per pezzo per tipo, modello e fase (media, mediana, minimo e massimo);
   - stima per un nuovo lavoro.
@@ -47,7 +55,7 @@ Rotempo registra tempi e avanzamento della ricostruzione di teste, mandrini (spi
 - **Checklist:** si definiscono in **Cataloghi > Checklist** per tipo, modello e fase. Si spuntano nella vista Lavoro e nel dettaglio del lavoro.
 - **Ricambi:** codice, quantità, se il magazzino l'ha consegnato corretto, cosa era sbagliato e quanto hai atteso.
 - **Approvazione finale:** nome, data e firma con il dito sullo schermo.
-- **Rapporto PDF per ordine** in spagnolo, inglese o italiano, con il tuo logo (**Report > Intestazione dei rapporti**). Include schede, foto annotate e firma.
+- **Rapporto PDF del lavoro**, in qualsiasi fase, in inglese di default (spagnolo o italiano dalla pagina del rapporto), con il tuo logo (**Report > Intestazione dei rapporti**). Include tempi per fase e per persona, schede, foto per fase e firma. **Scarica PDF** o **Condividi** (sul telefono apre il menu di condivisione: WhatsApp, e-mail…) dalla bacheca o dal dettaglio del lavoro.
 - **Etichette QR** stampabili: scansionandole si apre la scheda del pezzo.
 - **Excel:** **Report > Esporta in Excel** esporta lavori, fasi, sessioni, ricambi, schede e medie.
 - **Cronologia globale delle modifiche** in Report.
