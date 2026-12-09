@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 
 export const PIN = '2580'
 
@@ -17,11 +17,17 @@ export async function completeSetup(page: Page, opts: { demo?: boolean } = {}) {
   if (opts.demo) await loadDemo(page)
 }
 
-/** On the punch board: punch a person into the first open job from their card. */
+/** Pick a job by its order number in a dialog's "Trabajo" select (the demo has several open jobs). */
+export async function pickJob(dlg: Locator, order = 'ORD-DEMO-100') {
+  const select = dlg.getByRole('combobox', { name: 'Trabajo' })
+  await select.selectOption((await select.locator('option', { hasText: order }).getAttribute('value'))!)
+}
+
+/** On the punch board: punch a person into the demo's open job from their card. */
 export async function punchIn(page: Page, person: string) {
   await page.getByRole('button', { name: `Entrada: ${person}` }).click()
   const dlg = page.getByRole('dialog')
-  await dlg.getByRole('combobox', { name: 'Trabajo' }).selectOption({ index: 1 })
+  await pickJob(dlg)
   await dlg.getByRole('button', { name: 'Entrada' }).click()
   await expect(dlg).toBeHidden()
 }

@@ -3,10 +3,11 @@ import { useTranslation } from 'react-i18next'
 import { useLock } from '../../stores/lockStore'
 import { useSettings } from '../../stores/settingsStore'
 import { LockScreen } from '../../features/lock/LockScreen'
-import { ChartIcon, ClockIcon, DashboardIcon, EyeIcon, FileIcon, FolderIcon, JobsIcon, SettingsIcon, UsersIcon } from '../../ui/icons'
+import { ChartIcon, ClockIcon, DashboardIcon, EyeIcon, FileIcon, FolderIcon, HealthIcon, JobsIcon, SettingsIcon, UsersIcon } from '../../ui/icons'
 
 const LINKS = [
   ['/admin', 'dashboard', DashboardIcon],
+  ['/admin/health', 'health', HealthIcon],
   ['/admin/jobs', 'jobs', JobsIcon],
   ['/admin/timesheet', 'timesheet', ClockIcon],
   ['/admin/people', 'people', UsersIcon],

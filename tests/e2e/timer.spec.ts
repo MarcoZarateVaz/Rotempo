@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { completeSetup, punchIn } from './helpers.ts'
+import { completeSetup, pickJob, punchIn } from './helpers.ts'
 
 test('adds staff on an empty board', async ({ page }) => {
   await completeSetup(page)
@@ -47,7 +47,7 @@ test('punches people in by job and stage, puts a job on hold, moves stages, undo
 
   // Manual capture for a past day: 7:00–11:30 = 4.5 h inside the schedule.
   await page.getByRole('button', { name: 'Captura manual' }).click()
-  await dlg.getByRole('combobox', { name: 'Trabajo' }).selectOption({ index: 1 })
+  await pickJob(dlg)
   await dlg.getByText('Técnico Demo C').click()
   await dlg.getByLabel('Inicio (fecha y hora)').fill('2026-01-05T07:00')
   await dlg.getByLabel('Fin (fecha y hora)').fill('2026-01-05T11:30')

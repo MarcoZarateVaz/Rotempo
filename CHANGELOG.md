@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.0] - 2026-12-08 · Salud del taller
+
+- **Salud del taller** (nuevo en Administración): cada trabajo es un punto según cuánto se desvió del promedio de su modelo (a la izquierda más rápido, a la derecha más lento), con tamaño según sus horas-hombre. Lleno = terminado, hueco = abierto. Si el modelo aún no tiene historial se compara con el promedio del tipo de pieza.
+- Los trabajos abiertos se comparan solo en las etapas ya trabajadas, para que un trabajo a medias no parezca rápido. Las personas que no cuentan para promedios quedan fuera.
+- Vista combinada o por tipo de pieza (los puntos se reacomodan con animación), filtro por tipo, periodo (30 días a todo), indicadores (abiertos, horas-hombre de la semana, entregados a tiempo, horas en espera, horas extra) y lista **Para vigilar** (atrasados, en espera o más de 35 % arriba del promedio).
+- Al tocar un punto o una fila se abre un panel con horas por etapa contra el promedio, equipo, espera y horas extra, y un enlace al trabajo. **Ver tabla** muestra los mismos datos en números.
+- Datos de prueba más completos: 24 trabajos terminados de los tres tipos, con fechas compromiso, un trabajo atrasado y uno en espera de partes.
+
 ## [1.2.1] - 2026-12-08 · Cantidad más fácil de capturar
 
 - Campo Cantidad (nuevo trabajo y estimador): teclado numérico en el celular, al tocarlo se selecciona el valor para escribir encima sin borrar el 1, y botones grandes − / + en lugar de las flechas pequeñas.

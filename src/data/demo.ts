@@ -42,23 +42,28 @@ export async function loadDemoData(db: RotempoDB, today = Date.now()): Promise<v
   const missing = reasons.find((r) => r.builtinKey === 'missingParts')
   let serial = 1
 
-  // Finished jobs over the last weeks, each spread over several working days.
-  const plan: Array<[Model, number, number, boolean]> = [
-    [models[0]!, 2, 30, false], [models[0]!, 1, 24, false], [models[0]!, 3, 17, true],
-    [models[1]!, 1, 14, false], [models[2]!, 1, 10, false], [models[3]!, 2, 6, false],
+  // Finished jobs over the last weeks, each spread over several working days. The last
+  // number scales the time so jobs land faster or slower than their model's average.
+  const plan: Array<[Model, number, number, boolean, number]> = [
+    [models[0]!, 2, 30, false, 1], [models[0]!, 1, 24, false, 1], [models[0]!, 3, 17, true, 1],
+    [models[1]!, 1, 14, false, 1], [models[2]!, 1, 10, false, 1], [models[3]!, 2, 6, false, 1],
+    [models[0]!, 1, 80, false, 0.85], [models[0]!, 1, 72, false, 1.1], [models[0]!, 2, 64, false, 0.95], [models[0]!, 1, 44, false, 1.55],
+    [models[1]!, 1, 76, false, 0.9], [models[1]!, 1, 58, false, 1.05], [models[1]!, 2, 38, false, 1.25], [models[1]!, 1, 21, false, 0.7],
+    [models[2]!, 1, 78, false, 1.15], [models[2]!, 1, 66, false, 0.8], [models[2]!, 2, 50, false, 1], [models[2]!, 1, 33, false, 1.45], [models[2]!, 1, 19, false, 0.9],
+    [models[3]!, 1, 74, false, 1], [models[3]!, 3, 61, false, 0.75], [models[3]!, 1, 47, false, 1.2], [models[3]!, 1, 28, false, 0.95], [models[3]!, 2, 12, false, 1.7],
   ]
-  for (const [m, qty, daysAgo, rework] of plan) {
+  for (const [m, qty, daysAgo, rework, factor] of plan) {
     const start = nextWorkDay(addDays(today, -daysAgo - 1))
     const job = await jobs.create({
       jobTypeId: m.jobTypeId, modelId: m.id, quantity: qty, status: 'done', timingMode: 'stages', isRework: rework,
-      excludeFromStats: false, isRetroactive: true, receivedAt: start, closedAt: addDays(start, 3),
+      excludeFromStats: false, isRetroactive: true, receivedAt: start, closedAt: addDays(start, 3), dueAt: addDays(start, factor > 1.3 ? 2 : 4),
       customerId: customers[serial % 2]!.id, orderNumber: `ORD-DEMO-${String(serial).padStart(3, '0')}`,
     }, Array.from({ length: qty }, () => ({ serialNumber: `DEMO-${String(serial++).padStart(3, '0')}` })))
     const stages = await jobs.stages(job.id)
     let cursor = start
     const entries: TimeEntry[] = []
     stages.forEach((st, i) => {
-      const dur = (35 + ((i * 17 + qty * 13 + daysAgo) % 50)) * MS_MIN * qty * (rework ? 1.6 : 1)
+      const dur = (35 + ((i * 17 + qty * 13 + daysAgo) % 50)) * MS_MIN * qty * (rework ? 1.6 : 1) * factor
       // Some stages are done by two technicians side by side (shorter, but more man-hours).
       const pair = (i + daysAgo) % 3 === 0
       const crew = pair ? [ta, tb] : [[ta, tb, tc][(i + qty) % 3]!]
@@ -84,6 +89,29 @@ export async function loadDemoData(db: RotempoDB, today = Date.now()): Promise<v
     excludeFromStats: false, isRetroactive: false, receivedAt: addDays(today, -1), customerId: customers[1]!.id, orderNumber: 'ORD-DEMO-100',
     notes: 'Trabajo de demostración', dueAt: startOfDay(addDays(today, 1)) + 17 * MS_HOUR,
   }, [{ serialNumber: 'DEMO-001' }])
+
+  // Two more open jobs so the shop-health page has something to watch: one overdue with
+  // its first stages worked, one on hold waiting for parts.
+  const openPlan: Array<[Model, number, string, boolean]> = [[models[2]!, 3, 'ORD-DEMO-101', false], [models[3]!, 2, 'ORD-DEMO-102', true]]
+  for (const [m, worked, orderNumber, waiting] of openPlan) {
+    const start = nextWorkDay(addDays(today, -6))
+    const job = await jobs.create({
+      jobTypeId: m.jobTypeId, modelId: m.id, quantity: 1, status: waiting ? 'waiting_parts' : 'in_progress', timingMode: 'stages', isRework: false,
+      excludeFromStats: false, isRetroactive: true, receivedAt: start, customerId: customers[0]!.id, orderNumber,
+      dueAt: waiting ? addDays(today, 5) : startOfDay(addDays(today, -1)) + 16 * MS_HOUR,
+    }, [{ serialNumber: `DEMO-${String(serial++).padStart(3, '0')}` }])
+    const stages = await jobs.stages(job.id)
+    let cursor = start + 7 * MS_HOUR - (start - startOfDay(start))
+    const entries: TimeEntry[] = []
+    stages.slice(0, worked).forEach((st, i) => {
+      const elapsed = (50 + i * 20) * MS_MIN * (waiting ? 1 : 1.6)
+      entries.push({ id: newId(), createdAt: t, updatedAt: t, jobId: job.id, jobStageId: st.id, personId: tc.id, kind: 'work', startAt: cursor, endAt: cursor + elapsed, source: 'manual' })
+      cursor += elapsed
+    })
+    if (waiting && missing) entries.push({ id: newId(), createdAt: t, updatedAt: t, jobId: job.id, kind: 'pause', pauseReasonId: missing.id, startAt: cursor, source: 'manual' })
+    await db.timeEntries.bulkAdd(entries)
+    for (const [i, st] of stages.entries()) if (i < worked) await db.jobStages.put({ ...st, status: i < worked - 1 || waiting ? 'done' : 'active' })
+  }
 
   // Example checklist (generic, user-editable wording) and parts with one warehouse error.
   await db.checklistTemplates.add({ id: newId(), createdAt: t, updatedAt: t, name: 'Checklist demo de cierre', items: [

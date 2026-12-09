@@ -15,6 +15,7 @@ import { ReportsPage } from '../features/reports/ReportsPage'
 import { JobReportPage } from '../features/reports/JobReportPage'
 import { ItemPage } from '../features/sheets/ItemPage'
 import { PeoplePage } from '../features/people/PeoplePage'
+import { HealthPage } from '../features/health/HealthPage'
 import { useSettings } from '../stores/settingsStore'
 
 function Home() {
@@ -42,6 +43,7 @@ export const router = createHashRouter([
           { path: 'items/:id', element: <ItemPage /> },
           { path: 'timesheet', element: <TimesheetPage /> },
           { path: 'people', element: <PeoplePage /> },
+          { path: 'health', element: <HealthPage /> },
           { path: 'stats', element: <StatsPage /> },
           { path: 'catalogs', element: <CatalogsPage /> },
           { path: 'models/:id', element: <ModelPage /> },
