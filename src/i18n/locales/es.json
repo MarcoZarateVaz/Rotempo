@@ -261,9 +261,7 @@
     "pauseReason": "Motivo de la pausa",
     "pauseNote": "Nota (opcional)",
     "quickNote": "Nota rápida",
-    "pastShift": "El cronómetro sigue encendido después del fin de jornada ({{time}}). ¿Olvidaste terminar?",
-    "tooLong": "Esta sesión lleva {{duration}} encendida.",
-    "cutAt": "Terminar a las {{time}}"
+    "tooLong": "Esta sesión lleva {{duration}} encendida."
   },
   "jobs": {
     "new": "Nuevo trabajo",
@@ -457,12 +455,8 @@
     "end": "Salida",
     "mealStart": "Lunch desde",
     "mealEnd": "Lunch hasta",
-    "longTimer": "Avisar si una sesión dura más de",
-    "hours_one": "{{count}} hora",
-    "hours_other": "{{count}} horas",
-    "never": "Nunca",
     "wakeLock": "Mantener la pantalla encendida en el tablero de punch",
-    "help": "Solo cuenta el tiempo dentro de este horario, sin el lunch: {{hours}} por día. Lo de fuera cuenta solo si se marca como tiempo extra."
+    "help": "Solo cuenta el tiempo dentro de este horario, sin la comida: {{hours}} por día. Si alguien se queda marcado de un día a otro, lo de fuera del horario no cuenta. El tiempo extra se agrega a mano en cada etapa (botón ⋯)."
   },
   "dashboard": {
     "active": "Personas trabajando",
@@ -817,7 +811,7 @@
     "deleteMessage": "Deja de aparecer en el tablero. Sus horas pasadas se conservan en el historial y en los promedios."
   },
   "punch": {
-    "subtitle": "Marca la entrada y salida de cada quien en cada etapa, las veces que haga falta. Solo cuenta el tiempo dentro del horario, salvo tiempo extra.",
+    "subtitle": "Marca la entrada y salida de cada quien en cada etapa, las veces que haga falta. Solo cuenta el tiempo dentro del horario; el tiempo extra se agrega a mano en cada etapa.",
     "people": "Personal",
     "managePeople": "Administrar personal",
     "noPeople": "Todavía no hay personal. Agrega a quienes van a marcar.",
@@ -844,7 +838,6 @@
     "endWaiting": "Quitar espera",
     "waitReason": "¿Por qué queda en espera?",
     "photo": "Foto",
-    "pastShift": "{{name}} sigue marcado después de la salida ({{time}}).",
     "futureTime": "La hora no puede ser posterior a ahora.",
     "beforeIn": "La salida no puede ser antes de la entrada ({{time}}).",
     "inAt": "Hora de entrada",
@@ -935,5 +928,15 @@
     "settingsHelp": "Prueba los botones Descargar y Compartir del PDF con cinco trabajos ficticios, sin tocar tus datos.",
     "open": "Ver 5 ejemplos",
     "loading": "Preparando los ejemplos…"
+  },
+  "overtime": {
+    "add": "Agregar tiempo extra",
+    "title": "Tiempo extra · {{stage}}",
+    "help": "El punch solo cuenta el horario normal. Aquí anotas las horas extra que se trabajaron en esta etapa: quién, qué día y cuántas horas.",
+    "day": "Día",
+    "hours": "Horas extra",
+    "save": "Guardar tiempo extra",
+    "badDay": "Elige un día de hoy o anterior.",
+    "badHours": "Escribe entre 0.25 y {{max}} horas."
   }
 }

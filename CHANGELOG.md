@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.9.0] - 2026-12-09 · Tiempo del trabajo, extra a mano
+
+- La app mide **cuánto tarda cada trabajo**, no es para nómina. El tiempo corre desde la entrada hasta la salida (o el cierre manual) y solo cuenta el horario laboral, sin la comida, aunque nadie marque salida en varios días (lunes 14:00 a miércoles 9:00 = 12 horas).
+- Se quitaron los avisos de "sigue marcado después de la salida", la casilla **Tiempo extra** al marcar entrada y la opción de Ajustes "Avisar si una sesión dura más de".
+- **Agregar tiempo extra** en el botón ⋯ de cada etapa (tablero y detalle del trabajo): quién, qué día y cuántas horas, con nota opcional. Se registra después de la hora de salida de ese día; dos capturas de la misma persona el mismo día se suman. Se puede deshacer durante 10 minutos. El tiempo extra ya registrado se conserva.
+- Manual de usuario actualizado.
+
 ## [1.8.0] - 2026-12-09 · Saltar y borrar etapas, PDF de ejemplo
 
 - **Botón ⋯ en cada etapa** (tablero y detalle del trabajo): **Saltar etapa** (queda como terminada sin trabajarla; no cuenta en los promedios), **Cancelar terminado / Cancelar salto** (reabre una etapa terminada o saltada por error, con sus tiempos) y **Borrar etapa** (por error de dedo; pide confirmación y sus tiempos se quedan en el trabajo sin etapa). Todo se puede deshacer durante 10 minutos.

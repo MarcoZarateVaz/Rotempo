@@ -91,3 +91,28 @@ test('settings opens five sample PDFs to try Share without touching the data', a
   await page.goto('./#/work')
   await expect(page.getByText('No hay trabajos abiertos', { exact: false })).toBeVisible()
 })
+
+test('adds overtime by hand on a stage: who, day and hours', async ({ page }) => {
+  await completeSetup(page, { demo: true })
+  await page.goto('./#/work')
+  const job = page.getByRole('listitem').filter({ hasText: 'ORD-DEMO-100' })
+  const stage = job.getByRole('list').getByRole('listitem').first()
+  const dlg = page.getByRole('dialog')
+  // Punching in has no overtime checkbox any more.
+  await stage.getByRole('button', { name: /^Entrada: / }).click()
+  await expect(dlg.getByRole('checkbox', { name: /Tiempo extra/ })).toHaveCount(0)
+  await dlg.getByRole('button', { name: 'Cancelar' }).click()
+
+  await stage.getByRole('button', { name: /^Más opciones de la etapa/ }).click()
+  await dlg.getByRole('button', { name: 'Agregar tiempo extra' }).click()
+  await expect(dlg.getByRole('heading', { name: /^Tiempo extra · / })).toBeVisible()
+  await dlg.getByText('Técnico Demo A').click()
+  await dlg.getByLabel('Horas extra').fill('2')
+  await dlg.getByRole('button', { name: 'Guardar tiempo extra' }).click()
+  await expect(dlg).toBeHidden()
+  await expect(stage.getByText(/1 tiempo · 2 h/)).toBeVisible()
+
+  // The job page lists it as a manual overtime session.
+  await job.getByRole('link').first().click()
+  await expect(page.locator('.chip-warn', { hasText: 'Extra' }).first()).toBeVisible()
+})

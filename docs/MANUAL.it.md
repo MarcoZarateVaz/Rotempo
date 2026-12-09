@@ -33,7 +33,7 @@ Rotempo registra tempi e avanzamento della ricostruzione di teste, mandrini (spi
    - **Termina lavoro**.
    - **Annulla azione:** corregge l'ultima azione, fino a 10 minuti dopo.
    - **Inserimento manuale:** tempo di giorni passati, con inizio e fine o solo la durata.
-6. Il tempo si calcola dagli orari salvati: continua a contare anche se chiudi l'app. Conta solo il tempo dentro l'orario di lavoro (**Impostazioni**); quello fuori conta come straordinario se è segnato **Straordinario**. Il dettaglio del lavoro (Amministrazione) ha gli stessi pulsanti della bacheca: Entrata, Uscita, Termina e ⋯ per fase, In attesa, Termina lavoro e Annulla; lì puoi anche aggiungere o correggere sessioni.
+6. Il tempo si calcola dagli orari salvati: continua a contare anche se chiudi l'app. Conta solo il tempo dentro l'orario di lavoro (**Impostazioni**, senza la pausa pranzo), anche se qualcuno resta registrato per giorni: per esempio, da lunedì 14:00 a mercoledì 9:00 sono 12 ore. L'app misura quanto dura ogni lavoro; non serve per le buste paga, quindi non avvisa se qualcuno non ha registrato l'uscita. Lo **straordinario** si aggiunge a mano in ogni fase (**⋯ > Aggiungi straordinario**): chi, quale giorno e quante ore. Il dettaglio del lavoro (Amministrazione) ha gli stessi pulsanti della bacheca: Entrata, Uscita, Termina e ⋯ per fase, In attesa, Termina lavoro e Annulla; lì puoi anche aggiungere o correggere sessioni.
 7. Se elimini un lavoro, anche i suoi tempi escono dal foglio ore, dalle medie e dai report.
 
 ## 4. Foglio ore e medie

@@ -6,10 +6,11 @@ import type { JobStage, Person, TimeEntry } from '../../domain/types'
 import { Button } from '../../ui/Button'
 import { ConfirmDialog } from '../../ui/ConfirmDialog'
 import { Modal } from '../../ui/Modal'
-import { CheckCircleIcon, CheckIcon, MoreIcon, NextIcon, PunchInIcon, PunchOutIcon, ReopenIcon, TrashIcon } from '../../ui/icons'
+import { CheckCircleIcon, CheckIcon, MoreIcon, NextIcon, PunchInIcon, PunchOutIcon, ReopenIcon, TimerIcon, TrashIcon } from '../../ui/icons'
 import { useNames } from '../../ui/useNames'
 import { PunchDialog } from './PunchDialog'
 import { PunchOutDialog } from './PunchOutDialog'
+import { OvertimeDialog } from './OvertimeDialog'
 
 interface Props {
   jobId: string
@@ -25,8 +26,9 @@ interface Props {
 
 /**
  * The buttons of one stage, the same on the punch board and in the job's admin page:
- * punch in and out (as often as needed), finish, and a menu to skip it, reopen it
- * (a finish or skip tapped by mistake) or remove it from the job. Everything can be undone.
+ * punch in and out (as often as needed), finish, and a menu to add overtime by hand,
+ * skip it, reopen it (a finish or skip tapped by mistake) or remove it from the job.
+ * Everything can be undone.
  */
 export function StageActions({ jobId, stage, stages, here, people, suggestIn }: Props) {
   const { t } = useTranslation()
@@ -35,6 +37,7 @@ export function StageActions({ jobId, stage, stages, here, people, suggestIn }: 
   const [out, setOut] = useState(false)
   const [menu, setMenu] = useState(false)
   const [del, setDel] = useState(false)
+  const [extra, setExtra] = useState(false)
   const name = names.stage(stage.stageTemplateId)
   const live = here.length > 0
   const complete = isComplete(stage)
@@ -74,6 +77,7 @@ export function StageActions({ jobId, stage, stages, here, people, suggestIn }: 
 
       <Modal open={menu} title={name} onClose={() => setMenu(false)} footer={<Button big onClick={() => setMenu(false)}>{t('common.close')}</Button>}>
         <div className="grid gap-2">
+          <Button big mutates icon={TimerIcon} className="justify-start" onClick={() => { setMenu(false); setExtra(true) }}>{t('overtime.add')}</Button>
           {complete ? (
             <Button big mutates icon={ReopenIcon} className="justify-start" onClick={() => { setMenu(false); void repos.punch.reopenStage(jobId, stage.id) }}>
               {stage.status === 'skipped' ? t('punch.cancelSkip') : t('punch.cancelFinish')}
@@ -89,6 +93,8 @@ export function StageActions({ jobId, stage, stages, here, people, suggestIn }: 
         onCancel={() => setDel(false)} onConfirm={() => { setDel(false); void repos.punch.removeStage(jobId, stage.id) }} />
       <PunchDialog open={!!punch} jobId={jobId} personIds={punch?.personIds} stageId={punch?.stageId}
         hint={punch?.next ? t('punch.continueHint') : undefined} onClose={() => setPunch(null)} />
+      <OvertimeDialog open={extra} onClose={() => setExtra(false)} jobId={jobId} stageId={stage.id} stageName={name}
+        personIds={here.flatMap((e) => (e.personId ? [e.personId] : []))} />
       <PunchOutDialog people={out ? outList : null} onClose={() => setOut(false)} />
     </>
   )

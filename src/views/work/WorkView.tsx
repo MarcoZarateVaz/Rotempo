@@ -7,13 +7,12 @@ import { repos } from '../../data/repositories'
 import type { Job, JobStage, Person, TimeEntry } from '../../domain/types'
 import { startOfDay, formatHours } from '../../domain/time'
 import { effectiveMs } from '../../domain/worktime'
-import { passedShiftEnd } from '../../domain/schedule'
 import { useFormat, useNow } from '../../ui/hooks'
 import { useNames } from '../../ui/useNames'
 import { useSettings } from '../../stores/settingsStore'
 import { Button, buttonBase, buttonSize, buttonVariants } from '../../ui/Button'
 import {
-  AlertIcon, ArrowIcon, CameraIcon, CheckCircleIcon, CheckIcon, HourglassIcon, NextIcon, PauseIcon, PencilIcon, PlayIcon, PlusIcon,
+  ArrowIcon, CameraIcon, CheckCircleIcon, CheckIcon, HourglassIcon, NextIcon, PauseIcon, PencilIcon, PlayIcon, PlusIcon,
   PunchInIcon, PunchOutIcon, SwitchIcon, UndoIcon, UsersIcon,
 } from '../../ui/icons'
 import { Modal } from '../../ui/Modal'
@@ -80,7 +79,6 @@ export function WorkView() {
   const todayMs = (pid: string) => data.today.filter((e) => e.personId === pid)
     .reduce((a, e) => a + effectiveMs({ ...e, startAt: Math.max(e.startAt, from) }, now, schedule), 0)
   const openWork = (pid: string) => data.open.find((e) => e.kind === 'work' && e.personId === pid)
-  const late = data.people.map((p) => ({ p, e: openWork(p.id) })).filter(({ e }) => e && !e.overtime && passedShiftEnd(e.startAt, now, schedule))
   const outList = (entries: TimeEntry[]): OutList => entries.filter((e) => e.personId).map((e) => ({ id: e.personId!, name: data.people.find((p) => p.id === e.personId)?.name ?? '—', since: e.startAt }))
   const selected = data.people.find((p) => p.id === personId) ?? data.people[0]
   const pick = (id: string) => { setPersonId(id); localStorage.setItem(PERSON_KEY, id) }
@@ -96,10 +94,6 @@ export function WorkView() {
         {undo && <Button mutates icon={UndoIcon} onClick={() => void repos.punch.undo()}>{t('timer.undo')}</Button>}
       </div>
 
-      {late.map(({ p, e }) => {
-        const cut = passedShiftEnd(e!.startAt, now, schedule)!
-        return <LateNotice key={p.id} name={p.name} cut={cut} onCut={() => void repos.punch.punchOut([p.id], cut)} />
-      })}
 
       {/* One person at a time, picked from a list: their status and punch buttons. */}
       <section aria-labelledby="people-h" className="space-y-3">
@@ -152,18 +146,6 @@ export function WorkView() {
         {photo && <PhotoPicker big links={{ jobId: photo.jobId, jobStageId: photo.stageId }} onAdded={() => setPhoto(null)} />}
       </Modal>
     </section>
-  )
-}
-
-function LateNotice({ name, cut, onCut }: { name: string; cut: number; onCut: () => void }) {
-  const { t } = useTranslation()
-  const f = useFormat()
-  return (
-    <div role="alert" className="notice notice-warn flex-wrap items-center gap-3">
-      <AlertIcon className="shrink-0 text-warn" />
-      <p className="flex-1 font-medium">{t('punch.pastShift', { name, time: f.time(cut) })}</p>
-      <Button mutates variant="primary" onClick={onCut}>{t('timer.cutAt', { time: f.time(cut) })}</Button>
-    </div>
   )
 }
 

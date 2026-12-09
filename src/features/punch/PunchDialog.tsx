@@ -3,9 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
 import { repos } from '../../data/repositories'
-import { isOutsideSchedule } from '../../domain/worktime'
 import { fromLocalInput, toLocalInput } from '../../domain/time'
-import { useSettings } from '../../stores/settingsStore'
 import { useNames } from '../../ui/useNames'
 import { Modal } from '../../ui/Modal'
 import { Button } from '../../ui/Button'
@@ -31,11 +29,9 @@ interface Props {
 export function PunchDialog({ open, onClose, personIds, jobId, stageId, hint }: Props) {
   const { t } = useTranslation()
   const names = useNames()
-  const schedule = useSettings((s) => s.settings.workSchedule)
   const [who, setWho] = useState<string[]>([])
   const [job, setJob] = useState('')
   const [stage, setStage] = useState('')
-  const [overtime, setOvertime] = useState(false)
   const [at, setAt] = useState('')
   // The field shows minutes only; untouched it means "right now", to the second.
   const [initialAt, setInitialAt] = useState('')
@@ -51,12 +47,11 @@ export function PunchDialog({ open, onClose, personIds, jobId, stageId, hint }: 
     if (!open) return
     setWho(personIds ?? [])
     setJob(jobId ?? '')
-    setOvertime(isOutsideSchedule(Date.now(), schedule))
     const nowInput = toLocalInput(Date.now())
     setAt(nowInput)
     setInitialAt(nowInput)
     setError('')
-  }, [open, personIds, jobId, schedule])
+  }, [open, personIds, jobId])
 
   // Default stage: the job's active stage, else its first pending one.
   useEffect(() => {
@@ -71,7 +66,7 @@ export function PunchDialog({ open, onClose, personIds, jobId, stageId, hint }: 
     if (!job) return setError(t('punch.pickJob'))
     const when = !at || at === initialAt ? Date.now() : fromLocalInput(at)
     if (Number.isNaN(when) || when > Date.now() + 60_000) return setError(t('punch.futureTime'))
-    await repos.punch.punchIn(who, job, { stageId: stage || undefined, overtime, at: when })
+    await repos.punch.punchIn(who, job, { stageId: stage || undefined, at: when })
     onClose()
   }
 
@@ -119,17 +114,10 @@ export function PunchDialog({ open, onClose, personIds, jobId, stageId, hint }: 
 
         <label className="label">{t('punch.inAt')}
           <input type="datetime-local" className="input mt-1" value={at} max={toLocalInput(Date.now())}
-            onChange={(e) => { setAt(e.target.value); const v = fromLocalInput(e.target.value); if (!Number.isNaN(v)) setOvertime(isOutsideSchedule(v, schedule)) }} />
+            onChange={(e) => setAt(e.target.value)} />
           <span className="mt-1 block text-xs font-normal">{t('punch.atHelp')}</span>
         </label>
 
-        <label className="flex min-h-11 items-start gap-3">
-          <input type="checkbox" className="mt-1 h-5 w-5" checked={overtime} onChange={(e) => setOvertime(e.target.checked)} />
-          <span>
-            <span className="font-medium">{t('punch.overtime')}</span>
-            <span className="block text-sm text-muted">{t('punch.overtimeHelp')}</span>
-          </span>
-        </label>
         {error && <p role="alert" className="text-alert">{error}</p>}
       </div>
     </Modal>

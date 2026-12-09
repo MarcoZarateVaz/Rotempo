@@ -295,3 +295,37 @@ describe('skip, reopen and delete stages', () => {
     expect((await open(db))[0]?.jobStageId).toBe(st[1]!.id)
   })
 })
+
+describe('job time runs across days, overtime is added by hand', () => {
+  it('counts only schedule hours while someone stays punched in: Mon 14:00 to Wed 9:00 = 12 h', async () => {
+    const { db, clock, punch, mk, ana } = await setup()
+    const { effectiveMs } = await import('../../src/domain/worktime')
+    const schedule = (await db.settings.get('app'))!.workSchedule
+    const job = await mk()
+    clock.set(new Date(2026, 11, 7, 14, 0).getTime()) // Monday
+    await punch.punchIn([ana.id], job.id)
+    clock.set(new Date(2026, 11, 9, 9, 0).getTime()) // Wednesday
+    await punch.punchOut([ana.id])
+    const [e] = await db.timeEntries.where('jobId').equals(job.id).toArray()
+    expect(effectiveMs(e!, clock(), schedule)).toBe(12 * H)
+  })
+
+  it('adds overtime per stage and person after the shift, stacking a second capture the same day; undo removes it', async () => {
+    const { db, clock, punch, jobs, mk, ana, bea } = await setup()
+    const { effectiveMs } = await import('../../src/domain/worktime')
+    const schedule = (await db.settings.get('app'))!.workSchedule
+    const job = await mk()
+    const st = await jobs.stages(job.id)
+    const day = new Date(2026, 0, 5).getTime()
+    await punch.addOvertime([ana.id, bea.id], job.id, st[0]!.id, day, 2 * H, 'pedido urgente')
+    clock.advance(M)
+    await punch.addOvertime([ana.id], job.id, st[1]!.id, day, 90 * M)
+    const list = (await db.timeEntries.where('jobId').equals(job.id).toArray()).filter((e) => e.personId === ana.id).sort((a, b) => a.startAt - b.startAt)
+    expect(list.map((e) => new Date(e.startAt).getHours())).toEqual([16, 18])
+    expect(list.every((e) => e.overtime && e.source === 'manual')).toBe(true)
+    expect(list.reduce((a, e) => a + effectiveMs(e, clock(), schedule), 0)).toBe(3.5 * H)
+    expect(await open(db)).toHaveLength(0)
+    await punch.undo()
+    expect((await db.timeEntries.where('jobId').equals(job.id).toArray())).toHaveLength(2)
+  })
+})

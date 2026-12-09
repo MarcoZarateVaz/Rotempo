@@ -2,6 +2,7 @@ import type { Table } from 'dexie'
 import type { RotempoDB } from './db'
 import type { Job, JobStage, TimeEntry, TimerEvent } from '../domain/types'
 import { newId } from './ids'
+import { addDays, startOfDay } from '../domain/time'
 
 /**
  * Punch engine (clock in / clock out per person). It never counts in memory:
@@ -41,7 +42,7 @@ class Recorder {
   }
 }
 
-const TABLES = (db: RotempoDB) => [db.timeEntries, db.jobStages, db.jobs, db.timerEvents, db.pauseReasons, db.people]
+const TABLES = (db: RotempoDB) => [db.timeEntries, db.jobStages, db.jobs, db.timerEvents, db.pauseReasons, db.people, db.settings]
 
 export interface PunchOptions {
   /** Stage to punch into; defaults to the job's current stage. */
@@ -54,6 +55,11 @@ export interface PunchOptions {
 
 /** Finished or skipped: nothing left to do on the stage. */
 export const isComplete = (s: Pick<JobStage, 'status'>) => s.status === 'done' || s.status === 'skipped'
+
+const hm = (v: string) => {
+  const [h = '0', m = '0'] = v.split(':')
+  return Number(h) * 60 + Number(m)
+}
 
 export function createPunchService(db: RotempoDB, clock: () => number = Date.now) {
   const openEntries = async (): Promise<TimeEntry[]> => db.timeEntries.filter((e) => e.endAt === undefined && !e.deletedAt).toArray()
@@ -213,6 +219,30 @@ export function createPunchService(db: RotempoDB, clock: () => number = Date.now
         }
         const rest = list.filter((s) => s.id !== stageId)
         if (rest.length && rest.every(isComplete)) await toTesting(r, job, t)
+      })
+    },
+
+    /**
+     * Record overtime worked on a stage on some day, by hand (punching only counts time
+     * inside the schedule). Each person gets a closed overtime session placed right after
+     * that day's shift end, after any overtime already recorded for them that day, so two
+     * captures for the same person add up instead of overlapping. Can be undone.
+     */
+    async addOvertime(personIds: string[], jobId: string, stageId: string | undefined, day: number, ms: number, note?: string) {
+      if (!personIds.length || !(ms > 0)) return
+      await run(jobId, 'manualEntry', async (r, now) => {
+        await getJob(jobId)
+        const end = (await db.settings.get('app'))?.workSchedule?.end ?? '16:00'
+        const shiftEnd = startOfDay(day) + hm(end) * 60_000
+        const sameDay = (await db.timeEntries.where('startAt').between(startOfDay(day), addDays(startOfDay(day), 1), true, false).toArray())
+          .filter((e) => !e.deletedAt && e.kind === 'work' && e.overtime && e.source === 'manual')
+        for (const pid of personIds) {
+          const start = Math.max(shiftEnd, ...sameDay.filter((e) => e.personId === pid).map((e) => e.endAt ?? e.startAt))
+          await r.put('timeEntries', {
+            id: newId(), createdAt: now, updatedAt: now, jobId, jobStageId: stageId, personId: pid, kind: 'work',
+            startAt: start, endAt: start + ms, source: 'manual', overtime: true, ...(note ? { note } : {}),
+          } satisfies TimeEntry)
+        }
       })
     },
 

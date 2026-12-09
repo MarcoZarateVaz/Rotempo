@@ -261,9 +261,7 @@
     "pauseReason": "Motivo della pausa",
     "pauseNote": "Nota (facoltativa)",
     "quickNote": "Nota rapida",
-    "pastShift": "Il cronometro è ancora attivo dopo la fine del turno ({{time}}). Hai dimenticato di chiudere?",
-    "tooLong": "Questa sessione è attiva da {{duration}}.",
-    "cutAt": "Chiudi alle {{time}}"
+    "tooLong": "Questa sessione è attiva da {{duration}}."
   },
   "jobs": {
     "new": "Nuovo lavoro",
@@ -457,12 +455,8 @@
     "end": "Uscita",
     "mealStart": "Pranzo dalle",
     "mealEnd": "Pranzo fino alle",
-    "longTimer": "Avvisa se una sessione dura più di",
-    "hours_one": "{{count}} ora",
-    "hours_other": "{{count}} ore",
-    "never": "Mai",
     "wakeLock": "Tieni lo schermo acceso sulla bacheca timbrature",
-    "help": "Conta solo il tempo dentro questo orario, senza il pranzo: {{hours}} al giorno. Il tempo fuori conta solo se indicato come straordinario."
+    "help": "Conta solo il tempo dentro questo orario, senza la pausa pranzo: {{hours}} al giorno. Se qualcuno resta registrato da un giorno all'altro, il tempo fuori orario non conta. Lo straordinario si aggiunge a mano in ogni fase (pulsante ⋯)."
   },
   "dashboard": {
     "active": "Persone al lavoro",
@@ -817,7 +811,7 @@
     "deleteMessage": "Non appare più sulla bacheca. Le ore passate restano nello storico e nelle medie."
   },
   "punch": {
-    "subtitle": "Registra entrata e uscita di ognuno in ogni fase, tutte le volte che serve. Conta solo il tempo dentro l’orario, salvo straordinari.",
+    "subtitle": "Registra entrata e uscita di ognuno in ogni fase, tutte le volte che serve. Conta solo il tempo dentro l'orario; lo straordinario si aggiunge a mano in ogni fase.",
     "people": "Personale",
     "managePeople": "Gestisci personale",
     "noPeople": "Nessun membro del personale. Aggiungi chi deve timbrare.",
@@ -844,7 +838,6 @@
     "endWaiting": "Riprendi",
     "waitReason": "Perché è in attesa?",
     "photo": "Foto",
-    "pastShift": "{{name}} risulta ancora timbrato dopo la fine del turno ({{time}}).",
     "futureTime": "L'ora non può essere successiva ad adesso.",
     "beforeIn": "L'uscita non può essere prima dell'entrata ({{time}}).",
     "inAt": "Ora di entrata",
@@ -935,5 +928,15 @@
     "settingsHelp": "Prova i pulsanti Scarica e Condividi del PDF con cinque lavori fittizi, senza toccare i tuoi dati.",
     "open": "Vedi 5 esempi",
     "loading": "Preparazione degli esempi…"
+  },
+  "overtime": {
+    "add": "Aggiungi straordinario",
+    "title": "Straordinario · {{stage}}",
+    "help": "Le timbrature contano solo l'orario normale. Qui registri le ore di straordinario lavorate in questa fase: chi, quale giorno e quante ore.",
+    "day": "Giorno",
+    "hours": "Ore di straordinario",
+    "save": "Salva straordinario",
+    "badDay": "Scegli oggi o un giorno precedente.",
+    "badHours": "Inserisci tra 0,25 e {{max}} ore."
   }
 }

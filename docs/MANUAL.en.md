@@ -33,7 +33,7 @@ Rotempo tracks time and progress when rebuilding heads, spindles and chucks. It 
    - **Finish job**.
    - **Undo:** fixes the last action, up to 10 minutes later.
    - **Manual entry:** time from past days, with start and end or just the duration.
-6. Time is computed from saved timestamps, so it keeps counting even if you close the app. Only time inside the work schedule counts (**Settings**); time outside it counts as overtime when **Overtime** is ticked. The job page (Admin) has the same punch buttons as the board: Punch in, Punch out, Finish and ⋯ per stage, On hold, Finish job and Undo; there you can also add or correct sessions.
+6. Time is computed from saved timestamps, so it keeps counting even if you close the app. Only time inside the work schedule counts (**Settings**, without the meal break), even if someone stays punched in for days: for example, Monday 14:00 to Wednesday 9:00 is 12 hours. The app measures how long each job takes; it is not for payroll, so it does not warn when someone has not punched out. **Overtime** is added by hand on each stage (**⋯ > Add overtime**): who, which day and how many hours. The job page (Admin) has the same punch buttons as the board: Punch in, Punch out, Finish and ⋯ per stage, On hold, Finish job and Undo; there you can also add or correct sessions.
 7. Deleting a job also removes its time from the timesheet, averages and reports.
 
 ## 4. Timesheet and averages

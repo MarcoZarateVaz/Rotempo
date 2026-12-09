@@ -4,7 +4,7 @@ import { useFormat } from '../../ui/hooks'
 import { dailyHoursMs } from '../../domain/worktime'
 import { formatHours } from '../../domain/time'
 
-/** Work schedule: only time inside it counts (plus marked overtime); also drives the forgotten punch-out alert. */
+/** Work schedule: only time inside it counts; overtime is added by hand on each stage. */
 export function WorkPanel() {
   const { t } = useTranslation()
   const f = useFormat()
@@ -37,11 +37,6 @@ export function WorkPanel() {
           </label>
         ))}
       </div>
-      <label className="label max-w-xs">{t('schedule.longTimer')}
-        <select className="input mt-1" value={settings.longTimerWarnMin} onChange={(e) => void update({ longTimerWarnMin: Number(e.target.value) })}>
-          {[0, 60, 120, 240, 360, 480, 600].map((m) => <option key={m} value={m}>{m ? t('schedule.hours', { count: m / 60 }) : t('schedule.never')}</option>)}
-        </select>
-      </label>
       <label className="flex min-h-11 items-center justify-between gap-3">
         <span>{t('schedule.wakeLock')}</span>
         <input type="checkbox" className="h-6 w-6" checked={settings.wakeLock} onChange={(e) => void update({ wakeLock: e.target.checked })} />

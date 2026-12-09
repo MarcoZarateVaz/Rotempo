@@ -261,9 +261,7 @@
     "pauseReason": "Pause reason",
     "pauseNote": "Note (optional)",
     "quickNote": "Quick note",
-    "pastShift": "The timer is still running after the end of the shift ({{time}}). Did you forget to clock out?",
-    "tooLong": "This session has been running for {{duration}}.",
-    "cutAt": "Clock out at {{time}}"
+    "tooLong": "This session has been running for {{duration}}."
   },
   "jobs": {
     "new": "New job",
@@ -457,12 +455,8 @@
     "end": "End",
     "mealStart": "Meal from",
     "mealEnd": "Meal until",
-    "longTimer": "Warn when a session lasts more than",
-    "hours_one": "{{count}} hour",
-    "hours_other": "{{count}} hours",
-    "never": "Never",
     "wakeLock": "Keep the screen on on the punch board",
-    "help": "Only time inside this schedule counts, without the meal break: {{hours}} a day. Time outside counts only when marked as overtime."
+    "help": "Only time inside this schedule counts, without the meal break: {{hours}} a day. If someone stays punched in overnight, time outside the schedule does not count. Overtime is added by hand on each stage (⋯ button)."
   },
   "dashboard": {
     "active": "People working",
@@ -817,7 +811,7 @@
     "deleteMessage": "They no longer appear on the board. Their past hours stay in the history and the averages."
   },
   "punch": {
-    "subtitle": "Punch each person in and out of each stage, as many times as needed. Only time inside the schedule counts, unless it is overtime.",
+    "subtitle": "Punch each person in and out of each stage, as often as needed. Only time inside the schedule counts; overtime is added by hand on each stage.",
     "people": "Staff",
     "managePeople": "Manage staff",
     "noPeople": "No staff yet. Add the people who will punch in.",
@@ -844,7 +838,6 @@
     "endWaiting": "Resume",
     "waitReason": "Why is it on hold?",
     "photo": "Photo",
-    "pastShift": "{{name}} is still punched in after the end of the shift ({{time}}).",
     "futureTime": "The time cannot be later than now.",
     "beforeIn": "Clock-out cannot be before clock-in ({{time}}).",
     "inAt": "Clock-in time",
@@ -935,5 +928,15 @@
     "settingsHelp": "Try the PDF Download and Share buttons with five fictitious jobs, without touching your data.",
     "open": "View 5 samples",
     "loading": "Preparing the samples…"
+  },
+  "overtime": {
+    "add": "Add overtime",
+    "title": "Overtime · {{stage}}",
+    "help": "Punching counts only the normal schedule. Record here the overtime worked on this stage: who, which day and how many hours.",
+    "day": "Day",
+    "hours": "Overtime hours",
+    "save": "Save overtime",
+    "badDay": "Pick today or an earlier day.",
+    "badHours": "Enter between 0.25 and {{max}} hours."
   }
 }

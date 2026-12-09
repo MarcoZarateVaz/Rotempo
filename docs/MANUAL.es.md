@@ -33,7 +33,7 @@ Rotempo registra el tiempo y el seguimiento de la reconstrucción de cabezales, 
    - **Terminar trabajo**.
    - **Deshacer:** corrige la última acción, hasta 10 minutos después.
    - **Captura manual:** tiempo de días pasados, con inicio y fin o solo la duración.
-6. El tiempo se calcula con las horas guardadas: aunque cierres la app, sigue contando. Solo cuenta lo que cae dentro del horario laboral (**Ajustes**); lo de fuera cuenta como horas extra si se marca **Tiempo extra**. En el detalle del trabajo (Administración) tienes los mismos botones de punch que en el tablero: Entrada, Salida, Terminar y ⋯ por etapa, En espera, Terminar trabajo y Deshacer; ahí también puedes agregar o corregir sesiones.
+6. El tiempo se calcula con las horas guardadas: aunque cierres la app, sigue contando. Solo cuenta lo que cae dentro del horario laboral (**Ajustes**, sin la comida), aunque alguien se quede marcado varios días: por ejemplo, de lunes 14:00 a miércoles 9:00 son 12 horas. La app mide cuánto tarda cada trabajo, no es para nómina, así que no avisa si alguien no ha marcado salida. El **tiempo extra** se agrega a mano en cada etapa (botón **⋯ > Agregar tiempo extra**): quién, qué día y cuántas horas. En el detalle del trabajo (Administración) tienes los mismos botones de punch que en el tablero: Entrada, Salida, Terminar y ⋯ por etapa, En espera, Terminar trabajo y Deshacer; ahí también puedes agregar o corregir sesiones.
 7. Si borras un trabajo, sus tiempos también salen de la hoja de horas, los promedios y los reportes.
 
 ## 4. Hoja de horas y promedios

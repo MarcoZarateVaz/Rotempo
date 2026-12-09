@@ -40,6 +40,7 @@ export interface Settings {
   lockEnabled: boolean
   lockTimeoutMin: LockTimeoutMin
   adminRequiresPin: boolean
+  /** No longer used (the long-session alert was removed in 1.9.0); kept so stored settings stay valid. */
   longTimerWarnMin: number
   backupReminderDays: number
   lastBackupAt?: number
