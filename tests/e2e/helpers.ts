@@ -2,9 +2,11 @@ import { expect, type Locator, type Page } from '@playwright/test'
 
 export const PIN = '2580'
 
-/** Runs the first-run wizard: Spanish, PIN 2580, start. */
+/** Runs the first-run wizard (it opens in English): picks Spanish, PIN 2580, start. */
 export async function completeSetup(page: Page, opts: { demo?: boolean } = {}) {
   await page.goto('./')
+  await expect(page.getByRole('heading', { name: 'Welcome to Rotempo' })).toBeVisible()
+  await page.getByRole('button', { name: 'Español' }).click()
   await expect(page.getByRole('heading', { name: 'Bienvenido a Rotempo' })).toBeVisible()
   await page.getByRole('button', { name: 'Siguiente' }).click()
   await page.keyboard.type(PIN)

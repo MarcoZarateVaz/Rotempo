@@ -16,7 +16,7 @@ export const BUILTIN_PAUSE_REASONS: ReadonlyArray<[string, PauseCategory]> = [
 
 export const defaultSettings = (): Settings => ({
   id: 'app',
-  language: 'es',
+  language: 'en',
   theme: 'dark',
   view: 'work',
   dataMode: 'personal',

@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.6.0] - 2026-12-09 · Inglés por defecto y PDF en cualquier etapa
+
+- La app arranca en **inglés** en un dispositivo nuevo (el asistente inicial permite cambiarlo; quien ya la usa conserva su idioma).
+- El **reporte PDF sale en inglés** por defecto; en la página del reporte se puede elegir otro idioma.
+- **Descargar PDF e Imprimir** en un toque, en cualquier etapa del trabajo: en cada tarjeta del tablero de punch y en el detalle del trabajo.
+
 ## [1.5.0] - 2026-12-08 · Reporte PDF del trabajo
 
 - **Reporte PDF rediseñado**: encabezado grafito con logo, estado y número de orden; tarjetas con horas-hombre, por pieza, contra el promedio, duración, espera, horas extra, personas y días; datos del trabajo; etapas con barras de horas-hombre por pieza contra el promedio del modelo; equipo con horas por persona; registro de tiempos; esperas; fichas, refacciones, checklists y notas; **fotos agrupadas por etapa** con su etiqueta y fecha; y la firma del cliente.

@@ -202,7 +202,7 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
     fill(SOFT)
     doc.roundedRect(x, yy, tw, 20, 2.5, 2.5, 'F')
     font('bold', 6.8, MUTED)
-    doc.text(S(label.toUpperCase()), x + 3.5, yy + 5.5, { charSpace: 0.3, maxWidth: tw - 6 })
+    doc.text(S(label.toUpperCase()), x + 3.5, yy + 5.5, { charSpace: 0.15, maxWidth: tw - 8 })
     font('bold', 14, color ?? INK)
     doc.text(S(value), x + 3.5, yy + 13)
     if (sub) { font('normal', 6.8, MUTED); doc.text(S(sub), x + 3.5, yy + 17.3, { maxWidth: tw - 6 }) }

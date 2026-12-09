@@ -24,6 +24,7 @@ import { PunchOutDialog } from '../../features/punch/PunchOutDialog'
 import { SessionDialog } from '../../features/jobs/SessionDialog'
 import { PhotoPicker } from '../../features/photos/PhotoPicker'
 import { QuickAddPerson } from '../../features/people/QuickAddPerson'
+import { JobPdfButtons } from '../../features/reports/JobPdfButtons'
 
 interface Board {
   people: Person[]
@@ -244,7 +245,7 @@ function JobCard({ job, stages, open, people, onIn, onOut, onWait, onFinish, onP
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
             <Link to={`/admin/jobs/${job.id}`} className="group inline-flex max-w-full items-center gap-1.5 text-lg font-bold">
-              <span className="truncate underline-offset-4 group-hover:underline">{names.jobTitle(job)}</span>
+              <span className="line-clamp-2 break-words underline-offset-4 group-hover:underline">{names.jobTitle(job)}</span>
               <ArrowIcon size={18} className="shrink-0 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </Link>
             <p className="text-sm text-muted">
@@ -252,7 +253,10 @@ function JobCard({ job, stages, open, people, onIn, onOut, onWait, onFinish, onP
               {t(`status.${job.status}`)}
             </p>
           </div>
-          <Button variant="ghost" icon={CameraIcon} className="min-h-14 px-3" onClick={() => onPhoto(undefined)} aria-label={t('punch.jobPhoto')} />
+          <div className="flex shrink-0 items-center">
+            <JobPdfButtons compact jobId={job.id} title={names.jobTitle(job)} />
+            <Button variant="ghost" icon={CameraIcon} className="min-h-14 px-3" onClick={() => onPhoto(undefined)} aria-label={t('punch.jobPhoto')} />
+          </div>
         </div>
         {cur && (
           <p className="text-sm">

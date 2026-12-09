@@ -51,6 +51,12 @@ test('checklist, parts, signature, PDF report, QR labels, Excel, history and ins
   expect(bytes.subarray(0, 4).toString()).toBe('%PDF')
   expect(bytes.length).toBeGreaterThan(5000)
 
+  // One tap from the punch board, for an open job: English by default.
+  await page.goto('./#/work')
+  const card = page.getByRole('listitem').filter({ hasText: 'ORD-DEMO-100' })
+  const [quick] = await Promise.all([page.waitForEvent('download'), card.getByRole('button', { name: /^Descargar PDF/ }).click()])
+  expect(quick.suggestedFilename()).toMatch(/ORD-DEMO-100-en\.pdf$/)
+
   // Excel + global history
   await page.goto('./#/admin/reports')
   const [xlsx] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Descargar Excel/ }).click()])

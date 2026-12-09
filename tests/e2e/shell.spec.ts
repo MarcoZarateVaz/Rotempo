@@ -17,6 +17,12 @@ test.describe('app shell', () => {
     expect(external).toEqual([])
   })
 
+  test('opens in English on a new device', async ({ page }) => {
+    await page.goto('./')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await expect(page.getByRole('heading', { name: 'Welcome to Rotempo' })).toBeVisible()
+  })
+
   test('switches language with one tap and remembers it', async ({ page }) => {
     await completeSetup(page)
     await page.getByRole('button', { name: 'it', exact: true }).click()

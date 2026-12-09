@@ -3,13 +3,12 @@ import { BackIcon, DownloadIcon, PrinterIcon, SpinnerIcon } from '../../ui/icons
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
-import i18n, { LANGUAGES, LOCALE_TAG, type Language } from '../../i18n'
+import { LANGUAGES, type Language } from '../../i18n'
 import { db } from '../../data/db'
 import { useSettings } from '../../stores/settingsStore'
 import { useNames } from '../../ui/useNames'
 import { Button } from '../../ui/Button'
-import { downloadBytes } from '../../ui/files'
-import { buildJobPdf, pdfFileName } from './jobPdf'
+import { DEFAULT_PDF_LANGUAGE, exportJobPdf } from './exportJobPdf'
 import { QrLabel } from './QrLabel'
 
 /** Per-order PDF report (in any of the 3 languages) and printable QR labels for its pieces. */
@@ -18,7 +17,7 @@ export function JobReportPage() {
   const { id = '' } = useParams()
   const settings = useSettings((s) => s.settings)
   const names = useNames()
-  const [lang, setLang] = useState<Language>(settings.language)
+  const [lang, setLang] = useState<Language>(DEFAULT_PDF_LANGUAGE)
   const [photos, setPhotos] = useState(true)
   const [busy, setBusy] = useState<'' | 'download' | 'print'>('')
   const [error, setError] = useState('')
@@ -27,23 +26,12 @@ export function JobReportPage() {
   const { job, items } = data
   if (!job) return <p>{t('jobs.notFound')}</p>
   const generate = async (mode: 'download' | 'print') => {
-    // Printing opens the PDF in its own tab (the browser's viewer prints it); the tab is
-    // opened before the PDF is built so pop-up blockers allow it.
-    const tab = mode === 'print' ? window.open('', '_blank') : null
     setBusy(mode)
     setError('')
     try {
-      const blob = await buildJobPdf(db, id, { t: i18n.getFixedT(lang) as never, locale: LOCALE_TAG[lang], includePhotos: photos, settings })
-      if (mode === 'download') downloadBytes(blob, pdfFileName(job, names.jobTitle(job), lang))
-      else {
-        const url = URL.createObjectURL(blob)
-        if (tab) tab.location.href = url
-        else window.open(url, '_blank')
-        setTimeout(() => URL.revokeObjectURL(url), 5 * 60_000)
-      }
+      await exportJobPdf(id, mode, { lang, includePhotos: photos, settings, title: names.jobTitle(job) })
     } catch (e) {
       console.error(e)
-      tab?.close()
       setError(t('pdf.error'))
     } finally {
       setBusy('')

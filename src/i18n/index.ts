@@ -13,8 +13,8 @@ export const LOCALE_TAG: Record<Language, string> = { es: 'es-MX', en: 'en-US', 
 
 void i18n.use(initReactI18next).init({
   resources: { es: { translation: es }, en: { translation: en }, it: { translation: it } },
-  lng: 'es',
-  fallbackLng: 'es',
+  lng: 'en',
+  fallbackLng: 'en',
   interpolation: { escapeValue: false }, // React already escapes
   returnNull: false,
 })
