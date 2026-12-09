@@ -23,8 +23,9 @@ export async function pickJob(dlg: Locator, order = 'ORD-DEMO-100') {
   await select.selectOption((await select.locator('option', { hasText: order }).getAttribute('value'))!)
 }
 
-/** On the punch board: punch a person into the demo's open job from their card. */
+/** On the punch board: pick a person from the list and punch them into the demo's open job. */
 export async function punchIn(page: Page, person: string) {
+  await page.getByRole('combobox', { name: 'Persona' }).selectOption({ label: person })
   await page.getByRole('button', { name: `Entrada: ${person}` }).click()
   const dlg = page.getByRole('dialog')
   await pickJob(dlg)

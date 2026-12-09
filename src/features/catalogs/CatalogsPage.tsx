@@ -7,7 +7,6 @@ import { db } from '../../data/db'
 import { newId, now } from '../../data/ids'
 import type { CatalogItem, PauseCategory } from '../../domain/types'
 import { useNames } from '../../ui/useNames'
-import { useSettings } from '../../stores/settingsStore'
 import { Button } from '../../ui/Button'
 import { resolveStageTemplates } from '../../data/repositories/jobRepo'
 import { Link } from 'react-router'
@@ -17,9 +16,8 @@ type Tab = 'jobTypes' | 'models' | 'stages' | 'stageConfig' | 'checklists' | 'pa
 
 export function CatalogsPage() {
   const { t } = useTranslation()
-  const company = useSettings((s) => s.settings.dataMode === 'company')
   const [tab, setTab] = useState<Tab>('jobTypes')
-  const tabs: Tab[] = ['jobTypes', 'models', 'stages', 'stageConfig', 'checklists', 'pauseReasons', ...(company ? ['customers' as const] : [])]
+  const tabs: Tab[] = ['jobTypes', 'models', 'stages', 'stageConfig', 'checklists', 'pauseReasons', 'customers']
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t('catalogs.title')}</h1>

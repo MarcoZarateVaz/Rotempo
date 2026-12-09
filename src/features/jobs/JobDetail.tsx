@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { CheckIcon, CircleIcon, CogIcon, HourglassIcon, PencilIcon, PlusIcon, PunchInIcon, UsersIcon } from '../../ui/icons'
+import { CameraIcon, CheckIcon, CircleIcon, CogIcon, HourglassIcon, PencilIcon, PlusIcon, PunchInIcon, UsersIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -33,6 +33,7 @@ export function JobDetail() {
   const { workSchedule: schedule, dataMode } = useSettings((s) => s.settings)
   const [sessionOpen, setSessionOpen] = useState(false)
   const [punchOpen, setPunchOpen] = useState(false)
+  const [photoStage, setPhotoStage] = useState<string | null>(null)
   const [editEntry, setEditEntry] = useState<TimeEntry | undefined>()
   const [delJob, setDelJob] = useState(false)
   const [delEntry, setDelEntry] = useState<TimeEntry | null>(null)
@@ -152,15 +153,20 @@ export function JobDetail() {
                       {t('jobs.excludeStage')}
                     </label>
                   </div>
-                  {(perPerson.size > 0 || nPhotos > 0 || s.status !== 'pending') && (
-                    <details className="ml-9 mt-1">
-                      <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted hover:text-text">
-                        <UsersIcon size={15} />
-                        {perPerson.size ? [...perPerson].map(([pid, ms]) => `${person(pid)} ${h(ms)}`).join(' · ') : t('punch.nobody')}
-                        <span>· {t('jobs.stagePhotos', { count: nPhotos })}</span>
-                      </summary>
+                  <div className="ml-9 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <p className="flex flex-1 flex-wrap items-center gap-x-2 text-sm text-muted">
+                      <UsersIcon size={15} />
+                      {perPerson.size ? [...perPerson].map(([pid, ms]) => `${person(pid)} ${h(ms)}`).join(' · ') : t('punch.nobody')}
+                    </p>
+                    <Button icon={CameraIcon} aria-expanded={photoStage === s.id} onClick={() => setPhotoStage(photoStage === s.id ? null : s.id)}
+                      className={photoStage === s.id ? 'border-accent' : ''}>
+                      {t('jobs.stagePhotosButton', { count: nPhotos })}
+                    </Button>
+                  </div>
+                  {photoStage === s.id && (
+                    <div className="ml-9 mt-2 rounded-lg border border-border bg-surface p-3">
                       <PhotoGallery links={{ jobId: job.id, jobStageId: s.id }} title={t('jobs.stagePhotosTitle', { stage: names.stage(s.stageTemplateId) })} />
-                    </details>
+                    </div>
                   )}
                 </li>
               )

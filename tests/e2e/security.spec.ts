@@ -6,7 +6,7 @@ test('asks for the PIN on open, waits after wrong attempts and keeps people punc
   // Punch a demo technician into the demo open job.
   await page.goto('./#/work')
   await punchIn(page, 'Técnico Demo A')
-  await expect(page.getByText('Trabajando')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Salida: Técnico Demo A' })).toBeVisible()
   // Reopen the app: locked.
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Ingresa tu PIN' })).toBeVisible()
@@ -34,7 +34,7 @@ test('asks for the PIN on open, waits after wrong attempts and keeps people punc
   await page.keyboard.type(PIN)
   await page.keyboard.press('Enter')
   // The punch survived the reload: it is stored, not counted in memory.
-  await expect(page.getByText('Trabajando')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Salida: Técnico Demo A' })).toBeVisible()
 })
 
 test('changes the PIN only with the current one', async ({ page }) => {

@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.4.0] - 2026-12-08 · Tablero por etapas
+
+- Tablero de punch: el personal ya no se muestra en tarjetas. Se elige a la persona en un **menú desplegable** (agrupado en "Trabajando" y "Libre") y aparecen sus botones grandes Entrada, Cambiar y Salida.
+- **Hora manual** al marcar entrada y salida: viene con la hora actual y se puede mover atrás si se olvidó marcar (nunca a una hora futura; la salida no puede quedar antes de la entrada).
+- Cada trabajo abierto muestra **todas sus etapas, una por una**: en cuál está el equipo y desde qué hora, cuáles están hechas y cuáles pendientes. Desde cada etapa: **Terminar etapa**, **Pasar aquí** (el equipo salta a esa etapa; al avanzar, la etapa que deja queda hecha; al regresar, queda pendiente), **Empezar aquí** cuando no hay nadie marcado, y **foto** de esa etapa.
+- Botón **Salida** en cada trabajo, para sacar a todo su equipo de una vez, y botón de foto general del trabajo.
+- **Orden de trabajo y cliente** se capturan siempre al crear un trabajo, también en modo Personal. El modo Personal sigue sin guardar números de serie, fichas ni fotos. Clientes aparece siempre en Catálogos.
+- Detalle del trabajo: las fotos de cada etapa ahora tienen un botón claro **Fotos (n)** en lugar de una línea que se desplegaba.
+
 ## [1.3.0] - 2026-12-08 · Salud del taller
 
 - **Salud del taller** (nuevo en Administración): cada trabajo es un punto según cuánto se desvió del promedio de su modelo (a la izquierda más rápido, a la derecha más lento), con tamaño según sus horas-hombre. Lleno = terminado, hueco = abierto. Si el modelo aún no tiene historial se compara con el promedio del tipo de pieza.

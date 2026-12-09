@@ -40,7 +40,9 @@ export function DictateButton({ onText }: { onText: (s: string) => void }) {
 
   useEffect(() => {
     const C = ctor()
-    if (!C?.available) return setLocal(false)
+    // Under automation (tests) skip the check: SpeechRecognition.available() crashes the
+    // bundled headless Chromium renderer. Real browsers are unaffected.
+    if (!C?.available || navigator.webdriver) return setLocal(false)
     C.available({ langs: [lang], processLocally: true }).then((s) => setLocal(s === 'available'), () => setLocal(false))
   }, [lang])
 

@@ -67,7 +67,7 @@ export function JobForm() {
       await db.models.add({ id: modelId, createdAt: t0, updatedAt: t0, jobTypeId: form.jobTypeId, name: form.newModel.trim(), active: true })
     }
     let customerId = form.customerId || undefined
-    if (company && form.newCustomer.trim()) {
+    if (form.newCustomer.trim()) {
       customerId = newId()
       await db.customers.add({ id: customerId, createdAt: t0, updatedAt: t0, name: form.newCustomer.trim() })
     }
@@ -75,8 +75,8 @@ export function JobForm() {
       jobTypeId: form.jobTypeId, modelId, quantity: form.quantity, timingMode: form.timingMode, status: form.status,
       notes: form.notes || undefined, receivedAt: fromLocalInput(form.receivedAt), dueAt: form.dueAt ? fromLocalInput(form.dueAt) : undefined,
       isRework: form.isRework, excludeFromStats: form.excludeFromStats, isRetroactive: form.isRetroactive,
-      // Personal mode never stores customer, order or serial numbers.
-      customerId: company ? customerId : undefined, orderNumber: company ? form.orderNumber || undefined : undefined,
+      // Order and customer are kept in both modes; serial numbers only in company mode.
+      customerId, orderNumber: form.orderNumber.trim() || undefined,
     }
     const cleanItems = company ? items.filter((i) => i.serialNumber?.trim() || i.position?.trim()) : []
     if (existing) {
@@ -94,6 +94,18 @@ export function JobForm() {
     <form className="mx-auto max-w-2xl space-y-4" onSubmit={(e) => { e.preventDefault(); void save() }}>
       <h1 className="text-2xl font-bold">{existing ? t('jobs.edit') : t('jobs.new')}</h1>
       <div className="card grid gap-4 sm:grid-cols-2">
+        <label className="label sm:col-span-2">{t('jobs.orderNumber')}
+          <input className="input mt-1" value={form.orderNumber} onChange={(e) => set('orderNumber', e.target.value)} />
+        </label>
+        <label className="label">{t('jobs.customer')}
+          <select className="input mt-1" value={form.customerId} onChange={(e) => set('customerId', e.target.value)}>
+            <option value="">—</option>
+            {customers?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        </label>
+        <label className="label">{t('jobs.newCustomer')}
+          <input className="input mt-1" value={form.newCustomer} onChange={(e) => set('newCustomer', e.target.value)} />
+        </label>
         <label className="label">{t('jobs.type')}
           <select className="input mt-1" value={form.jobTypeId} onChange={(e) => { set('jobTypeId', e.target.value); set('modelId', '') }}>
             {types?.map((x) => <option key={x.id} value={x.id}>{names.jobType(x.id)}</option>)}
@@ -149,18 +161,6 @@ export function JobForm() {
       {company && (
         <div className="card grid gap-4 sm:grid-cols-2">
           <h2 className="font-semibold sm:col-span-2">{t('jobs.companyData')}</h2>
-          <label className="label">{t('jobs.customer')}
-            <select className="input mt-1" value={form.customerId} onChange={(e) => set('customerId', e.target.value)}>
-              <option value="">—</option>
-              {customers?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
-          </label>
-          <label className="label">{t('jobs.newCustomer')}
-            <input className="input mt-1" value={form.newCustomer} onChange={(e) => set('newCustomer', e.target.value)} />
-          </label>
-          <label className="label sm:col-span-2">{t('jobs.orderNumber')}
-            <input className="input mt-1" value={form.orderNumber} onChange={(e) => set('orderNumber', e.target.value)} />
-          </label>
           <div className="sm:col-span-2">
             <p className="label">{t('jobs.items')}</p>
             {Array.from({ length: Math.max(form.quantity, items.length) }, (_, i) => {

@@ -44,6 +44,8 @@ export interface PunchOptions {
   stageId?: string
   /** Count time outside the schedule as overtime. */
   overtime?: boolean
+  /** When the punch happened, if it was forgotten (never later than now). */
+  at?: number
 }
 
 export function createPunchService(db: RotempoDB, clock: () => number = Date.now) {
@@ -88,26 +90,52 @@ export function createPunchService(db: RotempoDB, clock: () => number = Date.now
     /** Punch one or more people into a job stage. Closes whatever each person had open. */
     async punchIn(personIds: string[], jobId: string, opts: PunchOptions = {}) {
       if (!personIds.length) return
-      await run(jobId, 'start', async (r, t) => {
+      await run(jobId, 'start', async (r, now) => {
+        const t = Math.min(opts.at ?? now, now)
         const job = await getJob(jobId)
         let stageId: string | undefined
         if (job.timingMode === 'stages') {
           const st = opts.stageId ? (await db.jobStages.get(opts.stageId)) : await currentStage(jobId)
           if (st && st.jobId === jobId) {
             stageId = st.id
-            if (st.status === 'pending' || st.status === 'skipped') await r.put('jobStages', { ...st, status: 'active', updatedAt: t })
+            if (st.status !== 'active') await r.put('jobStages', { ...st, status: 'active', updatedAt: now })
           }
         }
         const open = await openEntries()
         for (const pid of personIds) {
           for (const e of open.filter((x) => x.kind === 'work' && x.personId === pid)) await close(r, e, t)
           await r.put('timeEntries', {
-            id: newId(), createdAt: t, updatedAt: t, jobId, jobStageId: stageId, personId: pid, kind: 'work', startAt: t, source: 'live',
+            id: newId(), createdAt: now, updatedAt: now, jobId, jobStageId: stageId, personId: pid, kind: 'work', startAt: t, source: t < now - 60_000 ? 'manual' : 'live',
             ...(opts.overtime ? { overtime: true } : {}),
           } satisfies TimeEntry)
         }
         await endWaitingIn(r, jobId, t)
-        if (job.status === 'received' || job.status === 'waiting_parts') await r.put('jobs', { ...job, status: 'in_progress', updatedAt: t })
+        if (job.status === 'received' || job.status === 'waiting_parts') await r.put('jobs', { ...job, status: 'in_progress', updatedAt: now })
+      })
+    },
+
+    /**
+     * Jump the job's crew to any stage. Moving forward finishes the stage they leave;
+     * moving back returns it to pending. Without a crew it only makes that stage current.
+     */
+    async moveToStage(jobId: string, stageId: string) {
+      await run(jobId, 'nextStage', async (r, t) => {
+        await getJob(jobId)
+        const list = await stages(jobId)
+        const target = list.find((s) => s.id === stageId)
+        if (!target) return
+        const crew = (await openEntries()).filter((e) => e.kind === 'work' && e.jobId === jobId)
+        for (const s of list.filter((x) => x.status === 'active' && x.id !== stageId)) {
+          await r.put('jobStages', { ...s, status: s.order < target.order ? 'done' : 'pending', updatedAt: t })
+        }
+        if (target.status !== 'active') await r.put('jobStages', { ...target, status: 'active', updatedAt: t })
+        for (const e of crew.filter((x) => x.jobStageId !== stageId)) {
+          await close(r, e, t)
+          await r.put('timeEntries', {
+            id: newId(), createdAt: t, updatedAt: t, jobId, jobStageId: stageId, personId: e.personId, kind: 'work', startAt: t, source: 'live',
+            ...(e.overtime ? { overtime: true } : {}),
+          } satisfies TimeEntry)
+        }
       })
     },
 
@@ -116,7 +144,7 @@ export function createPunchService(db: RotempoDB, clock: () => number = Date.now
       const open = (await openEntries()).filter((e) => e.kind === 'work' && e.personId && personIds.includes(e.personId))
       if (!open.length) return
       await run(open[0]!.jobId, 'stop', async (r, t) => {
-        for (const e of open) await close(r, e, at ?? t)
+        for (const e of open) await close(r, e, Math.min(at ?? t, t))
       })
     },
 

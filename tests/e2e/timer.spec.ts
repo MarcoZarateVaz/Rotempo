@@ -21,7 +21,7 @@ test('punches people in by job and stage, puts a job on hold, moves stages, undo
   await punchIn(page, 'Técnico Demo A')
   const job = page.getByRole('listitem').filter({ hasText: 'ORD-DEMO-100' })
   await expect(job.getByText(/Etapa 1 de 8/)).toBeVisible()
-  await expect(job.getByText('Técnico Demo A')).toBeVisible()
+  await expect(job.getByText('Técnico Demo A', { exact: true })).toBeVisible()
 
   // On hold: everyone on it is punched out.
   await job.getByRole('button', { name: 'En espera' }).click()
@@ -30,19 +30,28 @@ test('punches people in by job and stage, puts a job on hold, moves stages, undo
   await expect(job.getByText('Nadie marcado')).toBeVisible()
 
   // Two technicians back on the job from the job card: the hold ends.
-  await job.getByRole('button', { name: 'Entrada' }).click()
+  await job.getByRole('button', { name: 'Entrada', exact: true }).click()
   const dlg = page.getByRole('dialog')
   await dlg.getByText('Técnico Demo A').click()
   await dlg.getByText('Técnico Demo B').click()
   await dlg.getByRole('button', { name: 'Entrada' }).click()
   await expect(job.getByText('En espera: Falta de partes')).toBeHidden()
-  await expect(job.getByText('Técnico Demo B')).toBeVisible()
+  await expect(job.getByText('Técnico Demo B', { exact: true })).toBeVisible()
 
-  await job.getByRole('button', { name: /Siguiente etapa/ }).click()
+  // Stage by stage: finish the current one, undo, then jump the crew straight to a later stage.
+  await job.getByRole('button', { name: /^Terminar etapa/ }).click()
   await expect(job.getByText(/Etapa 2 de 8/)).toBeVisible()
   await page.getByRole('button', { name: /Deshacer/ }).click()
   await expect(job.getByText(/Etapa 1 de 8/)).toBeVisible()
+  await job.getByRole('button', { name: /^Pasar aquí: Armado/ }).click()
+  await expect(job.getByText(/Etapa 5 de 8/)).toBeVisible()
+  await expect(job.getByText(/1 de 8 terminadas/)).toBeVisible()
+
+  // Punch out from the person list, at a forgotten earlier time.
+  await page.getByRole('combobox', { name: 'Persona' }).selectOption({ label: 'Técnico Demo A' })
   await page.getByRole('button', { name: 'Salida: Técnico Demo A' }).click()
+  await expect(dlg.getByLabel('Hora de salida')).toBeVisible()
+  await dlg.getByRole('button', { name: 'Salida' }).click()
   await expect(page.getByRole('button', { name: 'Entrada: Técnico Demo A' })).toBeVisible()
 
   // Manual capture for a past day: 7:00–11:30 = 4.5 h inside the schedule.
@@ -54,6 +63,28 @@ test('punches people in by job and stage, puts a job on hold, moves stages, undo
   await dlg.getByRole('button', { name: 'Guardar' }).click()
   await job.getByRole('link').first().click()
   await expect(page.getByText('4.5 h trabajadas')).toBeVisible()
+})
+
+test('punches in at a forgotten time and creates a job with order and customer in personal mode', async ({ page }) => {
+  await completeSetup(page)
+  await page.getByLabel('Nombre').fill('Técnico Prueba 1')
+  await page.getByRole('button', { name: 'Agregar persona' }).click()
+  await page.goto('./#/admin/jobs/new')
+  await page.getByLabel('Número de orden').fill('OT-PRUEBA-7')
+  await page.getByLabel('Cliente nuevo').fill('Cliente Prueba')
+  await page.getByRole('button', { name: 'Guardar' }).click()
+  await expect(page.getByText(/OT-PRUEBA-7 · Cliente Prueba/)).toBeVisible()
+
+  await page.goto('./#/work')
+  await page.getByRole('button', { name: 'Entrada: Técnico Prueba 1' }).click()
+  const dlg = page.getByRole('dialog')
+  await pickJob(dlg, 'OT-PRUEBA-7')
+  const d = new Date(Date.now() - 2 * 3_600_000)
+  const p = (n: number) => String(n).padStart(2, '0')
+  await dlg.getByLabel('Hora de entrada').fill(`${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`)
+  await dlg.getByRole('button', { name: 'Entrada' }).click()
+  // The board shows the back-dated start (12- or 24-hour clock, by locale).
+  await expect(page.getByText(new RegExp(`desde \\d{1,2}:${p(d.getMinutes())}`)).first()).toBeVisible()
 })
 
 test('timesheet and averages show demo data', async ({ page }) => {
