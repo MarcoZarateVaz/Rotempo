@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.14.0] - 2026-12-10 · Confirmar la foto al tomarla
+
+- **Vista previa al tomar una foto**: después de tomarla (o de elegir una sola de la galería) la app la muestra antes de guardarla, con **Confirmar**, **Volver a tomar** (o **Elegir otra** si vino de la galería) y **Cancelar**. Solo se guarda al confirmar.
+- **Comentario ahí mismo**: en esa vista previa hay un campo de comentario opcional (hasta 500 caracteres) que se guarda con la foto y sale debajo de ella en el PDF. Se puede editar o borrar después, como en 1.13.0.
+- Si se eligen varias fotos de la galería a la vez, se guardan directo, sin vista previa; el comentario se agrega después abriendo cada foto.
+- Manual de usuario y README actualizados.
+
 ## [1.13.0] - 2026-12-10 · Papelera de trabajos y comentarios en fotos
 
 **Nuevo**

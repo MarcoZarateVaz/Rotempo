@@ -580,7 +580,12 @@
     "deleteComment": "Elimina commento",
     "deleteCommentMessage": "Il commento viene tolto da questa foto. La foto resta.",
     "commentHint": "Facoltativo: cosa si vede, cosa si è trovato, cosa si è fatto…",
-    "commentCount": "{{n}} / {{max}}"
+    "commentCount": "{{n}} / {{max}}",
+    "previewTitle": "Usare questa foto?",
+    "retake": "Scatta di nuovo",
+    "pickAnother": "Scegline un'altra",
+    "confirm": "Conferma",
+    "commentOptional": "Commento (facoltativo)"
   },
   "laser": {
     "title": "Marcatura laser",

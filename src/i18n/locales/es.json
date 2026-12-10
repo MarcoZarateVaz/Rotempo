@@ -580,7 +580,12 @@
     "deleteComment": "Borrar comentario",
     "deleteCommentMessage": "Se quita el comentario de esta foto. La foto se queda.",
     "commentHint": "Opcional: qué se ve, qué se encontró, qué se hizo…",
-    "commentCount": "{{n}} / {{max}}"
+    "commentCount": "{{n}} / {{max}}",
+    "previewTitle": "¿Usar esta foto?",
+    "retake": "Volver a tomar",
+    "pickAnother": "Elegir otra",
+    "confirm": "Confirmar",
+    "commentOptional": "Comentario (opcional)"
   },
   "laser": {
     "title": "Marcado láser",

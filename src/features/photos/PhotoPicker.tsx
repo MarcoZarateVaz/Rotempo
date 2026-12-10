@@ -1,13 +1,19 @@
 import { useRef, useState } from 'react'
-import { CameraIcon, ImageIcon } from '../../ui/icons'
+import { CameraIcon, CommentIcon, ImageIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
 import { repos } from '../../data/repositories'
 import type { PhotoLinks } from '../../data/repositories/photoRepo'
-import { PHOTO_TAGS, type PhotoTag } from '../../domain/photos'
+import { PHOTO_COMMENT_MAX, PHOTO_TAGS, type PhotoTag } from '../../domain/photos'
 import { useSettings } from '../../stores/settingsStore'
+import { useBlobUrl } from '../../ui/useBlobUrl'
+import { Modal } from '../../ui/Modal'
 import { Button } from '../../ui/Button'
 
-/** Camera or gallery input. Photos are compressed and stored only on this device. */
+/**
+ * Camera or gallery input. A photo just taken (or a single one picked from the gallery) is
+ * shown first: confirm it, with an optional comment, or take it again. Several photos picked
+ * at once are saved straight away. Photos are compressed and stored only on this device.
+ */
 export function PhotoPicker({ links, defaultTags = [], big, onAdded }: { links: PhotoLinks; defaultTags?: PhotoTag[]; big?: boolean; onAdded?: () => void }) {
   const { t } = useTranslation()
   const { photoMaxDim, photoQuality, photoKeepOriginal } = useSettings((s) => s.settings)
@@ -15,18 +21,41 @@ export function PhotoPicker({ links, defaultTags = [], big, onAdded }: { links: 
   const gal = useRef<HTMLInputElement>(null)
   const [tags, setTags] = useState<PhotoTag[]>(defaultTags)
   const [busy, setBusy] = useState(false)
-  const add = async (files: FileList | null) => {
-    if (!files?.length) return
+  const [preview, setPreview] = useState<{ file: File; from: 'camera' | 'gallery' } | null>(null)
+  const [comment, setComment] = useState('')
+  const reset = () => {
+    if (cam.current) cam.current.value = ''
+    if (gal.current) gal.current.value = ''
+  }
+  const save = async (files: File[], caption?: string) => {
     setBusy(true)
     try {
-      for (const f of Array.from(files)) await repos.photos.add(f, links, { maxDim: photoMaxDim, quality: photoQuality, keepOriginal: photoKeepOriginal, tags })
+      for (const f of files) await repos.photos.add(f, links, { maxDim: photoMaxDim, quality: photoQuality, keepOriginal: photoKeepOriginal, tags, caption })
       onAdded?.()
     } finally {
       setBusy(false)
-      if (cam.current) cam.current.value = ''
-      if (gal.current) gal.current.value = ''
+      reset()
     }
   }
+  const picked = (files: FileList | null, from: 'camera' | 'gallery') => {
+    if (!files?.length) return
+    if (files.length > 1) return void save(Array.from(files))
+    setComment('')
+    setPreview({ file: files[0]!, from })
+  }
+  const confirm = async () => {
+    if (!preview) return
+    const file = preview.file
+    setPreview(null)
+    await save([file], comment)
+  }
+  const retake = () => {
+    const from = preview?.from
+    setPreview(null)
+    reset()
+    ;(from === 'gallery' ? gal : cam).current?.click()
+  }
+  const cancel = () => { setPreview(null); reset() }
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap gap-2" role="group" aria-label={t('photos.tags')}>
@@ -42,8 +71,30 @@ export function PhotoPicker({ links, defaultTags = [], big, onAdded }: { links: 
         <Button big={big} mutates icon={ImageIcon} disabled={busy} onClick={() => gal.current?.click()}>{t('photos.gallery')}</Button>
         {busy && <span role="status" className="self-center text-sm">{t('common.working')}</span>}
       </div>
-      <input ref={cam} type="file" accept="image/*" capture="environment" className="hidden" aria-label={t('photos.camera')} onChange={(e) => void add(e.target.files)} />
-      <input ref={gal} type="file" accept="image/*" multiple className="hidden" aria-label={t('photos.gallery')} data-testid="photo-gallery-input" onChange={(e) => void add(e.target.files)} />
+      <input ref={cam} type="file" accept="image/*" capture="environment" className="hidden" aria-label={t('photos.camera')} data-testid="photo-camera-input" onChange={(e) => picked(e.target.files, 'camera')} />
+      <input ref={gal} type="file" accept="image/*" multiple className="hidden" aria-label={t('photos.gallery')} data-testid="photo-gallery-input" onChange={(e) => picked(e.target.files, 'gallery')} />
+      <Modal open={!!preview} title={t('photos.previewTitle')} onClose={cancel}
+        footer={<>
+          <Button onClick={cancel}>{t('common.cancel')}</Button>
+          <Button icon={preview?.from === 'gallery' ? ImageIcon : CameraIcon} onClick={retake}>{preview?.from === 'gallery' ? t('photos.pickAnother') : t('photos.retake')}</Button>
+          <Button variant="primary" mutates onClick={() => void confirm()}>{t('photos.confirm')}</Button>
+        </>}>
+        {preview && <Preview file={preview.file} />}
+        <label className="label mt-3 flex items-center gap-2"><CommentIcon size={16} aria-hidden />{t('photos.commentOptional')}</label>
+        <textarea className="input mt-1 min-h-20" value={comment} maxLength={PHOTO_COMMENT_MAX} aria-label={t('photos.comment')}
+          placeholder={t('photos.commentHint')} onChange={(e) => setComment(e.target.value)} />
+        <p className="text-xs text-muted">{t('photos.commentCount', { n: comment.length, max: PHOTO_COMMENT_MAX })}</p>
+      </Modal>
+    </div>
+  )
+}
+
+function Preview({ file }: { file: File }) {
+  const { t } = useTranslation()
+  const url = useBlobUrl(file)
+  return (
+    <div className="flex justify-center rounded-lg bg-surface-3">
+      {url && <img src={url} alt={t('photos.previewTitle')} className="max-h-[50vh] w-auto object-contain" />}
     </div>
   )
 }

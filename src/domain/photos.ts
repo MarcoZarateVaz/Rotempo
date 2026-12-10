@@ -29,6 +29,9 @@ export async function thumbnail(file: Blob, size = 320): Promise<Blob> {
   return (await compressImage(file, { maxDim: size, quality: 0.7 })).blob
 }
 
+/** Longest comment on a photo (keeps the PDF tidy). */
+export const PHOTO_COMMENT_MAX = 500
+
 export type PhotoTag = 'before' | 'after' | 'damage' | 'marking' | 'evidence'
 export const PHOTO_TAGS: PhotoTag[] = ['before', 'after', 'damage', 'marking', 'evidence']
 

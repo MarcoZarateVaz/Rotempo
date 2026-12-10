@@ -580,7 +580,12 @@
     "deleteComment": "Delete comment",
     "deleteCommentMessage": "The comment is removed from this photo. The photo stays.",
     "commentHint": "Optional: what it shows, what was found, what was done…",
-    "commentCount": "{{n}} / {{max}}"
+    "commentCount": "{{n}} / {{max}}",
+    "previewTitle": "Use this photo?",
+    "retake": "Retake",
+    "pickAnother": "Pick another",
+    "confirm": "Confirm",
+    "commentOptional": "Comment (optional)"
   },
   "laser": {
     "title": "Laser marking",
