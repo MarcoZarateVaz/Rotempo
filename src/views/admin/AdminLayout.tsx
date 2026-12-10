@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useLock } from '../../stores/lockStore'
@@ -28,7 +29,9 @@ export function AdminLayout() {
   const path = useLocation().pathname
   const { adminRequiresPin, presentationMode } = useSettings((s) => s.settings)
   const { hasPin, adminUnlocked } = useLock()
-  if (adminRequiresPin && hasPin && !adminUnlocked) return <LockScreen admin onCancel={() => nav('/work')} />
+  // Portal: the PIN screen is position: fixed, and the page entrance animation (a transform on an
+  // ancestor) would otherwise shrink it to the page area while it plays.
+  if (adminRequiresPin && hasPin && !adminUnlocked) return createPortal(<LockScreen admin onCancel={() => nav('/work')} />, document.body)
   const link = ({ isActive }: { isActive: boolean }) =>
     `group relative min-h-11 inline-flex shrink-0 items-center gap-2.5 rounded-lg px-3 text-sm font-medium whitespace-nowrap transition-colors ${
       isActive

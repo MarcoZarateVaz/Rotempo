@@ -44,3 +44,22 @@ test('with "reduce motion" on, pages change without animating', async ({ page })
   expect(names.length).toBeGreaterThan(1)
   expect(names.every((n) => n === 'none')).toBe(true)
 })
+
+test('the admin PIN screen covers the whole screen while the page animates in', async ({ page }) => {
+  await completeSetup(page)
+  await page.goto('./#/admin/settings')
+  // Turning it on locks Admin at once; leave to Work from the lock screen.
+  await page.getByRole('checkbox', { name: 'Pedir PIN al entrar a la vista administrativa' }).click()
+  await page.getByRole('dialog', { name: 'Ingresa tu PIN' }).getByRole('button', { name: 'Cancelar' }).click()
+  await expect(page).toHaveURL(/#\/work$/)
+  // Freeze animations at their first frame, then enter Admin.
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Animation.enable')
+  await cdp.send('Animation.setPlaybackRate', { playbackRate: 0 })
+  await page.getByRole('banner').getByRole('link', { name: 'Administración', exact: true }).click()
+  const lock = page.getByRole('dialog', { name: 'Ingresa tu PIN' })
+  await expect(lock).toBeVisible()
+  const box = (await lock.boundingBox())!
+  const view = page.viewportSize()!
+  expect(box).toEqual({ x: 0, y: 0, width: view.width, height: view.height })
+})
