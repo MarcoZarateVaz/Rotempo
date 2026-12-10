@@ -22,6 +22,7 @@
 
 **Correcciones**
 - El teclado del PIN podía perder dígitos si se tecleaban muy rápido en un teclado físico.
+- **Deshacer** ya no puede devolver un tiempo corregido o borrado a mano, aunque después se hayan hecho muchas otras marcas.
 
 - Manual de usuario, README y lista de mejoras actualizados.
 

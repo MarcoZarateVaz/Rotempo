@@ -362,6 +362,26 @@ describe('correcting times from the board', () => {
     expect(log.some((a) => a.action === 'update')).toBe(true)
   })
 
+  it('an older punch action cannot bring back a session corrected by hand, however many came after', async () => {
+    const { db, clock, punch, mk, ana, bea } = await setup()
+    const entries = createEntryRepo(db)
+    const job = await mk()
+    await punch.punchIn([ana.id], job.id)
+    const [e] = await open(db)
+    // Many punch actions by someone else, all inside the undo window.
+    for (let i = 0; i < 30; i++) {
+      clock.advance(5_000)
+      if (i % 2) await punch.punchOut([bea.id], clock())
+      else await punch.punchIn([bea.id], job.id)
+    }
+    clock.advance(5_000)
+    await entries.remove(e!.id)
+    // Undo everything that can be undone: Ana's deleted session must stay deleted.
+    for (let i = 0; i < 40; i++) await punch.undo()
+    expect((await db.timeEntries.get(e!.id))?.deletedAt).toBeDefined()
+    expect(await punch.lastUndoable()).toBeNull()
+  })
+
   it('refuses to leave a person punched in twice when editing', async () => {
     const { db, clock, punch, mk, ana } = await setup()
     const entries = createEntryRepo(db)

@@ -146,8 +146,12 @@ test('punches out, corrects and deletes a stage time right from the board', asyn
 
   // Correct it: start and end.
   const times = page.getByRole('dialog', { name: /^Tiempos: / })
-  await times.getByRole('button', { name: /^Editar: Técnico Demo A/ }).click()
   const edit = page.getByRole('dialog', { name: 'Corregir sesión' })
+  // The list re-renders when the punch out is saved; a click landing in that moment is lost.
+  await expect(async () => {
+    await times.getByRole('button', { name: /^Editar: Técnico Demo A/ }).click()
+    await expect(edit).toBeVisible({ timeout: 1000 })
+  }).toPass()
   await edit.getByLabel('Inicio (fecha y hora)').fill('2026-01-05T08:00')
   await edit.getByLabel('Fin (fecha y hora)').fill('2026-01-05T10:00')
   await edit.getByRole('button', { name: 'Guardar' }).click()
