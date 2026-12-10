@@ -5,7 +5,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
 import { repos } from '../../data/repositories'
 import type { Photo } from '../../domain/types'
-import { PHOTO_TAGS, type PhotoTag } from '../../domain/photos'
+import { PHOTO_COMMENT_MAX, PHOTO_TAGS, type PhotoTag } from '../../domain/photos'
 import type { PhotoLinks } from '../../data/repositories/photoRepo'
 import { useBlobUrl } from '../../ui/useBlobUrl'
 import { Modal } from '../../ui/Modal'
@@ -101,7 +101,6 @@ function Lightbox({ photo, onClose }: { photo: Photo; onClose: () => void }) {
   )
 }
 
-const COMMENT_MAX = 500
 
 /** Optional comment on a photo: add, edit or delete it. It prints under the photo in the PDF. */
 function PhotoComment({ photo }: { photo: Photo }) {
@@ -117,9 +116,9 @@ function PhotoComment({ photo }: { photo: Photo }) {
       <h3 className="flex items-center gap-2 text-sm font-semibold"><CommentIcon size={16} aria-hidden />{t('photos.comment')}</h3>
       {draft !== null ? (
         <>
-          <textarea className="input min-h-24" value={draft} maxLength={COMMENT_MAX} autoFocus aria-label={t('photos.comment')}
+          <textarea className="input min-h-24" value={draft} maxLength={PHOTO_COMMENT_MAX} autoFocus aria-label={t('photos.comment')}
             placeholder={t('photos.commentHint')} onChange={(e) => setDraft(e.target.value)} />
-          <p className="text-xs text-muted">{t('photos.commentCount', { n: draft.length, max: COMMENT_MAX })}</p>
+          <p className="text-xs text-muted">{t('photos.commentCount', { n: draft.length, max: PHOTO_COMMENT_MAX })}</p>
           <div className="flex flex-wrap gap-2">
             <Button variant="primary" mutates onClick={() => void save()}>{t('common.save')}</Button>
             <Button onClick={() => setDraft(null)}>{t('common.cancel')}</Button>

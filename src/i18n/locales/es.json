@@ -580,7 +580,19 @@
     "deleteComment": "Borrar comentario",
     "deleteCommentMessage": "Se quita el comentario de esta foto. La foto se queda.",
     "commentHint": "Opcional: qué se ve, qué se encontró, qué se hizo…",
-    "commentCount": "{{n}} / {{max}}"
+    "commentCount": "{{n}} / {{max}}",
+    "previewTitle": "¿Usar esta foto?",
+    "retake": "Volver a tomar",
+    "pickAnother": "Elegir otra",
+    "confirm": "Confirmar",
+    "commentOptional": "Comentario (opcional)",
+    "saveError": "No se pudo guardar la foto. Intenta con otra o revisa el espacio del dispositivo.",
+    "previewTitleMany": "¿Usar estas {{count}} fotos?",
+    "pickOthers": "Elegir otras",
+    "confirmMany": "Guardar {{count}} fotos",
+    "commentFor": "Comentario de la foto {{n}} (opcional)",
+    "removeFromSelection": "Quitar la foto {{n}}",
+    "numbered": "Foto {{n}}"
   },
   "laser": {
     "title": "Marcado láser",
