@@ -563,7 +563,6 @@
       "text": "Testo"
     },
     "textHint": "Scrivi e tocca la foto",
-    "caption": "Didascalia",
     "downloadOriginal": "Scarica originale",
     "hasOriginal": "originale conservato",
     "deleteTitle": "Elimina foto",
@@ -574,7 +573,14 @@
     "quality": "Qualità",
     "keepOriginal": "Conserva anche la foto originale",
     "keepOriginalHelp": "Occupa molto più spazio.",
-    "compressionHelp": "2560 px e 85 % mantengono leggibili le marcature laser e i numeri di serie con una dimensione ragionevole."
+    "compressionHelp": "2560 px e 85 % mantengono leggibili le marcature laser e i numeri di serie con una dimensione ragionevole.",
+    "comment": "Commento",
+    "addComment": "Aggiungi commento",
+    "editComment": "Modifica commento",
+    "deleteComment": "Elimina commento",
+    "deleteCommentMessage": "Il commento viene tolto da questa foto. La foto resta.",
+    "commentHint": "Facoltativo: cosa si vede, cosa si è trovato, cosa si è fatto…",
+    "commentCount": "{{n}} / {{max}}"
   },
   "laser": {
     "title": "Marcatura laser",
@@ -919,9 +925,9 @@
   },
   "samples": {
     "title": "PDF di esempio",
-    "help": "Sei lavori fittizi tenuti a parte: i tuoi dati non vengono toccati. Prova Scarica e Condividi su questo dispositivo.",
-    "settingsHelp": "Prova i pulsanti Scarica e Condividi del PDF con sei lavori fittizi, senza toccare i tuoi dati.",
-    "open": "Vedi 6 esempi",
+    "help": "Cinque lavori fittizi tenuti a parte: i tuoi dati non vengono toccati. Prova Scarica e Condividi su questo dispositivo.",
+    "settingsHelp": "Prova i pulsanti Scarica e Condividi del PDF con cinque lavori fittizi, senza toccare i tuoi dati.",
+    "open": "Vedi 5 esempi",
     "loading": "Preparazione degli esempi…"
   },
   "overtime": {

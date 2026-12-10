@@ -7,7 +7,7 @@ Rotempo registra el tiempo y el seguimiento de la reconstrucción de cabezales, 
 2. Crea un PIN de 4 a 8 dígitos.
 3. Lee el aviso: si borras los datos del navegador se pierde la información. **Haz respaldos.** Al tocar **Empezar**, la app pide al navegador que no borre sus datos aunque le falte espacio.
 4. Para explorar, ve a **Ajustes > Cargar datos de prueba**. Los datos son ficticios: Cliente A, Modelo Demo 1, Serie DEMO-001.
-5. Para probar **Descargar PDF** y **Compartir** sin tocar tus datos: **Ajustes > PDF de ejemplo > Ver 6 ejemplos**. Son seis trabajos ficticios guardados aparte; el primero trae 14 fotos de taller, dos por etapa.
+5. Para probar **Descargar PDF** y **Compartir** sin tocar tus datos: **Ajustes > PDF de ejemplo > Ver 5 ejemplos**. Son cinco trabajos ficticios guardados aparte.
 
 ## 2. Dos vistas
 - **Trabajo:** el **tablero de punch** del jefe de área, con botones grandes para usar en el taller (con guantes). Varios trabajos pueden estar abiertos a la vez.
@@ -55,7 +55,7 @@ Rotempo registra el tiempo y el seguimiento de la reconstrucción de cabezales, 
 - Si un valor cambia entre llegada y salida, se resalta y la app pide el motivo.
 - Otras funciones de la ficha:
   - registro del marcado láser;
-  - fotos con flechas, círculos y texto;
+  - fotos con flechas, círculos y texto, y un **comentario** opcional en cada foto (ábrela y toca **Agregar comentario**; se puede editar o borrar), que sale debajo de la foto en el PDF;
   - historial por número de serie.
 
 ## 6. Gestión y reportes

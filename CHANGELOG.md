@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.13.0] - 2026-12-10 · Papelera de trabajos y PDF con fotos
+## [1.13.0] - 2026-12-10 · Papelera de trabajos y comentarios en fotos
 
 **Nuevo**
 - **Papelera** en **Trabajos > Papelera (N)**: ahí quedan los trabajos borrados, con la fecha del borrado y sus horas. **Restaurar** regresa el trabajo con sus etapas, piezas, fotos y las sesiones que se borraron con él; las sesiones borradas a mano antes siguen borradas, y quien estaba marcado queda con salida a la hora del borrado. Los trabajos borrados en versiones anteriores también aparecen y se pueden restaurar.
@@ -8,8 +8,8 @@
 - **Borrar un trabajo pide el PIN.** Si no hay PIN, la app lo pide crear antes en Ajustes. El trabajo borrado deja de aparecer en el tablero, la hoja de horas, los reportes y los promedios, igual que antes.
 
 - **El PDF del trabajo ya no muestra las etapas saltadas**, ni en la lista de etapas ni en las fotos (si una etapa saltada tenía fotos, salen en las fotos generales).
-- **Fotos en el PDF mejor acomodadas**: dos por fila bajo el nombre de su etapa, y cuando las dos son verticales (fotos de celular) el marco es más alto para que no salgan chiquitas. El nombre de la etapa ya no se queda solo al final de una hoja.
-- **PDF de ejemplo con fotos**: en **Ajustes > PDF de ejemplo** ahora hay seis trabajos. El primero (ORD-DEMO-200) trae 14 fotos de taller, dos por etapa, y una etapa saltada (marcado láser) que no aparece en el PDF. Las fotos se descargan la primera vez que se abre la página (no se guardan en la caché de la app).
+- **Comentario en cada foto** (opcional): al abrir una foto, **Agregar comentario**; después se puede **Editar** o **Borrar** (pide confirmación). Hasta 500 caracteres. Las fotos con comentario muestran un globito en la miniatura. Sustituye al campo "Descripción", y lo que ya tenía se conserva como comentario.
+- **Fotos en el PDF que no se desacomodan**: dos por fila bajo el nombre de su etapa, con la etiqueta y la hora, y debajo el comentario completo en varias líneas. Cada fila se mide antes de dibujarla, así que fotos y comentarios nunca se enciman ni se salen de la hoja, sin importar cuántas fotos haya ni qué tan largo sea el comentario. Las fotos verticales de celular usan un marco más alto, y el nombre de la etapa ya no se queda solo al final de una hoja.
 
 **Correcciones**
 - En las ventanas que piden el PIN, **Enter** pulsaba también el botón Cancelar. Ahora solo confirma el PIN.

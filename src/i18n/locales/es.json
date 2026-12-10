@@ -563,7 +563,6 @@
       "text": "Texto"
     },
     "textHint": "Escribe y toca la foto",
-    "caption": "Descripción",
     "downloadOriginal": "Descargar original",
     "hasOriginal": "original guardado",
     "deleteTitle": "Borrar foto",
@@ -574,7 +573,14 @@
     "quality": "Calidad",
     "keepOriginal": "Conservar también la foto original",
     "keepOriginalHelp": "Ocupa mucho más espacio.",
-    "compressionHelp": "2560 px y 85 % mantienen legibles las marcas láser y los números de serie con un tamaño razonable."
+    "compressionHelp": "2560 px y 85 % mantienen legibles las marcas láser y los números de serie con un tamaño razonable.",
+    "comment": "Comentario",
+    "addComment": "Agregar comentario",
+    "editComment": "Editar comentario",
+    "deleteComment": "Borrar comentario",
+    "deleteCommentMessage": "Se quita el comentario de esta foto. La foto se queda.",
+    "commentHint": "Opcional: qué se ve, qué se encontró, qué se hizo…",
+    "commentCount": "{{n}} / {{max}}"
   },
   "laser": {
     "title": "Marcado láser",
@@ -919,9 +925,9 @@
   },
   "samples": {
     "title": "PDF de ejemplo",
-    "help": "Seis trabajos ficticios guardados aparte: tus datos no se tocan. Prueba Descargar y Compartir en este dispositivo.",
-    "settingsHelp": "Prueba los botones Descargar y Compartir del PDF con seis trabajos ficticios, sin tocar tus datos.",
-    "open": "Ver 6 ejemplos",
+    "help": "Cinco trabajos ficticios guardados aparte: tus datos no se tocan. Prueba Descargar y Compartir en este dispositivo.",
+    "settingsHelp": "Prueba los botones Descargar y Compartir del PDF con cinco trabajos ficticios, sin tocar tus datos.",
+    "open": "Ver 5 ejemplos",
     "loading": "Preparando los ejemplos…"
   },
   "overtime": {

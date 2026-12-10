@@ -563,7 +563,6 @@
       "text": "Text"
     },
     "textHint": "Type, then tap the photo",
-    "caption": "Caption",
     "downloadOriginal": "Download original",
     "hasOriginal": "original kept",
     "deleteTitle": "Delete photo",
@@ -574,7 +573,14 @@
     "quality": "Quality",
     "keepOriginal": "Also keep the original photo",
     "keepOriginalHelp": "Uses much more space.",
-    "compressionHelp": "2560 px and 85 % keep laser marks and serial numbers readable at a reasonable size."
+    "compressionHelp": "2560 px and 85 % keep laser marks and serial numbers readable at a reasonable size.",
+    "comment": "Comment",
+    "addComment": "Add comment",
+    "editComment": "Edit comment",
+    "deleteComment": "Delete comment",
+    "deleteCommentMessage": "The comment is removed from this photo. The photo stays.",
+    "commentHint": "Optional: what it shows, what was found, what was done…",
+    "commentCount": "{{n}} / {{max}}"
   },
   "laser": {
     "title": "Laser marking",
@@ -919,9 +925,9 @@
   },
   "samples": {
     "title": "Sample PDFs",
-    "help": "Six fictitious jobs kept apart: your data is not touched. Try Download and Share on this device.",
-    "settingsHelp": "Try the PDF Download and Share buttons with six fictitious jobs, without touching your data.",
-    "open": "View 6 samples",
+    "help": "Five fictitious jobs kept apart: your data is not touched. Try Download and Share on this device.",
+    "settingsHelp": "Try the PDF Download and Share buttons with five fictitious jobs, without touching your data.",
+    "open": "View 5 samples",
     "loading": "Preparing the samples…"
   },
   "overtime": {
