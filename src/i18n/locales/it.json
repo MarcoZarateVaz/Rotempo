@@ -1017,7 +1017,6 @@
       "wrench": "Chiave dinamometrica (un valore in lb·ft)"
     },
     "target": "Coppia di prova",
-    "useTarget": "Usa {{value}}",
     "piece": "Testa / pezzo",
     "value": "Coppia",
     "unitLbFt": "lb·ft",
@@ -1025,6 +1024,10 @@
       "empty": "Scrivi lo spindle o almeno un valore.",
       "gone": "Quella riga era già stata eliminata. I valori sono ancora qui: aggiungila di nuovo se serve.",
       "saveFailed": "Impossibile salvare. Controlla lo spazio del dispositivo e riprova."
-    }
+    },
+    "targetShort": "Prova (lb·ft)",
+    "otherTarget": "Altro",
+    "countReadings_one": "{{count}} lettura",
+    "countReadings_other": "{{count}} letture"
   }
 }

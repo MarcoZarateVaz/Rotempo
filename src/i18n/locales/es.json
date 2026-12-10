@@ -1017,7 +1017,6 @@
       "wrench": "Llave de torque (un valor en lb·ft)"
     },
     "target": "Torque de prueba",
-    "useTarget": "Usar {{value}}",
     "piece": "Cabezal / pieza",
     "value": "Torque",
     "unitLbFt": "lb·ft",
@@ -1025,6 +1024,10 @@
       "empty": "Escribe el spindle o al menos un valor.",
       "gone": "Esa fila ya se había borrado. Los valores siguen aquí: agrégala de nuevo si hace falta.",
       "saveFailed": "No se pudo guardar. Revisa el espacio del dispositivo e inténtalo otra vez."
-    }
+    },
+    "targetShort": "Prueba (lb·ft)",
+    "otherTarget": "Otro",
+    "countReadings_one": "{{count}} lectura",
+    "countReadings_other": "{{count}} lecturas"
   }
 }

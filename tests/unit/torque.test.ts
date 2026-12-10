@@ -101,12 +101,14 @@ describe('torque wrench mode', () => {
     const type = (await db.jobTypes.toArray())[0]!
     const job = await jobs.create({ jobTypeId: type.id, quantity: 2, timingMode: 'total', status: 'received', isRework: false, excludeFromStats: false, receivedAt: Date.now() })
     await jobs.update(job.id, { torqueMode: 'wrench', torqueTarget: 16 })
-    await torque.add(job.id, { spindle: 'H-01', value: 16.2 })
-    expect((await torque.list(job.id))[0]).toMatchObject({ spindle: 'H-01', value: 16.2 })
+    await torque.add(job.id, { spindle: 'H-01', value: 16.2, target: 16 })
+    await torque.add(job.id, { spindle: 'H-01', value: 25.1, target: 25 })
+    expect((await torque.list(job.id)).map((m) => [m.value, m.target])).toEqual([[16.2, 16], [25.1, 25]])
     const data = await loadReportData(db)
     const sheet = buildWorkbookTables(data, makeCtx(data, (k) => k, false))['excel.sheetTorque']!
     expect(sheet[0]).toContain('torque.value (torque.unitLbFt)')
     expect(sheet[1]!.slice(-3)).toEqual([16.2, 16, ''])
+    expect(sheet[2]!.slice(-3)).toEqual([25.1, 25, ''])
     await db.delete()
   })
 })

@@ -92,7 +92,7 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
 
   const nf = (n: number, d = 1) => new Intl.NumberFormat(locale, { maximumFractionDigits: d }).format(n)
   const hrs = (ms: number) => `${nf(decimalHours(ms), 2)} h`
-  const fmtDate = (ms?: number) => (ms ? new Date(ms).toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' }) : '-')
+  const fmtDate = (ms?: number) => (ms ? new Date(ms).toLocaleDateString(locale, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }) : '-')
   const fmtTime = (ms?: number) => (ms ? new Date(ms).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }) : '-')
   const fmtDateTime = (ms?: number) => (ms ? `${fmtDate(ms)} ${fmtTime(ms)}` : '-')
   const title = `${c.jobType(job.jobTypeId)}${job.modelId ? ` - ${c.model(job.modelId)}` : ''}${job.quantity > 1 ? ` x${job.quantity}` : ''}`
@@ -328,10 +328,7 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
   if (torque.length && torqueMode === 'wrench') {
     const u = t('torque.unitLbFt')
     heading(`${t('torque.title')} (${u})`)
-    const intro = [
-      job.torqueTarget !== undefined && `${t('torque.target')}: ${nf(job.torqueTarget, 3)} ${u}`,
-      job.torqueTestNote && `${t('torque.conditions')}: ${job.torqueTestNote}`,
-    ].filter(Boolean).join('  ·  ')
+    const intro = job.torqueTestNote ? `${t('torque.conditions')}: ${job.torqueTestNote}` : ''
     if (intro) {
       font('normal', 9)
       const lines = doc.splitTextToSize(S(intro), W - 2 * M) as string[]
@@ -339,11 +336,11 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
       doc.text(lines, M, y)
       y += lines.length * 4.4 + 1.5
     }
-    table(['#', t('torque.piece'), `${t('torque.value')} (${u})`, t('torque.note')],
-      torque.map((m, i) => [i + 1, m.spindle || '-', m.value === undefined ? '' : nf(m.value, 3), m.note ?? '']),
+    table(['#', t('torque.piece'), `${t('torque.target')} (${u})`, `${t('torque.value')} (${u})`, t('torque.note')],
+      torque.map((m, i) => [i + 1, m.spindle || '-', m.target === undefined ? '' : nf(m.target, 3), m.value === undefined ? '' : nf(m.value, 3), m.note ?? '']),
       {
-        columnStyles: { 0: { cellWidth: 8, textColor: MUTED }, 1: { fontStyle: 'bold', cellWidth: 45 }, 2: { halign: 'right', fontStyle: 'bold', cellWidth: 30 } },
-        didParseCell: (d: { section: string; column: { index: number }; cell: { styles: { halign: string } } }) => { if (d.section === 'head' && d.column.index === 2) d.cell.styles.halign = 'right' },
+        columnStyles: { 0: { cellWidth: 8, textColor: MUTED }, 1: { fontStyle: 'bold', cellWidth: 40 }, 2: { halign: 'right', cellWidth: 32 }, 3: { halign: 'right', fontStyle: 'bold', cellWidth: 28 } },
+        didParseCell: (d: { section: string; column: { index: number }; cell: { styles: { halign: string } } }) => { if (d.section === 'head' && (d.column.index === 2 || d.column.index === 3)) d.cell.styles.halign = 'right' },
       })
   }
 

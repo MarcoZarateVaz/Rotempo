@@ -157,7 +157,7 @@ export function buildWorkbookTables(data: ReportData, c: ReportCtx): Record<stri
         const job = jobById.get(m.jobId)
         const n = (rowNo.get(m.jobId) ?? 0) + 1
         rowNo.set(m.jobId, n)
-        return [ref(job), job?.torqueTestNote ?? '', n, m.spindle, m.head ?? '', m.controllerSn ?? '', ...TORQUE_VALUE_KEYS.map((k) => m[k] ?? null), m.value ?? null, m.value !== undefined ? (job?.torqueTarget ?? null) : null, m.note ?? '']
+        return [ref(job), job?.torqueTestNote ?? '', n, m.spindle, m.head ?? '', m.controllerSn ?? '', ...TORQUE_VALUE_KEYS.map((k) => m[k] ?? null), m.value ?? null, m.target ?? null, m.note ?? '']
       }),
     ]
   }
@@ -169,7 +169,7 @@ export async function exportXlsx(tables: Record<string, Table>, fileName: string
   const XLSX = await import('xlsx')
   const wb = XLSX.utils.book_new()
   for (const [name, rows] of Object.entries(tables)) {
-    const ws = XLSX.utils.aoa_to_sheet(rows, { cellDates: true, dateNF: 'yyyy-mm-dd hh:mm' })
+    const ws = XLSX.utils.aoa_to_sheet(rows, { cellDates: true, dateNF: 'ddd yyyy-mm-dd hh:mm' })
     ws['!cols'] = (rows[0] ?? []).map((_, i) => ({ wch: Math.min(40, Math.max(10, ...rows.slice(0, 50).map((r) => String(r[i] ?? '').length))) }))
     XLSX.utils.book_append_sheet(wb, ws, name.slice(0, 31))
   }

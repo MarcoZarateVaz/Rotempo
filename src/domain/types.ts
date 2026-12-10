@@ -122,7 +122,7 @@ export interface Job extends BaseEntity {
   torqueTestNote?: string
   /** 'machine' (spindle test machine, N·m) or 'wrench' (one lb·ft reading per piece). Unset = by job type. */
   torqueMode?: 'machine' | 'wrench'
-  /** Torque the pieces are checked at, lb·ft (wrench mode), as the user writes it. */
+  /** Last test torque used on this job, lb·ft (wrench mode); the next row starts with it. */
   torqueTarget?: number
 }
 
@@ -341,6 +341,8 @@ export interface TorqueMeasurement extends BaseEntity {
   dev?: number
   /** Torque-wrench reading, lb·ft (wrench mode). */
   value?: number
+  /** Test torque this reading was taken at, lb·ft (wrench mode). */
+  target?: number
   note?: string
 }
 

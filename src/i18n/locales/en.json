@@ -1017,7 +1017,6 @@
       "wrench": "Torque wrench (one value in lb·ft)"
     },
     "target": "Test torque",
-    "useTarget": "Use {{value}}",
     "piece": "Head / piece",
     "value": "Torque",
     "unitLbFt": "lb·ft",
@@ -1025,6 +1024,10 @@
       "empty": "Type the spindle or at least one value.",
       "gone": "That row had already been deleted. The values are still here: add it again if needed.",
       "saveFailed": "Could not save. Check the device storage and try again."
-    }
+    },
+    "targetShort": "Test (lb·ft)",
+    "otherTarget": "Other",
+    "countReadings_one": "{{count}} reading",
+    "countReadings_other": "{{count}} readings"
   }
 }
