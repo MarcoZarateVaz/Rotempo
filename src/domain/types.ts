@@ -27,6 +27,8 @@ export interface WorkSchedule {
   end: string
   mealStart?: string
   mealEnd?: string
+  /** Days off on a work day (public holidays, shop closed), "YYYY-MM-DD" local. */
+  holidays?: string[]
 }
 
 export interface Settings {
@@ -40,12 +42,13 @@ export interface Settings {
   lockEnabled: boolean
   lockTimeoutMin: LockTimeoutMin
   adminRequiresPin: boolean
-  /** No longer used (the long-session alert was removed in 1.9.0); kept so stored settings stay valid. */
-  longTimerWarnMin: number
+  /** No longer used (the long-session alert was removed in 1.9.0); older devices may still store it. */
+  longTimerWarnMin?: number
   backupReminderDays: number
   lastBackupAt?: number
   wakeLock: boolean
-  encryptionEnabled: boolean
+  /** Never used (local encryption with the PIN was not built); older devices may still store it. */
+  encryptionEnabled?: boolean
   workSchedule: WorkSchedule
   /** Photo compression: longest side in px and JPEG quality (0..1). */
   photoMaxDim: number
@@ -105,7 +108,8 @@ export interface Job extends BaseEntity {
   timingMode: TimingMode
   isRework: boolean
   excludeFromStats: boolean
-  isRetroactive: boolean
+  /** No longer used (its checkbox did nothing and was removed in 1.10.0); old records may still carry it. */
+  isRetroactive?: boolean
   receivedAt: number
   closedAt?: number
   /** Promised delivery date (Phase 3 alerts). */

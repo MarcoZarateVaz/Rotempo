@@ -3,9 +3,9 @@
 Rotempo tracks time and progress when rebuilding heads, spindles and chucks. It works offline and stores everything **only on your device**.
 
 ## 1. First use
-1. Choose the language (español, English, italiano). You can change it at any time, top right.
+1. Choose the language (español, English, italiano). Change it later in **Settings > Language** or on the PIN screen.
 2. Create a 4 to 8 digit PIN.
-3. Read the notice: clearing the browser's data deletes your information. **Make backups.**
+3. Read the notice: clearing the browser's data deletes your information. **Make backups.** When you tap **Start**, the app asks the browser not to clear its data even when space runs low.
 4. To explore, go to **Settings > Load demo data**. The data is fictitious: Cliente A, Modelo Demo 1, Serial DEMO-001.
 5. To try **Download PDF** and **Share** without touching your data: **Settings > Sample PDFs > View 5 samples**. They are five fictitious jobs kept apart.
 
@@ -16,24 +16,29 @@ Rotempo tracks time and progress when rebuilding heads, spindles and chucks. It 
   - **Jobs**, **Timesheet**, **Averages**, **Shop health**, **Staff**, **Catalogs**, **Reports** and **Settings**.
 
 ## 3. Recording a job
-1. **New job:** type, model, quantity, work order, customer, received date and due date (optional).
+1. **New job** (from the board or from Admin): type, model, quantity, work order, customer, received date and due date (optional). **Duplicate**, on a job's page, starts a new one with the same type, model, quantity, customer and notes.
    - In Company mode you also enter serial numbers or positions.
 2. Choose how to time it: **by stages** (disassembly, cleaning, inspection…) or **total only**.
 3. Add your people under **Admin > Staff** (technicians, area leads, managers). By default only technicians count toward averages.
-4. In **Work**, each open job lists **all its stages**. Time is punched **per stage**:
+4. In **Work**, each open job shows only **its current stages**: the current one, the next one, any with people on them and any left paused. **See all N stages** shows every stage, finished ones included. Time is punched **per stage**:
    - **Punch in** to a stage: pick the people and the time (it starts at now and can be moved back if someone forgot to punch). Anyone already on another stage or job is punched out of it automatically.
    - **Punch out** of a stage: this is how a stage is **paused**. You can punch in and out of the same stage as many times as needed; every session adds up. A stage that was worked and has nobody on it shows as **Paused**.
+   - **A stage's times**: tap the "N times · hours" line under the stage (or **⋯ > View and correct times**). It lists each time with who and when, and you can **Punch out** at the time the person actually left, **Edit** the start and end, **Delete** a time started by mistake (it asks to confirm) or **Add time**. Everything is kept in the job's change history.
    - **Finish stage** is separate: it punches out whoever is still on it and offers to punch them into the next stage. A finished stage reopens if someone punches into it.
    - Each stage's **⋯** button offers **Skip stage** (marked finished without working it; it does not count toward averages), **Cancel finish / Cancel skip** (reopens a stage finished or skipped by mistake, keeping its times) and **Delete stage** (for one added by mistake; its times stay on the job without a stage). Everything can be undone for 10 minutes.
    - People can work different stages of the same job at the same time.
    - **Photo** on each stage, plus a general job photo.
+   - Each card shows its man-hours so far against the **estimate** from its model's history: green within the usual range, amber above the estimate, red above the usual range.
+   - Anyone still punched in since an earlier day shows in amber with **punched in N days ago**, so it does not inflate the hours unnoticed.
 5. Other buttons:
    - At the top, the **Person** menu shows where each person is, with **Punch in**, **Switch** and **Punch out**.
    - **On hold** (with a reason: parts, customer approval, stoppage): waiting time is kept separately. **Resume** takes it off hold.
    - **Finish job**.
    - **Undo:** fixes the last action, up to 10 minutes later.
    - **Manual entry:** time from past days, with start and end or just the duration.
-6. Time is computed from saved timestamps, so it keeps counting even if you close the app. Only time inside the work schedule counts (**Settings**, without the meal break), even if someone stays punched in for days: for example, Monday 14:00 to Wednesday 9:00 is 12 hours. The app measures how long each job takes; it is not for payroll, so it does not warn when someone has not punched out. **Overtime** is added by hand on each stage (**⋯ > Add overtime**): who, which day and how many hours. The job page (Admin) has the same punch buttons as the board: Punch in, Punch out, Finish and ⋯ per stage, On hold, Finish job and Undo; there you can also add or correct sessions.
+   - **Scan QR** (Company mode): reads a piece's QR label with the camera and takes you to its job's card on the board.
+   - When a backup is due, or the browser could clear the data, the board says so at the top with a button to fix it.
+6. Time is computed from saved timestamps, so it keeps counting even if you close the app. Only time inside the work schedule counts (**Settings**, without the meal break), even if someone stays punched in for days: for example, Monday 14:00 to Wednesday 9:00 is 12 hours. **Holidays and closures** (**Settings > Work schedule**) do not count as work days. The app measures how long each job takes; it is not for payroll, so it does not warn when someone has not punched out. **Overtime** is added by hand on each stage (**⋯ > Add overtime**): who, which day and how many hours. The job page (Admin) has the same punch buttons as the board: Punch in, Punch out, Finish and ⋯ per stage, On hold, Finish job and Undo; there you can also add or correct sessions. The job's status follows those buttons; by hand you only mark it **Shipped** or use **Reopen job**.
 7. Deleting a job also removes its time from the timesheet, averages and reports.
 
 ## 4. Timesheet and averages
@@ -54,13 +59,13 @@ Rotempo tracks time and progress when rebuilding heads, spindles and chucks. It 
   - history by serial number.
 
 ## 6. Management and reports
-- **Checklists:** defined in **Catalogs > Checklists** by type, model and stage. You tick them in the Work view and on the job page.
+- **Checklists:** defined in **Catalogs > Checklists** by type, model and stage. You tick them on the job page.
 - **Parts:** part number, quantity, whether the warehouse delivered it correctly, what was wrong and how long you waited.
 - **Final approval:** name, date and a finger-drawn signature.
-- **Job PDF report**, at any stage, in English by default (Spanish or Italian from the report page), with your logo (**Reports > Report header**). It includes time by stage and by person, sheets, photos by stage and the signature. **Download PDF** or **Share** (on a phone it opens the share menu: WhatsApp, email…) from the board or the job page.
-- Printable **QR labels**: scanning one opens the piece's sheet.
+- **Job PDF report**, at any stage, in English by default (Spanish or Italian from the report page), with your logo (**Reports > Report header**). It includes time by stage and by person, sheets, photos by stage and the signature. **Download PDF** or **Share** (on a phone it opens the share menu: WhatsApp, email…) from the board or the job page. **More PDF options**, on the job page, gives another language, no photos and the QR labels to print.
+- Printable **QR labels**: scanning one with the phone opens the piece's sheet; **Scan QR** on the board takes you to its job.
 - **Excel:** **Reports > Export to Excel** exports jobs, stages, sessions, parts, sheets and averages.
-- **Global change history** in Reports.
+- **Change history** on each job's page.
 
 ## 7. Security and backup
 - The PIN is asked when opening the app and after inactivity. Change it in **Settings > PIN and lock**.

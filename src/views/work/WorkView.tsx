@@ -1,19 +1,20 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
 import { repos } from '../../data/repositories'
 import type { Job, JobStage, Person, TimeEntry } from '../../domain/types'
 import { startOfDay, formatHours } from '../../domain/time'
 import { effectiveMs } from '../../domain/worktime'
-import { useFormat, useNow } from '../../ui/hooks'
+import { estimate, type Estimate } from '../../domain/stats'
+import { useFormat, useNow, useWakeLock } from '../../ui/hooks'
 import { useNames } from '../../ui/useNames'
 import { useSettings } from '../../stores/settingsStore'
 import { Button, buttonBase, buttonSize, buttonVariants } from '../../ui/Button'
 import {
-  ArrowIcon, CameraIcon, CheckCircleIcon, CheckIcon, HourglassIcon, NextIcon, PauseIcon, PencilIcon, PlayIcon, PlusIcon,
-  PunchInIcon, PunchOutIcon, SwitchIcon, UndoIcon, UsersIcon,
+  AlertIcon, ArrowIcon, CameraIcon, CheckCircleIcon, CheckIcon, CollapseIcon, ExpandIcon, HourglassIcon, NextIcon, PauseIcon, PencilIcon, PlayIcon, PlusIcon,
+  PunchInIcon, PunchOutIcon, QrIcon, SwitchIcon, UndoIcon, UsersIcon,
 } from '../../ui/icons'
 import { Modal } from '../../ui/Modal'
 import { ConfirmDialog } from '../../ui/ConfirmDialog'
@@ -25,7 +26,12 @@ import { PhotoPicker } from '../../features/photos/PhotoPicker'
 import { QuickAddPerson } from '../../features/people/QuickAddPerson'
 import { JobPdfButtons } from '../../features/reports/JobPdfButtons'
 import { StageActions } from '../../features/punch/StageActions'
+import { StageTimesDialog } from '../../features/punch/StageTimesDialog'
+import { QrScanDialog } from '../../features/reports/QrScanDialog'
+import { itemIdFromQr } from '../../features/reports/qrText'
 import { isComplete } from '../../data/punchService'
+import { backupDue } from '../../features/settings/BackupPanel'
+import { getStorageInfo, requestPersistence } from '../../domain/storage'
 
 interface Board {
   people: Person[]
@@ -40,6 +46,9 @@ type OutList = Array<{ id: string; name: string; since: number }>
 
 const PERSON_KEY = 'rotempo.punchPerson'
 
+/** Whole days someone has stayed punched in since an earlier day (0 = punched in today). */
+const daysIn = (startAt: number, now: number) => Math.max(0, Math.round((startOfDay(now) - startOfDay(startAt)) / 86_400_000))
+
 /**
  * Punch board for the area lead: pick a person from the list to punch them in, move
  * them or punch them out (now or at a forgotten time). Each open job lists its stages,
@@ -50,6 +59,28 @@ export function WorkView() {
   const { t } = useTranslation()
   const now = useNow(60_000)
   const schedule = useSettings((s) => s.settings.workSchedule)
+  // Settings > "Keep the screen on on the punch board" (it was saved but never applied before 1.10.0).
+  useWakeLock(useSettings((s) => s.settings.wakeLock))
+  const [times, setTimes] = useState<{ jobId: string; stageId?: string; title: string } | null>(null)
+  const company = useSettings((s) => s.settings.dataMode === 'company')
+  const nav = useNavigate()
+  const [scan, setScan] = useState(false)
+  const [scanError, setScanError] = useState('')
+  const [found, setFound] = useState<string | null>(null)
+  // A scanned piece label: jump to its job's card on the board (or to the piece if the job is closed).
+  const onScan = useCallback(async (text: string) => {
+    setScan(false)
+    const id = itemIdFromQr(text)
+    const item = id ? await db.jobItems.get(id) : undefined
+    const job = item && !item.deletedAt ? await db.jobs.get(item.jobId) : undefined
+    if (!item || !job || job.deletedAt) return setScanError(t('qr.unknown'))
+    setScanError('')
+    const card = document.getElementById(`job-${job.id}`)
+    if (!card) return void nav(`/admin/items/${item.id}`)
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    setFound(job.id)
+    window.setTimeout(() => setFound((f) => (f === job.id ? null : f)), 4000)
+  }, [nav, t])
   const [punch, setPunch] = useState<{ personIds?: string[]; jobId?: string; stageId?: string } | null>(null)
   const [out, setOut] = useState<OutList | null>(null)
   const [manual, setManual] = useState(false)
@@ -73,6 +104,17 @@ export function WorkView() {
     }
   }, [])
   const undo = useLiveQuery(() => repos.punch.lastUndoable(), [data])
+  // Estimate of each open job from the history of its model (or type), like on the job page.
+  const estimates = useLiveQuery(async () => {
+    const jobs = await db.jobs.toArray()
+    const input = { jobs: jobs.filter((j) => !j.deletedAt), stages: [], entries: await db.timeEntries.toArray(), people: await repos.people.list(), schedule }
+    const out = new Map<string, Estimate>()
+    for (const j of input.jobs) {
+      if (j.status === 'done' || j.status === 'shipped') continue
+      out.set(j.id, estimate({ ...input, jobs: input.jobs.filter((x) => x.id !== j.id) }, j.jobTypeId, j.modelId, j.quantity))
+    }
+    return out
+  }, [schedule])
   if (!data) return null
 
   const from = startOfDay(now)
@@ -90,10 +132,14 @@ export function WorkView() {
           <h1 className="text-2xl font-bold tracking-tight">{t('work.title')}</h1>
           <p className="text-sm text-muted">{t('punch.subtitle')}</p>
         </div>
+        {company && <Button icon={QrIcon} onClick={() => setScan(true)}>{t('qr.scan')}</Button>}
         <Button mutates icon={PencilIcon} onClick={() => setManual(true)}>{t('punch.manual')}</Button>
         {undo && <Button mutates icon={UndoIcon} onClick={() => void repos.punch.undo()}>{t('timer.undo')}</Button>}
       </div>
 
+
+      <DataGuard hasData={data.jobs.length > 0} />
+      {scanError && <p role="alert" className="notice notice-warn">{scanError}</p>}
 
       {/* One person at a time, picked from a list: their status and punch buttons. */}
       <section aria-labelledby="people-h" className="space-y-3">
@@ -109,7 +155,7 @@ export function WorkView() {
           </div>
         ) : (
           <PersonPanel people={data.people} person={selected} onPick={pick} openWork={openWork} jobs={data.jobs} stages={data.stages}
-            todayMs={todayMs(selected.id)} onIn={() => setPunch({ personIds: [selected.id] })}
+            now={now} todayMs={todayMs(selected.id)} onIn={() => setPunch({ personIds: [selected.id] })}
             onOut={(e) => setOut(outList([e]))} />
         )}
       </section>
@@ -118,18 +164,19 @@ export function WorkView() {
       <section aria-labelledby="jobs-h" className="space-y-3">
         <div className="flex items-center gap-2">
           <h2 id="jobs-h" className="eyebrow mr-auto">{t('timer.openJobs')}</h2>
-          <Link to="/admin/jobs/new" className={`${buttonBase} ${buttonSize(false)} ${buttonVariants.secondary}`}><PlusIcon size={18} />{t('jobs.new')}</Link>
+          <Link to="/work/new" className={`${buttonBase} ${buttonSize(false)} ${buttonVariants.secondary}`}><PlusIcon size={18} />{t('jobs.new')}</Link>
         </div>
         {!data.jobs.length && <p className="card text-muted">{t('timer.noOpenJobs')}</p>}
         <ul className="grid gap-4 lg:grid-cols-2">
           {data.jobs.map((j) => {
             const open = data.open.filter((e) => e.jobId === j.id)
             return (
-              <JobCard key={j.id} job={j} stages={data.stages.get(j.id) ?? []} open={open} people={data.people} now={now}
+              <JobCard key={j.id} highlight={found === j.id} est={estimates?.get(j.id)} job={j} stages={data.stages.get(j.id) ?? []} open={open} people={data.people} now={now}
                 work={data.jobWork.filter((e) => e.jobId === j.id)}
                 onIn={() => setPunch({ jobId: j.id })}
                 onOut={() => setOut(outList(open.filter((e) => e.kind === 'work')))}
-                onWait={() => setWaitFor(j.id)} onFinish={() => setFinish(j)} onPhoto={(stageId) => setPhoto({ jobId: j.id, stageId })} />
+                onWait={() => setWaitFor(j.id)} onFinish={() => setFinish(j)} onPhoto={(stageId) => setPhoto({ jobId: j.id, stageId })}
+                onTimes={(stageId, title) => setTimes({ jobId: j.id, stageId, title })} />
             )
           })}
         </ul>
@@ -138,6 +185,8 @@ export function WorkView() {
       <PunchDialog open={!!punch} personIds={punch?.personIds} jobId={punch?.jobId} stageId={punch?.stageId} onClose={() => setPunch(null)} />
       <PunchOutDialog people={out} onClose={() => setOut(null)} />
       <SessionDialog open={manual} onClose={() => setManual(false)} />
+      <QrScanDialog open={scan} onClose={() => setScan(false)} onRead={onScan} />
+      <StageTimesDialog open={!!times} jobId={times?.jobId ?? ''} stageId={times?.stageId} title={times?.title ?? ''} onClose={() => setTimes(null)} />
       <PauseDialog open={!!waitFor} onClose={() => setWaitFor(null)}
         onPause={(id, note) => { if (waitFor) void repos.punch.setWaiting(waitFor, id, note); setWaitFor(null) }} />
       <ConfirmDialog open={!!finish} title={t('timer.finishJob')} message={t('timer.finishConfirm')} confirmLabel={t('timer.finishJob')}
@@ -149,8 +198,8 @@ export function WorkView() {
   )
 }
 
-function PersonPanel({ people, person, onPick, openWork, jobs, stages, todayMs, onIn, onOut }: {
-  people: Person[]; person: Person; onPick: (id: string) => void; openWork: (pid: string) => TimeEntry | undefined
+function PersonPanel({ people, person, onPick, openWork, jobs, stages, now, todayMs, onIn, onOut }: {
+  people: Person[]; person: Person; now: number; onPick: (id: string) => void; openWork: (pid: string) => TimeEntry | undefined
   jobs: Job[]; stages: Map<string, JobStage[]>; todayMs: number; onIn: () => void; onOut: (e: TimeEntry) => void
 }) {
   const { t } = useTranslation()
@@ -186,7 +235,8 @@ function PersonPanel({ people, person, onPick, openWork, jobs, stages, todayMs, 
                 <span className="font-medium text-ok">{t('punch.working')}</span>{' · '}
                 <Link to={`/admin/jobs/${job.id}`} className="underline-offset-4 hover:underline">{names.jobTitle(job)}</Link>
                 {stage && <> · {names.stage(stage.stageTemplateId)}</>}
-                <span className="text-muted"> · {t('punch.since', { time: f.time(entry.startAt) })}</span>
+                <span className="text-muted"> · {t('punch.since', { time: daysIn(entry.startAt, now) ? f.dateTime(entry.startAt) : f.time(entry.startAt) })}</span>
+                {daysIn(entry.startAt, now) > 0 && <span className="chip chip-warn ml-2">{t('punch.daysIn', { count: daysIn(entry.startAt, now) })}</span>}
                 {entry.overtime && <span className="chip chip-warn ml-2">{t('punch.overtimeTag')}</span>}
               </p>
             ) : <p className="text-sm text-muted">{t('punch.free')}</p>}
@@ -208,10 +258,16 @@ function PersonPanel({ people, person, onPick, openWork, jobs, stages, todayMs, 
   )
 }
 
-function JobCard({ job, stages, open, work, people, now, onIn, onOut, onWait, onFinish, onPhoto }: {
+function JobCard({ highlight, est, job, stages, open, work, people, now, onIn, onOut, onWait, onFinish, onPhoto, onTimes }: {
+  /** Just found by scanning one of its piece labels. */
+  highlight?: boolean
+  /** Estimated man-hours from history, to compare with the hours so far. */
+  est?: Estimate
   job: Job; stages: JobStage[]; open: TimeEntry[]; work: TimeEntry[]; people: Person[]; now: number
   onIn: () => void; onOut: () => void
   onWait: () => void; onFinish: () => void; onPhoto: (stageId?: string) => void
+  /** Open the times of a stage (or of the whole job) to punch out, correct or delete them. */
+  onTimes: (stageId: string | undefined, title: string) => void
 }) {
   const { t } = useTranslation()
   const f = useFormat()
@@ -225,8 +281,17 @@ function JobCard({ job, stages, open, work, people, now, onIn, onOut, onWait, on
   const tone = wait ? 'border-accent/70' : crew.length ? 'border-ok/50' : 'border-border'
   const done = stages.filter(isComplete).length
   const whole = !(job.timingMode === 'stages' && stages.length > 0)
+  // Compact by default: only the stages that matter now (someone on it, paused half-way,
+  // the current one and the next one). "See all" shows the rest, finished ones included.
+  const [all, setAll] = useState(false)
+  const [carry, setCarry] = useState<{ personIds: string[]; stageId: string } | null>(null)
+  const next = cur ? stages.slice(idx + 1).find((s) => !isComplete(s)) : undefined
+  const relevant = (s: JobStage) => s.id === cur?.id || s.id === next?.id ||
+    crew.some((e) => e.jobStageId === s.id) || (!isComplete(s) && work.some((e) => e.jobStageId === s.id))
+  const shown = all ? stages : stages.filter(relevant)
+  const hidden = stages.length - stages.filter(relevant).length
   return (
-    <li className={`flex flex-col overflow-hidden rounded-xl border bg-surface-2 shadow-panel ${tone}`}>
+    <li id={`job-${job.id}`} className={`flex scroll-mt-20 flex-col overflow-hidden rounded-xl border bg-surface-2 shadow-panel ${tone} ${highlight ? 'ring-4 ring-accent' : ''}`}>
       {wait && (
         <p className="flex flex-wrap items-center gap-2 border-b border-accent/40 bg-accent/15 px-4 py-2 text-sm font-semibold text-warn">
           <HourglassIcon size={16} className="shrink-0" />
@@ -258,16 +323,29 @@ function JobCard({ job, stages, open, work, people, now, onIn, onOut, onWait, on
             <span className="text-muted"> · {t('punch.stagesDone', { n: done, total: stages.length })}</span>
           </p>
         )}
+        {est && est.source !== 'none' && <EstimateBar real={work.reduce((a, e) => a + effectiveMs(e, now, schedule), 0)} est={est} />}
         <p className="flex flex-wrap items-center gap-1.5 text-sm">
           <UsersIcon size={15} className="text-muted" />
-          {crew.length ? crew.map((e) => <span key={e.id} className="chip chip-ok">{name(e.personId)}</span>) : <span className="text-muted">{t('punch.nobody')}</span>}
+          {crew.length ? crew.map((e) => {
+            // Left punched in since an earlier day: easy to spot, since it inflates the job's hours.
+            const days = daysIn(e.startAt, now)
+            return days
+              ? <span key={e.id} className="chip chip-warn" title={t('punch.since', { time: f.dateTime(e.startAt) })}>{name(e.personId)} · {t('punch.daysIn', { count: days })}</span>
+              : <span key={e.id} className="chip chip-ok">{name(e.personId)}</span>
+          }) : <span className="text-muted">{t('punch.nobody')}</span>}
         </p>
+        {whole && work.some((e) => !e.jobStageId) && (
+          <TimesButton count={work.filter((e) => !e.jobStageId).length}
+            ms={work.filter((e) => !e.jobStageId).reduce((a, e) => a + effectiveMs(e, now, schedule), 0)}
+            label={names.jobTitle(job)} onClick={() => onTimes(undefined, names.jobTitle(job))} />
+        )}
       </div>
 
       {/* Every stage, one by one: punch in and out of it (as often as needed), finish it, photo. */}
       {!whole && (
         <ol aria-label={t('punch.stagesOf', { job: names.jobTitle(job) })} className="border-t border-border">
-          {stages.map((s, i) => {
+          {shown.map((s) => {
+            const i = stages.indexOf(s)
             const here = crew.filter((e) => e.jobStageId === s.id)
             const isDone = isComplete(s)
             const skipped = s.status === 'skipped'
@@ -278,7 +356,7 @@ function JobCard({ job, stages, open, work, people, now, onIn, onOut, onWait, on
             // Started, nobody on it now and not finished: paused.
             const paused = !live && !isDone && sessions.length > 0
             const status = live
-              ? `${here.map((e) => name(e.personId)).join(', ')} · ${t('punch.since', { time: f.time(Math.min(...here.map((e) => e.startAt))) })}`
+              ? `${here.map((e) => name(e.personId)).join(', ')} · ${t('punch.since', { time: ((first) => (daysIn(first, now) ? f.dateTime(first) : f.time(first)))(Math.min(...here.map((e) => e.startAt))) })}`
               : paused ? t('punch.stagePaused') : t(`stageStatus.${s.status}`)
             return (
               <li key={s.id} className={`flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-2 last:border-b-0 ${live ? 'bg-ok/[0.07]' : ''}`}>
@@ -289,19 +367,27 @@ function JobCard({ job, stages, open, work, people, now, onIn, onOut, onWait, on
                   <div className="min-w-0 flex-1">
                     <p className={`truncate font-medium ${isDone ? 'text-muted' : ''}`}>{stageName}</p>
                     <p className="truncate text-xs text-muted">{status}</p>
-                    {sessions.length > 0 && (
-                      <p className="readout truncate text-xs text-muted">{t('punch.stageTimes', { count: sessions.length, hours: formatHours(hours, f.locale) })}</p>
-                    )}
+                    {sessions.length > 0 && <TimesButton count={sessions.length} ms={hours} label={stageName} onClick={() => onTimes(s.id, stageName)} />}
                   </div>
                 </div>
                 <div className="ml-auto flex shrink-0 items-center gap-1 max-sm:w-full">
-                  <Button variant="ghost" icon={CameraIcon} className="min-h-14 px-3" onClick={() => onPhoto(s.id)} aria-label={`${t('punch.photo')}: ${stageName}`} />
-                  <StageActions jobId={job.id} stage={s} stages={stages} here={here} people={people} suggestIn={s.id === cur?.id && !crew.length} />
+                  <Button variant="ghost" icon={CameraIcon} className="min-h-14 shrink-0 px-3 max-sm:px-2" onClick={() => onPhoto(s.id)} aria-label={`${t('punch.photo')}: ${stageName}`} />
+                  <StageActions jobId={job.id} stage={s} stages={stages} here={here} people={people} suggestIn={s.id === cur?.id && !crew.length}
+                    onFinished={(personIds, stageId) => setCarry({ personIds, stageId })} />
                 </div>
               </li>
             )
           })}
         </ol>
+      )}
+      <PunchDialog open={!!carry} jobId={job.id} personIds={carry?.personIds} stageId={carry?.stageId}
+        hint={t('punch.continueHint')} onClose={() => setCarry(null)} />
+      {!whole && hidden > 0 && (
+        <button type="button" onClick={() => setAll((v) => !v)} aria-expanded={all}
+          className="flex min-h-12 items-center justify-center gap-2 border-t border-border px-4 text-sm font-medium text-muted hover:bg-surface-3 hover:text-text">
+          {all ? <CollapseIcon size={16} aria-hidden /> : <ExpandIcon size={16} aria-hidden />}
+          {all ? t('punch.showCurrent') : t('punch.showAll', { count: stages.length, hidden })}
+        </button>
       )}
 
       <div className="mt-auto grid grid-cols-2 gap-px border-t border-border bg-border">
@@ -323,3 +409,73 @@ function JobCard({ job, stages, open, work, people, now, onIn, onOut, onWait, on
   )
 }
 
+
+/** "3 times · 2 h 10 min" under a stage: tap it to see, correct or delete those times. */
+function TimesButton({ count, ms, label, onClick }: { count: number; ms: number; label: string; onClick: () => void }) {
+  const { t } = useTranslation()
+  const f = useFormat()
+  return (
+    <button type="button" onClick={onClick} aria-label={`${t('stageTimes.open')}: ${label}`}
+      className="readout -mx-1 inline-flex max-w-full items-center gap-1 rounded px-1 py-0.5 text-xs text-muted underline decoration-dotted underline-offset-4 hover:bg-surface-3 hover:text-text">
+      <span className="truncate">{t('punch.stageTimes', { count, hours: formatHours(ms, f.locale) })}</span>
+      <PencilIcon size={12} aria-hidden className="shrink-0" />
+    </button>
+  )
+}
+
+/**
+ * Everything lives only on this device, and the board is where the area lead spends the day:
+ * remind them here when a backup is due, and offer to stop the browser from clearing the data.
+ */
+function DataGuard({ hasData }: { hasData: boolean }) {
+  const { t } = useTranslation()
+  const f = useFormat()
+  const settings = useSettings((s) => s.settings)
+  const [persisted, setPersisted] = useState<boolean | null>(null)
+  useEffect(() => {
+    let alive = true
+    void getStorageInfo().then((i) => { if (alive) setPersisted(!i.supported || i.persisted) })
+    return () => { alive = false }
+  }, [])
+  const due = hasData && backupDue(settings.lastBackupAt, settings.backupReminderDays)
+  const unsafe = hasData && persisted === false
+  if (!due && !unsafe) return null
+  return (
+    <div role="status" className="notice notice-warn flex-col gap-3 sm:flex-row sm:items-center">
+      <span className="flex flex-1 items-start gap-2">
+        <AlertIcon className="mt-0.5 shrink-0 text-warn" />
+        <span>
+          {due && (settings.lastBackupAt ? t('backup.reminderDue', { date: f.date(settings.lastBackupAt) }) : t('backup.reminderNever'))}
+          {due && unsafe && ' '}
+          {unsafe && t('work.notPersisted')}
+        </span>
+      </span>
+      <span className="flex flex-wrap gap-2">
+        {due && <Link to="/admin/settings" className={`${buttonBase} ${buttonSize(false)} ${buttonVariants.secondary}`}>{t('work.backupNow')}</Link>}
+        {unsafe && <Button onClick={() => void requestPersistence().then((ok) => setPersisted(ok))}>{t('work.protectData')}</Button>}
+      </span>
+    </div>
+  )
+}
+
+/** Man-hours so far against the estimate: green within the usual range, amber past it, red past the high end. */
+function EstimateBar({ real, est }: { real: number; est: Estimate }) {
+  const { t } = useTranslation()
+  const f = useFormat()
+  const over = real > est.high ? 'bg-alert' : real > est.estimate ? 'bg-accent' : 'bg-ok'
+  const pct = Math.min(100, (real / Math.max(est.high, 1)) * 100)
+  const mark = Math.min(100, (est.estimate / Math.max(est.high, 1)) * 100)
+  return (
+    <div className="space-y-1">
+      <p className="readout text-xs text-muted">
+        {t('punch.vsEstimate', { real: formatHours(real, f.locale), est: formatHours(est.estimate, f.locale) })}
+        {real > est.high && <span className="ml-1 font-sans font-semibold text-alert">· {t('punch.overEstimate')}</span>}
+      </p>
+      <div className="relative h-1.5 overflow-hidden rounded-full bg-surface-3" role="img"
+        aria-label={t('punch.vsEstimate', { real: formatHours(real, f.locale), est: formatHours(est.estimate, f.locale) })}>
+        <div className={`h-full rounded-full ${over}`} style={{ width: `${pct}%` }} />
+        <div aria-hidden className="absolute inset-y-0 w-px bg-text/60" style={{ left: `${mark}%` }} />
+      </div>
+    </div>
+  )
+}

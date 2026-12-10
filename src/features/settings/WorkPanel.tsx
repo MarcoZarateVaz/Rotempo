@@ -1,8 +1,11 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSettings } from '../../stores/settingsStore'
 import { useFormat } from '../../ui/hooks'
 import { dailyHoursMs } from '../../domain/worktime'
 import { formatHours } from '../../domain/time'
+import { Button } from '../../ui/Button'
+import { PlusIcon, XIcon } from '../../ui/icons'
 
 /** Work schedule: only time inside it counts; overtime is added by hand on each stage. */
 export function WorkPanel() {
@@ -13,6 +16,17 @@ export function WorkPanel() {
   const setS = (patch: Partial<typeof s>) => void update({ workSchedule: { ...s, ...patch } })
   // Monday-first week; label from a known Monday (2024-01-01).
   const days = [1, 2, 3, 4, 5, 6, 0]
+  const [holiday, setHoliday] = useState('')
+  const holidays = [...(s.holidays ?? [])].sort()
+  const addHoliday = () => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(holiday)) return
+    if (!holidays.includes(holiday)) setS({ holidays: [...holidays, holiday].sort() })
+    setHoliday('')
+  }
+  const fmtDay = (key: string) => {
+    const [y, m, d] = key.split('-').map(Number)
+    return new Date(y!, m! - 1, d!).toLocaleDateString(f.locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
+  }
   const dayName = (d: number) => new Date(2024, 0, d === 0 ? 7 : d).toLocaleDateString(f.locale, { weekday: 'short' })
   return (
     <section className="card space-y-4" aria-labelledby="work-h">
@@ -37,6 +51,29 @@ export function WorkPanel() {
           </label>
         ))}
       </div>
+      <fieldset className="space-y-2">
+        <legend className="label mb-1">{t('schedule.holidays')}</legend>
+        <p className="text-sm text-muted">{t('schedule.holidaysHelp')}</p>
+        <div className="flex flex-wrap items-end gap-2">
+          <label className="label">{t('schedule.holidayDate')}
+            <input type="date" className="input mt-1" value={holiday} onChange={(e) => setHoliday(e.target.value)} />
+          </label>
+          <Button icon={PlusIcon} disabled={!holiday} onClick={addHoliday}>{t('schedule.addHoliday')}</Button>
+        </div>
+        {holidays.length > 0 && (
+          <ul className="flex flex-wrap gap-2">
+            {holidays.map((h) => (
+              <li key={h} className="chip chip-neutral gap-1 pr-0.5">
+                {fmtDay(h)}
+                <button type="button" className="grid min-h-8 min-w-8 place-items-center rounded hover:bg-surface-3"
+                  aria-label={`${t('common.delete')}: ${fmtDay(h)}`} onClick={() => setS({ holidays: holidays.filter((x) => x !== h) })}>
+                  <XIcon size={14} aria-hidden />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </fieldset>
       <label className="flex min-h-11 items-center justify-between gap-3">
         <span>{t('schedule.wakeLock')}</span>
         <input type="checkbox" className="h-6 w-6" checked={settings.wakeLock} onChange={(e) => void update({ wakeLock: e.target.checked })} />

@@ -1,7 +1,6 @@
 {
   "app": {
-    "name": "Rotempo",
-    "tagline": "Tempi e tracciamento della ricostruzione"
+    "name": "Rotempo"
   },
   "nav": {
     "work": "Lavoro",
@@ -32,12 +31,12 @@
   },
   "work": {
     "title": "Bacheca timbrature",
-    "noActive": "Nessun lavoro in corso.",
-    "comingSoon": "Il cronometro e i lavori arrivano nella Fase 1b."
+    "notPersisted": "Il browser potrebbe cancellare i dati se manca spazio.",
+    "backupNow": "Fai un backup",
+    "protectData": "Proteggi i dati"
   },
   "admin": {
     "title": "Vista Amministrativa",
-    "comingSoon": "Cruscotto, storico, cataloghi e report arrivano nelle prossime fasi.",
     "catalogs": "Cataloghi iniziali",
     "jobTypes": "Tipi di lavoro",
     "stages": "Fasi",
@@ -239,29 +238,14 @@
     "exitPresentation": "PIN per uscire dalla modalità presentazione"
   },
   "timer": {
-    "running": "Al lavoro",
-    "paused": "In pausa: {{reason}}",
     "stageOf": "Fase {{n}} di {{total}}",
-    "totalWork": "Tempo di lavoro totale",
-    "thisStage": "Questa fase",
-    "sessionSince": "Sessione dalle {{time}}",
-    "pausedFor": "In pausa da",
     "pause": "Pausa",
-    "resume": "Riprendi",
-    "clockOut": "Fine sessione",
-    "nextStage": "Fase successiva",
-    "finishLastStage": "Chiudi ultima fase",
     "finishJob": "Termina lavoro",
     "finishConfirm": "Il lavoro sarà segnato come terminato. Puoi riaprirlo cambiando lo stato.",
-    "switchJob": "Cambia lavoro",
-    "start": "Avvia",
     "undo": "Annulla azione",
     "noOpenJobs": "Nessun lavoro aperto.",
     "openJobs": "Lavori aperti",
-    "pauseReason": "Motivo della pausa",
-    "pauseNote": "Nota (facoltativa)",
-    "quickNote": "Nota rapida",
-    "tooLong": "Questa sessione è attiva da {{duration}}."
+    "pauseNote": "Nota (facoltativa)"
   },
   "jobs": {
     "new": "Nuovo lavoro",
@@ -279,7 +263,6 @@
     "status": "Stato",
     "receivedAt": "Data e ora di arrivo",
     "dueAt": "Data di consegna",
-    "isRetroactive": "Lavoro passato (inserirò le sessioni a mano)",
     "isRework": "Rilavorazione",
     "excludeFromStats": "Caso speciale: escludi dalle medie",
     "companyData": "Dati aziendali",
@@ -302,10 +285,8 @@
     "notFound": "Lavoro non trovato.",
     "receivedOn": "Arrivato il {{date}}",
     "dueOn": "Consegna: {{date}}",
-    "workedHours": "Ore lavorate",
     "perPiece": "Per pezzo",
     "waitHours": "Ore di attesa",
-    "nonWorkingHours": "Non lavorative",
     "firstSession": "Inizio",
     "lastSession": "Fine / ultima sessione",
     "calendarDays": "Giorni di calendario",
@@ -326,7 +307,12 @@
     "generalPhotos": "Foto generali del lavoro",
     "stagePhotosButton_one": "Foto ({{count}})",
     "stagePhotosButton_other": "Foto ({{count}})",
-    "elapsed": "Durata"
+    "elapsed": "Durata",
+    "pdfMore": "Altre opzioni PDF: altra lingua, senza foto, etichette QR",
+    "markShipped": "Segna come spedito",
+    "reopen": "Riapri lavoro",
+    "duplicate": "Duplica",
+    "duplicateTitle": "Nuovo lavoro (copia)"
   },
   "sessions": {
     "title": "Sessioni (entrate e uscite)",
@@ -355,7 +341,9 @@
     "mode_duration": "Solo durata",
     "date": "Data",
     "duration": "Durata (ore)",
-    "durationHelp": "Distribuita dall’inizio di quel giorno seguendo l’orario e la pausa pranzo. In un giorno non lavorativo conta come straordinario."
+    "durationHelp": "Distribuita dall’inizio di quel giorno seguendo l’orario e la pausa pranzo. In un giorno non lavorativo conta come straordinario.",
+    "alreadyOpen": "Questa persona è già registrata altrove. Inserisci l'ora di fine o registra prima la sua uscita lì.",
+    "openEndHelp": "Lascialo vuoto se la persona sta ancora lavorando. Se è già uscita, inserisci l'ora in cui è uscita."
   },
   "timesheet": {
     "title": "Foglio ore",
@@ -387,7 +375,6 @@
     "includeFlagged": "Includi rilavorazioni e casi speciali",
     "perPieceTotal": "Ore-uomo per pezzo",
     "totalHelp": "Solo lavori terminati. Ore di tutto il personale che conta nelle medie ÷ quantità.",
-    "allJobs": "Tutti i lavori",
     "byModel": "Per modello",
     "byStage": "Per fase (per pezzo)",
     "stageHelp": "Durata: tempo della fase con la squadra al lavoro insieme. Ore-uomo: la somma di tutti. I lavori misurati solo a tempo totale non contano qui.",
@@ -456,7 +443,11 @@
     "mealStart": "Pranzo dalle",
     "mealEnd": "Pranzo fino alle",
     "wakeLock": "Tieni lo schermo acceso sulla bacheca timbrature",
-    "help": "Conta solo il tempo dentro questo orario, senza la pausa pranzo: {{hours}} al giorno. Se qualcuno resta registrato da un giorno all'altro, il tempo fuori orario non conta. Lo straordinario si aggiunge a mano in ogni fase (pulsante ⋯)."
+    "help": "Conta solo il tempo dentro questo orario, senza la pausa pranzo: {{hours}} al giorno. Se qualcuno resta registrato da un giorno all'altro, il tempo fuori orario non conta. Lo straordinario si aggiunge a mano in ogni fase (pulsante ⋯).",
+    "holidays": "Festivi e chiusure",
+    "holidaysHelp": "Un festivo non è un giorno lavorativo: chi è rimasto registrato non somma tempo quel giorno. Conta solo il tempo extra aggiunto a mano.",
+    "holidayDate": "Data",
+    "addHoliday": "Aggiungi giorno"
   },
   "dashboard": {
     "active": "Persone al lavoro",
@@ -490,11 +481,6 @@
       "photo": "Foto"
     }
   },
-  "dictation": {
-    "start": "Detta",
-    "stop": "Ferma dettatura",
-    "useKeyboard": "Per dettare usa il microfono della tastiera del telefono. La dettatura del browser si attiva solo se funziona offline."
-  },
   "reports": {
     "pdf": "Report PDF",
     "pdfHint": "Il rapporto PDF di un ordine e le etichette QR sono nel dettaglio di ogni lavoro.",
@@ -502,12 +488,7 @@
     "headerHelp": "Nome dell'officina e logo per i PDF. Salvati solo su questo dispositivo.",
     "companyName": "Nome dell'officina",
     "logo": "Logo",
-    "chooseLogo": "Scegli logo (PNG o JPG)",
-    "history": "Cronologia globale delle modifiche",
-    "filterEntity": "Filtra per tipo di record",
-    "noHistory": "Nessuna modifica registrata.",
-    "openJob": "Apri lavoro",
-    "more": "Mostra altri ({{count}})"
+    "chooseLogo": "Scegli logo (PNG o JPG)"
   },
   "sheets": {
     "open": "Apri scheda",
@@ -789,7 +770,13 @@
     "labels": "Etichette QR dei pezzi",
     "print": "Stampa etichetta",
     "printAll": "Stampa etichette",
-    "help": "Scansionandolo con la fotocamera del telefono apre questo pezzo in Rotempo (sullo stesso dispositivo o dove l'app è installata allo stesso indirizzo)."
+    "help": "Scansionandolo con la fotocamera del telefono apre questo pezzo in Rotempo (sullo stesso dispositivo o dove l'app è installata allo stesso indirizzo).",
+    "scan": "Scansiona QR",
+    "scanTitle": "Scansiona etichetta QR",
+    "scanHelp": "Inquadra l'etichetta QR del pezzo. Tutto viene elaborato su questo dispositivo.",
+    "noCamera": "Questo browser non può usare la fotocamera.",
+    "cameraDenied": "Impossibile aprire la fotocamera. Controlla il permesso della fotocamera del browser.",
+    "unknown": "Questo codice non è un'etichetta di un pezzo Rotempo su questo dispositivo."
   },
   "people": {
     "title": "Personale",
@@ -861,7 +848,13 @@
     "cancelSkip": "Annulla salto (riapri fase)",
     "deleteStage": "Elimina fase",
     "stageMenuHelp": "Se è stato un tocco sbagliato, puoi anche usare Annulla per 10 minuti.",
-    "deleteStageMessage": "«{{stage}}» viene tolta da questo lavoro. I tempi registrati restano sul lavoro senza fase. Puoi annullare per 10 minuti."
+    "deleteStageMessage": "«{{stage}}» viene tolta da questo lavoro. I tempi registrati restano sul lavoro senza fase. Puoi annullare per 10 minuti.",
+    "showAll": "Vedi tutte le {{count}} fasi ({{hidden}} nascoste)",
+    "showCurrent": "Mostra solo le fasi in corso",
+    "daysIn_one": "registrato da ieri",
+    "daysIn_other": "registrato da {{count}} giorni",
+    "vsEstimate": "{{real}} su ~{{est}} stimate",
+    "overEstimate": "sopra il solito"
   },
   "health": {
     "title": "Salute officina",
@@ -938,5 +931,14 @@
     "save": "Salva straordinario",
     "badDay": "Scegli oggi o un giorno precedente.",
     "badHours": "Inserisci tra 0,25 e {{max}} ore."
+  },
+  "stageTimes": {
+    "open": "Vedi e correggi i tempi",
+    "title": "Tempi: {{stage}}",
+    "add": "Aggiungi tempo",
+    "none": "Questa fase non ha ancora tempi.",
+    "working": "al lavoro",
+    "help": "Uscita registra l'ora in cui la persona ha lasciato la fase. Modifica cambia inizio e fine. Elimina toglie un tempo avviato per errore. Tutto resta nella cronologia delle modifiche del lavoro.",
+    "deleteMessage": "Il tempo di {{person}} iniziato il {{time}} verrà eliminato. Non conterà più nelle ore né nelle medie e resta registrato nella cronologia delle modifiche."
   }
 }

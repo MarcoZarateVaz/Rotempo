@@ -1,17 +1,14 @@
 import { useState } from 'react'
 import { ChartIcon, DownloadIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
-import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
 import { useSettings } from '../../stores/settingsStore'
 import { fromLocalInput } from '../../domain/time'
 import { Button } from '../../ui/Button'
 import { useBlobUrl } from '../../ui/useBlobUrl'
-import { useFormat } from '../../ui/hooks'
 import { buildWorkbookTables, exportXlsx, loadReportData, makeCtx } from './reportData'
 
-/** Excel export, report header settings and the global change history. */
+/** Excel export and report header settings (each job keeps its own change history). */
 export function ReportsPage() {
   const { t } = useTranslation()
   return (
@@ -20,7 +17,6 @@ export function ReportsPage() {
       <ExcelExport />
       <p className="text-sm text-muted">{t('reports.pdfHint')}</p>
       <ReportHeader />
-      <GlobalHistory />
     </div>
   )
 }
@@ -74,57 +70,6 @@ function ReportHeader() {
         </label>
         {logo && <Button variant="ghost" onClick={() => void update({ reportLogo: undefined })}>{t('common.delete')}</Button>}
       </div>
-    </section>
-  )
-}
-
-const PAGE = 50
-
-function GlobalHistory() {
-  const { t } = useTranslation()
-  const f = useFormat()
-  const [entity, setEntity] = useState('')
-  const [limit, setLimit] = useState(PAGE)
-  const data = useLiveQuery(async () => {
-    const all = await db.auditLog.orderBy('at').reverse().toArray()
-    const entities = [...new Set(all.map((a) => a.entity))].sort()
-    const rows = all.filter((a) => !entity || a.entity === entity)
-    return { entities, total: rows.length, rows: rows.slice(0, limit) }
-  }, [entity, limit])
-  if (!data) return null
-  const jobOf = (a: { entity: string; entityId: string; before?: unknown; after?: unknown }) =>
-    a.entity === 'job' ? a.entityId : ((a.after ?? a.before) as { jobId?: string } | undefined)?.jobId
-  const changed = (b: unknown, a: unknown) => {
-    if (!b || !a) return ''
-    const before = b as Record<string, unknown>
-    const after = a as Record<string, unknown>
-    return Object.keys(after).filter((k) => k !== 'updatedAt' && JSON.stringify(before[k]) !== JSON.stringify(after[k])).join(', ')
-  }
-  return (
-    <section className="card">
-      <div className="mb-2 flex flex-wrap items-center gap-2">
-        <h2 className="mr-auto font-semibold">{t('reports.history')}</h2>
-        <select className="input w-auto" aria-label={t('reports.filterEntity')} value={entity} onChange={(e) => { setEntity(e.target.value); setLimit(PAGE) }}>
-          <option value="">{t('common.all')}</option>
-          {data.entities.map((e) => <option key={e} value={e}>{t(`audit.entity.${e}`, { defaultValue: e })}</option>)}
-        </select>
-      </div>
-      {!data.rows.length && <p className="text-muted">{t('reports.noHistory')}</p>}
-      <ul className="divide-y divide-border text-sm">
-        {data.rows.map((r) => {
-          const jobId = jobOf(r)
-          return (
-            <li key={r.id} className="flex flex-wrap gap-2 py-1.5">
-              <span className="tabular-nums text-muted">{f.dateTime(r.at)}</span>
-              <span>{t(`audit.entity.${r.entity}`, { defaultValue: r.entity })}</span>
-              <b>{t(`audit.action.${r.action}`)}</b>
-              {r.action === 'update' && <span className="text-muted">{changed(r.before, r.after)}</span>}
-              {jobId && <Link className="ml-auto underline" to={`/admin/jobs/${jobId}`}>{t('reports.openJob')}</Link>}
-            </li>
-          )
-        })}
-      </ul>
-      {data.total > data.rows.length && <Button className="mt-2" onClick={() => setLimit((l) => l + PAGE)}>{t('reports.more', { count: data.total - data.rows.length })}</Button>}
     </section>
   )
 }

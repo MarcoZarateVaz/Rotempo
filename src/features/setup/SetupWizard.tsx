@@ -10,6 +10,7 @@ import { PinPad } from '../../ui/PinPad'
 import { Button } from '../../ui/Button'
 import { ImportBackupDialog } from '../backup/BackupDialogs'
 import { ShieldIcon } from '../../ui/icons'
+import { requestPersistence } from '../../domain/storage'
 
 type Step = 'language' | 'pin' | 'confirm' | 'backup'
 
@@ -29,6 +30,8 @@ export function SetupWizard() {
   const idx = steps.indexOf(step)
 
   const finish = async () => {
+    // Ask the browser not to clear our data when space runs low (called from the tap, as browsers require).
+    void requestPersistence().catch(() => false)
     await update({ setupCompleted: true })
     await refreshHasPin()
     unlock()
@@ -57,7 +60,7 @@ export function SetupWizard() {
           <h1 className="text-2xl font-bold">{t('setup.createPin')}</h1>
           <p className="text-sm text-muted">{t('setup.pinHelp')}</p>
           <PinPad value={pin} onChange={(v) => { setPin(v); setError('') }} label={t('setup.createPin')}
-            onSubmit={() => (isValidPin(pin) ? setStep('confirm') : setError(t('setup.pinInvalid')))} />
+            onSubmit={(v) => (isValidPin(v) ? setStep('confirm') : setError(t('setup.pinInvalid')))} />
           {error && <p role="alert" className="text-center text-alert">{error}</p>}
           <div className="flex justify-between">
             <Button onClick={() => setStep('language')}>{t('common.back')}</Button>
@@ -70,8 +73,8 @@ export function SetupWizard() {
         <section className="flex flex-col gap-4">
           <h1 className="text-2xl font-bold">{t('setup.confirmPin')}</h1>
           <PinPad value={pin2} onChange={(v) => { setPin2(v); setError('') }} label={t('setup.confirmPin')}
-            onSubmit={async () => {
-              if (pin2 !== pin) { setError(t('setup.pinMismatch')); setPin2(''); return }
+            onSubmit={async (v) => {
+              if (v !== pin) { setError(t('setup.pinMismatch')); setPin2(''); return }
               await repos.security.setPin(pin)
               setStep('backup')
             }} />

@@ -1,0 +1,63 @@
+import { expect, test } from '@playwright/test'
+import { completeSetup, pickJob, unlockIfNeeded } from './helpers.ts'
+
+const p = (n: number) => String(n).padStart(2, '0')
+const input = (d: Date) => `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`
+
+test('creates a job from the board without going to Admin, and duplicates it', async ({ page }) => {
+  await completeSetup(page, { demo: true })
+  await page.goto('./#/work')
+  await page.getByRole('link', { name: 'Nuevo trabajo' }).click()
+  await expect(page).toHaveURL(/#\/work\/new$/)
+  await expect(page.getByLabel('Estado')).toHaveCount(0)
+  await page.getByLabel('Número de orden').fill('OT-TABLERO-1')
+  await page.getByRole('button', { name: 'Guardar' }).click()
+  await expect(page).toHaveURL(/#\/work$/)
+  const card = page.getByRole('listitem').filter({ hasText: 'OT-TABLERO-1' })
+  await expect(card).toBeVisible()
+
+  // Duplicate from the job page: same type and model, new order number.
+  await card.getByRole('link').first().click()
+  await page.getByRole('link', { name: 'Duplicar' }).click()
+  await expect(page.getByRole('heading', { name: 'Nuevo trabajo (copia)' })).toBeVisible()
+  await expect(page.getByLabel('Número de orden')).toHaveValue('')
+  await page.getByLabel('Número de orden').fill('OT-TABLERO-2')
+  await page.getByRole('button', { name: 'Guardar' }).click()
+  await expect(page.getByText(/OT-TABLERO-2/).first()).toBeVisible()
+})
+
+test('shows the estimate, the backup reminder and who has been punched in since yesterday', async ({ page }) => {
+  await completeSetup(page, { demo: true })
+  await page.goto('./#/work')
+  const job = page.getByRole('listitem').filter({ hasText: 'ORD-DEMO-100' })
+  await expect(job.getByText(/de ~.* estimadas/)).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: /respaldo/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Hacer respaldo' })).toBeVisible()
+
+  await page.getByRole('combobox', { name: 'Persona' }).selectOption({ label: 'Técnico Demo A' })
+  await page.getByRole('button', { name: 'Entrada: Técnico Demo A' }).click()
+  const dlg = page.getByRole('dialog')
+  await pickJob(dlg)
+  // Yesterday at 10:00.
+  const y = new Date()
+  y.setDate(y.getDate() - 1)
+  y.setHours(10, 0, 0, 0)
+  await dlg.getByLabel('Hora de entrada').fill(input(y))
+  await dlg.getByRole('button', { name: 'Entrada' }).click()
+  await expect(dlg).toBeHidden()
+  await expect(job.getByText(/Técnico Demo A · marcado desde ayer/)).toBeVisible()
+})
+
+test('holidays and closures in the work schedule', async ({ page }) => {
+  await completeSetup(page)
+  await page.goto('./#/admin/settings')
+  await page.getByLabel('Fecha', { exact: true }).fill('2026-12-25')
+  await page.getByRole('button', { name: 'Agregar día' }).click()
+  const chip = page.getByRole('button', { name: /^Borrar: .*25/ })
+  await expect(chip).toBeVisible()
+  await page.reload()
+  await unlockIfNeeded(page)
+  await expect(page.getByRole('button', { name: /^Borrar: .*25/ })).toBeVisible()
+  await page.getByRole('button', { name: /^Borrar: .*25/ }).click()
+  await expect(page.getByRole('button', { name: /^Borrar: .*25/ })).toHaveCount(0)
+})

@@ -1,7 +1,6 @@
 {
   "app": {
-    "name": "Rotempo",
-    "tagline": "Rebuild time tracking"
+    "name": "Rotempo"
   },
   "nav": {
     "work": "Work",
@@ -32,12 +31,12 @@
   },
   "work": {
     "title": "Punch board",
-    "noActive": "No job in progress.",
-    "comingSoon": "The timer and jobs arrive in Phase 1b."
+    "notPersisted": "The browser could clear the data if it runs out of space.",
+    "backupNow": "Back up now",
+    "protectData": "Protect data"
   },
   "admin": {
     "title": "Admin view",
-    "comingSoon": "Dashboard, history, catalogs and reports arrive in the next phases.",
     "catalogs": "Starter catalogs",
     "jobTypes": "Job types",
     "stages": "Stages",
@@ -239,29 +238,14 @@
     "exitPresentation": "PIN to leave presentation mode"
   },
   "timer": {
-    "running": "Working",
-    "paused": "Paused: {{reason}}",
     "stageOf": "Stage {{n}} of {{total}}",
-    "totalWork": "Total work time",
-    "thisStage": "This stage",
-    "sessionSince": "Session since {{time}}",
-    "pausedFor": "Paused for",
     "pause": "Pause",
-    "resume": "Resume",
-    "clockOut": "Clock out",
-    "nextStage": "Next stage",
-    "finishLastStage": "Close last stage",
     "finishJob": "Finish job",
     "finishConfirm": "The job will be marked as done. You can reopen it by changing its status.",
-    "switchJob": "Switch job",
-    "start": "Start",
     "undo": "Undo",
     "noOpenJobs": "No open jobs.",
     "openJobs": "Open jobs",
-    "pauseReason": "Pause reason",
-    "pauseNote": "Note (optional)",
-    "quickNote": "Quick note",
-    "tooLong": "This session has been running for {{duration}}."
+    "pauseNote": "Note (optional)"
   },
   "jobs": {
     "new": "New job",
@@ -279,7 +263,6 @@
     "status": "Status",
     "receivedAt": "Arrival date and time",
     "dueAt": "Due date",
-    "isRetroactive": "Past job (I'll enter sessions manually)",
     "isRework": "Rework",
     "excludeFromStats": "Special case: exclude from averages",
     "companyData": "Company data",
@@ -302,10 +285,8 @@
     "notFound": "Job not found.",
     "receivedOn": "Arrived {{date}}",
     "dueOn": "Due: {{date}}",
-    "workedHours": "Hours worked",
     "perPiece": "Per piece",
     "waitHours": "Waiting hours",
-    "nonWorkingHours": "Non-working",
     "firstSession": "Start",
     "lastSession": "End / last session",
     "calendarDays": "Calendar days",
@@ -326,7 +307,12 @@
     "generalPhotos": "General job photos",
     "stagePhotosButton_one": "Photos ({{count}})",
     "stagePhotosButton_other": "Photos ({{count}})",
-    "elapsed": "Duration"
+    "elapsed": "Duration",
+    "pdfMore": "More PDF options: another language, without photos, QR labels",
+    "markShipped": "Mark as shipped",
+    "reopen": "Reopen job",
+    "duplicate": "Duplicate",
+    "duplicateTitle": "New job (copy)"
   },
   "sessions": {
     "title": "Sessions (clock in / out)",
@@ -355,7 +341,9 @@
     "mode_duration": "Duration only",
     "date": "Date",
     "duration": "Duration (hours)",
-    "durationHelp": "Laid out from the start of that day following the schedule and the meal break. On a non-working day it counts as overtime."
+    "durationHelp": "Laid out from the start of that day following the schedule and the meal break. On a non-working day it counts as overtime.",
+    "alreadyOpen": "That person is already punched in somewhere else. Enter an end time, or punch them out there first.",
+    "openEndHelp": "Leave it empty if the person is still working. If they already left, enter the time they left."
   },
   "timesheet": {
     "title": "Timesheet",
@@ -387,7 +375,6 @@
     "includeFlagged": "Include rework and special cases",
     "perPieceTotal": "Man-hours per piece",
     "totalHelp": "Finished jobs only. Hours of all staff who count toward averages ÷ quantity.",
-    "allJobs": "All jobs",
     "byModel": "By model",
     "byStage": "By stage (per piece)",
     "stageHelp": "Duration: stage time with the team working side by side. Man-hours: everyone added up. Jobs timed as a total only do not count here.",
@@ -456,7 +443,11 @@
     "mealStart": "Meal from",
     "mealEnd": "Meal until",
     "wakeLock": "Keep the screen on on the punch board",
-    "help": "Only time inside this schedule counts, without the meal break: {{hours}} a day. If someone stays punched in overnight, time outside the schedule does not count. Overtime is added by hand on each stage (⋯ button)."
+    "help": "Only time inside this schedule counts, without the meal break: {{hours}} a day. If someone stays punched in overnight, time outside the schedule does not count. Overtime is added by hand on each stage (⋯ button).",
+    "holidays": "Holidays and closures",
+    "holidaysHelp": "A holiday is not a work day: anyone left punched in adds no time that day. Only overtime added by hand counts.",
+    "holidayDate": "Date",
+    "addHoliday": "Add day"
   },
   "dashboard": {
     "active": "People working",
@@ -490,11 +481,6 @@
       "photo": "Photo"
     }
   },
-  "dictation": {
-    "start": "Dictate",
-    "stop": "Stop dictation",
-    "useKeyboard": "To dictate, use your phone keyboard's microphone. Browser dictation is only enabled when it works offline."
-  },
   "reports": {
     "pdf": "PDF report",
     "pdfHint": "An order's PDF report and QR labels are on each job's detail page.",
@@ -502,12 +488,7 @@
     "headerHelp": "Your workshop name and logo for PDFs. Stored only on this device.",
     "companyName": "Workshop name",
     "logo": "Logo",
-    "chooseLogo": "Choose logo (PNG or JPG)",
-    "history": "Global change history",
-    "filterEntity": "Filter by record type",
-    "noHistory": "No changes recorded.",
-    "openJob": "Open job",
-    "more": "Show more ({{count}})"
+    "chooseLogo": "Choose logo (PNG or JPG)"
   },
   "sheets": {
     "open": "Open sheet",
@@ -789,7 +770,13 @@
     "labels": "Piece QR labels",
     "print": "Print label",
     "printAll": "Print labels",
-    "help": "Scanning it with the phone camera opens this piece in Rotempo (on the same device, or wherever the app is installed at the same address)."
+    "help": "Scanning it with the phone camera opens this piece in Rotempo (on the same device, or wherever the app is installed at the same address).",
+    "scan": "Scan QR",
+    "scanTitle": "Scan QR label",
+    "scanHelp": "Point the camera at the piece's QR label. Everything is processed on this device.",
+    "noCamera": "This browser cannot use the camera.",
+    "cameraDenied": "The camera could not be opened. Check the browser's camera permission.",
+    "unknown": "That code is not a Rotempo piece label on this device."
   },
   "people": {
     "title": "Staff",
@@ -861,7 +848,13 @@
     "cancelSkip": "Cancel skip (reopen stage)",
     "deleteStage": "Delete stage",
     "stageMenuHelp": "If it was a slip of the finger, you can also use Undo for 10 minutes.",
-    "deleteStageMessage": "“{{stage}}” is removed from this job. Any times on it stay on the job without a stage. You can undo this for 10 minutes."
+    "deleteStageMessage": "“{{stage}}” is removed from this job. Any times on it stay on the job without a stage. You can undo this for 10 minutes.",
+    "showAll": "See all {{count}} stages ({{hidden}} hidden)",
+    "showCurrent": "Show only the current stages",
+    "daysIn_one": "punched in since yesterday",
+    "daysIn_other": "punched in {{count}} days ago",
+    "vsEstimate": "{{real}} of ~{{est}} estimated",
+    "overEstimate": "above the usual"
   },
   "health": {
     "title": "Shop health",
@@ -938,5 +931,14 @@
     "save": "Save overtime",
     "badDay": "Pick today or an earlier day.",
     "badHours": "Enter between 0.25 and {{max}} hours."
+  },
+  "stageTimes": {
+    "open": "View and correct times",
+    "title": "Times: {{stage}}",
+    "add": "Add time",
+    "none": "This stage has no times yet.",
+    "working": "working",
+    "help": "Punch out records when the person left the stage. Edit changes the start and end. Delete removes a time started by mistake. Everything is kept in the job's change history.",
+    "deleteMessage": "The time {{person}} started on {{time}} will be deleted. It will no longer count toward hours or averages, and it stays recorded in the change history."
   }
 }

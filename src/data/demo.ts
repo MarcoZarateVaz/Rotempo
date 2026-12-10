@@ -56,7 +56,7 @@ export async function loadDemoData(db: RotempoDB, today = Date.now()): Promise<v
     const start = nextWorkDay(addDays(today, -daysAgo - 1))
     const job = await jobs.create({
       jobTypeId: m.jobTypeId, modelId: m.id, quantity: qty, status: 'done', timingMode: 'stages', isRework: rework,
-      excludeFromStats: false, isRetroactive: true, receivedAt: start, closedAt: addDays(start, 3), dueAt: addDays(start, factor > 1.3 ? 2 : 4),
+      excludeFromStats: false, receivedAt: start, closedAt: addDays(start, 3), dueAt: addDays(start, factor > 1.3 ? 2 : 4),
       customerId: customers[serial % 2]!.id, orderNumber: `ORD-DEMO-${String(serial).padStart(3, '0')}`,
     }, Array.from({ length: qty }, () => ({ serialNumber: `DEMO-${String(serial++).padStart(3, '0')}` })))
     const stages = await jobs.stages(job.id)
@@ -86,7 +86,7 @@ export async function loadDemoData(db: RotempoDB, today = Date.now()): Promise<v
   // One open job in progress, received yesterday.
   await jobs.create({
     jobTypeId: head.id, modelId: models[0]!.id, quantity: 1, status: 'received', timingMode: 'stages', isRework: false,
-    excludeFromStats: false, isRetroactive: false, receivedAt: addDays(today, -1), customerId: customers[1]!.id, orderNumber: 'ORD-DEMO-100',
+    excludeFromStats: false, receivedAt: addDays(today, -1), customerId: customers[1]!.id, orderNumber: 'ORD-DEMO-100',
     notes: 'Trabajo de demostración', dueAt: startOfDay(addDays(today, 1)) + 17 * MS_HOUR,
   }, [{ serialNumber: 'DEMO-001' }])
 
@@ -97,7 +97,7 @@ export async function loadDemoData(db: RotempoDB, today = Date.now()): Promise<v
     const start = nextWorkDay(addDays(today, -6))
     const job = await jobs.create({
       jobTypeId: m.jobTypeId, modelId: m.id, quantity: 1, status: waiting ? 'waiting_parts' : 'in_progress', timingMode: 'stages', isRework: false,
-      excludeFromStats: false, isRetroactive: true, receivedAt: start, customerId: customers[0]!.id, orderNumber,
+      excludeFromStats: false, receivedAt: start, customerId: customers[0]!.id, orderNumber,
       dueAt: waiting ? addDays(today, 5) : startOfDay(addDays(today, -1)) + 16 * MS_HOUR,
     }, [{ serialNumber: `DEMO-${String(serial++).padStart(3, '0')}` }])
     const stages = await jobs.stages(job.id)

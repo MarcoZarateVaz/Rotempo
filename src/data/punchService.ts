@@ -77,6 +77,16 @@ export function createPunchService(db: RotempoDB, clock: () => number = Date.now
 
   const close = (r: Recorder, e: TimeEntry, t: number) => r.put('timeEntries', { ...e, endAt: Math.max(t, e.startAt), updatedAt: t })
 
+  /** True when a record this punch action changed was modified afterwards by something else. */
+  async function isStale(ev: TimerEvent): Promise<boolean> {
+    for (const c of (ev.payload as { changes?: Change[] })?.changes ?? []) {
+      const table = db[c.table] as unknown as Table<{ id: string; updatedAt?: number }, string>
+      const cur = await table.get(c.id)
+      if (cur?.updatedAt !== undefined && cur.updatedAt > ev.at) return true
+    }
+    return false
+  }
+
   async function stages(jobId: string): Promise<JobStage[]> {
     return (await db.jobStages.where('jobId').equals(jobId).sortBy('order')).filter((s) => !s.deletedAt)
   }
@@ -260,7 +270,7 @@ export function createPunchService(db: RotempoDB, clock: () => number = Date.now
 
     async lastUndoable(): Promise<TimerEvent | null> {
       const last = await db.timerEvents.orderBy('at').last()
-      if (!last || clock() - last.at > UNDO_WINDOW_MS) return null
+      if (!last || clock() - last.at > UNDO_WINDOW_MS || (await isStale(last))) return null
       return last
     },
 
@@ -270,6 +280,9 @@ export function createPunchService(db: RotempoDB, clock: () => number = Date.now
       await db.transaction('rw', TABLES(db), async () => {
         const last = await db.timerEvents.orderBy('at').last()
         if (!last || clock() - last.at > UNDO_WINDOW_MS) return
+        // Something it touched was changed by hand since (a session edited or deleted):
+        // restoring its old state would undo that correction, so the action is dropped.
+        if (await isStale(last)) return void (await db.timerEvents.delete(last.id))
         const changes = ((last.payload as { changes?: Change[] })?.changes ?? []).slice().reverse()
         for (const c of changes) {
           const table = db[c.table] as unknown as Table<{ id: string }, string>

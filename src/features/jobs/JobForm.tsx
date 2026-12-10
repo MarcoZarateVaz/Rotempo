@@ -1,8 +1,7 @@
 import { QuantityInput } from '../../ui/QuantityInput'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { DictateButton } from '../../ui/DictateButton'
-import { useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
 import { repos } from '../../data/repositories'
@@ -18,15 +17,24 @@ import { useFormat } from '../../ui/hooks'
 
 export const STATUSES: JobStatus[] = ['received', 'in_progress', 'waiting_parts', 'testing', 'done', 'shipped']
 
-/** Create or edit a job. Everything is typed in by the user; nothing is invented. */
-export function JobForm() {
+/**
+ * Create or edit a job. Everything is typed in by the user; nothing is invented.
+ * `?from=<jobId>` starts a new job as a copy of another (type, model, quantity, timing,
+ * customer and notes; never its order, serial numbers or dates). `back` is where to go
+ * after saving a new job (the punch board when it was opened from there).
+ * The status is not edited here: it follows the punch actions (see the job page).
+ */
+export function JobForm({ back }: { back?: string } = {}) {
   const { t } = useTranslation()
   const { id } = useParams()
+  const [search] = useSearchParams()
+  const fromId = id ? undefined : search.get('from') ?? undefined
   const nav = useNavigate()
   const f = useFormat()
   const company = useSettings((s) => s.settings.dataMode === 'company')
   const names = useNames()
   const existing = useLiveQuery(() => (id ? db.jobs.get(id) : undefined), [id])
+  const source = useLiveQuery(() => (fromId ? db.jobs.get(fromId) : undefined), [fromId])
   const existingItems = useLiveQuery(() => (id ? repos.jobs.items(id) : Promise.resolve([] as JobItem[])), [id])
   const types = useLiveQuery(async () => (await db.jobTypes.orderBy('order').toArray()).filter((x) => x.active && !x.deletedAt), [])
   const models = useLiveQuery(async () => (await db.models.toArray()).filter((x) => x.active && !x.deletedAt), [])
@@ -35,7 +43,7 @@ export function JobForm() {
 
   const [form, setForm] = useState({
     jobTypeId: '', modelId: '', newModel: '', quantity: 1, timingMode: 'stages' as TimingMode, status: 'received' as JobStatus,
-    notes: '', receivedAt: toLocalInput(now()), dueAt: '', isRework: false, excludeFromStats: false, isRetroactive: false,
+    notes: '', receivedAt: toLocalInput(now()), dueAt: '', isRework: false, excludeFromStats: false,
     customerId: '', newCustomer: '', orderNumber: '',
   })
   const [items, setItems] = useState<JobItem[]>([])
@@ -45,10 +53,16 @@ export function JobForm() {
     if (existing) setForm((s) => ({
       ...s, jobTypeId: existing.jobTypeId, modelId: existing.modelId ?? '', quantity: existing.quantity, timingMode: existing.timingMode,
       status: existing.status, notes: existing.notes ?? '', receivedAt: toLocalInput(existing.receivedAt), dueAt: existing.dueAt ? toLocalInput(existing.dueAt) : '',
-      isRework: existing.isRework, excludeFromStats: existing.excludeFromStats, isRetroactive: existing.isRetroactive,
+      isRework: existing.isRework, excludeFromStats: existing.excludeFromStats,
       customerId: existing.customerId ?? '', orderNumber: existing.orderNumber ?? '',
     }))
   }, [existing])
+  useEffect(() => {
+    if (source && !source.deletedAt) setForm((s) => ({
+      ...s, jobTypeId: source.jobTypeId, modelId: source.modelId ?? '', quantity: source.quantity, timingMode: source.timingMode,
+      notes: source.notes ?? '', customerId: source.customerId ?? '',
+    }))
+  }, [source])
   useEffect(() => { if (existingItems?.length) setItems(existingItems) }, [existingItems])
   useEffect(() => { if (!form.jobTypeId && types?.[0]) setForm((s) => ({ ...s, jobTypeId: types[0]!.id })) }, [types, form.jobTypeId])
 
@@ -74,7 +88,7 @@ export function JobForm() {
     const data: Omit<Job, 'id' | 'createdAt' | 'updatedAt'> = {
       jobTypeId: form.jobTypeId, modelId, quantity: form.quantity, timingMode: form.timingMode, status: form.status,
       notes: form.notes || undefined, receivedAt: fromLocalInput(form.receivedAt), dueAt: form.dueAt ? fromLocalInput(form.dueAt) : undefined,
-      isRework: form.isRework, excludeFromStats: form.excludeFromStats, isRetroactive: form.isRetroactive,
+      isRework: form.isRework, excludeFromStats: form.excludeFromStats,
       // Order and customer are kept in both modes; serial numbers only in company mode.
       customerId, orderNumber: form.orderNumber.trim() || undefined,
     }
@@ -85,14 +99,14 @@ export function JobForm() {
       nav(`/admin/jobs/${existing.id}`)
     } else {
       const job = await repos.jobs.create(data, cleanItems.map((i) => ({ serialNumber: i.serialNumber, position: i.position })))
-      nav(`/admin/jobs/${job.id}`)
+      nav(back ?? `/admin/jobs/${job.id}`)
     }
   }
 
   if (id && existing === undefined) return null
   return (
     <form className="mx-auto max-w-2xl space-y-4" onSubmit={(e) => { e.preventDefault(); void save() }}>
-      <h1 className="text-2xl font-bold">{existing ? t('jobs.edit') : t('jobs.new')}</h1>
+      <h1 className="text-2xl font-bold">{existing ? t('jobs.edit') : source ? t('jobs.duplicateTitle') : t('jobs.new')}</h1>
       <div className="card grid gap-4 sm:grid-cols-2">
         <label className="label sm:col-span-2">{t('jobs.orderNumber')}
           <input className="input mt-1" value={form.orderNumber} onChange={(e) => set('orderNumber', e.target.value)} />
@@ -132,11 +146,6 @@ export function JobForm() {
             ))}
           </div>
         </fieldset>
-        <label className="label">{t('jobs.status')}
-          <select className="input mt-1" value={form.status} onChange={(e) => set('status', e.target.value as JobStatus)}>
-            {STATUSES.map((s) => <option key={s} value={s}>{t(`status.${s}`)}</option>)}
-          </select>
-        </label>
         <label className="label">{t('jobs.receivedAt')}
           <input type="datetime-local" className="input mt-1" value={form.receivedAt} onChange={(e) => set('receivedAt', e.target.value)} />
         </label>
@@ -144,7 +153,7 @@ export function JobForm() {
           <input type="datetime-local" className="input mt-1" value={form.dueAt} onChange={(e) => set('dueAt', e.target.value)} />
         </label>
         <div className="flex flex-col gap-2 sm:col-span-2">
-          {(['isRetroactive', 'isRework', 'excludeFromStats'] as const).map((k) => (
+          {(['isRework', 'excludeFromStats'] as const).map((k) => (
             <label key={k} className="flex min-h-11 items-center gap-3">
               <input type="checkbox" className="h-5 w-5" checked={form[k]} onChange={(e) => set(k, e.target.checked)} />
               <span>{t(`jobs.${k}`)}</span>
@@ -179,7 +188,7 @@ export function JobForm() {
       )}
 
       <label className="card block">
-        <span className="label flex items-center gap-2">{t('jobs.notes')}<DictateButton onText={(s) => set('notes', (form.notes ? form.notes + ' ' : '') + s)} /></span>
+        <span className="label">{t('jobs.notes')}</span>
         <textarea className="input mt-1 min-h-24 py-2" value={form.notes} onChange={(e) => set('notes', e.target.value)} />
       </label>
       {error && <p role="alert" className="text-alert">{error}</p>}

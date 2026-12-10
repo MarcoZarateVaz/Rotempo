@@ -55,7 +55,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,txt,webmanifest}'],
-        globIgnores: ['**/splash-links.html'],
+        // jsPDF's optional helpers for .html() and SVG (html2canvas, DOMPurify, canvg) are never used: don't cache ~380 KB for nothing.
+        globIgnores: ['**/splash-links.html', '**/html2canvas-*.js', '**/purify.es-*.js', '**/index.es-*.js'],
         navigateFallback: 'index.html',
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       },

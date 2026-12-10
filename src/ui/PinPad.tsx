@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckIcon, DeleteKeyIcon } from './icons'
@@ -6,7 +6,8 @@ import { CheckIcon, DeleteKeyIcon } from './icons'
 interface Props {
   value: string
   onChange: (v: string) => void
-  onSubmit?: () => void
+  /** Gets the digits typed, which may be newer than `value` when keys come fast. */
+  onSubmit?: (value: string) => void
   maxLength?: number
   disabled?: boolean
   label: string
@@ -15,16 +16,28 @@ interface Props {
 /** Large numeric keypad (glove friendly) that also accepts the physical keyboard. */
 export function PinPad({ value, onChange, onSubmit, maxLength = 8, disabled, label }: Props) {
   const { t } = useTranslation()
+  // Keys can arrive faster than React re-renders (a physical keyboard, a busy PC): keep the
+  // latest digits here so none is lost and Enter submits all of them. A `value` we sent
+  // ourselves is just catching up; any other one (cleared after a wrong PIN) replaces ours.
+  const latest = useRef(value)
+  const sent = useRef<string[]>([])
   useEffect(() => {
+    const i = sent.current.indexOf(value)
+    if (i >= 0) sent.current = sent.current.slice(i + 1)
+    else { latest.current = value; sent.current = [] }
+  }, [value])
+  useEffect(() => {
+    const emit = (v: string) => { latest.current = v; sent.current.push(v); onChange(v) }
     const onKey = (e: KeyboardEvent) => {
       if (disabled) return
-      if (/^\d$/.test(e.key) && value.length < maxLength) onChange(value + e.key)
-      else if (e.key === 'Backspace') onChange(value.slice(0, -1))
-      else if (e.key === 'Enter') onSubmit?.()
+      const v = latest.current
+      if (/^\d$/.test(e.key) && v.length < maxLength) emit(v + e.key)
+      else if (e.key === 'Backspace') emit(v.slice(0, -1))
+      else if (e.key === 'Enter') onSubmit?.(v)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [value, onChange, onSubmit, maxLength, disabled])
+  }, [onChange, onSubmit, maxLength, disabled])
 
   const key = (content: ReactNode, action: () => void, aria: string, tone: 'digit' | 'fn' | 'ok' = 'digit') => (
     <button
@@ -52,7 +65,7 @@ export function PinPad({ value, onChange, onSubmit, maxLength = 8, disabled, lab
         {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => key(d, () => value.length < maxLength && onChange(value + d), d))}
         {key(<DeleteKeyIcon size={26} />, () => onChange(value.slice(0, -1)), t('pin.delete'), 'fn')}
         {key('0', () => value.length < maxLength && onChange(value + '0'), '0')}
-        {key(<CheckIcon size={28} strokeWidth={2.5} />, () => onSubmit?.(), t('pin.ok'), 'ok')}
+        {key(<CheckIcon size={28} strokeWidth={2.5} />, () => onSubmit?.(latest.current), t('pin.ok'), 'ok')}
       </div>
     </div>
   )

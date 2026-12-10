@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
-import { LanguageSwitcher } from '../ui/LanguageSwitcher'
 import { ThemeToggle } from '../ui/ThemeToggle'
 import { GaugeIcon, WrenchIcon } from '../ui/icons'
 
 /**
- * Header shown on every screen: logo, view switch, language and theme.
+ * Header shown on every screen: logo, view switch and theme. The language is chosen once
+ * (first-run wizard, lock screen or Settings), so it no longer takes room here.
  * Graphite in both themes, like the fixed header of a machine panel.
  */
 export function TopBar() {
@@ -32,7 +32,6 @@ export function TopBar() {
             <span className="max-md:sr-only">{t('nav.admin')}</span>
           </Link>
         </div>
-        <LanguageSwitcher bar />
         <ThemeToggle />
       </div>
     </header>

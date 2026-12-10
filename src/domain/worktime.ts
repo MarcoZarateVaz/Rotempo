@@ -1,5 +1,6 @@
 import type { TimeEntry, WorkSchedule } from './types'
 import { addDays, startOfDay, MS_MIN } from './time'
+import { isWorkDay } from './schedule'
 
 /**
  * Working-time arithmetic. Only time inside the schedule (work days, start–end,
@@ -16,7 +17,6 @@ const hm = (s?: string) => {
 
 const overlap = (a0: number, a1: number, b0: number, b1: number) => Math.max(0, Math.min(a1, b1) - Math.max(a0, b0))
 
-const isWorkDay = (t: number, s: WorkSchedule) => s.workDays.includes(new Date(t).getDay())
 
 /** Meal break of the day containing `day`, clipped to the shift (null when none or not a work day). */
 export function mealWindow(day: number, s: WorkSchedule): [number, number] | null {

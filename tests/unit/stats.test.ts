@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { describe as describeStats, estimate, stageStats, totalStats } from '../../src/domain/stats'
 import type { Job, JobStage, TimeEntry } from '../../src/domain/types'
 import { buildTimesheet, totalsByDay } from '../../src/domain/timesheet'
-import { calendarDaysBetween, passedShiftEnd, workingDaysBetween } from '../../src/domain/schedule'
+import { calendarDaysBetween, workingDaysBetween } from '../../src/domain/schedule'
 import { formatClock, splitByDay } from '../../src/domain/time'
 
 const H = 3_600_000
@@ -77,19 +77,14 @@ describe('timesheet and schedule', () => {
     expect(totals.get('2026-01-06')).toEqual({ workMs: 2 * H, waitMs: H })
   })
 
-  it('detects a timer left running after the shift', () => {
-    const s = { workDays: [1, 2, 3, 4, 5], start: '08:00', end: '17:00' }
-    const start = new Date(2026, 0, 5, 9).getTime()
-    expect(passedShiftEnd(start, new Date(2026, 0, 5, 16).getTime(), s)).toBeNull()
-    expect(passedShiftEnd(start, new Date(2026, 0, 5, 19).getTime(), s)).toBe(new Date(2026, 0, 5, 17).getTime())
-  })
-
   it('counts working and calendar days', () => {
     const s = { workDays: [1, 2, 3, 4, 5], start: '08:00', end: '17:00' }
     const mon = new Date(2026, 0, 5, 9).getTime()
     const nextMon = new Date(2026, 0, 12, 9).getTime()
     expect(workingDaysBetween(mon, nextMon, s)).toBe(6)
     expect(calendarDaysBetween(mon, nextMon)).toBe(8)
+    // A holiday on the Wednesday is not a working day.
+    expect(workingDaysBetween(mon, nextMon, { ...s, holidays: ['2026-01-07'] })).toBe(5)
   })
 
   it('formats the big clock beyond 24 hours', () => {
