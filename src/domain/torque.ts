@@ -20,9 +20,10 @@ export type TorqueHead = 'A' | 'B'
 /** Reads a typed number; accepts a decimal comma. Empty or invalid → undefined. */
 export function parseReading(s: string): number | undefined {
   const v = s.trim().replace(',', '.')
-  if (v === '' || v === '-' || v === '.') return undefined
+  // Plain decimals only: Number() would also take "0x1A", "1e3" or "Infinity".
+  if (!/^-?(\d+\.?\d*|\.\d+)$/.test(v)) return undefined
   const n = Number(v)
-  return Number.isFinite(n) ? n : undefined
+  return n === 0 ? 0 : n // "-0" is stored and shown as 0
 }
 
 /** Next spindle number after the given one: "2706" → "2707", "SP-09" → "SP-10". Without digits, "". */

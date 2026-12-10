@@ -42,7 +42,7 @@ export function TorquePanel({ job }: { job: Job }) {
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState<Draft>(blank)
   const [editing, setEditing] = useState<TorqueMeasurement | null>(null)
-  const [error, setError] = useState(false)
+  const [error, setError] = useState<'' | 'empty' | 'gone' | 'saveFailed'>('')
   const [del, setDel] = useState<TorqueMeasurement | null>(null)
   const [saving, setSaving] = useState(false)
   const firstValue = useRef<HTMLInputElement>(null)
@@ -55,9 +55,11 @@ export function TorquePanel({ job }: { job: Job }) {
     if (last) setDraft({ ...blank, spindle: nextSpindle(last.spindle), head: last.head ?? '', controllerSn: last.controllerSn ?? '' })
   }
   if (!rows || jobType === undefined) return null
+  // The row being edited was deleted elsewhere (another tab): leave edit mode.
+  if (editing && !rows.some((r) => r.id === editing.id)) setEditing(null)
 
   const shown = open || rows.length > 0 || !!job.torqueTestNote || job.torqueTarget !== undefined
-  const set = <K extends keyof Draft>(k: K, v: Draft[K]) => { setError(false); setDraft((x) => ({ ...x, [k]: v })) }
+  const set = <K extends keyof Draft>(k: K, v: Draft[K]) => { setError(''); setDraft((x) => ({ ...x, [k]: v })) }
   const fmt = (n?: number) => formatReading(n, f.locale)
   const fmtWrench = (n?: number) => (n === undefined ? '' : f.number(n))
   const warnings = wrench ? [] : readingWarnings(Object.fromEntries(TORQUE_VALUE_KEYS.map((k) => [k, parseReading(draft[k])])))
@@ -71,16 +73,21 @@ export function TorquePanel({ job }: { job: Job }) {
   const submit = async () => {
     if (saving) return // a quick double tap must not save the same row twice
     const input = toInput(draft, keys)
-    if (!input.spindle.trim() && keys.every((k) => input[k] === undefined)) { setError(true); return }
+    if (!input.spindle.trim() && keys.every((k) => input[k] === undefined)) { setError('empty'); return }
     setSaving(true)
     try {
       if (editing) {
-        await repos.torque.update(editing.id, input)
+        const saved = await repos.torque.update(editing.id, input)
         setEditing(null)
-        setDraft(blank)
+        if (saved) setDraft(blank)
+        else setError('gone') // deleted meanwhile: the typed values stay in the form
         return
       }
       await repos.torque.add(job.id, input)
+    } catch (e) {
+      console.error(e)
+      setError('saveFailed')
+      return
     } finally { setSaving(false) }
     // Ready for the next spindle: number goes up, head and controller stay.
     setDraft({ ...blank, spindle: nextSpindle(input.spindle), head: draft.head, controllerSn: draft.controllerSn })
@@ -88,14 +95,14 @@ export function TorquePanel({ job }: { job: Job }) {
   }
   const edit = (r: TorqueMeasurement) => {
     setEditing(r)
-    setError(false)
+    setError('')
     setDraft({
       spindle: r.spindle, head: r.head ?? '', controllerSn: r.controllerSn ?? '', note: r.note ?? '',
       ...Object.fromEntries(TORQUE_ALL_KEYS.map((k) => [k, r[k] === undefined ? '' : String(r[k])])) as Record<TorqueAnyKey, string>,
     })
     spindleInput.current?.scrollIntoView({ block: 'center' })
   }
-  const cancelEdit = () => { setEditing(null); setError(false); startNew() }
+  const cancelEdit = () => { setEditing(null); setError(''); startNew() }
   // When every row has the same head and controller (the usual case), they are shown once above the table.
   const sameHead = wrench || rows.length > 0 && rows.every((r) => (r.head ?? '') === (rows[0]!.head ?? '') && (r.controllerSn ?? '') === (rows[0]!.controllerSn ?? ''))
   const hasHead = !sameHead && rows.some((r) => r.head || r.controllerSn)
@@ -213,7 +220,7 @@ export function TorquePanel({ job }: { job: Job }) {
           </label>
           <datalist id={`torque-serials-${job.id}`}>{serials?.map((s) => <option key={s} value={s} />)}</datalist>
           {warnings.length > 0 && <p className="flex items-center gap-1 text-sm text-warn" role="status"><AlertIcon size={15} />{warnings.map((k) => t(`torque.warn.${k}`)).join(' · ')}</p>}
-          {error && <p className="text-sm text-alert" role="alert">{t('torque.empty')}</p>}
+          {error && <p className="text-sm text-alert" role="alert">{t(`torque.error.${error}`)}</p>}
           <div className="flex flex-wrap items-center gap-2">
             <Button type="submit" variant="primary" mutates disabled={saving} icon={editing ? undefined : PlusIcon}>{editing ? t('torque.save') : t('torque.add')}</Button>
             {editing && <Button type="button" onClick={cancelEdit}>{t('common.cancel')}</Button>}

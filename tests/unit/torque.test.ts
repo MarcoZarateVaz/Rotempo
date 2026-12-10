@@ -12,6 +12,9 @@ describe('torque readings', () => {
     expect(parseReading('')).toBeUndefined()
     expect(parseReading('.')).toBeUndefined()
     expect(parseReading('-0.002')).toBe(-0.002)
+    expect(parseReading('0x1A')).toBeUndefined()
+    expect(parseReading('1e3')).toBeUndefined()
+    expect(Object.is(parseReading('-0'), 0)).toBe(true)
   })
 
   it('suggests the next spindle number, keeping zeros and prefixes', () => {
@@ -77,7 +80,7 @@ describe('torque rows deleted meanwhile', () => {
     const torque = createTorqueRepo(db)
     const m = await torque.add('j1', { spindle: '1', mean: 0.4 })
     await torque.remove(m.id)
-    await torque.update(m.id, { spindle: '1', mean: 0.5 })
+    expect(await torque.update(m.id, { spindle: '1', mean: 0.5 })).toBe(false)
     expect(await torque.list('j1')).toEqual([])
     expect((await db.torqueMeasurements.get(m.id))?.mean).toBe(0.4)
     await db.delete()

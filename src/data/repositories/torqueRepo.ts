@@ -33,14 +33,16 @@ export function createTorqueRepo(db: RotempoDB) {
       })
     },
 
-    async update(id: string, input: TorqueInput): Promise<void> {
-      await db.transaction('rw', [db.torqueMeasurements, db.auditLog], async () => {
+    /** false when the row no longer exists or was deleted meanwhile (nothing is written). */
+    async update(id: string, input: TorqueInput): Promise<boolean> {
+      return db.transaction('rw', [db.torqueMeasurements, db.auditLog], async () => {
         const before = await db.torqueMeasurements.get(id)
         // A row deleted meanwhile (another tab, an undo elsewhere) is not brought back by an edit.
-        if (!before || before.deletedAt) return
+        if (!before || before.deletedAt) return false
         const after: TorqueMeasurement = { id, jobId: before.jobId, createdAt: before.createdAt, updatedAt: now(), ...clean(input) }
         await db.torqueMeasurements.put(after)
         await audit(db, 'torqueMeasurement', id, 'update', before, after)
+        return true
       })
     },
 

@@ -999,7 +999,6 @@
     "add": "Agregar fila",
     "save": "Guardar cambios",
     "editing": "Editando la fila {{n}}",
-    "empty": "Escribe el spindle o al menos un valor.",
     "decimalHint": "Puedes usar punto o coma decimal.",
     "count_one": "{{count}} spindle",
     "count_other": "{{count}} spindles",
@@ -1021,6 +1020,11 @@
     "useTarget": "Usar {{value}}",
     "piece": "Cabezal / pieza",
     "value": "Torque",
-    "unitLbFt": "lb·ft"
+    "unitLbFt": "lb·ft",
+    "error": {
+      "empty": "Escribe el spindle o al menos un valor.",
+      "gone": "Esa fila ya se había borrado. Los valores siguen aquí: agrégala de nuevo si hace falta.",
+      "saveFailed": "No se pudo guardar. Revisa el espacio del dispositivo e inténtalo otra vez."
+    }
   }
 }

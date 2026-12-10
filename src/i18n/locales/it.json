@@ -999,7 +999,6 @@
     "add": "Aggiungi riga",
     "save": "Salva modifiche",
     "editing": "Modifica della riga {{n}}",
-    "empty": "Scrivi lo spindle o almeno un valore.",
     "decimalHint": "Va bene il punto o la virgola decimale.",
     "count_one": "{{count}} spindle",
     "count_other": "{{count}} spindle",
@@ -1021,6 +1020,11 @@
     "useTarget": "Usa {{value}}",
     "piece": "Testa / pezzo",
     "value": "Coppia",
-    "unitLbFt": "lb·ft"
+    "unitLbFt": "lb·ft",
+    "error": {
+      "empty": "Scrivi lo spindle o almeno un valore.",
+      "gone": "Quella riga era già stata eliminata. I valori sono ancora qui: aggiungila di nuovo se serve.",
+      "saveFailed": "Impossibile salvare. Controlla lo spazio del dispositivo e riprova."
+    }
   }
 }

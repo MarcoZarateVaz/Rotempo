@@ -999,7 +999,6 @@
     "add": "Add row",
     "save": "Save changes",
     "editing": "Editing row {{n}}",
-    "empty": "Type the spindle or at least one value.",
     "decimalHint": "Decimal point or comma both work.",
     "count_one": "{{count}} spindle",
     "count_other": "{{count}} spindles",
@@ -1021,6 +1020,11 @@
     "useTarget": "Use {{value}}",
     "piece": "Head / piece",
     "value": "Torque",
-    "unitLbFt": "lb·ft"
+    "unitLbFt": "lb·ft",
+    "error": {
+      "empty": "Type the spindle or at least one value.",
+      "gone": "That row had already been deleted. The values are still here: add it again if needed.",
+      "saveFailed": "Could not save. Check the device storage and try again."
+    }
   }
 }
