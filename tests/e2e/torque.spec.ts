@@ -8,10 +8,10 @@ test('spindle torque readings: add with next number, edit, delete, PDF', async (
   await page.getByRole('link', { name: /ORD-DEMO-100/ }).click()
 
   const panel = page.locator('section', { has: page.getByRole('heading', { name: 'Mediciones de torque' }) })
-  await panel.getByRole('button', { name: 'Agregar mediciones' }).click()
-  // The demo job is a head, so it starts on the torque wrench; this test uses the spindle machine.
-  await expect(panel.getByLabel('Cómo se mide')).toHaveValue('wrench')
-  await panel.getByLabel('Cómo se mide').selectOption('machine')
+  // Nothing to type until a kind is chosen: the two buttons say what each one measures.
+  await expect(panel.getByLabel('Spindle')).toHaveCount(0)
+  await panel.getByRole('button', { name: /Medir spindles/ }).click()
+  await expect(panel.getByText('Nuevo spindle')).toBeVisible()
   await panel.getByLabel('Condiciones de la prueba').fill('#20 · 400 · 200')
   await panel.getByLabel('Spindle').fill('2706')
   await panel.getByLabel('Cabeza').selectOption('A')
@@ -19,7 +19,7 @@ test('spindle torque readings: add with next number, edit, delete, PDF', async (
   for (const [k, v] of [['Min', '0.267'], ['Mean', '0,386'], ['Max', '0.531'], ['Oscil', '0.004'], ['Dev', '0.003']]) await panel.getByLabel(k, { exact: true }).fill(v)
   await panel.getByRole('button', { name: 'Agregar fila' }).click()
 
-  const table = panel.getByRole('table', { name: 'Mediciones de torque' })
+  const table = panel.getByRole('table', { name: 'Máquina de prueba (Min, Mean, Max… en N·m)' })
   await expect(table.getByRole('row')).toHaveCount(2)
   await expect(table.getByRole('row').nth(1)).toContainText('2706')
   await expect(table.getByRole('row').nth(1)).toContainText('0.386')
@@ -44,6 +44,8 @@ test('spindle torque readings: add with next number, edit, delete, PDF', async (
   await panel.getByLabel('Dev', { exact: true }).fill('0.002')
   await panel.getByRole('button', { name: 'Guardar cambios' }).click()
   await expect(table.getByRole('row').nth(2)).toContainText('0.002')
+  // Saving an edit closes the form.
+  await expect(panel.getByLabel('Spindle')).toHaveCount(0)
 
   // Delete the first row.
   await table.getByRole('row').nth(1).getByRole('button', { name: 'Borrar' }).click()
@@ -67,8 +69,8 @@ test('head torque with the torque wrench: one lb·ft value per head and a target
   await page.goto('./#/admin/jobs')
   await page.getByRole('link', { name: /ORD-DEMO-100/ }).click()
   const panel = page.locator('section', { has: page.getByRole('heading', { name: 'Mediciones de torque' }) })
-  await panel.getByRole('button', { name: 'Agregar mediciones' }).click()
-  await expect(panel.getByLabel('Cómo se mide')).toHaveValue('wrench')
+  await panel.getByRole('button', { name: /Medir cabezales/ }).click()
+  await expect(panel.getByText('Nueva lectura de cabezal')).toBeVisible()
   await expect(panel.getByLabel('Min', { exact: true })).toHaveCount(0)
   // Quick choices 10, 16 and 25 lb·ft, or any other value typed.
   await panel.getByRole('button', { name: '16', exact: true }).click()
@@ -77,7 +79,7 @@ test('head torque with the torque wrench: one lb·ft value per head and a target
   await panel.getByLabel('Cabezal / pieza').fill('H-01')
   await panel.getByLabel('Torque (lb·ft)').fill('16,2')
   await panel.getByRole('button', { name: 'Agregar fila' }).click()
-  const table = panel.getByRole('table', { name: 'Mediciones de torque' })
+  const table = panel.getByRole('table', { name: 'Llave de torque (un valor en lb·ft)' })
   await expect(table.getByRole('row').nth(1)).toContainText('H-01')
   await expect(table.getByRole('row').nth(1)).toContainText('16.2')
   await expect(panel.getByLabel('Cabezal / pieza')).toHaveValue('H-02')
@@ -109,7 +111,7 @@ test('the quick head torques are changed in Settings', async ({ page }) => {
   await page.goto('./#/admin/jobs')
   await page.getByRole('link', { name: /ORD-DEMO-100/ }).click()
   const panel = page.locator('section', { has: page.getByRole('heading', { name: 'Mediciones de torque' }) })
-  await panel.getByRole('button', { name: 'Agregar mediciones' }).click()
+  await panel.getByRole('button', { name: /Medir cabezales/ }).click()
   await expect(panel.getByRole('button', { name: '20', exact: true })).toBeVisible()
   await expect(panel.getByRole('button', { name: '25', exact: true })).toHaveCount(0)
   await page.goto('./#/admin/settings')
@@ -123,13 +125,13 @@ test('a job that mixes heads and spindles keeps two tables and prints both', asy
   await page.goto('./#/admin/jobs')
   await page.getByRole('link', { name: /ORD-DEMO-100/ }).click()
   const panel = page.locator('section', { has: page.getByRole('heading', { name: 'Mediciones de torque' }) })
-  await panel.getByRole('button', { name: 'Agregar mediciones' }).click()
+  await panel.getByRole('button', { name: /Medir cabezales/ }).click()
   // Head first (torque wrench), then a spindle (test machine) in the same job.
   await panel.getByLabel('Cabezal / pieza').fill('H-01')
   await panel.getByRole('button', { name: '16', exact: true }).click()
   await panel.getByLabel('Torque (lb·ft)').fill('16.1')
   await panel.getByRole('button', { name: 'Agregar fila' }).click()
-  await panel.getByLabel('Cómo se mide').selectOption('machine')
+  await panel.getByRole('button', { name: /Medir spindles/ }).click()
   await panel.getByLabel('Spindle').fill('2706')
   await panel.getByLabel('Mean', { exact: true }).fill('0.39')
   await panel.getByRole('button', { name: 'Agregar fila' }).click()
@@ -140,11 +142,11 @@ test('a job that mixes heads and spindles keeps two tables and prints both', asy
   await expect(machine).toContainText('2706')
   // Editing a head row switches the form to the wrench, then back.
   await wrench.getByRole('button', { name: 'Editar' }).click()
-  await expect(panel.getByText(/Editando la fila 1 · Llave de torque/)).toBeVisible()
+  await expect(panel.getByText(/Editando la fila 1 · Cabezales/)).toBeVisible()
   await panel.getByLabel('Torque (lb·ft)').fill('16.3')
   await panel.getByRole('button', { name: 'Guardar cambios' }).click()
   await expect(wrench).toContainText('16.3')
-  await expect(panel.getByLabel('Cómo se mide')).toHaveValue('wrench')
+  await expect(panel.getByLabel('Torque (lb·ft)')).toHaveCount(0)
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Descargar PDF' }).first().click()
   expect((await download).suggestedFilename()).toMatch(/\.pdf$/)

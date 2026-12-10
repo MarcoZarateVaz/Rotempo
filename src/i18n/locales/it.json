@@ -979,8 +979,7 @@
   },
   "torque": {
     "title": "Misure di coppia",
-    "start": "Aggiungi misure",
-    "conditions": "Condizioni della prova",
+    "conditions": "Condizioni della prova (facoltativo)",
     "conditionsHint": "Programma, velocità, carico… (es. #20 · 400 · 200)",
     "spindle": "Spindle",
     "head": "Testa",
@@ -1033,6 +1032,17 @@
     "noPresets": "Nessun pulsante: si scrive il valore a mano.",
     "newPreset": "Nuova coppia rapida (lb·ft)",
     "resetPresets": "Torna a 10, 16 e 25",
-    "helpMixed": "Una riga per pezzo. Gli spindle si copiano dalla macchina di prova (N·m) e le teste dalla chiave dinamometrica (lb·ft); un lavoro può avere entrambe le tabelle. Scegli sotto come si misura prima di aggiungere la riga."
+    "helpButtons": "Scegli cosa misuri. Un lavoro può avere spindle e teste; ognuno va nella sua tabella.",
+    "addSpindles": "Misura spindle",
+    "addSpindlesHint": "Macchina di prova · Min, Mean, Max, Oscil, Dev (N·m)",
+    "addHeads": "Misura teste",
+    "addHeadsHint": "Chiave dinamometrica · un valore in lb·ft",
+    "spindlesTitle": "Spindle · macchina di prova (N·m)",
+    "headsTitle": "Teste · chiave dinamometrica (lb·ft)",
+    "newSpindle": "Nuovo spindle",
+    "newHead": "Nuova lettura della testa",
+    "stepsSpindles": "Scrivi il numero dello spindle.|Copia i 5 valori dallo schermo della macchina.|Aggiungi riga. Il numero sale da solo per il successivo.",
+    "stepsHeads": "Scrivi la testa.|Tocca la coppia di prova.|Scrivi la lettura della chiave.|Aggiungi riga.",
+    "done": "Fatto"
   }
 }

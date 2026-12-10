@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.16.0] - 2026-12-10 · Mediciones de torque más fáciles de capturar
+
+- **Dos botones claros** en **Mediciones de torque**: **Medir spindles** (máquina de prueba: Min, Mean, Max, Oscil y Dev en N·m) y **Medir cabezales** (llave de torque: un valor en lb·ft). Sustituyen al selector "Cómo se mide".
+- **Formulario guiado**: se abre al tocar un botón, con su título ("Nuevo spindle" o "Nueva lectura de cabezal") y los pasos a seguir en una línea. **Listo** lo cierra. Los campos que no tocan con ese tipo de pieza ya no aparecen.
+- **Tablas con nombre**: "Spindles · máquina de prueba (N·m)" y "Cabezales · llave de torque (lb·ft)", cada una con su número de filas, también en el PDF.
+- **Editar** abre el formulario de esa fila; al guardar se cierra.
+- Las **condiciones de la prueba** quedan debajo de las tablas y dicen que son opcionales.
+- Manual de usuario actualizado.
+
 ## [1.15.0] - 2026-12-10 · Mediciones de torque de spindles y cabezales
 
 - **Mediciones de torque** en el detalle de cada trabajo (en los dos modos): **Agregar mediciones** abre una tabla con una fila por spindle, como la hoja de papel: número o serie, cabeza A/B y SN del controlador (opcionales), **Min, Mean, Max, Oscil y Dev** en N·m, y una nota por fila.
