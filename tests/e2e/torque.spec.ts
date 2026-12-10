@@ -140,7 +140,7 @@ test('a job that mixes heads and spindles keeps two tables and prints both', asy
   const machine = panel.getByRole('table', { name: 'Máquina de prueba (Min, Mean, Max… en N·m)' })
   await expect(wrench).toContainText('H-01')
   await expect(machine).toContainText('2706')
-  // Editing a head row switches the form to the wrench, then back.
+  // Editing a head row opens the wrench form; saving the edit closes it.
   await wrench.getByRole('button', { name: 'Editar' }).click()
   await expect(panel.getByText(/Editando la fila 1 · Cabezales/)).toBeVisible()
   await panel.getByLabel('Torque (lb·ft)').fill('16.3')

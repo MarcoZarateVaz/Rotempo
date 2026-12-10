@@ -97,13 +97,16 @@ export function TorquePanel({ job }: { job: Job }) {
         return
       }
       await repos.torque.add(job.id, input)
-      // The job remembers the last test torque, so the next job of this kind can start with it.
-      if (input.target !== undefined && input.target !== job.torqueTarget) await repos.jobs.update(job.id, { torqueTarget: input.target })
     } catch (e) {
       console.error(e)
       setError('saveFailed')
       return
     } finally { setSaving(false) }
+    // The job remembers the last test torque, so the next job of this kind can start with it.
+    // The reading is already saved: a failure here is only logged, so it can't be saved twice.
+    if (input.target !== undefined && input.target !== job.torqueTarget) {
+      repos.jobs.update(job.id, { torqueTarget: input.target }).catch((e) => console.error(e))
+    }
     // Ready for the next spindle: number goes up, head and controller stay.
     setDraft({ ...blank, spindle: nextSpindle(input.spindle), head: draft.head, controllerSn: draft.controllerSn, target: draft.target })
     ;(nextSpindle(input.spindle) ? firstValue : spindleInput).current?.focus()
