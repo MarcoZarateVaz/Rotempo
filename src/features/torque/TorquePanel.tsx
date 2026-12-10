@@ -5,27 +5,36 @@ import { db } from '../../data/db'
 import { repos } from '../../data/repositories'
 import type { TorqueInput } from '../../data/repositories/torqueRepo'
 import type { Job, TorqueMeasurement } from '../../domain/types'
-import { TORQUE_VALUE_KEYS, formatReading, nextSpindle, parseReading, readingWarnings, type TorqueHead } from '../../domain/torque'
+import { TORQUE_ALL_KEYS, TORQUE_VALUE_KEYS, defaultTorqueMode, formatReading, nextSpindle, parseReading, readingWarnings, type TorqueAnyKey, type TorqueHead, type TorqueMode } from '../../domain/torque'
 import { Button } from '../../ui/Button'
 import { ConfirmDialog } from '../../ui/ConfirmDialog'
 import { AlertIcon, GaugeIcon, PlusIcon } from '../../ui/icons'
 import { useFormat } from '../../ui/hooks'
 import { useSettings } from '../../stores/settingsStore'
 
-type Draft = { spindle: string; head: '' | TorqueHead; controllerSn: string; note: string } & Record<(typeof TORQUE_VALUE_KEYS)[number], string>
-const blank: Draft = { spindle: '', head: '', controllerSn: '', note: '', min: '', mean: '', max: '', oscil: '', dev: '' }
+type Draft = { spindle: string; head: '' | TorqueHead; controllerSn: string; note: string } & Record<TorqueAnyKey, string>
+const blank: Draft = { spindle: '', head: '', controllerSn: '', note: '', min: '', mean: '', max: '', oscil: '', dev: '', value: '' }
 
-const toInput = (d: Draft): TorqueInput => ({
+const toInput = (d: Draft, keys: readonly TorqueAnyKey[]): TorqueInput => ({
   spindle: d.spindle, head: d.head || undefined, controllerSn: d.controllerSn, note: d.note,
-  ...Object.fromEntries(TORQUE_VALUE_KEYS.map((k) => [k, parseReading(d[k])])),
+  ...Object.fromEntries(keys.map((k) => [k, parseReading(d[k])])),
 })
 
 /**
- * Spindle torque readings of a job, copied from the test machine screen:
- * one row per spindle with Min, Mean, Max, Oscil and Dev in N·m.
+ * Torque readings of a job, one row per piece:
+ *  - machine mode (spindles): copied from the test machine, Min, Mean, Max, Oscil and Dev in N·m;
+ *  - wrench mode (heads): one reading in lb·ft, with the target the pieces are checked at.
  */
 export function TorquePanel({ job }: { job: Job }) {
   const { t } = useTranslation()
+  const jobType = useLiveQuery(() => db.jobTypes.get(job.jobTypeId), [job.jobTypeId])
+  // Target used last on another job, offered when this one has none yet.
+  const lastTarget = useLiveQuery(async () => (await db.jobs.orderBy('updatedAt').reverse().filter((j) => j.id !== job.id && j.torqueTarget !== undefined).first())?.torqueTarget, [job.id])
+  const mode: TorqueMode = job.torqueMode ?? defaultTorqueMode(jobType?.builtinKey)
+  const wrench = mode === 'wrench'
+  const keys: readonly TorqueAnyKey[] = wrench ? ['value'] : TORQUE_VALUE_KEYS
+  const unit = wrench ? t('torque.unitLbFt') : t('torque.unit')
+  const pieceLabel = wrench ? t('torque.piece') : t('torque.spindle')
   const f = useFormat()
   const readOnly = useSettings((s) => s.settings.presentationMode)
   const rows = useLiveQuery(() => repos.torque.list(job.id), [job.id])
@@ -45,12 +54,13 @@ export function TorquePanel({ job }: { job: Job }) {
     const last = rows[rows.length - 1]
     if (last) setDraft({ ...blank, spindle: nextSpindle(last.spindle), head: last.head ?? '', controllerSn: last.controllerSn ?? '' })
   }
-  if (!rows) return null
+  if (!rows || jobType === undefined) return null
 
-  const shown = open || rows.length > 0 || !!job.torqueTestNote
+  const shown = open || rows.length > 0 || !!job.torqueTestNote || job.torqueTarget !== undefined
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => { setError(false); setDraft((x) => ({ ...x, [k]: v })) }
   const fmt = (n?: number) => formatReading(n, f.locale)
-  const warnings = readingWarnings(Object.fromEntries(TORQUE_VALUE_KEYS.map((k) => [k, parseReading(draft[k])])))
+  const fmtWrench = (n?: number) => (n === undefined ? '' : f.number(n))
+  const warnings = wrench ? [] : readingWarnings(Object.fromEntries(TORQUE_VALUE_KEYS.map((k) => [k, parseReading(draft[k])])))
   const lastSn = (head: Draft['head']) => [...rows].reverse().find((r) => (r.head ?? '') === head)?.controllerSn ?? ''
 
   const startNew = () => {
@@ -60,8 +70,8 @@ export function TorquePanel({ job }: { job: Job }) {
   }
   const submit = async () => {
     if (saving) return // a quick double tap must not save the same row twice
-    const input = toInput(draft)
-    if (!input.spindle.trim() && TORQUE_VALUE_KEYS.every((k) => input[k] === undefined)) { setError(true); return }
+    const input = toInput(draft, keys)
+    if (!input.spindle.trim() && keys.every((k) => input[k] === undefined)) { setError(true); return }
     setSaving(true)
     try {
       if (editing) {
@@ -81,15 +91,15 @@ export function TorquePanel({ job }: { job: Job }) {
     setError(false)
     setDraft({
       spindle: r.spindle, head: r.head ?? '', controllerSn: r.controllerSn ?? '', note: r.note ?? '',
-      ...Object.fromEntries(TORQUE_VALUE_KEYS.map((k) => [k, r[k] === undefined ? '' : String(r[k])])) as Record<(typeof TORQUE_VALUE_KEYS)[number], string>,
+      ...Object.fromEntries(TORQUE_ALL_KEYS.map((k) => [k, r[k] === undefined ? '' : String(r[k])])) as Record<TorqueAnyKey, string>,
     })
     spindleInput.current?.scrollIntoView({ block: 'center' })
   }
   const cancelEdit = () => { setEditing(null); setError(false); startNew() }
   // When every row has the same head and controller (the usual case), they are shown once above the table.
-  const sameHead = rows.length > 0 && rows.every((r) => (r.head ?? '') === (rows[0]!.head ?? '') && (r.controllerSn ?? '') === (rows[0]!.controllerSn ?? ''))
+  const sameHead = wrench || rows.length > 0 && rows.every((r) => (r.head ?? '') === (rows[0]!.head ?? '') && (r.controllerSn ?? '') === (rows[0]!.controllerSn ?? ''))
   const hasHead = !sameHead && rows.some((r) => r.head || r.controllerSn)
-  const shared = sameHead ? [rows[0]!.head && `${t('torque.head')} ${rows[0]!.head}`, rows[0]!.controllerSn && `${t('torque.controllerSn')} ${rows[0]!.controllerSn}`].filter(Boolean).join(' · ') : ''
+  const shared = sameHead && !wrench && rows.length ? [rows[0]!.head && `${t('torque.head')} ${rows[0]!.head}`, rows[0]!.controllerSn && `${t('torque.controllerSn')} ${rows[0]!.controllerSn}`].filter(Boolean).join(' · ') : ''
 
   if (!shown) {
     return (
@@ -104,9 +114,27 @@ export function TorquePanel({ job }: { job: Job }) {
     <section className="card space-y-3" aria-label={t('torque.title')}>
       <div className="flex flex-wrap items-baseline gap-2">
         <h2 className="mr-auto flex items-center gap-2 font-semibold"><GaugeIcon size={18} className="text-muted" />{t('torque.title')}</h2>
-        {rows.length > 0 && <span className="text-sm text-muted">{t('torque.count', { count: rows.length })} · {t('torque.unit')}</span>}
+        {rows.length > 0 && <span className="text-sm text-muted">{t('torque.count', { count: rows.length })} · {unit}</span>}
       </div>
-      <p className="text-sm text-muted">{t('torque.help')}</p>
+      <p className="text-sm text-muted">{wrench ? t('torque.helpWrench') : t('torque.help')}</p>
+      <label className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="text-muted">{t('torque.modeLabel')}</span>
+        <select className="input" value={mode} disabled={readOnly} onChange={(e) => void repos.jobs.update(job.id, { torqueMode: e.target.value as TorqueMode })}>
+          <option value="machine">{t('torque.mode.machine')}</option>
+          <option value="wrench">{t('torque.mode.wrench')}</option>
+        </select>
+      </label>
+      {wrench && (
+        <label className="block text-sm">
+          <span className="text-muted">{t('torque.target')} ({unit})</span>
+          <input className="input mt-1 w-32 font-mono tabular-nums" inputMode="decimal" key={`${job.torqueTarget ?? ''}|${lastTarget ?? ''}`}
+            defaultValue={job.torqueTarget ?? ''} placeholder={lastTarget !== undefined ? String(lastTarget) : ''} disabled={readOnly}
+            onBlur={(e) => { const v = parseReading(e.target.value); if (v !== job.torqueTarget) void repos.jobs.update(job.id, { torqueTarget: v }) }} />
+          {job.torqueTarget === undefined && lastTarget !== undefined && !readOnly && (
+            <Button type="button" variant="ghost" className="ml-2" onClick={() => void repos.jobs.update(job.id, { torqueTarget: lastTarget })}>{t('torque.useTarget', { value: lastTarget })}</Button>
+          )}
+        </label>
+      )}
       <label className="block text-sm">
         <span className="text-muted">{t('torque.conditions')}</span>
         <input className="input mt-1 w-full" key={job.torqueTestNote ?? ''} defaultValue={job.torqueTestNote ?? ''} placeholder={t('torque.conditionsHint')} maxLength={200} disabled={readOnly}
@@ -116,16 +144,16 @@ export function TorquePanel({ job }: { job: Job }) {
       {shared && <p className="text-sm text-muted">{shared}</p>}
       {rows.length > 0 && (
         <div className="-mx-1 overflow-x-auto">
-          <table className="w-full min-w-[30rem] whitespace-nowrap text-sm [&_td]:px-1.5 [&_th]:px-1.5" aria-label={t('torque.title')}>
+          <table className={`w-full ${wrench ? '' : 'min-w-[30rem]'} whitespace-nowrap text-sm [&_td]:px-1.5 [&_th]:px-1.5`} aria-label={t('torque.title')}>
             <thead><tr className="text-left text-muted">
-              <th className="py-1 pr-2">#</th><th>{t('torque.spindle')}</th>
+              <th className="py-1 pr-2">#</th><th>{pieceLabel}</th>
               {hasHead && <><th>{t('torque.head')}</th><th>{t('torque.controllerSn')}</th></>}
-              {TORQUE_VALUE_KEYS.map((k) => <th key={k} className="text-right">{t(`torque.${k}`)}</th>)}
+              {keys.map((k) => <th key={k} className="text-right">{wrench ? `${t('torque.value')} (${unit})` : t(`torque.${k}`)}</th>)}
               <th />
             </tr></thead>
             <tbody>
               {rows.map((r, i) => {
-                const w = readingWarnings(r)
+                const w = wrench ? [] : readingWarnings(r)
                 return (
                   <tr key={r.id} className={`border-t border-border align-top ${editing?.id === r.id ? 'bg-surface-2' : ''}`}>
                     <td className="py-1.5 pr-2 font-mono text-muted">{i + 1}</td>
@@ -135,7 +163,7 @@ export function TorquePanel({ job }: { job: Job }) {
                       {r.note && <span className="block whitespace-normal font-sans text-xs font-normal text-muted">{r.note}</span>}
                     </td>
                     {hasHead && <><td className="py-1.5">{r.head ?? ''}</td><td className="py-1.5 font-mono text-xs">{r.controllerSn ?? ''}</td></>}
-                    {TORQUE_VALUE_KEYS.map((k) => <td key={k} className={`py-1.5 text-right font-mono tabular-nums ${k === 'mean' ? 'font-semibold' : ''}`}>{fmt(r[k])}</td>)}
+                    {keys.map((k) => <td key={k} className={`py-1.5 text-right font-mono tabular-nums ${k === 'mean' || k === 'value' ? 'font-semibold' : ''}`}>{wrench ? fmtWrench(r.value) : fmt(r[k])}</td>)}
                     <td className="whitespace-nowrap py-0.5 text-right">
                       <Button variant="ghost" mutates onClick={() => edit(r)}>{t('common.edit')}</Button>
                       <Button variant="ghost" mutates className="!text-alert" onClick={() => setDel(r)}>{t('common.delete')}</Button>
@@ -152,9 +180,16 @@ export function TorquePanel({ job }: { job: Job }) {
         <form className="space-y-2 rounded-lg border border-border p-3" onSubmit={(e) => { e.preventDefault(); void submit() }}>
           {editing && <p className="text-sm font-semibold">{t('torque.editing', { n: rows.findIndex((r) => r.id === editing.id) + 1 })}</p>}
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <label className="text-sm"><span className="text-muted">{t('torque.spindle')}</span>
+            <label className="text-sm"><span className="text-muted">{pieceLabel}</span>
               <input ref={spindleInput} className="input mt-1 w-full font-mono" list={`torque-serials-${job.id}`} value={draft.spindle} onChange={(e) => set('spindle', e.target.value)} />
             </label>
+            {wrench && (
+              <label className="text-sm"><span className="text-muted">{t('torque.value')} ({unit})</span>
+                <input ref={firstValue} className="input mt-1 w-full font-mono tabular-nums" inputMode="decimal" autoComplete="off"
+                  placeholder={job.torqueTarget !== undefined ? String(job.torqueTarget) : ''} value={draft.value} onChange={(e) => set('value', e.target.value.replace(/[^0-9.,-]/g, ''))} />
+              </label>
+            )}
+            {!wrench && <>
             <label className="text-sm"><span className="text-muted">{t('torque.head')}</span>
               <select className="input mt-1 w-full" value={draft.head} onChange={(e) => { const h = e.target.value as Draft['head']; setDraft((x) => ({ ...x, head: h, controllerSn: editing ? x.controllerSn : (lastSn(h) || x.controllerSn) })) }}>
                 <option value="">{t('torque.headNone')}</option><option value="A">{t('torque.headA')}</option><option value="B">{t('torque.headB')}</option>
@@ -163,15 +198,16 @@ export function TorquePanel({ job }: { job: Job }) {
             <label className="col-span-2 text-sm"><span className="text-muted">{t('torque.controllerSn')}</span>
               <input className="input mt-1 w-full font-mono" value={draft.controllerSn} maxLength={40} onChange={(e) => set('controllerSn', e.target.value)} />
             </label>
+            </>}
           </div>
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+          {!wrench && <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
             {TORQUE_VALUE_KEYS.map((k, i) => (
               <label key={k} className="text-sm"><span className="text-muted">{t(`torque.${k}`)}</span>
                 <input ref={i === 0 ? firstValue : undefined} className="input mt-1 w-full font-mono tabular-nums" inputMode="decimal" autoComplete="off" placeholder="0.000"
                   value={draft[k]} onChange={(e) => set(k, e.target.value.replace(/[^0-9.,-]/g, ''))} />
               </label>
             ))}
-          </div>
+          </div>}
           <label className="block text-sm"><span className="text-muted">{t('torque.note')}</span>
             <input className="input mt-1 w-full" value={draft.note} maxLength={300} onChange={(e) => set('note', e.target.value)} />
           </label>

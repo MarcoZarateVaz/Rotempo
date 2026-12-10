@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatReading, nextSpindle, parseReading, readingWarnings } from '../../src/domain/torque'
+import { defaultTorqueMode, formatReading, nextSpindle, parseReading, readingWarnings } from '../../src/domain/torque'
 import { createJobRepo } from '../../src/data/repositories/jobRepo'
 import { createTorqueRepo } from '../../src/data/repositories/torqueRepo'
 import { buildWorkbookTables, loadReportData, makeCtx } from '../../src/features/reports/reportData'
@@ -80,6 +80,30 @@ describe('torque rows deleted meanwhile', () => {
     await torque.update(m.id, { spindle: '1', mean: 0.5 })
     expect(await torque.list('j1')).toEqual([])
     expect((await db.torqueMeasurements.get(m.id))?.mean).toBe(0.4)
+    await db.delete()
+  })
+})
+
+describe('torque wrench mode', () => {
+  it('heads default to the torque wrench, the rest to the test machine', () => {
+    expect(defaultTorqueMode('head')).toBe('wrench')
+    expect(defaultTorqueMode('spindle')).toBe('machine')
+    expect(defaultTorqueMode(undefined)).toBe('machine')
+  })
+
+  it('keeps the lb·ft reading and exports it with the target', async () => {
+    const db = await freshDb()
+    const jobs = createJobRepo(db)
+    const torque = createTorqueRepo(db)
+    const type = (await db.jobTypes.toArray())[0]!
+    const job = await jobs.create({ jobTypeId: type.id, quantity: 2, timingMode: 'total', status: 'received', isRework: false, excludeFromStats: false, receivedAt: Date.now() })
+    await jobs.update(job.id, { torqueMode: 'wrench', torqueTarget: 16 })
+    await torque.add(job.id, { spindle: 'H-01', value: 16.2 })
+    expect((await torque.list(job.id))[0]).toMatchObject({ spindle: 'H-01', value: 16.2 })
+    const data = await loadReportData(db)
+    const sheet = buildWorkbookTables(data, makeCtx(data, (k) => k, false))['excel.sheetTorque']!
+    expect(sheet[0]).toContain('torque.value (torque.unitLbFt)')
+    expect(sheet[1]!.slice(-3)).toEqual([16.2, 16, ''])
     await db.delete()
   })
 })

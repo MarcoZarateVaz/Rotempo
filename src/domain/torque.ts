@@ -4,6 +4,17 @@
  */
 export const TORQUE_VALUE_KEYS = ['min', 'mean', 'max', 'oscil', 'dev'] as const
 export type TorqueValueKey = (typeof TORQUE_VALUE_KEYS)[number]
+/** Keys the form edits: the machine values plus the single torque-wrench reading. */
+export const TORQUE_ALL_KEYS = [...TORQUE_VALUE_KEYS, 'value'] as const
+export type TorqueAnyKey = (typeof TORQUE_ALL_KEYS)[number]
+/**
+ * How a job's torque is taken:
+ *  - 'machine': spindle test machine, Min/Mean/Max/Oscil/Dev in N·m;
+ *  - 'wrench': one reading per piece in lb·ft (heads), with an optional target written by the user.
+ */
+export type TorqueMode = 'machine' | 'wrench'
+/** Heads default to the torque wrench, everything else to the test machine. The user can switch. */
+export const defaultTorqueMode = (jobTypeBuiltinKey?: string): TorqueMode => (jobTypeBuiltinKey === 'head' ? 'wrench' : 'machine')
 export type TorqueHead = 'A' | 'B'
 
 /** Reads a typed number; accepts a decimal comma. Empty or invalid → undefined. */

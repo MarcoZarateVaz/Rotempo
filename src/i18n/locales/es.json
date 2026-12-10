@@ -1004,12 +1004,23 @@
     "count_one": "{{count}} spindle",
     "count_other": "{{count}} spindles",
     "deleteTitle": "¿Borrar esta medición?",
-    "deleteMessage": "Se quita la fila del spindle {{spindle}}. Queda en el historial de cambios del trabajo.",
+    "deleteMessage": "Se quita la fila de {{spindle}}. Queda en el historial de cambios del trabajo.",
     "warn": {
       "minMean": "Min es mayor que Mean",
       "meanMax": "Mean es mayor que Max",
       "minMax": "Min es mayor que Max"
     },
-    "checkValues": "Revisa los valores"
+    "checkValues": "Revisa los valores",
+    "helpWrench": "Una fila por cabezal o pieza, con la lectura de la llave de torque en lb·ft.",
+    "modeLabel": "Cómo se mide",
+    "mode": {
+      "machine": "Máquina de prueba (Min, Mean, Max… en N·m)",
+      "wrench": "Llave de torque (un valor en lb·ft)"
+    },
+    "target": "Torque de prueba",
+    "useTarget": "Usar {{value}}",
+    "piece": "Cabezal / pieza",
+    "value": "Torque",
+    "unitLbFt": "lb·ft"
   }
 }

@@ -1004,12 +1004,23 @@
     "count_one": "{{count}} spindle",
     "count_other": "{{count}} spindle",
     "deleteTitle": "Eliminare questa misura?",
-    "deleteMessage": "Si toglie la riga dello spindle {{spindle}}. Resta nello storico modifiche del lavoro.",
+    "deleteMessage": "Si toglie la riga di {{spindle}}. Resta nello storico modifiche del lavoro.",
     "warn": {
       "minMean": "Min è maggiore di Mean",
       "meanMax": "Mean è maggiore di Max",
       "minMax": "Min è maggiore di Max"
     },
-    "checkValues": "Controlla i valori"
+    "checkValues": "Controlla i valori",
+    "helpWrench": "Una riga per testa o pezzo, con la lettura della chiave dinamometrica in lb·ft.",
+    "modeLabel": "Come si misura",
+    "mode": {
+      "machine": "Macchina di prova (Min, Mean, Max… in N·m)",
+      "wrench": "Chiave dinamometrica (un valore in lb·ft)"
+    },
+    "target": "Coppia di prova",
+    "useTarget": "Usa {{value}}",
+    "piece": "Testa / pezzo",
+    "value": "Coppia",
+    "unitLbFt": "lb·ft"
   }
 }

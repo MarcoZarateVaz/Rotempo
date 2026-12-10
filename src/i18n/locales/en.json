@@ -1004,12 +1004,23 @@
     "count_one": "{{count}} spindle",
     "count_other": "{{count}} spindles",
     "deleteTitle": "Delete this measurement?",
-    "deleteMessage": "The row for spindle {{spindle}} is removed. It stays in the job change history.",
+    "deleteMessage": "The row for {{spindle}} is removed. It stays in the job change history.",
     "warn": {
       "minMean": "Min is above Mean",
       "meanMax": "Mean is above Max",
       "minMax": "Min is above Max"
     },
-    "checkValues": "Check the values"
+    "checkValues": "Check the values",
+    "helpWrench": "One row per head or piece, with the torque wrench reading in lb·ft.",
+    "modeLabel": "How it is measured",
+    "mode": {
+      "machine": "Test machine (Min, Mean, Max… in N·m)",
+      "wrench": "Torque wrench (one value in lb·ft)"
+    },
+    "target": "Test torque",
+    "useTarget": "Use {{value}}",
+    "piece": "Head / piece",
+    "value": "Torque",
+    "unitLbFt": "lb·ft"
   }
 }

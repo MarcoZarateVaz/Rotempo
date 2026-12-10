@@ -6,7 +6,7 @@ import { effectiveMs, elapsedEffective, entryWork, waitingMs } from '../../domai
 import { calendarDaysBetween, workingDaysBetween } from '../../domain/schedule'
 import { jobHealth } from '../../domain/health'
 import { average, fieldValue } from '../../domain/sheets'
-import { TORQUE_VALUE_KEYS, formatReading, readingWarnings } from '../../domain/torque'
+import { TORQUE_VALUE_KEYS, defaultTorqueMode, formatReading, readingWarnings } from '../../domain/torque'
 import { pdfSafe } from '../../domain/pdfText'
 import { renderAnnotated } from '../photos/ShapesOverlay'
 import { makeCtx, loadReportData } from './reportData'
@@ -323,8 +323,32 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
     if (marks.length) table([t('laser.content'), t('laser.location'), t('laser.verifiedCorrect'), t('laser.verifiedLegible')], marks.map((m) => [m.content, m.location ?? '', m.verifiedCorrect ? t('common.yes') : t('common.no'), m.verifiedLegible ? t('common.yes') : t('common.no')]))
   })
 
-  // ---------- Spindle torque readings ----------
-  if (torque.length) {
+  // ---------- Torque readings: torque wrench (heads, lb·ft) ----------
+  const torqueMode = job.torqueMode ?? defaultTorqueMode(all.catalogs.jobTypes.find((x) => x.id === job.jobTypeId)?.builtinKey)
+  if (torque.length && torqueMode === 'wrench') {
+    const u = t('torque.unitLbFt')
+    heading(`${t('torque.title')} (${u})`)
+    const intro = [
+      job.torqueTarget !== undefined && `${t('torque.target')}: ${nf(job.torqueTarget, 3)} ${u}`,
+      job.torqueTestNote && `${t('torque.conditions')}: ${job.torqueTestNote}`,
+    ].filter(Boolean).join('  ·  ')
+    if (intro) {
+      font('normal', 9)
+      const lines = doc.splitTextToSize(S(intro), W - 2 * M) as string[]
+      ensure(lines.length * 4.4 + 2)
+      doc.text(lines, M, y)
+      y += lines.length * 4.4 + 1.5
+    }
+    table(['#', t('torque.piece'), `${t('torque.value')} (${u})`, t('torque.note')],
+      torque.map((m, i) => [i + 1, m.spindle || '-', m.value === undefined ? '' : nf(m.value, 3), m.note ?? '']),
+      {
+        columnStyles: { 0: { cellWidth: 8, textColor: MUTED }, 1: { fontStyle: 'bold', cellWidth: 45 }, 2: { halign: 'right', fontStyle: 'bold', cellWidth: 30 } },
+        didParseCell: (d: { section: string; column: { index: number }; cell: { styles: { halign: string } } }) => { if (d.section === 'head' && d.column.index === 2) d.cell.styles.halign = 'right' },
+      })
+  }
+
+  // ---------- Torque readings: spindle test machine (N·m) ----------
+  if (torque.length && torqueMode === 'machine') {
     heading(`${t('torque.title')} (${t('torque.unit')})`)
     // Same head and controller on every row (the usual case): said once above the table.
     const t0 = torque[0]!

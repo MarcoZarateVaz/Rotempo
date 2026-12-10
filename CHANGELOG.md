@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.15.0] - 2026-12-10 · Mediciones de torque de spindles
+## [1.15.0] - 2026-12-10 · Mediciones de torque de spindles y cabezales
 
 - **Mediciones de torque** en el detalle de cada trabajo (en los dos modos): **Agregar mediciones** abre una tabla con una fila por spindle, como la hoja de papel: número o serie, cabeza A/B y SN del controlador (opcionales), **Min, Mean, Max, Oscil y Dev** en N·m, y una nota por fila.
 - **Condiciones de la prueba**: un campo arriba de la tabla para lo que se anota en la esquina de la hoja (programa, velocidad, carga…).
@@ -9,6 +9,7 @@
 - **Editar** y **Borrar** cada fila (borrar pide confirmación); todo queda en el historial de cambios del trabajo.
 - Si todas las filas son de la misma cabeza y controlador, se muestran una sola vez arriba de la tabla en vez de repetirse en cada fila.
 - **PDF del trabajo**: nueva sección con las condiciones y la tabla de mediciones. **Excel**: nueva hoja "Mediciones de torque".
+- **Cabezales con llave de torque**: en **Cómo se mide** se elige **Máquina de prueba** (Min, Mean, Max, Oscil y Dev en N·m) o **Llave de torque** (un valor en lb·ft por cabezal o pieza). Los trabajos de cabezal empiezan en llave de torque y los demás en máquina de prueba. Con llave se escribe el **torque de prueba** (por ejemplo 16 lb·ft) una vez por trabajo; la app ofrece el último que se usó. El PDF y el Excel muestran el valor en lb·ft y el torque de prueba.
 - Borrar para siempre un trabajo de la papelera también borra sus mediciones. Los respaldos las incluyen.
 - Manual de usuario y README actualizados.
 

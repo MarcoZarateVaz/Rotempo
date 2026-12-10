@@ -151,12 +151,13 @@ export function buildWorkbookTables(data: ReportData, c: ReportCtx): Record<stri
     const rowNo = new Map<string, number>()
     out[t('excel.sheetTorque')] = [
       [t('excel.job'), t('torque.conditions'), '#', t('torque.spindle'), t('torque.head'), t('torque.controllerSn'),
-        ...TORQUE_VALUE_KEYS.map((k) => `${t(`torque.${k}`)} (${t('torque.unit')})`), t('torque.note')],
+        ...TORQUE_VALUE_KEYS.map((k) => `${t(`torque.${k}`)} (${t('torque.unit')})`),
+        `${t('torque.value')} (${t('torque.unitLbFt')})`, `${t('torque.target')} (${t('torque.unitLbFt')})`, t('torque.note')],
       ...data.torque.map((m) => {
         const job = jobById.get(m.jobId)
         const n = (rowNo.get(m.jobId) ?? 0) + 1
         rowNo.set(m.jobId, n)
-        return [ref(job), job?.torqueTestNote ?? '', n, m.spindle, m.head ?? '', m.controllerSn ?? '', ...TORQUE_VALUE_KEYS.map((k) => m[k] ?? null), m.note ?? '']
+        return [ref(job), job?.torqueTestNote ?? '', n, m.spindle, m.head ?? '', m.controllerSn ?? '', ...TORQUE_VALUE_KEYS.map((k) => m[k] ?? null), m.value ?? null, m.value !== undefined ? (job?.torqueTarget ?? null) : null, m.note ?? '']
       }),
     ]
   }

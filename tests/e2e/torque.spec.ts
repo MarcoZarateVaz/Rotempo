@@ -9,6 +9,9 @@ test('spindle torque readings: add with next number, edit, delete, PDF', async (
 
   const panel = page.locator('section', { has: page.getByRole('heading', { name: 'Mediciones de torque' }) })
   await panel.getByRole('button', { name: 'Agregar mediciones' }).click()
+  // The demo job is a head, so it starts on the torque wrench; this test uses the spindle machine.
+  await expect(panel.getByLabel('Cómo se mide')).toHaveValue('wrench')
+  await panel.getByLabel('Cómo se mide').selectOption('machine')
   await panel.getByLabel('Condiciones de la prueba').fill('#20 · 400 · 200')
   await panel.getByLabel('Spindle').fill('2706')
   await panel.getByLabel('Cabeza').selectOption('A')
@@ -56,4 +59,28 @@ test('spindle torque readings: add with next number, edit, delete, PDF', async (
   // The rows and conditions are saved on the device.
   await page.reload()
   await expect(page.getByLabel('Condiciones de la prueba')).toHaveValue('#20 · 400 · 200')
+})
+
+test('head torque with the torque wrench: one lb·ft value per head and a target', async ({ page }) => {
+  test.setTimeout(60_000)
+  await completeSetup(page, { demo: true })
+  await page.goto('./#/admin/jobs')
+  await page.getByRole('link', { name: /ORD-DEMO-100/ }).click()
+  const panel = page.locator('section', { has: page.getByRole('heading', { name: 'Mediciones de torque' }) })
+  await panel.getByRole('button', { name: 'Agregar mediciones' }).click()
+  await expect(panel.getByLabel('Cómo se mide')).toHaveValue('wrench')
+  await expect(panel.getByLabel('Min', { exact: true })).toHaveCount(0)
+  await panel.getByLabel('Torque de prueba (lb·ft)').fill('16')
+  await panel.getByLabel('Torque de prueba (lb·ft)').blur()
+  await panel.getByLabel('Cabezal / pieza').fill('H-01')
+  await panel.getByLabel('Torque (lb·ft)').fill('16,2')
+  await panel.getByRole('button', { name: 'Agregar fila' }).click()
+  const table = panel.getByRole('table', { name: 'Mediciones de torque' })
+  await expect(table.getByRole('row').nth(1)).toContainText('H-01')
+  await expect(table.getByRole('row').nth(1)).toContainText('16.2')
+  await expect(panel.getByLabel('Cabezal / pieza')).toHaveValue('H-02')
+  await expect(panel.getByLabel('Torque (lb·ft)')).toBeFocused()
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Descargar PDF' }).first().click()
+  expect((await download).suggestedFilename()).toMatch(/\.pdf$/)
 })
