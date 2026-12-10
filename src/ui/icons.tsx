@@ -8,7 +8,7 @@ import {
   Package, PackageCheck, Pause, PenLine, Pencil, Play, Plus, Printer, RefreshCw, Settings, Shield,
   SkipForward, Square, Star, Sun, Type, Undo2, Wrench, X, AlarmClock, Microscope, Cog, Bolt, Timer, BookOpen, File,
   Users, UserRound, LogIn, LogOut, ArrowRightLeft, Trash2, Minus, Activity, Table2, Share2, Ellipsis, RotateCcw, FlaskConical,
-  ChevronDown, ChevronUp, ScanQrCode,
+  ChevronDown, ChevronUp, ScanQrCode, MessageSquareText,
 } from 'lucide-react'
 
 type IconProps = SVGProps<SVGSVGElement> & { size?: number | string; strokeWidth?: number | string }
@@ -91,3 +91,4 @@ export const ExpandIcon = make(ChevronDown)
 export const QrIcon = make(ScanQrCode)
 export const CollapseIcon = make(ChevronUp)
 export const SampleIcon = make(FlaskConical)
+export const CommentIcon = make(MessageSquareText)

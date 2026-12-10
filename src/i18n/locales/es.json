@@ -142,7 +142,8 @@
     "forgot": "Olvidé mi PIN",
     "forgotTitle": "¿Olvidaste tu PIN?",
     "forgotMessage": "No hay forma de recuperar el PIN. La única opción es BORRAR todos los datos de este dispositivo y después restaurarlos desde un respaldo. Lo que no esté respaldado se perderá para siempre.",
-    "forgotConfirm": "Borrar todo y empezar de nuevo"
+    "forgotConfirm": "Borrar todo y empezar de nuevo",
+    "needed": "Para esto hace falta un PIN. Créalo en Ajustes › Seguridad."
   },
   "setup": {
     "step": "Paso {{n}} de {{total}}",
@@ -294,7 +295,7 @@
     "stageStatus": "Estado de la etapa",
     "excludeStage": "Excluir",
     "deleteTitle": "Borrar trabajo",
-    "deleteMessage": "El trabajo dejará de aparecer y no contará en promedios.",
+    "deleteMessage": "El trabajo se va a la papelera con sus sesiones: deja de aparecer en el tablero, reportes y promedios. Lo puedes restaurar desde Trabajos › Papelera.",
     "dueSoon": "Vence pronto",
     "manHours": "Horas-hombre",
     "extraHours": "Horas extra",
@@ -468,7 +469,8 @@
       "create": "creado",
       "update": "modificado",
       "delete": "borrado",
-      "restore": "restaurado"
+      "restore": "restaurado",
+      "purge": "borrado para siempre"
     },
     "entity": {
       "job": "Trabajo",
@@ -561,7 +563,6 @@
       "text": "Texto"
     },
     "textHint": "Escribe y toca la foto",
-    "caption": "Descripción",
     "downloadOriginal": "Descargar original",
     "hasOriginal": "original guardado",
     "deleteTitle": "Borrar foto",
@@ -572,7 +573,14 @@
     "quality": "Calidad",
     "keepOriginal": "Conservar también la foto original",
     "keepOriginalHelp": "Ocupa mucho más espacio.",
-    "compressionHelp": "2560 px y 85 % mantienen legibles las marcas láser y los números de serie con un tamaño razonable."
+    "compressionHelp": "2560 px y 85 % mantienen legibles las marcas láser y los números de serie con un tamaño razonable.",
+    "comment": "Comentario",
+    "addComment": "Agregar comentario",
+    "editComment": "Editar comentario",
+    "deleteComment": "Borrar comentario",
+    "deleteCommentMessage": "Se quita el comentario de esta foto. La foto se queda.",
+    "commentHint": "Opcional: qué se ve, qué se encontró, qué se hizo…",
+    "commentCount": "{{n}} / {{max}}"
   },
   "laser": {
     "title": "Marcado láser",
@@ -940,5 +948,19 @@
     "working": "trabajando",
     "help": "Salida marca la hora en que la persona dejó la etapa. Editar cambia el inicio y el fin. Borrar quita un tiempo iniciado por error. Todo queda en el historial de cambios del trabajo.",
     "deleteMessage": "Se borrará el tiempo de {{person}} que empezó el {{time}}. Ya no contará en las horas ni en los promedios, y queda registrado en el historial de cambios."
+  },
+  "trash": {
+    "title": "Papelera",
+    "link": "Papelera ({{count}})",
+    "backToJobs": "Volver a trabajos",
+    "help": "Aquí quedan los trabajos borrados. Al restaurar uno vuelve con sus etapas, piezas, fotos y las sesiones que se borraron con él. Borrar para siempre pide el PIN y no se puede deshacer.",
+    "none": "La papelera está vacía.",
+    "deletedOn": "Borrado el {{date}}",
+    "restore": "Restaurar",
+    "purge": "Borrar para siempre",
+    "purgeMessage": "Se borra el trabajo con sus sesiones, fotos y fichas. No se puede deshacer (solo desde un respaldo).",
+    "empty": "Vaciar papelera",
+    "emptyMessage_one": "Se borra para siempre {{count}} trabajo con sus sesiones, fotos y fichas. No se puede deshacer (solo desde un respaldo).",
+    "emptyMessage_other": "Se borran para siempre {{count}} trabajos con sus sesiones, fotos y fichas. No se puede deshacer (solo desde un respaldo)."
   }
 }

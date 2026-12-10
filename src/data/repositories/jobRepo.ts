@@ -1,3 +1,4 @@
+import type { Table } from 'dexie'
 import type { RotempoDB } from '../db'
 import type { Job, JobItem, JobStage, StageTemplate, TimeEntry } from '../../domain/types'
 import { newId, now } from '../ids'
@@ -62,6 +63,54 @@ export const createJobRepo = (db: RotempoDB) => ({
         if (!e.deletedAt) await db.timeEntries.put({ ...e, endAt: e.endAt ?? t, deletedAt: t, updatedAt: t })
       }
       await audit(db, 'job', id, 'delete', before)
+    })
+  },
+
+  /** Trash: deleted jobs, newest deletion first. */
+  deleted: async () => (await db.jobs.toArray()).filter((j) => j.deletedAt).sort((a, b) => b.deletedAt! - a.deletedAt!),
+
+  /**
+   * Takes a job out of the trash with the sessions that were deleted with it (same deletion
+   * time). Sessions deleted one by one before stay deleted. Sessions that were open when the
+   * job was deleted stay closed at that moment: nobody is punched in again by a restore.
+   */
+  async restore(id: string): Promise<void> {
+    await db.transaction('rw', [db.jobs, db.auditLog, db.timeEntries], async () => {
+      const before = await db.jobs.get(id)
+      if (!before?.deletedAt) return
+      const t = now()
+      const after: Job = { ...before, updatedAt: t }
+      delete after.deletedAt
+      await db.jobs.put(after)
+      for (const e of await db.timeEntries.where('jobId').equals(id).toArray()) {
+        if (e.deletedAt === before.deletedAt) {
+          const back: TimeEntry = { ...e, updatedAt: t }
+          delete back.deletedAt
+          await db.timeEntries.put(back)
+        }
+      }
+      await audit(db, 'job', id, 'restore', before, after)
+    })
+  },
+
+  /** Erases a job in the trash for good, with everything that belongs to it (photos too). */
+  async purge(id: string): Promise<void> {
+    const tables = [db.jobs, db.jobItems, db.jobStages, db.timeEntries, db.timerEvents, db.itemSheets, db.laserMarks,
+      db.photos, db.checklistResults, db.parts, db.approvals, db.auditLog]
+    await db.transaction('rw', tables, async () => {
+      const before = await db.jobs.get(id)
+      if (!before?.deletedAt) return
+      // Its change history goes too: the entries hold copies of the job and its sessions.
+      const owned = new Set([id])
+      for (const table of [db.jobItems, db.jobStages, db.timeEntries, db.itemSheets, db.laserMarks, db.photos, db.parts, db.approvals]) {
+        for (const k of await (table as unknown as Table<{ id: string }, string>).where('jobId').equals(id).primaryKeys()) owned.add(k)
+      }
+      await db.auditLog.filter((a) => owned.has(a.entityId) || (a.after as { jobId?: string } | undefined)?.jobId === id || (a.before as { jobId?: string } | undefined)?.jobId === id).delete()
+      for (const table of [db.jobItems, db.jobStages, db.timeEntries, db.timerEvents, db.itemSheets, db.laserMarks, db.photos, db.checklistResults, db.parts, db.approvals]) {
+        await (table as unknown as Table<{ id: string }, string>).where('jobId').equals(id).delete()
+      }
+      await db.jobs.delete(id)
+      await audit(db, 'job', id, 'purge')
     })
   },
 

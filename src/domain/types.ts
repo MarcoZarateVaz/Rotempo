@@ -183,7 +183,7 @@ export interface AuditEntry {
   id: string
   entity: string
   entityId: string
-  action: 'create' | 'update' | 'delete' | 'restore'
+  action: 'create' | 'update' | 'delete' | 'restore' | 'purge'
   before?: unknown
   after?: unknown
   at: number

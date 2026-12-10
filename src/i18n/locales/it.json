@@ -142,7 +142,8 @@
     "forgot": "Ho dimenticato il PIN",
     "forgotTitle": "Hai dimenticato il PIN?",
     "forgotMessage": "Non è possibile recuperare il PIN. L'unica opzione è ELIMINARE tutti i dati di questo dispositivo e poi ripristinarli da un backup. Ciò che non è nel backup andrà perso per sempre.",
-    "forgotConfirm": "Elimina tutto e ricomincia"
+    "forgotConfirm": "Elimina tutto e ricomincia",
+    "needed": "Serve un PIN. Crealo in Impostazioni › Sicurezza."
   },
   "setup": {
     "step": "Passo {{n}} di {{total}}",
@@ -294,7 +295,7 @@
     "stageStatus": "Stato della fase",
     "excludeStage": "Escludi",
     "deleteTitle": "Elimina lavoro",
-    "deleteMessage": "Il lavoro non apparirà più e non conterà nelle medie.",
+    "deleteMessage": "Il lavoro va nel cestino con le sue sessioni: esce dalla bacheca, dai report e dalle medie. Puoi ripristinarlo da Lavori › Cestino.",
     "dueSoon": "In scadenza",
     "manHours": "Ore-uomo",
     "extraHours": "Ore di straordinario",
@@ -468,7 +469,8 @@
       "create": "creato",
       "update": "modificato",
       "delete": "eliminato",
-      "restore": "ripristinato"
+      "restore": "ripristinato",
+      "purge": "eliminato per sempre"
     },
     "entity": {
       "job": "Lavoro",
@@ -561,7 +563,6 @@
       "text": "Testo"
     },
     "textHint": "Scrivi e tocca la foto",
-    "caption": "Didascalia",
     "downloadOriginal": "Scarica originale",
     "hasOriginal": "originale conservato",
     "deleteTitle": "Elimina foto",
@@ -572,7 +573,14 @@
     "quality": "Qualità",
     "keepOriginal": "Conserva anche la foto originale",
     "keepOriginalHelp": "Occupa molto più spazio.",
-    "compressionHelp": "2560 px e 85 % mantengono leggibili le marcature laser e i numeri di serie con una dimensione ragionevole."
+    "compressionHelp": "2560 px e 85 % mantengono leggibili le marcature laser e i numeri di serie con una dimensione ragionevole.",
+    "comment": "Commento",
+    "addComment": "Aggiungi commento",
+    "editComment": "Modifica commento",
+    "deleteComment": "Elimina commento",
+    "deleteCommentMessage": "Il commento viene tolto da questa foto. La foto resta.",
+    "commentHint": "Facoltativo: cosa si vede, cosa si è trovato, cosa si è fatto…",
+    "commentCount": "{{n}} / {{max}}"
   },
   "laser": {
     "title": "Marcatura laser",
@@ -940,5 +948,19 @@
     "working": "al lavoro",
     "help": "Uscita registra l'ora in cui la persona ha lasciato la fase. Modifica cambia inizio e fine. Elimina toglie un tempo avviato per errore. Tutto resta nella cronologia delle modifiche del lavoro.",
     "deleteMessage": "Il tempo di {{person}} iniziato il {{time}} verrà eliminato. Non conterà più nelle ore né nelle medie e resta registrato nella cronologia delle modifiche."
+  },
+  "trash": {
+    "title": "Cestino",
+    "link": "Cestino ({{count}})",
+    "backToJobs": "Torna ai lavori",
+    "help": "Qui restano i lavori eliminati. Ripristinandone uno torna con le sue fasi, pezzi, foto e le sessioni eliminate con esso. Elimina per sempre chiede il PIN e non si può annullare.",
+    "none": "Il cestino è vuoto.",
+    "deletedOn": "Eliminato il {{date}}",
+    "restore": "Ripristina",
+    "purge": "Elimina per sempre",
+    "purgeMessage": "Il lavoro viene cancellato con sessioni, foto e schede. Non si può annullare (solo da un backup).",
+    "empty": "Svuota cestino",
+    "emptyMessage_one": "{{count}} lavoro viene cancellato per sempre con sessioni, foto e schede. Non si può annullare (solo da un backup).",
+    "emptyMessage_other": "{{count}} lavori vengono cancellati per sempre con sessioni, foto e schede. Non si può annullare (solo da un backup)."
   }
 }

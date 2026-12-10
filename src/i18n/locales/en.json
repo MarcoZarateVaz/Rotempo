@@ -142,7 +142,8 @@
     "forgot": "I forgot my PIN",
     "forgotTitle": "Forgot your PIN?",
     "forgotMessage": "There is no way to recover the PIN. The only option is to DELETE all data on this device and then restore it from a backup. Anything not backed up will be lost forever.",
-    "forgotConfirm": "Delete everything and start over"
+    "forgotConfirm": "Delete everything and start over",
+    "needed": "This needs a PIN. Create one in Settings › Security."
   },
   "setup": {
     "step": "Step {{n}} of {{total}}",
@@ -294,7 +295,7 @@
     "stageStatus": "Stage status",
     "excludeStage": "Exclude",
     "deleteTitle": "Delete job",
-    "deleteMessage": "The job will no longer appear and won't count in averages.",
+    "deleteMessage": "The job goes to the trash with its sessions: it leaves the board, reports and averages. You can restore it from Jobs › Trash.",
     "dueSoon": "Due soon",
     "manHours": "Man-hours",
     "extraHours": "Overtime hours",
@@ -468,7 +469,8 @@
       "create": "created",
       "update": "changed",
       "delete": "deleted",
-      "restore": "restored"
+      "restore": "restored",
+      "purge": "deleted forever"
     },
     "entity": {
       "job": "Job",
@@ -561,7 +563,6 @@
       "text": "Text"
     },
     "textHint": "Type, then tap the photo",
-    "caption": "Caption",
     "downloadOriginal": "Download original",
     "hasOriginal": "original kept",
     "deleteTitle": "Delete photo",
@@ -572,7 +573,14 @@
     "quality": "Quality",
     "keepOriginal": "Also keep the original photo",
     "keepOriginalHelp": "Uses much more space.",
-    "compressionHelp": "2560 px and 85 % keep laser marks and serial numbers readable at a reasonable size."
+    "compressionHelp": "2560 px and 85 % keep laser marks and serial numbers readable at a reasonable size.",
+    "comment": "Comment",
+    "addComment": "Add comment",
+    "editComment": "Edit comment",
+    "deleteComment": "Delete comment",
+    "deleteCommentMessage": "The comment is removed from this photo. The photo stays.",
+    "commentHint": "Optional: what it shows, what was found, what was done…",
+    "commentCount": "{{n}} / {{max}}"
   },
   "laser": {
     "title": "Laser marking",
@@ -940,5 +948,19 @@
     "working": "working",
     "help": "Punch out records when the person left the stage. Edit changes the start and end. Delete removes a time started by mistake. Everything is kept in the job's change history.",
     "deleteMessage": "The time {{person}} started on {{time}} will be deleted. It will no longer count toward hours or averages, and it stays recorded in the change history."
+  },
+  "trash": {
+    "title": "Trash",
+    "link": "Trash ({{count}})",
+    "backToJobs": "Back to jobs",
+    "help": "Deleted jobs stay here. Restoring one brings it back with its stages, pieces, photos and the sessions deleted with it. Delete forever asks for the PIN and cannot be undone.",
+    "none": "The trash is empty.",
+    "deletedOn": "Deleted {{date}}",
+    "restore": "Restore",
+    "purge": "Delete forever",
+    "purgeMessage": "The job is erased with its sessions, photos and sheets. This cannot be undone (only from a backup).",
+    "empty": "Empty trash",
+    "emptyMessage_one": "{{count}} job is erased for good with its sessions, photos and sheets. This cannot be undone (only from a backup).",
+    "emptyMessage_other": "{{count}} jobs are erased for good with their sessions, photos and sheets. This cannot be undone (only from a backup)."
   }
 }

@@ -33,7 +33,11 @@ export function PinPad({ value, onChange, onSubmit, maxLength = 8, disabled, lab
       const v = latest.current
       if (/^\d$/.test(e.key) && v.length < maxLength) emit(v + e.key)
       else if (e.key === 'Backspace') emit(v.slice(0, -1))
-      else if (e.key === 'Enter') onSubmit?.(v)
+      else if (e.key === 'Enter' && onSubmit) {
+        // In a dialog, Enter would also press the focused button (Cancel): the keypad owns it.
+        e.preventDefault()
+        onSubmit(v)
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
