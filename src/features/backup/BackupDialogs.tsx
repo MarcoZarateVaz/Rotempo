@@ -112,7 +112,7 @@ export function ImportBackupDialog({ open, onClose, onRestored }: { open: boolea
         </div>
       ) : (
         <div className="space-y-3">
-          <p>{t('backup.createdAt', { date: new Date(summary.createdAt).toLocaleString(locale) })}</p>
+          <p>{t('backup.createdAt', { date: new Date(summary.createdAt).toLocaleString(locale, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) })}</p>
           <p className="text-sm text-muted">{t('backup.contains', { jobs: summary.counts.jobs ?? 0, entries: summary.counts.timeEntries ?? 0, photos: summary.counts.photos ?? 0 })}</p>
           <fieldset className="space-y-2">
             <legend className="label mb-1">{t('backup.mode')}</legend>

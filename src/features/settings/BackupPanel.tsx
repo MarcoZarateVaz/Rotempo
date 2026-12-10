@@ -18,7 +18,7 @@ export function BackupPanel() {
       <h2 id="bk-h" className="font-semibold">{t('backup.title')}</h2>
       <p className="text-sm">
         {settings.lastBackupAt
-          ? t('backup.last', { date: new Date(settings.lastBackupAt).toLocaleString(locale) })
+          ? t('backup.last', { date: new Date(settings.lastBackupAt).toLocaleString(locale, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) })
           : t('backup.never')}
       </p>
       <div className="flex flex-wrap gap-2">

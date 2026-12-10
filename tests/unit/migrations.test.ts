@@ -28,7 +28,8 @@ describe('database migrations never delete data', () => {
     expect(await cur.timeEntries.get('e1')).toMatchObject({ endAt: 3600_000 })
     expect((await cur.security.get('pin'))?.pinHash).toBe('h')
     expect(await cur.photos.count()).toBe(0)
-    expect(cur.verno).toBe(5)
+    expect(cur.verno).toBe(6)
+    expect(await cur.torqueMeasurements.count()).toBe(0)
     // v4: the old work session is assigned to an "unassigned" person, nothing is lost.
     const e1 = await cur.timeEntries.get('e1')
     expect(e1?.personId).toBeTruthy()

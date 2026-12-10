@@ -59,6 +59,8 @@ export interface Settings {
   /** Company name and logo printed on PDF reports (user supplied). */
   reportCompanyName?: string
   reportLogo?: Blob
+  /** Quick choices for the test torque of heads, lb·ft. Unset = 10, 16 and 25. */
+  torqueTargets?: number[]
   updatedAt: number
 }
 
@@ -118,6 +120,12 @@ export interface Job extends BaseEntity {
   /** Company mode only */
   customerId?: string
   orderNumber?: string
+  /** Free text with the torque test settings (program, speed, load…), as written on the sheet. */
+  torqueTestNote?: string
+  /** How new rows are taken by default: 'machine' (N·m) or 'wrench' (lb·ft). Unset = by job type. Rows keep their own. */
+  torqueMode?: 'machine' | 'wrench'
+  /** Last test torque used on this job, lb·ft (wrench mode); the next row starts with it. */
+  torqueTarget?: number
 }
 
 export interface JobItem extends BaseEntity {
@@ -319,6 +327,27 @@ export interface PartUsed extends BaseEntity {
   errorReason?: string
   /** Waiting time for the part, minutes */
   waitMinutes?: number
+}
+
+/** One spindle's reading on the torque test machine (values in N·m). */
+export interface TorqueMeasurement extends BaseEntity {
+  jobId: string
+  /** Spindle or piece (head) number or serial, as written on the sheet. */
+  spindle: string
+  head?: 'A' | 'B'
+  controllerSn?: string
+  min?: number
+  mean?: number
+  max?: number
+  oscil?: number
+  dev?: number
+  /** Torque-wrench reading, lb·ft (wrench mode). */
+  value?: number
+  /** How this row was taken: test machine (N·m) or torque wrench (lb·ft). A job can mix both. */
+  mode?: 'machine' | 'wrench'
+  /** Test torque this reading was taken at, lb·ft (wrench mode). */
+  target?: number
+  note?: string
 }
 
 export interface Approval extends BaseEntity {

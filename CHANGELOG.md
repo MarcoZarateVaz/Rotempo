@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.15.0] - 2026-12-10 · Mediciones de torque de spindles y cabezales
+
+- **Mediciones de torque** en el detalle de cada trabajo (en los dos modos): **Agregar mediciones** abre una tabla con una fila por spindle, como la hoja de papel: número o serie, cabeza A/B y SN del controlador (opcionales), **Min, Mean, Max, Oscil y Dev** en N·m, y una nota por fila.
+- **Condiciones de la prueba**: un campo arriba de la tabla para lo que se anota en la esquina de la hoja (programa, velocidad, carga…).
+- **Captura rápida**: al agregar una fila, el número del spindle sube solo (2706 → 2707) y la cabeza y el SN se quedan, así solo se escriben los valores. Acepta punto o coma decimal. Si una pieza tiene serie, aparece como sugerencia.
+- **Aviso de valores raros**: si Min queda arriba de Mean, o Mean arriba de Max, la app lo avisa al capturar y marca la fila (no impide guardarla). No hay rangos de aceptación.
+- **Editar** y **Borrar** cada fila (borrar pide confirmación); todo queda en el historial de cambios del trabajo.
+- Si todas las filas son de la misma cabeza y controlador, se muestran una sola vez arriba de la tabla en vez de repetirse en cada fila.
+- **PDF del trabajo**: nueva sección con las condiciones y la tabla de mediciones. **Excel**: nueva hoja "Mediciones de torque".
+- **Cabezales con llave de torque**: en **Cómo se mide**, arriba del formulario, se elige **Máquina de prueba** (Min, Mean, Max, Oscil y Dev en N·m) o **Llave de torque** (un valor en lb·ft por cabezal o pieza). Los trabajos de cabezal empiezan en llave de torque y los demás en máquina de prueba.
+- **Trabajos mixtos**: cada fila guarda cómo se midió, así un mismo trabajo puede llevar cabezales con llave de torque y spindles de la máquina de prueba (o chucks con cualquiera de las dos). La app muestra una tabla por cada forma de medir, cada una con su numeración, y el PDF y el Excel las incluyen todas. Al editar una fila, el formulario cambia solo a su forma de medir. Con llave, cada fila lleva su **torque de prueba**: botones rápidos (de inicio **10, 16 y 25 lb·ft**, se cambian en **Ajustes > Torques rápidos de cabezales**, hasta 6) o cualquier otro valor escrito a mano, así un mismo cabezal se puede medir a varios torques. El torque elegido se queda para la siguiente fila y el siguiente trabajo empieza con el último que se usó. El PDF y el Excel muestran el torque de prueba y la lectura de cada fila.
+- **Fechas con día de la semana** en toda la app, en el PDF y en el Excel (por ejemplo "mié, 10 dic 2026").
+- Borrar para siempre un trabajo de la papelera también borra sus mediciones. Los respaldos las incluyen.
+- Manual de usuario y README actualizados.
+
 ## [1.14.0] - 2026-12-10 · Confirmar la foto al tomarla
 
 - **Vista previa al tomar una foto**: después de tomarla (o de elegirla de la galería) la app la muestra antes de guardarla, con **Confirmar**, **Volver a tomar** (o **Elegir otra** si vino de la galería) y **Cancelar**. Solo se guarda al confirmar.

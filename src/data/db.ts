@@ -4,7 +4,7 @@ import type {
   AuditEntry, Customer, Job, JobItem, JobStage, JobType, Model, PauseReason, SecurityRecord,
   Settings, StageConfig, StageTemplate, TimeEntry, TimerEvent,
   ModelAttachment, ReferenceSpec, SheetFieldConfig, ItemSheet, LaserMark, LaserPreset, Photo,
-  ChecklistTemplate, ChecklistResult, PartUsed, Approval, Person,
+  ChecklistTemplate, ChecklistResult, PartUsed, Approval, Person, TorqueMeasurement,
 } from '../domain/types'
 
 export const DB_NAME = 'rotempo'
@@ -49,6 +49,8 @@ export class RotempoDB extends Dexie {
   approvals!: EntityTable<Approval, 'id'>
   // v4
   people!: EntityTable<Person, 'id'>
+  // v6
+  torqueMeasurements!: EntityTable<TorqueMeasurement, 'id'>
 
   constructor(name = DB_NAME) {
     super(name)
@@ -118,6 +120,10 @@ export class RotempoDB extends Dexie {
       await tx.table('timeEntries')
         .filter((e: TimeEntry) => !e.deletedAt && deleted.has(e.jobId))
         .modify((e: TimeEntry) => { const t = deleted.get(e.jobId)!; e.deletedAt = t; e.endAt ??= t; e.updatedAt = t })
+    })
+    // v6 (1.15.0): spindle torque readings per job. Only adds a table.
+    this.version(6).stores({
+      torqueMeasurements: 'id, jobId, createdAt',
     })
   }
 }

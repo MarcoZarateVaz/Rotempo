@@ -96,17 +96,17 @@ export const createJobRepo = (db: RotempoDB) => ({
   /** Erases a job in the trash for good, with everything that belongs to it (photos too). */
   async purge(id: string): Promise<void> {
     const tables = [db.jobs, db.jobItems, db.jobStages, db.timeEntries, db.timerEvents, db.itemSheets, db.laserMarks,
-      db.photos, db.checklistResults, db.parts, db.approvals, db.auditLog]
+      db.photos, db.checklistResults, db.parts, db.approvals, db.torqueMeasurements, db.auditLog]
     await db.transaction('rw', tables, async () => {
       const before = await db.jobs.get(id)
       if (!before?.deletedAt) return
       // Its change history goes too: the entries hold copies of the job and its sessions.
       const owned = new Set([id])
-      for (const table of [db.jobItems, db.jobStages, db.timeEntries, db.itemSheets, db.laserMarks, db.photos, db.parts, db.approvals]) {
+      for (const table of [db.jobItems, db.jobStages, db.timeEntries, db.itemSheets, db.laserMarks, db.photos, db.parts, db.approvals, db.torqueMeasurements]) {
         for (const k of await (table as unknown as Table<{ id: string }, string>).where('jobId').equals(id).primaryKeys()) owned.add(k)
       }
       await db.auditLog.filter((a) => owned.has(a.entityId) || (a.after as { jobId?: string } | undefined)?.jobId === id || (a.before as { jobId?: string } | undefined)?.jobId === id).delete()
-      for (const table of [db.jobItems, db.jobStages, db.timeEntries, db.timerEvents, db.itemSheets, db.laserMarks, db.photos, db.checklistResults, db.parts, db.approvals]) {
+      for (const table of [db.jobItems, db.jobStages, db.timeEntries, db.timerEvents, db.itemSheets, db.laserMarks, db.photos, db.checklistResults, db.parts, db.approvals, db.torqueMeasurements]) {
         await (table as unknown as Table<{ id: string }, string>).where('jobId').equals(id).delete()
       }
       await db.jobs.delete(id)

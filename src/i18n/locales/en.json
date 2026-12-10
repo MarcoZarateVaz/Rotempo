@@ -480,7 +480,8 @@
       "laserMark": "Marking",
       "part": "Part",
       "approval": "Approval",
-      "photo": "Photo"
+      "photo": "Photo",
+      "torqueMeasurement": "Torque measurement"
     }
   },
   "reports": {
@@ -734,7 +735,8 @@
     "pause": "Pause",
     "timer": "Timer",
     "phase": "Phase",
-    "readings": "Torque readings"
+    "readings": "Torque readings",
+    "sheetTorque": "Torque measurements"
   },
   "pdf": {
     "title": "Job report",
@@ -974,5 +976,63 @@
     "empty": "Empty trash",
     "emptyMessage_one": "{{count}} job is erased for good with its sessions, photos and sheets. This cannot be undone (only from a backup).",
     "emptyMessage_other": "{{count}} jobs are erased for good with their sessions, photos and sheets. This cannot be undone (only from a backup)."
+  },
+  "torque": {
+    "title": "Torque measurements",
+    "start": "Add measurements",
+    "conditions": "Test conditions",
+    "conditionsHint": "Program, speed, load… (e.g. #20 · 400 · 200)",
+    "spindle": "Spindle",
+    "head": "Head",
+    "headNone": "—",
+    "headA": "A",
+    "headB": "B",
+    "controllerSn": "Controller SN",
+    "min": "Min",
+    "mean": "Mean",
+    "max": "Max",
+    "oscil": "Oscil",
+    "dev": "Dev",
+    "note": "Note",
+    "unit": "N·m",
+    "add": "Add row",
+    "save": "Save changes",
+    "editing": "Editing row {{n}}",
+    "decimalHint": "Decimal point or comma both work.",
+    "count_one": "{{count}} spindle",
+    "count_other": "{{count}} spindles",
+    "deleteTitle": "Delete this measurement?",
+    "deleteMessage": "The row for {{spindle}} is removed. It stays in the job change history.",
+    "warn": {
+      "minMean": "Min is above Mean",
+      "meanMax": "Mean is above Max",
+      "minMax": "Min is above Max"
+    },
+    "checkValues": "Check the values",
+    "modeLabel": "How it is measured",
+    "mode": {
+      "machine": "Test machine (Min, Mean, Max… in N·m)",
+      "wrench": "Torque wrench (one value in lb·ft)"
+    },
+    "target": "Test torque",
+    "piece": "Head / piece",
+    "value": "Torque",
+    "unitLbFt": "lb·ft",
+    "error": {
+      "empty": "Type the spindle or at least one value.",
+      "gone": "That row had already been deleted. The values are still here: add it again if needed.",
+      "saveFailed": "Could not save. Check the device storage and try again."
+    },
+    "targetShort": "Test (lb·ft)",
+    "otherTarget": "Other",
+    "countReadings_one": "{{count}} reading",
+    "countReadings_other": "{{count}} readings",
+    "settingsTitle": "Quick head torques",
+    "settingsHelp": "The buttons shown when measuring heads with the torque wrench. Any other value can always be typed.",
+    "removePreset": "Remove {{value}} lb·ft",
+    "noPresets": "No buttons: type the value by hand.",
+    "newPreset": "New quick torque (lb·ft)",
+    "resetPresets": "Back to 10, 16 and 25",
+    "helpMixed": "One row per piece. Spindles are copied from the test machine (N·m) and heads from the torque wrench (lb·ft); a job can have both tables. Choose how it is measured below before adding the row."
   }
 }

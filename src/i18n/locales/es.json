@@ -480,7 +480,8 @@
       "laserMark": "Marcado",
       "part": "Refacción",
       "approval": "Aprobación",
-      "photo": "Foto"
+      "photo": "Foto",
+      "torqueMeasurement": "Medición de torque"
     }
   },
   "reports": {
@@ -734,7 +735,8 @@
     "pause": "Pausa",
     "timer": "Cronómetro",
     "phase": "Momento",
-    "readings": "Lecturas de torque"
+    "readings": "Lecturas de torque",
+    "sheetTorque": "Mediciones de torque"
   },
   "pdf": {
     "title": "Reporte de trabajo",
@@ -974,5 +976,63 @@
     "empty": "Vaciar papelera",
     "emptyMessage_one": "Se borra para siempre {{count}} trabajo con sus sesiones, fotos y fichas. No se puede deshacer (solo desde un respaldo).",
     "emptyMessage_other": "Se borran para siempre {{count}} trabajos con sus sesiones, fotos y fichas. No se puede deshacer (solo desde un respaldo)."
+  },
+  "torque": {
+    "title": "Mediciones de torque",
+    "start": "Agregar mediciones",
+    "conditions": "Condiciones de la prueba",
+    "conditionsHint": "Programa, velocidad, carga… (ej. #20 · 400 · 200)",
+    "spindle": "Spindle",
+    "head": "Cabeza",
+    "headNone": "—",
+    "headA": "A",
+    "headB": "B",
+    "controllerSn": "SN del controlador",
+    "min": "Min",
+    "mean": "Mean",
+    "max": "Max",
+    "oscil": "Oscil",
+    "dev": "Dev",
+    "note": "Nota",
+    "unit": "N·m",
+    "add": "Agregar fila",
+    "save": "Guardar cambios",
+    "editing": "Editando la fila {{n}}",
+    "decimalHint": "Puedes usar punto o coma decimal.",
+    "count_one": "{{count}} spindle",
+    "count_other": "{{count}} spindles",
+    "deleteTitle": "¿Borrar esta medición?",
+    "deleteMessage": "Se quita la fila de {{spindle}}. Queda en el historial de cambios del trabajo.",
+    "warn": {
+      "minMean": "Min es mayor que Mean",
+      "meanMax": "Mean es mayor que Max",
+      "minMax": "Min es mayor que Max"
+    },
+    "checkValues": "Revisa los valores",
+    "modeLabel": "Cómo se mide",
+    "mode": {
+      "machine": "Máquina de prueba (Min, Mean, Max… en N·m)",
+      "wrench": "Llave de torque (un valor en lb·ft)"
+    },
+    "target": "Torque de prueba",
+    "piece": "Cabezal / pieza",
+    "value": "Torque",
+    "unitLbFt": "lb·ft",
+    "error": {
+      "empty": "Escribe el spindle o al menos un valor.",
+      "gone": "Esa fila ya se había borrado. Los valores siguen aquí: agrégala de nuevo si hace falta.",
+      "saveFailed": "No se pudo guardar. Revisa el espacio del dispositivo e inténtalo otra vez."
+    },
+    "targetShort": "Prueba (lb·ft)",
+    "otherTarget": "Otro",
+    "countReadings_one": "{{count}} lectura",
+    "countReadings_other": "{{count}} lecturas",
+    "settingsTitle": "Torques rápidos de cabezales",
+    "settingsHelp": "Los botones que aparecen al medir cabezales con llave de torque. Siempre se puede escribir otro valor.",
+    "removePreset": "Quitar {{value}} lb·ft",
+    "noPresets": "Sin botones: se escribe el valor a mano.",
+    "newPreset": "Nuevo torque rápido (lb·ft)",
+    "resetPresets": "Volver a 10, 16 y 25",
+    "helpMixed": "Una fila por pieza. Los spindles se capturan de la máquina de prueba (N·m) y los cabezales con llave de torque (lb·ft); un trabajo puede tener las dos tablas. Elige abajo cómo se mide antes de agregar la fila."
   }
 }

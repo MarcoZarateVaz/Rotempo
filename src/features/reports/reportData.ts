@@ -4,6 +4,7 @@ import { decimalHours } from '../../domain/time'
 import { effectiveMs, sumEffective, waitingMs } from '../../domain/worktime'
 import { describe, perPieceTotals } from '../../domain/stats'
 import { BUILTIN_FIELDS, average } from '../../domain/sheets'
+import { TORQUE_VALUE_KEYS, rowMode } from '../../domain/torque'
 
 export interface ReportFilter { from?: number; to?: number }
 
@@ -23,6 +24,7 @@ export async function loadReportData(db: RotempoDB, f: ReportFilter = {}) {
     sheets: inJobs(await db.itemSheets.toArray()),
     parts: inJobs(await db.parts.toArray()),
     approvals: inJobs(await db.approvals.toArray()),
+    torque: inJobs(await db.torqueMeasurements.toArray()).sort((a, b) => a.createdAt - b.createdAt),
     reasons: await db.pauseReasons.toArray(),
     people: await db.people.toArray(),
     schedule: (await db.settings.get('app'))?.workSchedule,
@@ -145,6 +147,22 @@ export function buildWorkbookTables(data: ReportData, c: ReportCtx): Record<stri
       return [c.jobType(job.jobTypeId), c.model(job.modelId), s.n, h(s.mean), h(s.median), h(s.min), h(s.max)]
     }),
   ]
+  if (data.torque.length) {
+    const rowNo = new Map<string, number>()
+    out[t('excel.sheetTorque')] = [
+      [t('excel.job'), t('torque.conditions'), t('torque.modeLabel'), '#', t('torque.piece'), t('torque.head'), t('torque.controllerSn'),
+        ...TORQUE_VALUE_KEYS.map((k) => `${t(`torque.${k}`)} (${t('torque.unit')})`),
+        `${t('torque.value')} (${t('torque.unitLbFt')})`, `${t('torque.target')} (${t('torque.unitLbFt')})`, t('torque.note')],
+      ...data.torque.map((m) => {
+        const job = jobById.get(m.jobId)
+        const mode = rowMode(m)
+        const key = `${m.jobId}|${mode}` // numbered per job and per table, as in the PDF
+        const n = (rowNo.get(key) ?? 0) + 1
+        rowNo.set(key, n)
+        return [ref(job), job?.torqueTestNote ?? '', t(`torque.mode.${mode}`), n, m.spindle, m.head ?? '', m.controllerSn ?? '', ...TORQUE_VALUE_KEYS.map((k) => m[k] ?? null), m.value ?? null, m.target ?? null, m.note ?? '']
+      }),
+    ]
+  }
   return out
 }
 
@@ -153,7 +171,7 @@ export async function exportXlsx(tables: Record<string, Table>, fileName: string
   const XLSX = await import('xlsx')
   const wb = XLSX.utils.book_new()
   for (const [name, rows] of Object.entries(tables)) {
-    const ws = XLSX.utils.aoa_to_sheet(rows, { cellDates: true, dateNF: 'yyyy-mm-dd hh:mm' })
+    const ws = XLSX.utils.aoa_to_sheet(rows, { cellDates: true, dateNF: 'ddd yyyy-mm-dd hh:mm' })
     ws['!cols'] = (rows[0] ?? []).map((_, i) => ({ wch: Math.min(40, Math.max(10, ...rows.slice(0, 50).map((r) => String(r[i] ?? '').length))) }))
     XLSX.utils.book_append_sheet(wb, ws, name.slice(0, 31))
   }

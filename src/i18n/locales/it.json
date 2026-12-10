@@ -480,7 +480,8 @@
       "laserMark": "Marcatura",
       "part": "Ricambio",
       "approval": "Approvazione",
-      "photo": "Foto"
+      "photo": "Foto",
+      "torqueMeasurement": "Misura di coppia"
     }
   },
   "reports": {
@@ -734,7 +735,8 @@
     "pause": "Pausa",
     "timer": "Cronometro",
     "phase": "Momento",
-    "readings": "Letture di coppia"
+    "readings": "Letture di coppia",
+    "sheetTorque": "Misure di coppia"
   },
   "pdf": {
     "title": "Rapporto del lavoro",
@@ -974,5 +976,63 @@
     "empty": "Svuota cestino",
     "emptyMessage_one": "{{count}} lavoro viene cancellato per sempre con sessioni, foto e schede. Non si può annullare (solo da un backup).",
     "emptyMessage_other": "{{count}} lavori vengono cancellati per sempre con sessioni, foto e schede. Non si può annullare (solo da un backup)."
+  },
+  "torque": {
+    "title": "Misure di coppia",
+    "start": "Aggiungi misure",
+    "conditions": "Condizioni della prova",
+    "conditionsHint": "Programma, velocità, carico… (es. #20 · 400 · 200)",
+    "spindle": "Spindle",
+    "head": "Testa",
+    "headNone": "—",
+    "headA": "A",
+    "headB": "B",
+    "controllerSn": "SN del controller",
+    "min": "Min",
+    "mean": "Mean",
+    "max": "Max",
+    "oscil": "Oscil",
+    "dev": "Dev",
+    "note": "Nota",
+    "unit": "N·m",
+    "add": "Aggiungi riga",
+    "save": "Salva modifiche",
+    "editing": "Modifica della riga {{n}}",
+    "decimalHint": "Va bene il punto o la virgola decimale.",
+    "count_one": "{{count}} spindle",
+    "count_other": "{{count}} spindle",
+    "deleteTitle": "Eliminare questa misura?",
+    "deleteMessage": "Si toglie la riga di {{spindle}}. Resta nello storico modifiche del lavoro.",
+    "warn": {
+      "minMean": "Min è maggiore di Mean",
+      "meanMax": "Mean è maggiore di Max",
+      "minMax": "Min è maggiore di Max"
+    },
+    "checkValues": "Controlla i valori",
+    "modeLabel": "Come si misura",
+    "mode": {
+      "machine": "Macchina di prova (Min, Mean, Max… in N·m)",
+      "wrench": "Chiave dinamometrica (un valore in lb·ft)"
+    },
+    "target": "Coppia di prova",
+    "piece": "Testa / pezzo",
+    "value": "Coppia",
+    "unitLbFt": "lb·ft",
+    "error": {
+      "empty": "Scrivi lo spindle o almeno un valore.",
+      "gone": "Quella riga era già stata eliminata. I valori sono ancora qui: aggiungila di nuovo se serve.",
+      "saveFailed": "Impossibile salvare. Controlla lo spazio del dispositivo e riprova."
+    },
+    "targetShort": "Prova (lb·ft)",
+    "otherTarget": "Altro",
+    "countReadings_one": "{{count}} lettura",
+    "countReadings_other": "{{count}} letture",
+    "settingsTitle": "Coppie rapide per teste",
+    "settingsHelp": "I pulsanti mostrati quando si misurano le teste con la chiave dinamometrica. Si può sempre scrivere un altro valore.",
+    "removePreset": "Togli {{value}} lb·ft",
+    "noPresets": "Nessun pulsante: si scrive il valore a mano.",
+    "newPreset": "Nuova coppia rapida (lb·ft)",
+    "resetPresets": "Torna a 10, 16 e 25",
+    "helpMixed": "Una riga per pezzo. Gli spindle si copiano dalla macchina di prova (N·m) e le teste dalla chiave dinamometrica (lb·ft); un lavoro può avere entrambe le tabelle. Scegli sotto come si misura prima di aggiungere la riga."
   }
 }
