@@ -68,6 +68,7 @@ Rotempo tracks time and progress when rebuilding heads, spindles and chucks. It 
 - **Excel:** **Reports > Export to Excel** exports jobs, stages, sessions, parts, sheets and averages.
 - **Deleting a job and the trash:** **Delete**, on the job detail, asks for the PIN. The job goes to **Jobs > Trash** with its sessions: it leaves the board, timesheet, reports and averages. From the trash, **Restore** brings it back with its stages, pieces, photos and the sessions deleted with it (anyone punched in stays punched out at the time of deletion). **Delete forever** and **Empty trash** ask for the PIN and cannot be undone; only an earlier backup brings it back.
 - **Change history** on each job's page.
+- **Collapsible sections**: on the job page, **Stages**, **Sessions** and **Change history** start closed; tap the title to open or close them. Closed, they show a summary (stages done and the current stage, or the number of sessions), and **Add session** works without opening the section. The app remembers on this device which ones you left open.
 
 ## 7. Security and backup
 - The PIN is asked when opening the app and after inactivity. Change it in **Settings > PIN and lock**.

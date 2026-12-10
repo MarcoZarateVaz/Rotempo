@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.17.0] - 2026-12-10 · Secciones plegables en el trabajo
+
+- En el detalle del trabajo, **Etapas** y **Sesiones** ahora se abren y se cierran tocando el título, igual que **Historial de cambios**. Las tres tienen el mismo aspecto, con una flecha.
+- Empiezan cerradas y muestran un resumen: "N de M terminadas · etapa actual" en Etapas y el número de sesiones en Sesiones.
+- **Agregar sesión** sigue en el encabezado y funciona sin abrir la sección.
+- La app recuerda en cada equipo qué secciones dejaste abiertas.
+- Manual de usuario actualizado.
+
 ## [1.16.0] - 2026-12-10 · Mediciones de torque más fáciles de capturar
 
 - **Dos botones claros** en **Mediciones de torque**: **Medir spindles** (máquina de prueba: Min, Mean, Max, Oscil y Dev en N·m) y **Medir cabezales** (llave de torque: un valor en lb·ft). Sustituyen al selector "Cómo se mide".

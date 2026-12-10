@@ -69,6 +69,7 @@ Rotempo registra el tiempo y el seguimiento de la reconstrucción de cabezales, 
 - **Excel:** **Reportes > Exportar a Excel** genera trabajos, etapas, sesiones, refacciones, fichas, mediciones de torque y promedios.
 - **Borrar un trabajo y papelera:** **Borrar**, en el detalle del trabajo, pide el PIN. El trabajo se va a **Trabajos > Papelera** con sus sesiones: deja de aparecer en el tablero, la hoja de horas, los reportes y los promedios. Desde la papelera, **Restaurar** lo regresa con sus etapas, piezas, fotos y las sesiones que se borraron con él (quien estaba marcado queda con salida a la hora del borrado). **Borrar para siempre** y **Vaciar papelera** piden el PIN y no se pueden deshacer; solo un respaldo anterior lo recupera.
 - **Historial de cambios** en el detalle de cada trabajo.
+- **Secciones plegables**: en el detalle del trabajo, **Etapas**, **Sesiones** e **Historial de cambios** empiezan cerradas; toca el título para abrirlas o cerrarlas. Cerradas muestran un resumen (etapas terminadas y la etapa actual, o el número de sesiones), y **Agregar sesión** funciona sin abrir la sección. La app recuerda en este equipo cuáles dejaste abiertas.
 
 ## 7. Seguridad y respaldo
 - El PIN se pide al abrir la app y tras inactividad. Lo cambias en **Ajustes > PIN y bloqueo**.

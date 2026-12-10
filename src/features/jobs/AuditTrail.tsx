@@ -3,12 +3,13 @@ import { useTranslation } from 'react-i18next'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
 import { useFormat } from '../../ui/hooks'
+import { Collapsible, storedOpen } from '../../ui/Collapsible'
 
 /** Change history: every create/edit/delete recorded with its time. */
 export function AuditTrail({ jobId }: { jobId: string }) {
   const { t } = useTranslation()
   const f = useFormat()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(() => storedOpen('job.history'))
   const rows = useLiveQuery(async () => {
     if (!open) return []
     const entryIds = new Set((await db.timeEntries.where('jobId').equals(jobId).toArray()).map((e) => e.id))
@@ -24,9 +25,8 @@ export function AuditTrail({ jobId }: { jobId: string }) {
     return Object.keys(after).filter((k) => k !== 'updatedAt' && JSON.stringify(before[k]) !== JSON.stringify(after[k])).join(', ')
   }
   return (
-    <details className="card" onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
-      <summary className="cursor-pointer font-semibold">{t('audit.title')}</summary>
-      <ul className="mt-2 space-y-1 text-sm">
+    <Collapsible id="job.history" title={t('audit.title')} onToggle={setOpen}>
+      <ul className="space-y-1 text-sm">
         {rows?.map((r) => (
           <li key={r.id} className="flex flex-wrap gap-2">
             <span className="tabular-nums text-muted">{f.dateTime(r.at)}</span>
@@ -36,6 +36,6 @@ export function AuditTrail({ jobId }: { jobId: string }) {
           </li>
         ))}
       </ul>
-    </details>
+    </Collapsible>
   )
 }
