@@ -65,10 +65,12 @@ Rotempo tracks time and progress when rebuilding heads, spindles and chucks. It 
 - **Job PDF report**, at any stage, in English by default (Spanish or Italian from the report page), with your logo (**Reports > Report header**). It includes time by stage and by person, sheets, photos by stage and the signature. **Download PDF** or **Share** (on a phone it opens the share menu: WhatsApp, email…) from the board or the job page. **More PDF options**, on the job page, gives another language, no photos and the QR labels to print.
 - Printable **QR labels**: scanning one with the phone opens the piece's sheet; **Scan QR** on the board takes you to its job.
 - **Excel:** **Reports > Export to Excel** exports jobs, stages, sessions, parts, sheets and averages.
+- **Deleting a job and the trash:** **Delete**, on the job detail, asks for the PIN. The job goes to **Jobs > Trash** with its sessions: it leaves the board, timesheet, reports and averages. From the trash, **Restore** brings it back with its stages, pieces, photos and the sessions deleted with it (anyone punched in stays punched out at the time of deletion). **Delete forever** and **Empty trash** ask for the PIN and cannot be undone; only an earlier backup brings it back.
 - **Change history** on each job's page.
 
 ## 7. Security and backup
 - The PIN is asked when opening the app and after inactivity. Change it in **Settings > PIN and lock**.
+- Deleting a job, and deleting it forever from the trash, also ask for the PIN.
 - **Backup:** **Settings > Backup > Create backup**. It is a password-encrypted file; keep it off the device. To move your data to another device, import it there.
 - **Presentation mode:** read-only, to show the app without risk of changing anything. Leaving it asks for the PIN.
 - **Personal / Company mode:** Personal mode hides company data (customers, orders, sheets).

@@ -33,6 +33,7 @@ export const router = createHashRouter([
           { index: true, lazy: page('Dashboard', () => import('../views/admin/Dashboard')) },
           { path: 'jobs', lazy: page('JobsList', () => import('../features/jobs/JobsList')) },
           { path: 'jobs/new', lazy: page('JobForm', () => import('../features/jobs/JobForm')) },
+          { path: 'jobs/trash', lazy: page('TrashPage', () => import('../features/jobs/TrashPage')) },
           { path: 'jobs/:id', lazy: page('JobDetail', () => import('../features/jobs/JobDetail')) },
           { path: 'jobs/:id/edit', lazy: page('JobForm', () => import('../features/jobs/JobForm')) },
           { path: 'jobs/:id/report', lazy: page('JobReportPage', () => import('../features/reports/JobReportPage')) },

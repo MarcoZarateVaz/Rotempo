@@ -65,10 +65,12 @@ Rotempo registra tempi e avanzamento della ricostruzione di teste, mandrini (spi
 - **Rapporto PDF del lavoro**, in qualsiasi fase, in inglese di default (spagnolo o italiano dalla pagina del rapporto), con il tuo logo (**Report > Intestazione dei rapporti**). Include tempi per fase e per persona, schede, foto per fase e firma. **Scarica PDF** o **Condividi** (sul telefono apre il menu di condivisione: WhatsApp, e-mail…) dalla bacheca o dal dettaglio del lavoro. **Altre opzioni PDF**, nel dettaglio, permette un'altra lingua, togliere le foto e stampare le etichette QR.
 - **Etichette QR** stampabili: scansionandole con il telefono si apre la scheda del pezzo; **Scansiona QR** nella bacheca porta al suo lavoro.
 - **Excel:** **Report > Esporta in Excel** esporta lavori, fasi, sessioni, ricambi, schede e medie.
+- **Eliminare un lavoro e cestino:** **Elimina**, nel dettaglio del lavoro, chiede il PIN. Il lavoro va in **Lavori > Cestino** con le sue sessioni: esce dalla bacheca, dal foglio ore, dai report e dalle medie. Dal cestino, **Ripristina** lo riporta con fasi, pezzi, foto e le sessioni eliminate con esso (chi era timbrato resta in uscita all'ora dell'eliminazione). **Elimina per sempre** e **Svuota cestino** chiedono il PIN e non si possono annullare; solo un backup precedente lo recupera.
 - **Cronologia delle modifiche** nel dettaglio di ogni lavoro.
 
 ## 7. Sicurezza e backup
 - Il PIN viene chiesto all'apertura e dopo un periodo di inattività. Si cambia in **Impostazioni > PIN e blocco**.
+- Anche eliminare un lavoro, ed eliminarlo per sempre dal cestino, chiede il PIN.
 - **Backup:** **Impostazioni > Backup > Crea backup**. È un file cifrato con password; conservalo fuori dal dispositivo. Per passare i dati a un altro dispositivo, importalo lì.
 - **Modalità presentazione:** sola lettura, per mostrare l'app senza rischio di modifiche. Per uscire chiede il PIN.
 - **Modalità Personale / Azienda:** la modalità Personale nasconde i dati aziendali (clienti, ordini, schede).

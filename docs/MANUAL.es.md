@@ -65,10 +65,12 @@ Rotempo registra el tiempo y el seguimiento de la reconstrucción de cabezales, 
 - **Reporte PDF por trabajo**, en cualquier etapa, en inglés por defecto (español o italiano desde la página del reporte), con tu logo (**Reportes > Encabezado de reportes**). Incluye tiempos por etapa y por persona, fichas, fotos por etapa y firma. **Descargar PDF** o **Compartir** (en el celular abre el menú para enviarlo por WhatsApp, correo…) desde el tablero o el detalle del trabajo. **Más opciones del PDF**, en el detalle, permite otro idioma, quitar las fotos e imprimir las etiquetas QR.
 - **Etiquetas QR** imprimibles: al escanearlas con el teléfono abren la ficha de la pieza; con **Escanear QR** en el tablero te llevan a su trabajo.
 - **Excel:** **Reportes > Exportar a Excel** genera trabajos, etapas, sesiones, refacciones, fichas y promedios.
+- **Borrar un trabajo y papelera:** **Borrar**, en el detalle del trabajo, pide el PIN. El trabajo se va a **Trabajos > Papelera** con sus sesiones: deja de aparecer en el tablero, la hoja de horas, los reportes y los promedios. Desde la papelera, **Restaurar** lo regresa con sus etapas, piezas, fotos y las sesiones que se borraron con él (quien estaba marcado queda con salida a la hora del borrado). **Borrar para siempre** y **Vaciar papelera** piden el PIN y no se pueden deshacer; solo un respaldo anterior lo recupera.
 - **Historial de cambios** en el detalle de cada trabajo.
 
 ## 7. Seguridad y respaldo
 - El PIN se pide al abrir la app y tras inactividad. Lo cambias en **Ajustes > PIN y bloqueo**.
+- Borrar un trabajo y borrarlo para siempre de la papelera también piden el PIN.
 - **Respaldo:** **Ajustes > Respaldo > Crear respaldo**. Es un archivo cifrado con contraseña; guárdalo fuera del dispositivo. Para pasar tus datos a otro equipo, impórtalo allá.
 - **Modo presentación:** solo lectura, para mostrar la app sin riesgo de cambiar nada. Para salir pide el PIN.
 - **Modo Personal / Empresa:** el modo Personal oculta los datos de empresa (clientes, órdenes, fichas).

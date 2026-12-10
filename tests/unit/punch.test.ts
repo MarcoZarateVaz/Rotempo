@@ -159,6 +159,40 @@ describe('punch per person', () => {
     expect(await db.timeEntries.where('jobId').equals(gone.id).count()).toBe(2)
   })
 
+  it('restores a job from the trash with the sessions deleted with it, and purges it for good', async () => {
+    const { db, clock, punch, jobs, mk, ana } = await setup()
+    const job = await mk()
+    await punch.punchIn([ana.id], job.id)
+    clock.advance(H)
+    await punch.punchOut([ana.id])
+    await punch.punchIn([ana.id], job.id) // open when the job is deleted
+    clock.advance(H)
+    const entries = createEntryRepo(db)
+    const [first] = await jobs.entries(job.id)
+    await entries.remove(first!.id) // deleted by hand before: must stay deleted
+    await db.timeEntries.update(first!.id, { deletedAt: 1 })
+    await jobs.remove(job.id)
+    expect((await jobs.list()).map((j) => j.id)).not.toContain(job.id)
+    expect((await jobs.deleted()).map((j) => j.id)).toEqual([job.id])
+
+    await jobs.restore(job.id)
+    expect((await jobs.list()).map((j) => j.id)).toContain(job.id)
+    expect(await jobs.deleted()).toHaveLength(0)
+    const back = await jobs.entries(job.id)
+    expect(back).toHaveLength(1)
+    expect(back[0]!.endAt).toBeDefined() // nobody is punched in again by a restore
+    expect(await open(db)).toHaveLength(0)
+    expect((await db.auditLog.toArray()).some((a) => a.entityId === job.id && a.action === 'restore')).toBe(true)
+
+    await jobs.purge(job.id) // only jobs in the trash can be purged
+    expect(await db.jobs.get(job.id)).toBeDefined()
+    await jobs.remove(job.id)
+    await jobs.purge(job.id)
+    expect(await db.jobs.get(job.id)).toBeUndefined()
+    expect(await db.timeEntries.where('jobId').equals(job.id).count()).toBe(0)
+    expect(await db.jobStages.where('jobId').equals(job.id).count()).toBe(0)
+  })
+
   it('punches into a chosen stage with overtime', async () => {
     const { db, punch, jobs, mk, ana } = await setup()
     const job = await mk('stages')

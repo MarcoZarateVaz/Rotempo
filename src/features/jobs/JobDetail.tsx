@@ -23,6 +23,7 @@ import { PunchDialog } from '../punch/PunchDialog'
 import { PunchOutDialog } from '../punch/PunchOutDialog'
 import { StageActions } from '../punch/StageActions'
 import { PauseDialog } from '../timer/PauseDialog'
+import { PinCheckDialog } from '../lock/PinCheckDialog'
 import { PhotoGallery } from '../photos/PhotoGallery'
 import { JobPdfButtons } from '../reports/JobPdfButtons'
 
@@ -279,8 +280,8 @@ export function JobDetail() {
       <PauseDialog open={waitOpen} onClose={() => setWaitOpen(false)} onPause={(rid, note) => { void repos.punch.setWaiting(job.id, rid, note); setWaitOpen(false) }} />
       <ConfirmDialog open={finishOpen} title={t('timer.finishJob')} message={t('timer.finishConfirm')} confirmLabel={t('timer.finishJob')}
         onCancel={() => setFinishOpen(false)} onConfirm={() => { void repos.punch.finish(job.id); setFinishOpen(false) }} />
-      <ConfirmDialog open={delJob} danger title={t('jobs.deleteTitle')} message={t('jobs.deleteMessage')} confirmLabel={t('common.delete')}
-        onCancel={() => setDelJob(false)} onConfirm={async () => { await repos.jobs.remove(job.id); nav('/admin/jobs') }} />
+      <PinCheckDialog open={delJob} requirePin title={t('jobs.deleteTitle')} message={t('jobs.deleteMessage')}
+        onCancel={() => setDelJob(false)} onOk={async () => { setDelJob(false); await repos.jobs.remove(job.id); nav('/admin/jobs') }} />
       <ConfirmDialog open={!!delEntry} danger title={t('sessions.deleteTitle')} message={t('sessions.deleteMessage')} confirmLabel={t('common.delete')}
         onCancel={() => setDelEntry(null)} onConfirm={async () => { if (delEntry) await repos.entries.remove(delEntry.id); setDelEntry(null) }} />
     </div>
