@@ -586,7 +586,13 @@
     "pickAnother": "Elegir otra",
     "confirm": "Confirmar",
     "commentOptional": "Comentario (opcional)",
-    "saveError": "No se pudo guardar la foto. Intenta con otra o revisa el espacio del dispositivo."
+    "saveError": "No se pudo guardar la foto. Intenta con otra o revisa el espacio del dispositivo.",
+    "previewTitleMany": "¿Usar estas {{count}} fotos?",
+    "pickOthers": "Elegir otras",
+    "confirmMany": "Guardar {{count}} fotos",
+    "commentFor": "Comentario de la foto {{n}} (opcional)",
+    "removeFromSelection": "Quitar la foto {{n}}",
+    "numbered": "Foto {{n}}"
   },
   "laser": {
     "title": "Marcado láser",

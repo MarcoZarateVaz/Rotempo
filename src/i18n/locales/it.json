@@ -586,7 +586,13 @@
     "pickAnother": "Scegline un'altra",
     "confirm": "Conferma",
     "commentOptional": "Commento (facoltativo)",
-    "saveError": "Impossibile salvare la foto. Prova con un'altra o controlla lo spazio del dispositivo."
+    "saveError": "Impossibile salvare la foto. Prova con un'altra o controlla lo spazio del dispositivo.",
+    "previewTitleMany": "Usare queste {{count}} foto?",
+    "pickOthers": "Scegline altre",
+    "confirmMany": "Salva {{count}} foto",
+    "commentFor": "Commento della foto {{n}} (facoltativo)",
+    "removeFromSelection": "Togli la foto {{n}}",
+    "numbered": "Foto {{n}}"
   },
   "laser": {
     "title": "Marcatura laser",

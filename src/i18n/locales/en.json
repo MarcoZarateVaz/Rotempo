@@ -586,7 +586,13 @@
     "pickAnother": "Pick another",
     "confirm": "Confirm",
     "commentOptional": "Comment (optional)",
-    "saveError": "The photo could not be saved. Try another one or check the device storage."
+    "saveError": "The photo could not be saved. Try another one or check the device storage.",
+    "previewTitleMany": "Use these {{count}} photos?",
+    "pickOthers": "Pick others",
+    "confirmMany": "Save {{count}} photos",
+    "commentFor": "Comment for photo {{n}} (optional)",
+    "removeFromSelection": "Remove photo {{n}}",
+    "numbered": "Photo {{n}}"
   },
   "laser": {
     "title": "Laser marking",

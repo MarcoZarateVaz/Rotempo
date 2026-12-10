@@ -102,4 +102,14 @@ test('fills arrival/departure sheet, compares, asks reasons, adds laser mark and
   await photo.getByRole('button', { name: 'Cerrar' }).click()
   await expect(gallery.locator('[data-annotated]')).toBeVisible()
   await expect(gallery.locator('[data-commented]')).toBeVisible()
+
+  // Several photos from the gallery: one comment each, and one dropped before saving.
+  await gallery.getByTestId('photo-gallery-input').setInputFiles([1, 2, 3].map((n) => ({ name: `g${n}.png`, mimeType: 'image/png', buffer: PNG })))
+  const many = page.getByRole('dialog', { name: '¿Usar estas 3 fotos?' })
+  await many.getByRole('button', { name: 'Quitar la foto 2' }).click()
+  await expect(page.getByRole('dialog', { name: '¿Usar estas 2 fotos?' })).toBeVisible()
+  await page.getByRole('textbox', { name: 'Comentario de la foto 1 (opcional)' }).fill('Primera de galería (demo)')
+  await page.getByRole('button', { name: 'Guardar 2 fotos' }).click()
+  await expect(gallery.getByRole('heading', { name: 'Fotos (3)' })).toBeVisible()
+  await expect(gallery.locator('[data-commented]')).toHaveCount(2)
 })
