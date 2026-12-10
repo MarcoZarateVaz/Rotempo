@@ -7,7 +7,7 @@ Rotempo tracks time and progress when rebuilding heads, spindles and chucks. It 
 2. Create a 4 to 8 digit PIN.
 3. Read the notice: clearing the browser's data deletes your information. **Make backups.** When you tap **Start**, the app asks the browser not to clear its data even when space runs low.
 4. To explore, go to **Settings > Load demo data**. The data is fictitious: Cliente A, Modelo Demo 1, Serial DEMO-001.
-5. To try **Download PDF** and **Share** without touching your data: **Settings > Sample PDFs > View 5 samples**. They are five fictitious jobs kept apart.
+5. To try **Download PDF** and **Share** without touching your data: **Settings > Sample PDFs > View 6 samples**. They are six fictitious jobs kept apart; the first one has 14 shop photos, two per stage.
 
 ## 2. Two views
 - **Work:** the area lead's **punch board**, with large buttons for the shop floor (glove friendly). Several jobs can be open at once.

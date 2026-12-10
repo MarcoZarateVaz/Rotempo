@@ -72,13 +72,14 @@ test('the job page in admin has the same punch actions as the board', async ({ p
   await expect(page.getByRole('button', { name: 'Terminar trabajo' })).toBeVisible()
 })
 
-test('settings opens five sample PDFs to try Share without touching the data', async ({ page }) => {
+test('settings opens six sample PDFs to try Share without touching the data', async ({ page }) => {
   await completeSetup(page)
   await page.goto('./#/admin/settings')
-  await page.getByRole('link', { name: 'Ver 5 ejemplos' }).click()
+  await page.getByRole('link', { name: 'Ver 6 ejemplos' }).click()
   await expect(page.getByRole('heading', { name: 'PDF de ejemplo' })).toBeVisible()
   const cards = page.getByRole('listitem').filter({ hasText: 'ORD-DEMO-' })
-  await expect(cards).toHaveCount(5)
+  await expect(cards).toHaveCount(6)
+  await expect(cards.first()).toContainText('ORD-DEMO-200')
 
   await page.evaluate(() => {
     const w = window as unknown as { shared?: string[] }
@@ -91,7 +92,9 @@ test('settings opens five sample PDFs to try Share without touching the data', a
   await cards.first().getByRole('button', { name: /^Compartir/ }).click()
   await expect.poll(() => page.evaluate(() => (window as unknown as { shared: string[] }).shared)).toHaveLength(1)
   const [file] = await page.evaluate(() => (window as unknown as { shared: string[] }).shared)
-  expect(file).toMatch(/ORD-DEMO-\d+-en\.pdf\|application\/pdf\|\d{4,}/)
+  expect(file).toMatch(/ORD-DEMO-200-en\.pdf\|application\/pdf\|\d{4,}/)
+  // The first sample carries 14 photos (2 per stage): its PDF is far bigger than a text-only one.
+  expect(Number(file!.split('|')[2])).toBeGreaterThan(500_000)
 
   // The user's own data is untouched: still no jobs on the board.
   await page.goto('./#/work')

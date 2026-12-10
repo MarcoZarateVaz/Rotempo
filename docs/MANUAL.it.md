@@ -7,7 +7,7 @@ Rotempo registra tempi e avanzamento della ricostruzione di teste, mandrini (spi
 2. Crea un PIN da 4 a 8 cifre.
 3. Leggi l'avviso: cancellando i dati del browser si perdono le informazioni. **Fai dei backup.** Quando tocchi **Inizia**, l'app chiede al browser di non cancellare i suoi dati anche se manca spazio.
 4. Per esplorare, vai in **Impostazioni > Carica dati demo**. I dati sono fittizi: Cliente A, Modelo Demo 1, Serie DEMO-001.
-5. Per provare **Scarica PDF** e **Condividi** senza toccare i tuoi dati: **Impostazioni > PDF di esempio > Vedi 5 esempi**. Sono cinque lavori fittizi tenuti a parte.
+5. Per provare **Scarica PDF** e **Condividi** senza toccare i tuoi dati: **Impostazioni > PDF di esempio > Vedi 6 esempi**. Sono sei lavori fittizi tenuti a parte; il primo ha 14 foto di officina, due per fase.
 
 ## 2. Due viste
 - **Lavoro:** la **bacheca presenze** del capo reparto, con pulsanti grandi per l'officina (anche con i guanti). Più lavori possono essere aperti insieme.

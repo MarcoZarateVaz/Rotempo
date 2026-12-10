@@ -236,12 +236,14 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
   }
 
   // ---------- Stages: man-hours per piece against the reference ----------
-  if (stages.length && health) {
-    heading(t('admin.stages'), health.reference !== undefined || health.stages.some((s) => s.avg) ? t('pdf.stagesLegend') : undefined)
-    const max = Math.max(1, ...health.stages.map((s) => Math.max(s.real, s.avg ?? 0))) * 1.12
+  // Skipped stages were not done on this job: they stay out of the report.
+  const shownHealth = health?.stages.filter((s) => s.status !== 'skipped') ?? []
+  if (shownHealth.length && health) {
+    heading(t('admin.stages'), health.reference !== undefined || shownHealth.some((s) => s.avg) ? t('pdf.stagesLegend') : undefined)
+    const max = Math.max(1, ...shownHealth.map((s) => Math.max(s.real, s.avg ?? 0))) * 1.12
     const barX = M + 70
     const barW = W - M - 44 - barX
-    for (const [i, s] of health.stages.entries()) {
+    for (const [i, s] of shownHealth.entries()) {
       ensure(10)
       const st = stages.find((x) => x.id === s.jobStageId)!
       const list = work.filter((e) => e.jobStageId === s.jobStageId)
@@ -345,24 +347,29 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
   // ---------- Photos, grouped by stage ----------
   if (photos.length) {
     const groups: Array<{ name: string; list: Photo[] }> = []
-    for (const [i, st] of stages.entries()) {
+    const shown = stages.filter((st) => st.status !== 'skipped')
+    for (const [i, st] of shown.entries()) {
       const list = photos.filter((p) => p.jobStageId === st.id)
       if (list.length) groups.push({ name: `${String(i + 1).padStart(2, '0')}  ${c.stage(st.stageTemplateId)}`, list })
     }
-    const general = photos.filter((p) => !p.jobStageId || !stages.some((s) => s.id === p.jobStageId))
+    const general = photos.filter((p) => !p.jobStageId || !shown.some((s) => s.id === p.jobStageId))
     if (general.length) groups.push({ name: t('jobs.generalPhotos'), list: general })
     const gap = 6
     const fw = (W - 2 * M - gap) / 2
     const fh = fw * 0.72
+    // A row of two upright phone photos gets a taller frame so they are not shrunk.
+    const rowH = (row: Photo[]) => (row.every((p) => p.height > p.width * 1.15) ? Math.min(fw * 1.4, BOTTOM - TOP - 20) : fh)
     heading(t('photos.title'), t('pdf.photoCount', { count: photos.length }), fh + 16)
     for (const g of groups) {
-      ensure(fh + 22)
+      ensure(rowH(g.list.slice(0, 2)) + 22) // keep the stage name with its first row
       font('bold', 9.5, STEEL)
       doc.text(S(`${g.name}  (${g.list.length})`), M, y)
       y += 3.5
       for (let i = 0; i < g.list.length; i += 2) {
+        const row = g.list.slice(i, i + 2)
+        const fh = rowH(row)
         ensure(fh + 12)
-        for (const [k, p] of g.list.slice(i, i + 2).entries()) {
+        for (const [k, p] of row.entries()) {
           const x = M + k * (fw + gap)
           const src = p.shapes.length ? await renderAnnotated(p.blob, p.shapes, Math.min(1400, p.width), Math.round(Math.min(1400, p.width) * (p.height / p.width))) : p.blob
           const img = await toJpeg(src)

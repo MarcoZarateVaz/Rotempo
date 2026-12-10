@@ -919,9 +919,9 @@
   },
   "samples": {
     "title": "Sample PDFs",
-    "help": "Five fictitious jobs kept apart: your data is not touched. Try Download and Share on this device.",
-    "settingsHelp": "Try the PDF Download and Share buttons with five fictitious jobs, without touching your data.",
-    "open": "View 5 samples",
+    "help": "Six fictitious jobs kept apart: your data is not touched. Try Download and Share on this device.",
+    "settingsHelp": "Try the PDF Download and Share buttons with six fictitious jobs, without touching your data.",
+    "open": "View 6 samples",
     "loading": "Preparing the samples…"
   },
   "overtime": {
