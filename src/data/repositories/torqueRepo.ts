@@ -36,7 +36,8 @@ export function createTorqueRepo(db: RotempoDB) {
     async update(id: string, input: TorqueInput): Promise<void> {
       await db.transaction('rw', [db.torqueMeasurements, db.auditLog], async () => {
         const before = await db.torqueMeasurements.get(id)
-        if (!before) return
+        // A row deleted meanwhile (another tab, an undo elsewhere) is not brought back by an edit.
+        if (!before || before.deletedAt) return
         const after: TorqueMeasurement = { id, jobId: before.jobId, createdAt: before.createdAt, updatedAt: now(), ...clean(input) }
         await db.torqueMeasurements.put(after)
         await audit(db, 'torqueMeasurement', id, 'update', before, after)

@@ -33,6 +33,6 @@ export function readingWarnings(r: Partial<Record<TorqueValueKey, number>>): Arr
   return out
 }
 
-/** Shows a reading with up to three decimals, as the machine does. */
+/** Shows a reading with three decimals as the machine does (four when it was typed with four). */
 export const formatReading = (n: number | undefined, locale: string) =>
   n === undefined ? '' : new Intl.NumberFormat(locale, { minimumFractionDigits: 3, maximumFractionDigits: 4 }).format(n)

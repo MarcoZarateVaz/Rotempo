@@ -29,12 +29,13 @@ export function TorquePanel({ job }: { job: Job }) {
   const f = useFormat()
   const readOnly = useSettings((s) => s.settings.presentationMode)
   const rows = useLiveQuery(() => repos.torque.list(job.id), [job.id])
-  const serials = useLiveQuery(async () => (await db.jobItems.where('jobId').equals(job.id).toArray()).filter((i) => !i.deletedAt && i.serialNumber).map((i) => i.serialNumber!), [job.id])
+  const serials = useLiveQuery(async () => (await db.jobItems.where('jobId').equals(job.id).toArray()).filter((i) => !i.deletedAt && i.serialNumber).map((i) => i.serialNumber!).filter((s, i, a) => a.indexOf(s) === i), [job.id])
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState<Draft>(blank)
   const [editing, setEditing] = useState<TorqueMeasurement | null>(null)
   const [error, setError] = useState(false)
   const [del, setDel] = useState<TorqueMeasurement | null>(null)
+  const [saving, setSaving] = useState(false)
   const firstValue = useRef<HTMLInputElement>(null)
   const spindleInput = useRef<HTMLInputElement>(null)
   const [seeded, setSeeded] = useState(false)
@@ -58,15 +59,19 @@ export function TorquePanel({ job }: { job: Job }) {
     setDraft({ ...blank, spindle: last ? nextSpindle(last.spindle) : (serials?.[0] ?? ''), head, controllerSn: lastSn(head) })
   }
   const submit = async () => {
+    if (saving) return // a quick double tap must not save the same row twice
     const input = toInput(draft)
     if (!input.spindle.trim() && TORQUE_VALUE_KEYS.every((k) => input[k] === undefined)) { setError(true); return }
-    if (editing) {
-      await repos.torque.update(editing.id, input)
-      setEditing(null)
-      setDraft(blank)
-      return
-    }
-    await repos.torque.add(job.id, input)
+    setSaving(true)
+    try {
+      if (editing) {
+        await repos.torque.update(editing.id, input)
+        setEditing(null)
+        setDraft(blank)
+        return
+      }
+      await repos.torque.add(job.id, input)
+    } finally { setSaving(false) }
     // Ready for the next spindle: number goes up, head and controller stay.
     setDraft({ ...blank, spindle: nextSpindle(input.spindle), head: draft.head, controllerSn: draft.controllerSn })
     ;(nextSpindle(input.spindle) ? firstValue : spindleInput).current?.focus()
@@ -174,7 +179,7 @@ export function TorquePanel({ job }: { job: Job }) {
           {warnings.length > 0 && <p className="flex items-center gap-1 text-sm text-warn" role="status"><AlertIcon size={15} />{warnings.map((k) => t(`torque.warn.${k}`)).join(' · ')}</p>}
           {error && <p className="text-sm text-alert" role="alert">{t('torque.empty')}</p>}
           <div className="flex flex-wrap items-center gap-2">
-            <Button type="submit" variant="primary" mutates icon={editing ? undefined : PlusIcon}>{editing ? t('torque.save') : t('torque.add')}</Button>
+            <Button type="submit" variant="primary" mutates disabled={saving} icon={editing ? undefined : PlusIcon}>{editing ? t('torque.save') : t('torque.add')}</Button>
             {editing && <Button type="button" onClick={cancelEdit}>{t('common.cancel')}</Button>}
             <span className="text-xs text-muted">{t('torque.decimalHint')}</span>
           </div>

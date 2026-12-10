@@ -357,10 +357,11 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
         didParseCell: (d: { section: string; column: { index: number }; cell: { styles: { halign: string } } }) => { if (d.section === 'head' && isValue(d.column.index)) d.cell.styles.halign = 'right' },
       })
     if (torque.some((m) => readingWarnings(m).length)) {
-      font('italic', 8, MUTED)
+      y -= 2 // the note sits right under the table
       ensure(5)
-      doc.text(S(`(!) ${t('torque.checkValues')}`), M, y - 2)
-      y += 2
+      font('italic', 8, MUTED)
+      doc.text(S(`(!) ${t('torque.checkValues')}`), M, y)
+      y += 5
     }
   }
 

@@ -148,12 +148,14 @@ export function buildWorkbookTables(data: ReportData, c: ReportCtx): Record<stri
     }),
   ]
   if (data.torque.length) {
+    const rowNo = new Map<string, number>()
     out[t('excel.sheetTorque')] = [
       [t('excel.job'), t('torque.conditions'), '#', t('torque.spindle'), t('torque.head'), t('torque.controllerSn'),
         ...TORQUE_VALUE_KEYS.map((k) => `${t(`torque.${k}`)} (${t('torque.unit')})`), t('torque.note')],
-      ...data.torque.map((m, i, all) => {
+      ...data.torque.map((m) => {
         const job = jobById.get(m.jobId)
-        const n = all.slice(0, i + 1).filter((x) => x.jobId === m.jobId).length
+        const n = (rowNo.get(m.jobId) ?? 0) + 1
+        rowNo.set(m.jobId, n)
         return [ref(job), job?.torqueTestNote ?? '', n, m.spindle, m.head ?? '', m.controllerSn ?? '', ...TORQUE_VALUE_KEYS.map((k) => m[k] ?? null), m.note ?? '']
       }),
     ]

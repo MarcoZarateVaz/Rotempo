@@ -15,7 +15,7 @@ export function JobExtras({ job, stages }: { job: Job; stages: JobStage[] }) {
     <>
       <ChecklistPanel job={job} />
       {stages.map((s) => <ChecklistPanel key={s.id} job={job} stageTemplateId={s.stageTemplateId} jobStageId={s.id} />)}
-      <TorquePanel job={job} />
+      <TorquePanel key={job.id} job={job} />
       {company && <PartsPanel jobId={job.id} />}
       {company && <PhotoGallery links={{ jobId: job.id }} noStage={stages.length > 0} title={stages.length ? t('jobs.generalPhotos') : t('photos.jobGallery')} />}
       {company && <ApprovalPanel jobId={job.id} />}

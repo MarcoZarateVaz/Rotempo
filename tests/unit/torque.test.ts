@@ -70,3 +70,16 @@ describe('torque readings', () => {
     await db.delete()
   })
 })
+
+describe('torque rows deleted meanwhile', () => {
+  it('an edit does not bring a deleted row back', async () => {
+    const db = await freshDb()
+    const torque = createTorqueRepo(db)
+    const m = await torque.add('j1', { spindle: '1', mean: 0.4 })
+    await torque.remove(m.id)
+    await torque.update(m.id, { spindle: '1', mean: 0.5 })
+    expect(await torque.list('j1')).toEqual([])
+    expect((await db.torqueMeasurements.get(m.id))?.mean).toBe(0.4)
+    await db.delete()
+  })
+})
