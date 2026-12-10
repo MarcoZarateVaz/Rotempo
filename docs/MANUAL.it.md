@@ -68,6 +68,7 @@ Rotempo registra tempi e avanzamento della ricostruzione di teste, mandrini (spi
 - **Excel:** **Report > Esporta in Excel** esporta lavori, fasi, sessioni, ricambi, schede e medie.
 - **Eliminare un lavoro e cestino:** **Elimina**, nel dettaglio del lavoro, chiede il PIN. Il lavoro va in **Lavori > Cestino** con le sue sessioni: esce dalla bacheca, dal foglio ore, dai report e dalle medie. Dal cestino, **Ripristina** lo riporta con fasi, pezzi, foto e le sessioni eliminate con esso (chi era timbrato resta in uscita all'ora dell'eliminazione). **Elimina per sempre** e **Svuota cestino** chiedono il PIN e non si possono annullare; solo un backup precedente lo recupera.
 - **Cronologia delle modifiche** nel dettaglio di ogni lavoro.
+- **Sezioni richiudibili**: nel dettaglio del lavoro, **Fasi**, **Sessioni** e **Cronologia delle modifiche** partono chiuse; tocca il titolo per aprirle o chiuderle. Da chiuse mostrano un riepilogo (fasi finite e fase attuale, o il numero di sessioni), e **Aggiungi sessione** funziona senza aprire la sezione. L'app ricorda su questo dispositivo quali hai lasciato aperte.
 
 ## 7. Sicurezza e backup
 - Il PIN viene chiesto all'apertura e dopo un periodo di inattività. Si cambia in **Impostazioni > PIN e blocco**.

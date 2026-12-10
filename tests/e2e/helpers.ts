@@ -65,3 +65,10 @@ export async function typePin(page: Page, pin: string) {
   }).toPass({ timeout: 15_000 })
   await page.keyboard.press('Enter')
 }
+
+/** Opens a job-page section (Etapas, Sesiones, Historial…) if it is closed. They start closed. */
+export async function openSection(page: Page, title: string | RegExp) {
+  const details = page.locator('details', { has: page.getByRole('heading', { name: title }) })
+  if (!(await details.evaluate((d: HTMLDetailsElement) => d.open))) await details.locator('summary').click()
+  await expect(details).toHaveJSProperty('open', true)
+}

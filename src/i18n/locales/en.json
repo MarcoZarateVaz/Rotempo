@@ -316,6 +316,8 @@
     "duplicateTitle": "New job (copy)"
   },
   "sessions": {
+    "count_one": "{{count}} session",
+    "count_other": "{{count}} sessions",
     "title": "Sessions (clock in / out)",
     "add": "Add session",
     "edit": "Correct session",

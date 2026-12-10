@@ -316,6 +316,8 @@
     "duplicateTitle": "Nuovo lavoro (copia)"
   },
   "sessions": {
+    "count_one": "{{count}} sessione",
+    "count_other": "{{count}} sessioni",
     "title": "Sessioni (entrate e uscite)",
     "add": "Aggiungi sessione",
     "edit": "Correggi sessione",

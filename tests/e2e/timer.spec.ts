@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { completeSetup, pickJob, punchIn } from './helpers.ts'
+import { completeSetup, openSection, pickJob, punchIn } from './helpers.ts'
 
 test('adds staff on an empty board', async ({ page }) => {
   await completeSetup(page)
@@ -73,6 +73,7 @@ test('punches people in and out per stage, puts a job on hold, finishes a stage,
   await dlg.getByLabel('Fin (fecha y hora)').fill('2026-01-05T11:30')
   await dlg.getByRole('button', { name: 'Guardar' }).click()
   await job.getByRole('link').first().click()
+  await openSection(page, /^Sesiones/)
   await expect(page.getByText('4.5 h trabajadas')).toBeVisible()
 })
 

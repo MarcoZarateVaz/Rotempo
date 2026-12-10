@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { completeSetup } from './helpers.ts'
+import { completeSetup, openSection } from './helpers.ts'
 
 test('skips a stage, cancels the finish or skip, and deletes a stage tapped by mistake', async ({ page }) => {
   await completeSetup(page, { demo: true })
@@ -43,6 +43,7 @@ test('the job page in admin has the same punch actions as the board', async ({ p
   await page.goto('./#/work')
   await page.getByRole('listitem').filter({ hasText: 'ORD-DEMO-100' }).getByRole('link').first().click()
   const stages = page.locator('section', { has: page.getByRole('heading', { name: 'Etapas' }) })
+  await openSection(page, 'Etapas')
   const dlg = page.getByRole('dialog')
 
   await stages.getByRole('button', { name: /^Entrada: / }).first().click()
@@ -120,6 +121,7 @@ test('adds overtime by hand on a stage: who, day and hours', async ({ page }) =>
 
   // The job page lists it as a manual overtime session.
   await job.getByRole('link').first().click()
+  await openSection(page, /^Sesiones/)
   await expect(page.locator('.chip-warn', { hasText: 'Extra' }).first()).toBeVisible()
 })
 
@@ -183,4 +185,35 @@ test('the board is compact: only the current stages, with a button to see them a
   await stages.first().getByRole('button', { name: /^Terminar etapa/ }).click()
   await expect(stages.first()).toContainText('Limpieza')
   await expect(job.getByText(/1 de 8 terminadas/)).toBeVisible()
+})
+
+test('stages, sessions and change history open and close, and the choice is remembered', async ({ page }) => {
+  await completeSetup(page, { demo: true })
+  await page.goto('./#/work')
+  await page.getByRole('listitem').filter({ hasText: 'ORD-DEMO-100' }).getByRole('link').first().click()
+  const section = (name: string | RegExp) => page.locator('details', { has: page.getByRole('heading', { name }) })
+  const stages = section('Etapas')
+  const sessions = section(/^Sesiones/)
+  // Closed at first, with a short summary in the header.
+  for (const d of [stages, sessions, section('Historial de cambios')]) await expect(d).toHaveJSProperty('open', false)
+  await expect(stages.locator('summary')).toContainText(/de 8 terminadas/)
+  await expect(stages.getByRole('button', { name: /^Entrada: / }).first()).toBeHidden()
+  // "Agregar sesión" works from the closed header and does not open the section.
+  await sessions.getByRole('button', { name: 'Agregar sesión' }).click()
+  await expect(page.getByRole('dialog', { name: 'Agregar sesión' })).toBeVisible()
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click()
+  await expect(sessions).toHaveJSProperty('open', false)
+  // Open stages: it stays open on the next visit.
+  await stages.locator('summary').click()
+  await expect(stages.getByRole('button', { name: /^Entrada: / }).first()).toBeVisible()
+  await page.goto('./#/work')
+  await page.getByRole('listitem').filter({ hasText: 'ORD-DEMO-100' }).getByRole('link').first().click()
+  await expect(section('Etapas')).toHaveJSProperty('open', true)
+  await expect(section(/^Sesiones/)).toHaveJSProperty('open', false)
+  // Close it again, and open the change history: it lists the job's changes.
+  await section('Etapas').locator('summary').click()
+  await expect(section('Etapas')).toHaveJSProperty('open', false)
+  await expect(section('Etapas').getByRole('button', { name: /^Entrada: / }).first()).toBeHidden()
+  await section('Historial de cambios').locator('summary').click()
+  await expect(section('Historial de cambios').getByRole('listitem').first()).toBeVisible()
 })

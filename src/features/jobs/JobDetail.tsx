@@ -18,6 +18,8 @@ import { ConfirmDialog } from '../../ui/ConfirmDialog'
 import { StatusBadge } from '../../ui/StatusBadge'
 import { SessionDialog } from './SessionDialog'
 import { AuditTrail } from './AuditTrail'
+import { Collapsible } from '../../ui/Collapsible'
+import { isComplete } from '../../data/punchService'
 import { JobExtras } from './JobExtras'
 import { PunchDialog } from '../punch/PunchDialog'
 import { PunchOutDialog } from '../punch/PunchOutDialog'
@@ -165,8 +167,8 @@ export function JobDetail() {
       )}
 
       {stages.length > 0 && (
-        <section className="card">
-          <h2 className="mb-2 font-semibold">{t('admin.stages')}</h2>
+        <Collapsible id="job.stages" title={t('admin.stages')}
+          summary={[t('punch.stagesDone', { n: stages.filter(isComplete).length, total: stages.length }), cur && names.stage(cur.stageTemplateId)].filter(Boolean).join(' · ')}>
           <ol className="divide-y divide-border">
             {stages.map((s, i) => {
               const list = entries.filter((e) => isWork(e) && !e.deletedAt && e.jobStageId === s.id)
@@ -211,14 +213,12 @@ export function JobDetail() {
               )
             })}
           </ol>
-        </section>
+        </Collapsible>
       )}
 
-      <section className="card">
-        <div className="mb-2 flex items-center gap-2">
-          <h2 className="mr-auto font-semibold">{t('sessions.title')}</h2>
-          <Button mutates icon={PlusIcon} onClick={() => { setEditEntry(undefined); setSessionOpen(true) }}>{t('sessions.add')}</Button>
-        </div>
+      <Collapsible id="job.sessions" title={t('sessions.title')}
+        summary={entries.length ? t('sessions.count', { count: entries.length }) : t('sessions.none')}
+        actions={<Button mutates icon={PlusIcon} onClick={() => { setEditEntry(undefined); setSessionOpen(true) }}>{t('sessions.add')}</Button>}>
         {!entries.length && <p className="text-muted">{t('sessions.none')}</p>}
         {[...byDay.entries()].map(([day, list]) => (
           <div key={day} className="mt-3">
@@ -245,7 +245,7 @@ export function JobDetail() {
             </ul>
           </div>
         ))}
-      </section>
+      </Collapsible>
 
       {dataMode === 'company' && items.length > 0 && (
         <section className="card">
