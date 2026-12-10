@@ -441,15 +441,19 @@ function DataGuard({ hasData }: { hasData: boolean }) {
   const unsafe = hasData && persisted === false
   if (!due && !unsafe) return null
   return (
-    <div role="status" className="notice notice-warn flex-wrap items-center gap-x-3 gap-y-2">
-      <AlertIcon className="shrink-0 text-warn" />
-      <span className="flex-1">
-        {due && (settings.lastBackupAt ? t('backup.reminderDue', { date: f.date(settings.lastBackupAt) }) : t('backup.reminderNever'))}
-        {due && unsafe && ' '}
-        {unsafe && t('work.notPersisted')}
+    <div role="status" className="notice notice-warn flex-col gap-3 sm:flex-row sm:items-center">
+      <span className="flex flex-1 items-start gap-2">
+        <AlertIcon className="mt-0.5 shrink-0 text-warn" />
+        <span>
+          {due && (settings.lastBackupAt ? t('backup.reminderDue', { date: f.date(settings.lastBackupAt) }) : t('backup.reminderNever'))}
+          {due && unsafe && ' '}
+          {unsafe && t('work.notPersisted')}
+        </span>
       </span>
-      {unsafe && <Button onClick={() => void requestPersistence().then((ok) => setPersisted(ok))}>{t('work.protectData')}</Button>}
-      {due && <Link to="/admin/settings" className={`${buttonBase} ${buttonSize(false)} ${buttonVariants.secondary}`}>{t('work.backupNow')}</Link>}
+      <span className="flex flex-wrap gap-2">
+        {due && <Link to="/admin/settings" className={`${buttonBase} ${buttonSize(false)} ${buttonVariants.secondary}`}>{t('work.backupNow')}</Link>}
+        {unsafe && <Button onClick={() => void requestPersistence().then((ok) => setPersisted(ok))}>{t('work.protectData')}</Button>}
+      </span>
     </div>
   )
 }
