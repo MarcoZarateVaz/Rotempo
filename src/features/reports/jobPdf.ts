@@ -331,11 +331,12 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
     const torque = wrenchRows
     const u = t('torque.unitLbFt')
     // Heading, conditions and a short table stay together on one page.
-    heading(`${t('torque.title')} (${u})`, undefined, Math.min(torque.length, 10) * 7 + 18)
     const intro = job.torqueTestNote ? `${t('torque.conditions')}: ${job.torqueTestNote}` : ''
+    font('normal', 9)
+    const lines = intro ? doc.splitTextToSize(S(intro), W - 2 * M) as string[] : []
+    heading(t('torque.headsTitle'), undefined, Math.min(torque.length, 10) * 7 + 18 + (lines.length ? lines.length * 4.4 + 1.5 : 0))
     if (intro) {
       font('normal', 9)
-      const lines = doc.splitTextToSize(S(intro), W - 2 * M) as string[]
       ensure(lines.length * 4.4 + 2)
       doc.text(lines, M, y)
       y += lines.length * 4.4 + 1.5
@@ -351,7 +352,7 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
   // ---------- Torque readings: spindle test machine (N·m) ----------
   if (machineRows.length) {
     const torque = machineRows
-    heading(`${t('torque.title')} (${t('torque.unit')})`, undefined, Math.min(torque.length, 10) * 7 + 18)
+    heading(t('torque.spindlesTitle'), undefined, Math.min(torque.length, 10) * 7 + 18)
     // Same head and controller on every row (the usual case): said once above the table.
     const t0 = torque[0]!
     const same = torque.every((m) => (m.head ?? '') === (t0.head ?? '') && (m.controllerSn ?? '') === (t0.controllerSn ?? ''))

@@ -979,8 +979,7 @@
   },
   "torque": {
     "title": "Mediciones de torque",
-    "start": "Agregar mediciones",
-    "conditions": "Condiciones de la prueba",
+    "conditions": "Condiciones de la prueba (opcional)",
     "conditionsHint": "Programa, velocidad, carga… (ej. #20 · 400 · 200)",
     "spindle": "Spindle",
     "head": "Cabeza",
@@ -1033,6 +1032,17 @@
     "noPresets": "Sin botones: se escribe el valor a mano.",
     "newPreset": "Nuevo torque rápido (lb·ft)",
     "resetPresets": "Volver a 10, 16 y 25",
-    "helpMixed": "Una fila por pieza. Los spindles se capturan de la máquina de prueba (N·m) y los cabezales con llave de torque (lb·ft); un trabajo puede tener las dos tablas. Elige abajo cómo se mide antes de agregar la fila."
+    "helpButtons": "Elige qué vas a medir. Puedes medir spindles y cabezales en el mismo trabajo; cada uno queda en su propia tabla.",
+    "addSpindles": "Medir spindles",
+    "addSpindlesHint": "Máquina de prueba · Min, Mean, Max, Oscil, Dev (N·m)",
+    "addHeads": "Medir cabezales",
+    "addHeadsHint": "Llave de torque · un valor en lb·ft",
+    "spindlesTitle": "Spindles · máquina de prueba (N·m)",
+    "headsTitle": "Cabezales · llave de torque (lb·ft)",
+    "newSpindle": "Nuevo spindle",
+    "newHead": "Nueva lectura de cabezal",
+    "stepsSpindles": "Escribe el número del spindle.|Copia los 5 valores de la pantalla de la máquina.|Agregar fila. El número sube solo para el siguiente.",
+    "stepsHeads": "Escribe el cabezal.|Toca el torque de prueba.|Escribe lo que marcó la llave.|Agregar fila.",
+    "done": "Listo"
   }
 }

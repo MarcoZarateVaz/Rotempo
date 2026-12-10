@@ -32,13 +32,13 @@ export function TorquePanel({ job }: { job: Job }) {
   const jobType = useLiveQuery(() => db.jobTypes.get(job.jobTypeId), [job.jobTypeId])
   // Target used last on another job, offered when this one has none yet.
   const lastTarget = useLiveQuery(async () => (await db.jobs.orderBy('updatedAt').reverse().filter((j) => j.id !== job.id && j.torqueTarget !== undefined).first())?.torqueTarget, [job.id])
-  const [picked, setPicked] = useState<TorqueMode | null>(null)
+  // Which form is open: spindles (test machine) or heads (torque wrench). null = closed.
+  const [formMode, setFormMode] = useState<TorqueMode | null>(null)
   const f = useFormat()
   const readOnly = useSettings((s) => s.settings.presentationMode)
   const presets = useSettings((s) => s.settings.torqueTargets) ?? TORQUE_TARGET_PRESETS
   const rows = useLiveQuery(() => repos.torque.list(job.id), [job.id])
   const serials = useLiveQuery(async () => (await db.jobItems.where('jobId').equals(job.id).toArray()).filter((i) => !i.deletedAt && i.serialNumber).map((i) => i.serialNumber!).filter((s, i, a) => a.indexOf(s) === i), [job.id])
-  const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState<Draft>(blank)
   const [editing, setEditing] = useState<TorqueMeasurement | null>(null)
   const [error, setError] = useState<'' | 'empty' | 'gone' | 'saveFailed'>('')
@@ -46,10 +46,10 @@ export function TorquePanel({ job }: { job: Job }) {
   const [saving, setSaving] = useState(false)
   const firstValue = useRef<HTMLInputElement>(null)
   const spindleInput = useRef<HTMLInputElement>(null)
-  const [seeded, setSeeded] = useState(false)
   const num = (n?: number) => (n === undefined ? '' : String(n))
-  // The form's kind: the row being edited, else the one picked here, else the job's default.
-  const mode: TorqueMode = editing ? rowMode(editing) : picked ?? job.torqueMode ?? defaultTorqueMode(jobType?.builtinKey)
+  // The form's kind: the row being edited, else the button pressed, else the job's kind (heads → wrench).
+  const mode: TorqueMode = editing ? rowMode(editing) : formMode ?? job.torqueMode ?? defaultTorqueMode(jobType?.builtinKey)
+  const formOpen = !!editing || formMode !== null
   const wrench = mode === 'wrench'
   const keys = keysOf(mode)
   const unitOf = (m: TorqueMode) => (m === 'wrench' ? t('torque.unitLbFt') : t('torque.unit'))
@@ -65,16 +65,10 @@ export function TorquePanel({ job }: { job: Job }) {
       ? { ...blank, spindle: last ? nextSpindle(last.spindle) : '', target: num(last?.target ?? job.torqueTarget ?? lastTarget) }
       : { ...blank, spindle: last ? nextSpindle(last.spindle) : (serials?.[0] ?? ''), head: last?.head ?? '', controllerSn: last?.controllerSn ?? '' }
   }
-  // Once the rows load, the form already suggests the next piece (state set while rendering, once).
-  if (rows && jobType !== undefined && !seeded) {
-    setSeeded(true)
-    if (rows.length) setDraft(freshDraft(mode))
-  }
   if (!rows || jobType === undefined) return null
   // The row being edited was deleted elsewhere (another tab): leave edit mode.
   if (editing && !rows.some((r) => r.id === editing.id)) setEditing(null)
 
-  const shown = open || rows.length > 0 || !!job.torqueTestNote
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => { setError(''); setDraft((x) => ({ ...x, [k]: v })) }
   const fmt = (n?: number) => formatReading(n, f.locale)
   const fmtWrench = (n?: number) => (n === undefined ? '' : f.number(n))
@@ -82,13 +76,12 @@ export function TorquePanel({ job }: { job: Job }) {
   const lastSn = (head: Draft['head']) => [...ofMode('machine')].reverse().find((r) => (r.head ?? '') === head)?.controllerSn ?? ''
 
   const startNew = (m: TorqueMode = mode) => setDraft(freshDraft(m))
-  const pickMode = (m: TorqueMode) => {
-    setPicked(m)
+  const openForm = (m: TorqueMode) => {
     setEditing(null)
+    setFormMode(m)
     setError('')
     startNew(m)
-    // Remembered as the job's default for new rows.
-    if (m !== job.torqueMode) void repos.jobs.update(job.id, { torqueMode: m })
+    requestAnimationFrame(() => spindleInput.current?.focus())
   }
   const submit = async () => {
     if (saving) return // a quick double tap must not save the same row twice
@@ -99,25 +92,28 @@ export function TorquePanel({ job }: { job: Job }) {
       if (editing) {
         const saved = await repos.torque.update(editing.id, input)
         setEditing(null)
-        setPicked(mode)
-        if (saved) setDraft(freshDraft(mode))
-        else setError('gone') // deleted meanwhile: the typed values stay in the form
+        if (saved) setFormMode(null) // edit done: the form closes
+        else { setFormMode(mode); setError('gone') } // deleted meanwhile: the typed values stay in the form
         return
       }
       await repos.torque.add(job.id, input)
-      // The job remembers the last test torque, so the next job of this kind can start with it.
-      if (input.target !== undefined && input.target !== job.torqueTarget) await repos.jobs.update(job.id, { torqueTarget: input.target })
     } catch (e) {
       console.error(e)
       setError('saveFailed')
       return
     } finally { setSaving(false) }
+    // The job remembers the last test torque, so the next job of this kind can start with it.
+    // The reading is already saved: a failure here is only logged, so it can't be saved twice.
+    if (input.target !== undefined && input.target !== job.torqueTarget) {
+      repos.jobs.update(job.id, { torqueTarget: input.target }).catch((e) => console.error(e))
+    }
     // Ready for the next spindle: number goes up, head and controller stay.
     setDraft({ ...blank, spindle: nextSpindle(input.spindle), head: draft.head, controllerSn: draft.controllerSn, target: draft.target })
     ;(nextSpindle(input.spindle) ? firstValue : spindleInput).current?.focus()
   }
   const edit = (r: TorqueMeasurement) => {
     setEditing(r)
+    setFormMode(rowMode(r))
     setError('')
     setDraft({
       spindle: r.spindle, head: r.head ?? '', controllerSn: r.controllerSn ?? '', note: r.note ?? '', target: num(r.target),
@@ -125,10 +121,9 @@ export function TorquePanel({ job }: { job: Job }) {
     })
     spindleInput.current?.scrollIntoView({ block: 'center' })
   }
-  const cancelEdit = () => { const m = mode; setEditing(null); setPicked(m); setError(''); startNew(m) }
+  const closeForm = () => { setEditing(null); setFormMode(null); setError('') }
   const machineRows = ofMode('machine')
   const wrenchRows = ofMode('wrench')
-  const both = machineRows.length > 0 && wrenchRows.length > 0
 
   /** One table per kind. Machine rows show head and controller once above when they are all the same. */
   const table = (m: TorqueMode, list: TorqueMeasurement[]) => {
@@ -142,10 +137,10 @@ export function TorquePanel({ job }: { job: Job }) {
     const name = w8 ? t('torque.mode.wrench') : t('torque.mode.machine')
     return (
       <div key={m} className="space-y-1">
-        {both && <h3 className="text-sm font-semibold">{name} · {t(w8 ? 'torque.countReadings' : 'torque.count', { count: list.length })}</h3>}
+        <h3 className="text-sm font-semibold">{w8 ? t('torque.headsTitle') : t('torque.spindlesTitle')} <span className="font-normal text-muted">· {t(w8 ? 'torque.countReadings' : 'torque.count', { count: list.length })}</span></h3>
         {shared && <p className="text-sm text-muted">{shared}</p>}
         <div className="-mx-1 overflow-x-auto">
-          <table className={`w-full ${w8 ? '' : 'min-w-[30rem]'} whitespace-nowrap text-sm [&_td]:px-1.5 [&_th]:px-1.5`} aria-label={both ? name : t('torque.title')}>
+          <table className={`w-full ${w8 ? '' : 'min-w-[30rem]'} whitespace-nowrap text-sm [&_td]:px-1.5 [&_th]:px-1.5`} aria-label={name}>
             <thead><tr className="text-left text-muted">
               <th className="py-1 pr-2">#</th><th>{pieceOf(m)}</th>
               {hasHead && <><th>{t('torque.head')}</th><th>{t('torque.controllerSn')}</th></>}
@@ -181,44 +176,39 @@ export function TorquePanel({ job }: { job: Job }) {
     )
   }
 
-  if (!shown) {
-    return (
-      <section className="card flex flex-wrap items-center gap-3">
-        <h2 className="mr-auto flex items-center gap-2 font-semibold"><GaugeIcon size={18} className="text-muted" />{t('torque.title')}</h2>
-        <Button mutates icon={PlusIcon} onClick={() => { setOpen(true); startNew() }}>{t('torque.start')}</Button>
-      </section>
-    )
-  }
+  const kindButton = (m: TorqueMode) => (
+    <Button mutates variant={formMode === m && !editing ? 'primary' : 'secondary'} icon={PlusIcon} aria-pressed={formMode === m && !editing}
+      className="flex-1 basis-56 !justify-start text-left" onClick={() => openForm(m)}>
+      <span className="flex flex-col leading-tight">
+        <span className="font-semibold">{m === 'wrench' ? t('torque.addHeads') : t('torque.addSpindles')}</span>
+        <span className="text-xs font-normal opacity-80">{m === 'wrench' ? t('torque.addHeadsHint') : t('torque.addSpindlesHint')}</span>
+      </span>
+    </Button>
+  )
 
   return (
     <section className="card space-y-3" aria-label={t('torque.title')}>
-      <div className="flex flex-wrap items-baseline gap-2">
-        <h2 className="mr-auto flex items-center gap-2 font-semibold"><GaugeIcon size={18} className="text-muted" />{t('torque.title')}</h2>
-        {rows.length > 0 && !both && <span className="text-sm text-muted">{t(wrenchRows.length ? 'torque.countReadings' : 'torque.count', { count: rows.length })} · {unitOf(wrenchRows.length ? 'wrench' : 'machine')}</span>}
-      </div>
-      <p className="text-sm text-muted">{t('torque.helpMixed')}</p>
-      <label className="block text-sm">
-        <span className="text-muted">{t('torque.conditions')}</span>
-        <input className="input mt-1 w-full" key={job.torqueTestNote ?? ''} defaultValue={job.torqueTestNote ?? ''} placeholder={t('torque.conditionsHint')} maxLength={200} disabled={readOnly}
-          onBlur={(e) => { const v = e.target.value.trim() || undefined; if (v !== job.torqueTestNote) void repos.jobs.update(job.id, { torqueTestNote: v }) }} />
-      </label>
+      <h2 className="flex items-center gap-2 font-semibold"><GaugeIcon size={18} className="text-muted" />{t('torque.title')}</h2>
+      <p className="text-sm text-muted">{t('torque.helpButtons')}</p>
+      {!readOnly && <div className="flex flex-wrap gap-2">{kindButton('machine')}{kindButton('wrench')}</div>}
 
-      {wrenchRows.length > 0 && table('wrench', wrenchRows)}
-      {machineRows.length > 0 && table('machine', machineRows)}
-
-      {!readOnly && (
+      {!readOnly && formOpen && (
         <form className="space-y-2 rounded-lg border border-border p-3" onSubmit={(e) => { e.preventDefault(); void submit() }}>
-          {editing
-            ? <p className="text-sm font-semibold">{t('torque.editing', { n: ofMode(mode).findIndex((r) => r.id === editing.id) + 1 })} · {wrench ? t('torque.mode.wrench') : t('torque.mode.machine')}</p>
-            : (
-              <label className="flex flex-wrap items-center gap-2 text-sm">
-                <span className="text-muted">{t('torque.modeLabel')}</span>
-                <select className="input" value={mode} onChange={(e) => pickMode(e.target.value as TorqueMode)}>
-                  <option value="machine">{t('torque.mode.machine')}</option>
-                  <option value="wrench">{t('torque.mode.wrench')}</option>
-                </select>
-              </label>
-            )}
+          <div className="flex items-start gap-2">
+            <div className="mr-auto min-w-0">
+              <p className="font-semibold">
+                {editing
+                  ? t('torque.editing', { n: ofMode(mode).findIndex((r) => r.id === editing.id) + 1 }) + ' · ' + (wrench ? t('torque.headsTitle') : t('torque.spindlesTitle'))
+                  : wrench ? t('torque.newHead') : t('torque.newSpindle')}
+              </p>
+              {!editing && (
+                <ol className="mt-1 list-decimal space-y-0.5 pl-5 text-sm text-muted">
+                  {(wrench ? t('torque.stepsHeads') : t('torque.stepsSpindles')).split('|').map((step) => <li key={step}>{step}</li>)}
+                </ol>
+              )}
+            </div>
+            <Button type="button" className="shrink-0" onClick={closeForm}>{editing ? t('common.cancel') : t('torque.done')}</Button>
+          </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             <label className="text-sm"><span className="text-muted">{pieceLabel}</span>
               <input ref={spindleInput} className="input mt-1 w-full font-mono" list={`torque-serials-${job.id}`} value={draft.spindle} onChange={(e) => set('spindle', e.target.value)} />
@@ -269,15 +259,25 @@ export function TorquePanel({ job }: { job: Job }) {
           {error && <p className="text-sm text-alert" role="alert">{t(`torque.error.${error}`)}</p>}
           <div className="flex flex-wrap items-center gap-2">
             <Button type="submit" variant="primary" mutates disabled={saving} icon={editing ? undefined : PlusIcon}>{editing ? t('torque.save') : t('torque.add')}</Button>
-            {editing && <Button type="button" onClick={cancelEdit}>{t('common.cancel')}</Button>}
             <span className="text-xs text-muted">{t('torque.decimalHint')}</span>
           </div>
         </form>
       )}
 
+      {wrenchRows.length > 0 && table('wrench', wrenchRows)}
+      {machineRows.length > 0 && table('machine', machineRows)}
+
+      {(rows.length > 0 || formOpen || !!job.torqueTestNote) && (
+        <label className="block text-sm">
+          <span className="text-muted">{t('torque.conditions')}</span>
+          <input className="input mt-1 w-full" key={job.torqueTestNote ?? ''} defaultValue={job.torqueTestNote ?? ''} placeholder={t('torque.conditionsHint')} maxLength={200} disabled={readOnly}
+            onBlur={(e) => { const v = e.target.value.trim() || undefined; if (v !== job.torqueTestNote) void repos.jobs.update(job.id, { torqueTestNote: v }) }} />
+        </label>
+      )}
+
       <ConfirmDialog open={!!del} danger title={t('torque.deleteTitle')} message={t('torque.deleteMessage', { spindle: del?.spindle || '—' })} confirmLabel={t('common.delete')}
         onCancel={() => setDel(null)} onConfirm={async () => {
-          if (del) { await repos.torque.remove(del.id); if (editing?.id === del.id) { setPicked(mode); setEditing(null); setDraft(blank) } }
+          if (del) { await repos.torque.remove(del.id); if (editing?.id === del.id) closeForm() }
           setDel(null)
         }} />
     </section>

@@ -979,8 +979,7 @@
   },
   "torque": {
     "title": "Torque measurements",
-    "start": "Add measurements",
-    "conditions": "Test conditions",
+    "conditions": "Test conditions (optional)",
     "conditionsHint": "Program, speed, load… (e.g. #20 · 400 · 200)",
     "spindle": "Spindle",
     "head": "Head",
@@ -1033,6 +1032,17 @@
     "noPresets": "No buttons: type the value by hand.",
     "newPreset": "New quick torque (lb·ft)",
     "resetPresets": "Back to 10, 16 and 25",
-    "helpMixed": "One row per piece. Spindles are copied from the test machine (N·m) and heads from the torque wrench (lb·ft); a job can have both tables. Choose how it is measured below before adding the row."
+    "helpButtons": "Choose what you are measuring. A job can have spindles and heads; each goes in its own table.",
+    "addSpindles": "Measure spindles",
+    "addSpindlesHint": "Test machine · Min, Mean, Max, Oscil, Dev (N·m)",
+    "addHeads": "Measure heads",
+    "addHeadsHint": "Torque wrench · one value in lb·ft",
+    "spindlesTitle": "Spindles · test machine (N·m)",
+    "headsTitle": "Heads · torque wrench (lb·ft)",
+    "newSpindle": "New spindle",
+    "newHead": "New head reading",
+    "stepsSpindles": "Type the spindle number.|Copy the 5 values from the machine screen.|Add row. The number goes up by itself for the next one.",
+    "stepsHeads": "Type the head.|Tap the test torque.|Type what the wrench read.|Add row.",
+    "done": "Done"
   }
 }
