@@ -1,36 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useLocation, useNavigationType } from 'react-router'
 
-export type PageMotion = 'page-fwd' | 'page-back' | 'page-fade' | 'page-zoom'
-
-// Order of the admin sections, as in the side rail / tab strip. Moving to a section further
-// down slides the page in from the right, moving up slides it in from the left.
-const SECTIONS = ['/admin', '/admin/health', '/admin/jobs', '/admin/timesheet', '/admin/people',
-  '/admin/stats', '/admin/catalogs', '/admin/reports', '/admin/settings']
-// Detail pages that live outside their section's path.
-const ALIASES: Record<string, string> = { '/admin/items': '/admin/jobs', '/admin/models': '/admin/catalogs' }
-
-const depth = (path: string) => path.split('/').filter(Boolean).length
-const area = (path: string) => (path.startsWith('/admin') ? 'admin' : 'work')
-
-function sectionIndex(path: string): number {
-  const base = '/' + path.split('/').filter(Boolean).slice(0, 2).join('/')
-  return SECTIONS.indexOf(ALIASES[base] ?? base)
-}
-
-/**
- * Which entrance a page gets when going from one path to another: browser back and going up
- * slide in from the left, opening a detail slides in from the right, switching between
- * Work and Admin zooms in softly.
- */
-export function pageMotion(from: string, to: string, back = false): PageMotion {
-  if (area(from) !== area(to)) return 'page-zoom'
-  if (back) return 'page-back'
-  const a = sectionIndex(from), b = sectionIndex(to)
-  if (a !== b && a >= 0 && b >= 0) return b > a ? 'page-fwd' : 'page-back'
-  const da = depth(from), db = depth(to)
-  return db > da ? 'page-fwd' : db < da ? 'page-back' : 'page-fade'
-}
+import { pageMotion, type PageMotion } from './pageMotion'
 
 /**
  * Re-mounts its children with an entrance animation each time `id` changes (CSS in index.css,
@@ -40,12 +11,17 @@ export function pageMotion(from: string, to: string, back = false): PageMotion {
  */
 export function PageTransition({ id, skipFirst = false, children }: { id: string; skipFirst?: boolean; children: ReactNode }) {
   const path = useLocation().pathname
-  const back = useNavigationType() === 'POP'
+  const pop = useNavigationType() === 'POP'
+  // React Router numbers history entries (history.state.idx): on a browser Back/Forward the
+  // index tells which way the user went, so Forward still slides in from the right.
+  const idx = (window.history.state as { idx?: number } | null)?.idx
   // Adjusting state while rendering (React's pattern for "derive from the previous value"):
   // the new motion is known before the new page paints, so it never flashes in still.
-  const [shown, setShown] = useState({ id, path, motion: (skipFirst ? '' : 'page-fade') as PageMotion | '' })
-  if (shown.id !== id) setShown({ id, path, motion: pageMotion(shown.path, path, back) })
-  else if (shown.path !== path) setShown({ ...shown, path })
+  const [shown, setShown] = useState({ id, path, idx, motion: (skipFirst ? '' : 'page-fade') as PageMotion | '' })
+  if (shown.id !== id) {
+    const back = pop && (idx === undefined || shown.idx === undefined || idx < shown.idx)
+    setShown({ id, path, idx, motion: pageMotion(shown.path, path, back) })
+  } else if (shown.path !== path || shown.idx !== idx) setShown({ ...shown, path, idx })
   return <Stage key={id} motion={shown.id === id ? shown.motion : ''}>{children}</Stage>
 }
 

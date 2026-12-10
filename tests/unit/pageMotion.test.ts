@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { pageMotion } from '../../src/app/PageTransition'
+import { pageMotion } from '../../src/app/pageMotion'
 
 describe('page transitions', () => {
   it('zooms when switching between Work and Admin', () => {
