@@ -14,6 +14,7 @@ Rotempo registra tempi e avanzamento della ricostruzione di teste, mandrini (spi
 - **Amministrazione:**
   - **Cruscotto:** lavori aperti, ore della settimana, ritardi e tendenze.
   - **Lavori**, **Foglio ore**, **Medie**, **Salute officina**, **Personale**, **Cataloghi**, **Report** e **Impostazioni**.
+- Quando cambi schermata, la nuova entra con una breve animazione: da destra quando vai avanti (apri un lavoro o una sezione più in basso), da sinistra quando torni indietro, e con un leggero zoom passando tra Lavoro e Amministrazione. Se il telefono o il computer hanno attivo **Riduci movimento**, l'app non anima.
 
 ## 3. Registrare un lavoro
 1. **Nuovo lavoro** (dalla bacheca o da Amministrazione): tipo, modello, quantità, ordine di lavoro, cliente, data di arrivo e data di consegna (facoltativa). **Duplica**, nel dettaglio di un lavoro, ne inizia uno nuovo con stesso tipo, modello, quantità, cliente e note.

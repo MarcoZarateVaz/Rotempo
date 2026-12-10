@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.18.0] - 2026-12-10 · Animaciones al cambiar de página
+
+- **Cada cambio de pantalla se anima**: la página nueva entra deslizándose desde la derecha al avanzar (abrir un trabajo, editar, ir a una sección más abajo del menú) y desde la izquierda al regresar (botón Atrás o una sección más arriba).
+- Al pasar entre **Trabajo** y **Administración** la pantalla entra con un acercamiento suave.
+- Después, los bloques de la página aparecen uno tras otro, como en **Salud del taller**.
+- Las animaciones son cortas (menos de un segundo en total) y solo usan movimiento y transparencia, para que se vean fluidas en el teléfono. El menú de Administración no se mueve: solo cambia el contenido.
+- Si el equipo tiene activado **Reducir movimiento**, la app no anima.
+- Manual de usuario actualizado.
+
 ## [1.17.0] - 2026-12-10 · Secciones plegables en el trabajo
 
 - En el detalle del trabajo, **Etapas** y **Sesiones** ahora se abren y se cierran tocando el título, igual que **Historial de cambios**. Las tres tienen el mismo aspecto, con una flecha.

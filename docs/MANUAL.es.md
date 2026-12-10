@@ -14,6 +14,7 @@ Rotempo registra el tiempo y el seguimiento de la reconstrucción de cabezales, 
 - **Administración:**
   - **Tablero:** trabajos abiertos, horas de la semana, atrasos y tendencias.
   - **Trabajos**, **Hoja de horas**, **Promedios**, **Salud del taller**, **Personal**, **Catálogos**, **Reportes** y **Ajustes**.
+- Al cambiar de pantalla, la nueva entra con una animación corta: desde la derecha al avanzar (abrir un trabajo o una sección más abajo), desde la izquierda al regresar, y con un acercamiento suave al pasar entre Trabajo y Administración. Si el teléfono o la computadora tienen activado **Reducir movimiento**, la app no anima.
 
 ## 3. Registrar un trabajo
 1. **Nuevo trabajo** (desde el tablero o desde Administración): tipo, modelo, cantidad, orden de trabajo, cliente, fecha de llegada y fecha compromiso (opcional). **Duplicar**, en el detalle de un trabajo, empieza uno nuevo con el mismo tipo, modelo, cantidad, cliente y notas.

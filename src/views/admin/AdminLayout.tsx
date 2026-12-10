@@ -1,8 +1,9 @@
-import { NavLink, Outlet, useNavigate } from 'react-router'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useLock } from '../../stores/lockStore'
 import { useSettings } from '../../stores/settingsStore'
 import { LockScreen } from '../../features/lock/LockScreen'
+import { PageTransition } from '../../app/PageTransition'
 import { ChartIcon, ClockIcon, DashboardIcon, EyeIcon, FileIcon, FolderIcon, HealthIcon, JobsIcon, SettingsIcon, UsersIcon } from '../../ui/icons'
 
 const LINKS = [
@@ -24,6 +25,7 @@ const LINKS = [
 export function AdminLayout() {
   const { t } = useTranslation()
   const nav = useNavigate()
+  const path = useLocation().pathname
   const { adminRequiresPin, presentationMode } = useSettings((s) => s.settings)
   const { hasPin, adminUnlocked } = useLock()
   if (adminRequiresPin && hasPin && !adminUnlocked) return <LockScreen admin onCancel={() => nav('/work')} />
@@ -59,7 +61,9 @@ export function AdminLayout() {
             <EyeIcon size={18} className="shrink-0" /> {t('data.presentationBanner')}
           </p>
         )}
-        <Outlet />
+        <PageTransition id={path} skipFirst>
+          <Outlet />
+        </PageTransition>
       </div>
     </div>
   )

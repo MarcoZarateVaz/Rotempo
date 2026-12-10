@@ -172,3 +172,26 @@ body {
   .rise, .swarm-dot { animation: none; }
   .swarm-dot { transition: none; }
 }
+
+/* Page changes (src/app/PageTransition.tsx): the page slides in from the side it comes from,
+   then its blocks rise one after another, like the Shop health page. Opacity and transform
+   only, so it stays smooth on phones; "backwards" leaves no transform once it ends. */
+.page-fwd { animation: page-fwd 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.page-back { animation: page-back 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.page-fade { animation: page-fade 0.25s ease-out backwards; }
+.page-zoom { animation: page-zoom 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; transform-origin: 50% 0; }
+@keyframes page-fwd { from { opacity: 0; transform: translate3d(28px, 0, 0); } }
+@keyframes page-back { from { opacity: 0; transform: translate3d(-28px, 0, 0); } }
+@keyframes page-fade { from { opacity: 0; transform: translate3d(0, 6px, 0); } }
+@keyframes page-zoom { from { opacity: 0; transform: scale(0.97); } }
+[data-page-motion] > * > :not(.rise) { animation: page-item 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; animation-delay: 0.3s; }
+[data-page-motion] > * > :nth-child(1) { animation-delay: 0.04s; }
+[data-page-motion] > * > :nth-child(2) { animation-delay: 0.08s; }
+[data-page-motion] > * > :nth-child(3) { animation-delay: 0.12s; }
+[data-page-motion] > * > :nth-child(4) { animation-delay: 0.16s; }
+[data-page-motion] > * > :nth-child(5) { animation-delay: 0.2s; }
+[data-page-motion] > * > :nth-child(6) { animation-delay: 0.24s; }
+@keyframes page-item { from { opacity: 0; transform: translate3d(0, 8px, 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .page-fwd, .page-back, .page-fade, .page-zoom, [data-page-motion] > * > * { animation: none; }
+}
