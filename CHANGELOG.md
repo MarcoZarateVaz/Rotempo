@@ -4,7 +4,7 @@
 
 **Nuevo**
 - **Papelera** en **Trabajos > Papelera (N)**: ahí quedan los trabajos borrados, con la fecha del borrado y sus horas. **Restaurar** regresa el trabajo con sus etapas, piezas, fotos y las sesiones que se borraron con él; las sesiones borradas a mano antes siguen borradas, y quien estaba marcado queda con salida a la hora del borrado. Los trabajos borrados en versiones anteriores también aparecen y se pueden restaurar.
-- **Borrar para siempre** (por trabajo) y **Vaciar papelera** borran el trabajo con todo lo suyo (sesiones, etapas, piezas, fotos, fichas, marcados, refacciones, checklists y aprobación) y liberan espacio. Piden el PIN y no se pueden deshacer; solo un respaldo anterior lo recupera.
+- **Borrar para siempre** (por trabajo) y **Vaciar papelera** borran el trabajo con todo lo suyo (sesiones, etapas, piezas, fotos, fichas, marcados, refacciones, checklists, aprobación e historial de cambios) y liberan espacio. Piden el PIN y no se pueden deshacer; solo un respaldo anterior lo recupera.
 - **Borrar un trabajo pide el PIN.** Si no hay PIN, la app lo pide crear antes en Ajustes. El trabajo borrado deja de aparecer en el tablero, la hoja de horas, los reportes y los promedios, igual que antes.
 
 **Correcciones**

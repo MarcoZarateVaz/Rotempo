@@ -191,6 +191,10 @@ describe('punch per person', () => {
     expect(await db.jobs.get(job.id)).toBeUndefined()
     expect(await db.timeEntries.where('jobId').equals(job.id).count()).toBe(0)
     expect(await db.jobStages.where('jobId').equals(job.id).count()).toBe(0)
+    // Only the purge record stays in the history, without copies of the job.
+    const left = (await db.auditLog.toArray()).filter((a) => a.entityId === job.id || back.some((e) => e.id === a.entityId))
+    expect(left.map((a) => a.action)).toEqual(['purge'])
+    expect(left[0]!.before).toBeUndefined()
   })
 
   it('punches into a chosen stage with overtime', async () => {

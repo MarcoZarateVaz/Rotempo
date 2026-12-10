@@ -100,11 +100,17 @@ export const createJobRepo = (db: RotempoDB) => ({
     await db.transaction('rw', tables, async () => {
       const before = await db.jobs.get(id)
       if (!before?.deletedAt) return
+      // Its change history goes too: the entries hold copies of the job and its sessions.
+      const owned = new Set([id])
+      for (const table of [db.jobItems, db.jobStages, db.timeEntries, db.itemSheets, db.laserMarks, db.photos, db.parts, db.approvals]) {
+        for (const k of await (table as unknown as Table<{ id: string }, string>).where('jobId').equals(id).primaryKeys()) owned.add(k)
+      }
+      await db.auditLog.filter((a) => owned.has(a.entityId) || (a.after as { jobId?: string } | undefined)?.jobId === id || (a.before as { jobId?: string } | undefined)?.jobId === id).delete()
       for (const table of [db.jobItems, db.jobStages, db.timeEntries, db.timerEvents, db.itemSheets, db.laserMarks, db.photos, db.checklistResults, db.parts, db.approvals]) {
         await (table as unknown as Table<{ id: string }, string>).where('jobId').equals(id).delete()
       }
       await db.jobs.delete(id)
-      await audit(db, 'job', id, 'purge', { id, orderNumber: before.orderNumber, deletedAt: before.deletedAt })
+      await audit(db, 'job', id, 'purge')
     })
   },
 
