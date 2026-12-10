@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest'
+import { formatReading, nextSpindle, parseReading, readingWarnings } from '../../src/domain/torque'
+import { createJobRepo } from '../../src/data/repositories/jobRepo'
+import { createTorqueRepo } from '../../src/data/repositories/torqueRepo'
+import { buildWorkbookTables, loadReportData, makeCtx } from '../../src/features/reports/reportData'
+import { freshDb } from './helpers'
+
+describe('torque readings', () => {
+  it('reads decimal point or comma and ignores empty input', () => {
+    expect(parseReading('0.386')).toBe(0.386)
+    expect(parseReading(' 0,259 ')).toBe(0.259)
+    expect(parseReading('')).toBeUndefined()
+    expect(parseReading('.')).toBeUndefined()
+    expect(parseReading('-0.002')).toBe(-0.002)
+  })
+
+  it('suggests the next spindle number, keeping zeros and prefixes', () => {
+    expect(nextSpindle('2706')).toBe('2707')
+    expect(nextSpindle('SP-09')).toBe('SP-10')
+    expect(nextSpindle('A99')).toBe('A100')
+    expect(nextSpindle('abc')).toBe('')
+    expect(nextSpindle(undefined)).toBe('')
+  })
+
+  it('flags readings that look mistyped', () => {
+    expect(readingWarnings({ min: 0.259, mean: 0.39, max: 0.501 })).toEqual([])
+    expect(readingWarnings({ min: 0.4, mean: 0.39, max: 0.501 })).toEqual(['minMean'])
+    expect(readingWarnings({ min: 0.2, mean: 0.6, max: 0.5 })).toEqual(['meanMax'])
+    expect(readingWarnings({ min: 0.6, max: 0.5 })).toEqual(['minMax'])
+  })
+
+  it('shows three decimals like the machine', () => {
+    expect(formatReading(0.39, 'en')).toBe('0.390')
+    expect(formatReading(0.39, 'es-MX')).toBe('0.390')
+    expect(formatReading(undefined, 'en')).toBe('')
+  })
+
+  it('adds, edits and deletes rows in order, with history, and exports them', async () => {
+    const db = await freshDb()
+    const jobs = createJobRepo(db)
+    const torque = createTorqueRepo(db)
+    const type = (await db.jobTypes.toArray())[0]!
+    const job = await jobs.create({ jobTypeId: type.id, quantity: 12, timingMode: 'total', status: 'received', isRework: false, excludeFromStats: false, receivedAt: Date.now() })
+    const a = await torque.add(job.id, { spindle: ' 2706 ', head: 'A', controllerSn: '4137220172', min: 0.267, mean: 0.386, max: 0.531, oscil: 0.004, dev: 0.003, note: '  ' })
+    const b = await torque.add(job.id, { spindle: '2707', min: 0.269, mean: 0.36, max: 0.47 })
+    expect(a.spindle).toBe('2706')
+    expect(a.note).toBeUndefined()
+    expect(b.createdAt).toBeGreaterThan(a.createdAt)
+    await torque.update(b.id, { spindle: '2707', min: 0.269, mean: 0.36, max: 0.47, oscil: 0.004, dev: 0.002 })
+    expect((await torque.list(job.id)).map((m) => [m.spindle, m.dev])).toEqual([['2706', 0.003], ['2707', 0.002]])
+
+    await jobs.update(job.id, { torqueTestNote: '#20 · 400 · 200' })
+    const data = await loadReportData(db)
+    const tables = buildWorkbookTables(data, makeCtx(data, (k) => k, false))
+    const sheet = tables['excel.sheetTorque']!
+    expect(sheet).toHaveLength(3)
+    for (const r of sheet) expect(r.length).toBe(sheet[0]!.length)
+    expect(sheet[1]).toContain('#20 · 400 · 200')
+    expect(sheet[2]).toContain(0.002)
+
+    await torque.remove(a.id)
+    expect((await torque.list(job.id)).map((m) => m.spindle)).toEqual(['2707'])
+    const history = (await db.auditLog.toArray()).filter((h) => h.entity === 'torqueMeasurement')
+    expect(history.map((h) => h.action).sort()).toEqual(['create', 'create', 'delete', 'update'])
+
+    // Purging the job from the trash takes its readings along.
+    await jobs.remove(job.id)
+    await jobs.purge(job.id)
+    expect(await db.torqueMeasurements.count()).toBe(0)
+    await db.delete()
+  })
+})

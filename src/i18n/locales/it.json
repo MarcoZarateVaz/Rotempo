@@ -480,7 +480,8 @@
       "laserMark": "Marcatura",
       "part": "Ricambio",
       "approval": "Approvazione",
-      "photo": "Foto"
+      "photo": "Foto",
+      "torqueMeasurement": "Misura di coppia"
     }
   },
   "reports": {
@@ -734,7 +735,8 @@
     "pause": "Pausa",
     "timer": "Cronometro",
     "phase": "Momento",
-    "readings": "Letture di coppia"
+    "readings": "Letture di coppia",
+    "sheetTorque": "Misure di coppia"
   },
   "pdf": {
     "title": "Rapporto del lavoro",
@@ -974,5 +976,40 @@
     "empty": "Svuota cestino",
     "emptyMessage_one": "{{count}} lavoro viene cancellato per sempre con sessioni, foto e schede. Non si può annullare (solo da un backup).",
     "emptyMessage_other": "{{count}} lavori vengono cancellati per sempre con sessioni, foto e schede. Non si può annullare (solo da un backup)."
+  },
+  "torque": {
+    "title": "Misure di coppia",
+    "help": "Una riga per spindle, con i valori mostrati dalla macchina di prova (N·m).",
+    "start": "Aggiungi misure",
+    "conditions": "Condizioni della prova",
+    "conditionsHint": "Programma, velocità, carico… (es. #20 · 400 · 200)",
+    "spindle": "Spindle",
+    "head": "Testa",
+    "headNone": "—",
+    "headA": "A",
+    "headB": "B",
+    "controllerSn": "SN del controller",
+    "min": "Min",
+    "mean": "Mean",
+    "max": "Max",
+    "oscil": "Oscil",
+    "dev": "Dev",
+    "note": "Nota",
+    "unit": "N·m",
+    "add": "Aggiungi riga",
+    "save": "Salva modifiche",
+    "editing": "Modifica della riga {{n}}",
+    "empty": "Scrivi lo spindle o almeno un valore.",
+    "decimalHint": "Va bene il punto o la virgola decimale.",
+    "count_one": "{{count}} spindle",
+    "count_other": "{{count}} spindle",
+    "deleteTitle": "Eliminare questa misura?",
+    "deleteMessage": "Si toglie la riga dello spindle {{spindle}}. Resta nello storico modifiche del lavoro.",
+    "warn": {
+      "minMean": "Min è maggiore di Mean",
+      "meanMax": "Mean è maggiore di Max",
+      "minMax": "Min è maggiore di Max"
+    },
+    "checkValues": "Controlla i valori"
   }
 }

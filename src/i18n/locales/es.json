@@ -480,7 +480,8 @@
       "laserMark": "Marcado",
       "part": "Refacción",
       "approval": "Aprobación",
-      "photo": "Foto"
+      "photo": "Foto",
+      "torqueMeasurement": "Medición de torque"
     }
   },
   "reports": {
@@ -734,7 +735,8 @@
     "pause": "Pausa",
     "timer": "Cronómetro",
     "phase": "Momento",
-    "readings": "Lecturas de torque"
+    "readings": "Lecturas de torque",
+    "sheetTorque": "Mediciones de torque"
   },
   "pdf": {
     "title": "Reporte de trabajo",
@@ -974,5 +976,40 @@
     "empty": "Vaciar papelera",
     "emptyMessage_one": "Se borra para siempre {{count}} trabajo con sus sesiones, fotos y fichas. No se puede deshacer (solo desde un respaldo).",
     "emptyMessage_other": "Se borran para siempre {{count}} trabajos con sus sesiones, fotos y fichas. No se puede deshacer (solo desde un respaldo)."
+  },
+  "torque": {
+    "title": "Mediciones de torque",
+    "help": "Una fila por spindle, con los valores que muestra la máquina de prueba (N·m).",
+    "start": "Agregar mediciones",
+    "conditions": "Condiciones de la prueba",
+    "conditionsHint": "Programa, velocidad, carga… (ej. #20 · 400 · 200)",
+    "spindle": "Spindle",
+    "head": "Cabeza",
+    "headNone": "—",
+    "headA": "A",
+    "headB": "B",
+    "controllerSn": "SN del controlador",
+    "min": "Min",
+    "mean": "Mean",
+    "max": "Max",
+    "oscil": "Oscil",
+    "dev": "Dev",
+    "note": "Nota",
+    "unit": "N·m",
+    "add": "Agregar fila",
+    "save": "Guardar cambios",
+    "editing": "Editando la fila {{n}}",
+    "empty": "Escribe el spindle o al menos un valor.",
+    "decimalHint": "Puedes usar punto o coma decimal.",
+    "count_one": "{{count}} spindle",
+    "count_other": "{{count}} spindles",
+    "deleteTitle": "¿Borrar esta medición?",
+    "deleteMessage": "Se quita la fila del spindle {{spindle}}. Queda en el historial de cambios del trabajo.",
+    "warn": {
+      "minMean": "Min es mayor que Mean",
+      "meanMax": "Mean es mayor que Max",
+      "minMax": "Min es mayor que Max"
+    },
+    "checkValues": "Revisa los valores"
   }
 }

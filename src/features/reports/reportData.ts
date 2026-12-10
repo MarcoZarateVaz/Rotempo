@@ -4,6 +4,7 @@ import { decimalHours } from '../../domain/time'
 import { effectiveMs, sumEffective, waitingMs } from '../../domain/worktime'
 import { describe, perPieceTotals } from '../../domain/stats'
 import { BUILTIN_FIELDS, average } from '../../domain/sheets'
+import { TORQUE_VALUE_KEYS } from '../../domain/torque'
 
 export interface ReportFilter { from?: number; to?: number }
 
@@ -23,6 +24,7 @@ export async function loadReportData(db: RotempoDB, f: ReportFilter = {}) {
     sheets: inJobs(await db.itemSheets.toArray()),
     parts: inJobs(await db.parts.toArray()),
     approvals: inJobs(await db.approvals.toArray()),
+    torque: inJobs(await db.torqueMeasurements.toArray()).sort((a, b) => a.createdAt - b.createdAt),
     reasons: await db.pauseReasons.toArray(),
     people: await db.people.toArray(),
     schedule: (await db.settings.get('app'))?.workSchedule,
@@ -145,6 +147,17 @@ export function buildWorkbookTables(data: ReportData, c: ReportCtx): Record<stri
       return [c.jobType(job.jobTypeId), c.model(job.modelId), s.n, h(s.mean), h(s.median), h(s.min), h(s.max)]
     }),
   ]
+  if (data.torque.length) {
+    out[t('excel.sheetTorque')] = [
+      [t('excel.job'), t('torque.conditions'), '#', t('torque.spindle'), t('torque.head'), t('torque.controllerSn'),
+        ...TORQUE_VALUE_KEYS.map((k) => `${t(`torque.${k}`)} (${t('torque.unit')})`), t('torque.note')],
+      ...data.torque.map((m, i, all) => {
+        const job = jobById.get(m.jobId)
+        const n = all.slice(0, i + 1).filter((x) => x.jobId === m.jobId).length
+        return [ref(job), job?.torqueTestNote ?? '', n, m.spindle, m.head ?? '', m.controllerSn ?? '', ...TORQUE_VALUE_KEYS.map((k) => m[k] ?? null), m.note ?? '']
+      }),
+    ]
+  }
   return out
 }
 

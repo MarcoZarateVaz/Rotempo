@@ -1,0 +1,59 @@
+import { expect, test } from '@playwright/test'
+import { completeSetup } from './helpers.ts'
+
+test('spindle torque readings: add with next number, edit, delete, PDF', async ({ page }) => {
+  test.setTimeout(60_000)
+  await completeSetup(page, { demo: true })
+  await page.goto('./#/admin/jobs')
+  await page.getByRole('link', { name: /ORD-DEMO-100/ }).click()
+
+  const panel = page.locator('section', { has: page.getByRole('heading', { name: 'Mediciones de torque' }) })
+  await panel.getByRole('button', { name: 'Agregar mediciones' }).click()
+  await panel.getByLabel('Condiciones de la prueba').fill('#20 · 400 · 200')
+  await panel.getByLabel('Spindle').fill('2706')
+  await panel.getByLabel('Cabeza').selectOption('A')
+  await panel.getByLabel('SN del controlador').fill('4137220172')
+  for (const [k, v] of [['Min', '0.267'], ['Mean', '0,386'], ['Max', '0.531'], ['Oscil', '0.004'], ['Dev', '0.003']]) await panel.getByLabel(k, { exact: true }).fill(v)
+  await panel.getByRole('button', { name: 'Agregar fila' }).click()
+
+  const table = panel.getByRole('table', { name: 'Mediciones de torque' })
+  await expect(table.getByRole('row')).toHaveCount(2)
+  await expect(table.getByRole('row').nth(1)).toContainText('2706')
+  await expect(table.getByRole('row').nth(1)).toContainText('0.386')
+  // Ready for the next spindle: number up, head and controller kept, values empty.
+  await expect(panel.getByLabel('Spindle')).toHaveValue('2707')
+  await expect(panel.getByLabel('SN del controlador')).toHaveValue('4137220172')
+  await expect(panel.getByLabel('Min', { exact: true })).toHaveValue('')
+  await expect(panel.getByLabel('Min', { exact: true })).toBeFocused()
+
+  // A typo is flagged before saving.
+  await panel.getByLabel('Min', { exact: true }).fill('0.5')
+  await panel.getByLabel('Mean', { exact: true }).fill('0.36')
+  await expect(panel.getByText('Min es mayor que Mean')).toBeVisible()
+  await panel.getByLabel('Min', { exact: true }).fill('0.269')
+  await panel.getByLabel('Max', { exact: true }).fill('0.470')
+  await panel.getByRole('button', { name: 'Agregar fila' }).click()
+  await expect(table.getByRole('row')).toHaveCount(3)
+
+  // Edit the second row.
+  await table.getByRole('row').nth(2).getByRole('button', { name: 'Editar' }).click()
+  await expect(panel.getByText('Editando la fila 2')).toBeVisible()
+  await panel.getByLabel('Dev', { exact: true }).fill('0.002')
+  await panel.getByRole('button', { name: 'Guardar cambios' }).click()
+  await expect(table.getByRole('row').nth(2)).toContainText('0.002')
+
+  // Delete the first row.
+  await table.getByRole('row').nth(1).getByRole('button', { name: 'Borrar' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Borrar' }).click()
+  await expect(table.getByRole('row')).toHaveCount(2)
+  await expect(table).not.toContainText('2706')
+
+  // The PDF still builds with the table.
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Descargar PDF' }).first().click()
+  expect((await download).suggestedFilename()).toMatch(/\.pdf$/)
+
+  // The rows and conditions are saved on the device.
+  await page.reload()
+  await expect(page.getByLabel('Condiciones de la prueba')).toHaveValue('#20 · 400 · 200')
+})

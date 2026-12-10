@@ -480,7 +480,8 @@
       "laserMark": "Marking",
       "part": "Part",
       "approval": "Approval",
-      "photo": "Photo"
+      "photo": "Photo",
+      "torqueMeasurement": "Torque measurement"
     }
   },
   "reports": {
@@ -734,7 +735,8 @@
     "pause": "Pause",
     "timer": "Timer",
     "phase": "Phase",
-    "readings": "Torque readings"
+    "readings": "Torque readings",
+    "sheetTorque": "Torque measurements"
   },
   "pdf": {
     "title": "Job report",
@@ -974,5 +976,40 @@
     "empty": "Empty trash",
     "emptyMessage_one": "{{count}} job is erased for good with its sessions, photos and sheets. This cannot be undone (only from a backup).",
     "emptyMessage_other": "{{count}} jobs are erased for good with their sessions, photos and sheets. This cannot be undone (only from a backup)."
+  },
+  "torque": {
+    "title": "Torque measurements",
+    "help": "One row per spindle, with the values the test machine shows (N·m).",
+    "start": "Add measurements",
+    "conditions": "Test conditions",
+    "conditionsHint": "Program, speed, load… (e.g. #20 · 400 · 200)",
+    "spindle": "Spindle",
+    "head": "Head",
+    "headNone": "—",
+    "headA": "A",
+    "headB": "B",
+    "controllerSn": "Controller SN",
+    "min": "Min",
+    "mean": "Mean",
+    "max": "Max",
+    "oscil": "Oscil",
+    "dev": "Dev",
+    "note": "Note",
+    "unit": "N·m",
+    "add": "Add row",
+    "save": "Save changes",
+    "editing": "Editing row {{n}}",
+    "empty": "Type the spindle or at least one value.",
+    "decimalHint": "Decimal point or comma both work.",
+    "count_one": "{{count}} spindle",
+    "count_other": "{{count}} spindles",
+    "deleteTitle": "Delete this measurement?",
+    "deleteMessage": "The row for spindle {{spindle}} is removed. It stays in the job change history.",
+    "warn": {
+      "minMean": "Min is above Mean",
+      "meanMax": "Mean is above Max",
+      "minMax": "Min is above Max"
+    },
+    "checkValues": "Check the values"
   }
 }

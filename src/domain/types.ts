@@ -118,6 +118,8 @@ export interface Job extends BaseEntity {
   /** Company mode only */
   customerId?: string
   orderNumber?: string
+  /** Free text with the torque test settings (program, speed, load…), as written on the sheet. */
+  torqueTestNote?: string
 }
 
 export interface JobItem extends BaseEntity {
@@ -319,6 +321,21 @@ export interface PartUsed extends BaseEntity {
   errorReason?: string
   /** Waiting time for the part, minutes */
   waitMinutes?: number
+}
+
+/** One spindle's reading on the torque test machine (values in N·m). */
+export interface TorqueMeasurement extends BaseEntity {
+  jobId: string
+  /** Spindle number or serial, as written on the sheet. */
+  spindle: string
+  head?: 'A' | 'B'
+  controllerSn?: string
+  min?: number
+  mean?: number
+  max?: number
+  oscil?: number
+  dev?: number
+  note?: string
 }
 
 export interface Approval extends BaseEntity {

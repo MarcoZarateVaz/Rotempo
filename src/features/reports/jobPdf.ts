@@ -6,6 +6,7 @@ import { effectiveMs, elapsedEffective, entryWork, waitingMs } from '../../domai
 import { calendarDaysBetween, workingDaysBetween } from '../../domain/schedule'
 import { jobHealth } from '../../domain/health'
 import { average, fieldValue } from '../../domain/sheets'
+import { TORQUE_VALUE_KEYS, formatReading, readingWarnings } from '../../domain/torque'
 import { pdfSafe } from '../../domain/pdfText'
 import { renderAnnotated } from '../photos/ShapesOverlay'
 import { makeCtx, loadReportData } from './reportData'
@@ -78,6 +79,7 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
   const items = all.items.filter((i) => i.jobId === jobId)
   const sheets = all.sheets.filter((s) => s.jobId === jobId)
   const parts = all.parts.filter((p) => p.jobId === jobId)
+  const torque = all.torque.filter((m) => m.jobId === jobId)
   const approval = all.approvals.filter((a) => a.jobId === jobId).sort((a, b) => b.at - a.at)[0]
   const lasers = (await db.laserMarks.where('jobId').equals(jobId).toArray()).filter((l) => !l.deletedAt)
   const photos = o.includePhotos ? (await db.photos.where('jobId').equals(jobId).toArray()).filter((p) => !p.deletedAt).sort((a, b) => a.createdAt - b.createdAt) : []
@@ -320,6 +322,47 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
     if (reasons.length) table([t('pdf.diffReason'), ''], reasons.map(([k, v]) => [label(fields.find((f) => f.key === k) ?? { key: k, type: 'text' }), v]))
     if (marks.length) table([t('laser.content'), t('laser.location'), t('laser.verifiedCorrect'), t('laser.verifiedLegible')], marks.map((m) => [m.content, m.location ?? '', m.verifiedCorrect ? t('common.yes') : t('common.no'), m.verifiedLegible ? t('common.yes') : t('common.no')]))
   })
+
+  // ---------- Spindle torque readings ----------
+  if (torque.length) {
+    heading(`${t('torque.title')} (${t('torque.unit')})`)
+    // Same head and controller on every row (the usual case): said once above the table.
+    const t0 = torque[0]!
+    const same = torque.every((m) => (m.head ?? '') === (t0.head ?? '') && (m.controllerSn ?? '') === (t0.controllerSn ?? ''))
+    const intro = [
+      job.torqueTestNote && `${t('torque.conditions')}: ${job.torqueTestNote}`,
+      same && t0.head && `${t('torque.head')} ${t0.head}`,
+      same && t0.controllerSn && `${t('torque.controllerSn')}: ${t0.controllerSn}`,
+    ].filter(Boolean).join('  ·  ')
+    if (intro) {
+      font('normal', 9)
+      const lines = doc.splitTextToSize(S(intro), W - 2 * M) as string[]
+      ensure(lines.length * 4.4 + 2)
+      doc.text(lines, M, y)
+      y += lines.length * 4.4 + 1.5
+    }
+    const withHead = !same && torque.some((m) => m.head || m.controllerSn)
+    const num = (n?: number) => formatReading(n, locale)
+    const vals = TORQUE_VALUE_KEYS.map((k) => t(`torque.${k}`))
+    const first = withHead ? 4 : 2
+    const isValue = (i: number) => i >= first && i < first + TORQUE_VALUE_KEYS.length
+    table(['#', t('torque.spindle'), ...(withHead ? [t('torque.head'), t('torque.controllerSn')] : []), ...vals, t('torque.note')],
+      torque.map((m, i) => {
+        const flag = readingWarnings(m).length ? ' (!)' : ''
+        return [i + 1, `${m.spindle || '-'}${flag}`, ...(withHead ? [m.head ?? '', m.controllerSn ?? ''] : []), ...TORQUE_VALUE_KEYS.map((k) => num(m[k])), m.note ?? '']
+      }),
+      {
+        columnStyles: Object.fromEntries([[0, { cellWidth: 8, textColor: MUTED }], [1, { fontStyle: 'bold' }],
+          ...TORQUE_VALUE_KEYS.map((k, i) => [first + i, { halign: 'right', cellWidth: 17, ...(k === 'mean' ? { fontStyle: 'bold' } : {}) }])]),
+        didParseCell: (d: { section: string; column: { index: number }; cell: { styles: { halign: string } } }) => { if (d.section === 'head' && isValue(d.column.index)) d.cell.styles.halign = 'right' },
+      })
+    if (torque.some((m) => readingWarnings(m).length)) {
+      font('italic', 8, MUTED)
+      ensure(5)
+      doc.text(S(`(!) ${t('torque.checkValues')}`), M, y - 2)
+      y += 2
+    }
+  }
 
   if (parts.length) {
     heading(t('parts.title'))
