@@ -210,4 +210,10 @@ test('stages, sessions and change history open and close, and the choice is reme
   await page.getByRole('listitem').filter({ hasText: 'ORD-DEMO-100' }).getByRole('link').first().click()
   await expect(section('Etapas')).toHaveJSProperty('open', true)
   await expect(section(/^Sesiones/)).toHaveJSProperty('open', false)
+  // Close it again, and open the change history: it lists the job's changes.
+  await section('Etapas').locator('summary').click()
+  await expect(section('Etapas')).toHaveJSProperty('open', false)
+  await expect(section('Etapas').getByRole('button', { name: /^Entrada: / }).first()).toBeHidden()
+  await section('Historial de cambios').locator('summary').click()
+  await expect(section('Historial de cambios').getByRole('listitem').first()).toBeVisible()
 })
