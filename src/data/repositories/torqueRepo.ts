@@ -8,6 +8,7 @@ export type TorqueInput = Omit<TorqueMeasurement, 'id' | 'createdAt' | 'updatedA
 /** Cleans a row: trims text, drops empty optional fields. */
 const clean = (r: TorqueInput): TorqueInput => {
   const out: TorqueInput = { spindle: r.spindle.trim() }
+  if (r.mode) out.mode = r.mode
   if (r.head) out.head = r.head
   if (r.controllerSn?.trim()) out.controllerSn = r.controllerSn.trim()
   for (const k of ['min', 'mean', 'max', 'oscil', 'dev', 'value', 'target'] as const) if (r[k] !== undefined && Number.isFinite(r[k])) out[k] = r[k]

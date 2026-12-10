@@ -4,7 +4,7 @@ import { decimalHours } from '../../domain/time'
 import { effectiveMs, sumEffective, waitingMs } from '../../domain/worktime'
 import { describe, perPieceTotals } from '../../domain/stats'
 import { BUILTIN_FIELDS, average } from '../../domain/sheets'
-import { TORQUE_VALUE_KEYS } from '../../domain/torque'
+import { TORQUE_VALUE_KEYS, rowMode } from '../../domain/torque'
 
 export interface ReportFilter { from?: number; to?: number }
 
@@ -150,14 +150,16 @@ export function buildWorkbookTables(data: ReportData, c: ReportCtx): Record<stri
   if (data.torque.length) {
     const rowNo = new Map<string, number>()
     out[t('excel.sheetTorque')] = [
-      [t('excel.job'), t('torque.conditions'), '#', t('torque.spindle'), t('torque.head'), t('torque.controllerSn'),
+      [t('excel.job'), t('torque.conditions'), t('torque.modeLabel'), '#', t('torque.piece'), t('torque.head'), t('torque.controllerSn'),
         ...TORQUE_VALUE_KEYS.map((k) => `${t(`torque.${k}`)} (${t('torque.unit')})`),
         `${t('torque.value')} (${t('torque.unitLbFt')})`, `${t('torque.target')} (${t('torque.unitLbFt')})`, t('torque.note')],
       ...data.torque.map((m) => {
         const job = jobById.get(m.jobId)
-        const n = (rowNo.get(m.jobId) ?? 0) + 1
-        rowNo.set(m.jobId, n)
-        return [ref(job), job?.torqueTestNote ?? '', n, m.spindle, m.head ?? '', m.controllerSn ?? '', ...TORQUE_VALUE_KEYS.map((k) => m[k] ?? null), m.value ?? null, m.target ?? null, m.note ?? '']
+        const mode = rowMode(m)
+        const key = `${m.jobId}|${mode}` // numbered per job and per table, as in the PDF
+        const n = (rowNo.get(key) ?? 0) + 1
+        rowNo.set(key, n)
+        return [ref(job), job?.torqueTestNote ?? '', t(`torque.mode.${mode}`), n, m.spindle, m.head ?? '', m.controllerSn ?? '', ...TORQUE_VALUE_KEYS.map((k) => m[k] ?? null), m.value ?? null, m.target ?? null, m.note ?? '']
       }),
     ]
   }

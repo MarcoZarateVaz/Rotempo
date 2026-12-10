@@ -122,7 +122,7 @@ export interface Job extends BaseEntity {
   orderNumber?: string
   /** Free text with the torque test settings (program, speed, load…), as written on the sheet. */
   torqueTestNote?: string
-  /** 'machine' (spindle test machine, N·m) or 'wrench' (one lb·ft reading per piece). Unset = by job type. */
+  /** How new rows are taken by default: 'machine' (N·m) or 'wrench' (lb·ft). Unset = by job type. Rows keep their own. */
   torqueMode?: 'machine' | 'wrench'
   /** Last test torque used on this job, lb·ft (wrench mode); the next row starts with it. */
   torqueTarget?: number
@@ -343,6 +343,8 @@ export interface TorqueMeasurement extends BaseEntity {
   dev?: number
   /** Torque-wrench reading, lb·ft (wrench mode). */
   value?: number
+  /** How this row was taken: test machine (N·m) or torque wrench (lb·ft). A job can mix both. */
+  mode?: 'machine' | 'wrench'
   /** Test torque this reading was taken at, lb·ft (wrench mode). */
   target?: number
   note?: string

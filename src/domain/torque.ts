@@ -22,6 +22,10 @@ export function addPreset(list: readonly number[], v: number | undefined): numbe
   if (v === undefined || !(v > 0) || list.includes(v) || list.length >= MAX_TORQUE_PRESETS) return [...list]
   return [...list, v].sort((a, b) => a - b)
 }
+/** How a row was taken; rows saved before 1.15.0's mixed jobs carry no mode and are told apart by their values. */
+export const rowMode = (m: { mode?: TorqueMode; value?: number; target?: number }): TorqueMode =>
+  m.mode ?? (m.value !== undefined || m.target !== undefined ? 'wrench' : 'machine')
+
 /** Heads default to the torque wrench, everything else to the test machine. The user can switch. */
 export const defaultTorqueMode = (jobTypeBuiltinKey?: string): TorqueMode => (jobTypeBuiltinKey === 'head' ? 'wrench' : 'machine')
 export type TorqueHead = 'A' | 'B'

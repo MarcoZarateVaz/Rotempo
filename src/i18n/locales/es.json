@@ -979,7 +979,6 @@
   },
   "torque": {
     "title": "Mediciones de torque",
-    "help": "Una fila por spindle, con los valores que muestra la máquina de prueba (N·m).",
     "start": "Agregar mediciones",
     "conditions": "Condiciones de la prueba",
     "conditionsHint": "Programa, velocidad, carga… (ej. #20 · 400 · 200)",
@@ -1010,7 +1009,6 @@
       "minMax": "Min es mayor que Max"
     },
     "checkValues": "Revisa los valores",
-    "helpWrench": "Una fila por cabezal o pieza, con la lectura de la llave de torque en lb·ft.",
     "modeLabel": "Cómo se mide",
     "mode": {
       "machine": "Máquina de prueba (Min, Mean, Max… en N·m)",
@@ -1034,6 +1032,7 @@
     "removePreset": "Quitar {{value}} lb·ft",
     "noPresets": "Sin botones: se escribe el valor a mano.",
     "newPreset": "Nuevo torque rápido (lb·ft)",
-    "resetPresets": "Volver a 10, 16 y 25"
+    "resetPresets": "Volver a 10, 16 y 25",
+    "helpMixed": "Una fila por pieza. Los spindles se capturan de la máquina de prueba (N·m) y los cabezales con llave de torque (lb·ft); un trabajo puede tener las dos tablas. Elige abajo cómo se mide antes de agregar la fila."
   }
 }

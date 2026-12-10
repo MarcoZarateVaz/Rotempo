@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addPreset, defaultTorqueMode, formatReading, nextSpindle, parseReading, readingWarnings } from '../../src/domain/torque'
+import { addPreset, defaultTorqueMode, rowMode, formatReading, nextSpindle, parseReading, readingWarnings } from '../../src/domain/torque'
 import { createJobRepo } from '../../src/data/repositories/jobRepo'
 import { createTorqueRepo } from '../../src/data/repositories/torqueRepo'
 import { buildWorkbookTables, loadReportData, makeCtx } from '../../src/features/reports/reportData'
@@ -120,5 +120,29 @@ describe('quick head torques', () => {
     expect(addPreset([10], 0)).toEqual([10])
     expect(addPreset([10], undefined)).toEqual([10])
     expect(addPreset([1, 2, 3, 4, 5, 6], 7)).toEqual([1, 2, 3, 4, 5, 6])
+  })
+})
+
+describe('jobs that mix heads and spindles', () => {
+  it('each row keeps how it was taken; older rows are told apart by their values', () => {
+    expect(rowMode({ mode: 'wrench' })).toBe('wrench')
+    expect(rowMode({ value: 16 })).toBe('wrench')
+    expect(rowMode({ target: 16 })).toBe('wrench')
+    expect(rowMode({})).toBe('machine')
+  })
+
+  it('exports both kinds, numbered per table', async () => {
+    const db = await freshDb()
+    const jobs = createJobRepo(db)
+    const torque = createTorqueRepo(db)
+    const type = (await db.jobTypes.toArray())[0]!
+    const job = await jobs.create({ jobTypeId: type.id, quantity: 3, timingMode: 'total', status: 'received', isRework: false, excludeFromStats: false, receivedAt: Date.now() })
+    await torque.add(job.id, { mode: 'machine', spindle: '2706', mean: 0.39 })
+    await torque.add(job.id, { mode: 'wrench', spindle: 'H-01', value: 16.1, target: 16 })
+    await torque.add(job.id, { mode: 'machine', spindle: '2707', mean: 0.4 })
+    const data = await loadReportData(db)
+    const sheet = buildWorkbookTables(data, makeCtx(data, (k) => k, false))['excel.sheetTorque']!
+    expect(sheet.slice(1).map((r) => [r[2], r[3], r[4]])).toEqual([['torque.mode.machine', 1, '2706'], ['torque.mode.wrench', 1, 'H-01'], ['torque.mode.machine', 2, '2707']])
+    await db.delete()
   })
 })

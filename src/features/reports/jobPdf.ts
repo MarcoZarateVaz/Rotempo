@@ -6,7 +6,7 @@ import { effectiveMs, elapsedEffective, entryWork, waitingMs } from '../../domai
 import { calendarDaysBetween, workingDaysBetween } from '../../domain/schedule'
 import { jobHealth } from '../../domain/health'
 import { average, fieldValue } from '../../domain/sheets'
-import { TORQUE_VALUE_KEYS, defaultTorqueMode, formatReading, readingWarnings } from '../../domain/torque'
+import { TORQUE_VALUE_KEYS, formatReading, readingWarnings, rowMode } from '../../domain/torque'
 import { pdfSafe } from '../../domain/pdfText'
 import { renderAnnotated } from '../photos/ShapesOverlay'
 import { makeCtx, loadReportData } from './reportData'
@@ -324,8 +324,11 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
   })
 
   // ---------- Torque readings: torque wrench (heads, lb·ft) ----------
-  const torqueMode = job.torqueMode ?? defaultTorqueMode(all.catalogs.jobTypes.find((x) => x.id === job.jobTypeId)?.builtinKey)
-  if (torque.length && torqueMode === 'wrench') {
+  // A job can mix pieces: each kind of reading gets its own table.
+  const wrenchRows = torque.filter((m) => rowMode(m) === 'wrench')
+  const machineRows = torque.filter((m) => rowMode(m) === 'machine')
+  if (wrenchRows.length) {
+    const torque = wrenchRows
     const u = t('torque.unitLbFt')
     // Heading, conditions and a short table stay together on one page.
     heading(`${t('torque.title')} (${u})`, undefined, Math.min(torque.length, 10) * 7 + 18)
@@ -346,13 +349,14 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
   }
 
   // ---------- Torque readings: spindle test machine (N·m) ----------
-  if (torque.length && torqueMode === 'machine') {
+  if (machineRows.length) {
+    const torque = machineRows
     heading(`${t('torque.title')} (${t('torque.unit')})`, undefined, Math.min(torque.length, 10) * 7 + 18)
     // Same head and controller on every row (the usual case): said once above the table.
     const t0 = torque[0]!
     const same = torque.every((m) => (m.head ?? '') === (t0.head ?? '') && (m.controllerSn ?? '') === (t0.controllerSn ?? ''))
     const intro = [
-      job.torqueTestNote && `${t('torque.conditions')}: ${job.torqueTestNote}`,
+      !wrenchRows.length && job.torqueTestNote && `${t('torque.conditions')}: ${job.torqueTestNote}`, // said once, above the first table
       same && t0.head && `${t('torque.head')} ${t0.head}`,
       same && t0.controllerSn && `${t('torque.controllerSn')}: ${t0.controllerSn}`,
     ].filter(Boolean).join('  ·  ')
