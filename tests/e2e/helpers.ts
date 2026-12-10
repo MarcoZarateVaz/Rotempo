@@ -47,8 +47,21 @@ export async function loadDemo(page: Page) {
 export async function unlockIfNeeded(page: Page) {
   const lock = page.getByRole('heading', { name: 'Ingresa tu PIN' })
   if (await lock.waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false)) {
-    await page.keyboard.type(PIN)
-    await page.keyboard.press('Enter')
+    await typePin(page, PIN)
     await expect(lock).toBeHidden()
   }
+}
+
+/**
+ * Types a PIN on the keypad shown on screen and checks that every digit landed before
+ * pressing Enter: right after a reload the lock screen can still be mounting, and keys
+ * typed in that moment are lost (it made the PIN tests fail now and then).
+ */
+export async function typePin(page: Page, pin: string) {
+  await expect(async () => {
+    for (let i = 0; i < 8; i++) await page.keyboard.press('Backspace')
+    await page.keyboard.type(pin)
+    await expect(page.getByLabel(`${pin.length} dígitos`, { exact: true })).toBeVisible({ timeout: 1000 })
+  }).toPass({ timeout: 15_000 })
+  await page.keyboard.press('Enter')
 }

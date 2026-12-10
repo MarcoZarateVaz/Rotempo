@@ -3,18 +3,18 @@
 Tiempos y seguimiento de reconstrucción de cabezales, spindles y chucks.
 PWA instalable (Windows, Android, iOS) que funciona **100 % sin internet**: todos los datos se guardan solo en el dispositivo.
 
-Versión 1.11.0 (Fases 0 a 3 completas; Fase 4 documentada; rediseño visual; registro de tiempos por persona; salud del taller; punch por etapa; saltar y borrar etapas; tiempo extra manual; corregir y borrar tiempos desde el tablero; tablero compacto). Ver [CHANGELOG.md](CHANGELOG.md).
+Versión 1.12.0 (Fases 0 a 3 completas; Fase 4 documentada; rediseño visual; registro de tiempos por persona; salud del taller; punch por etapa; saltar y borrar etapas; tiempo extra manual; corregir y borrar tiempos desde el tablero; tablero compacto; festivos, QR desde la app y estimado en el tablero). Ver [CHANGELOG.md](CHANGELOG.md).
 
 ## Qué hace
-- Cronómetro por etapas o total, con sesiones de entrada y salida para trabajos de días o semanas, pausas con motivo, captura manual y deshacer.
-- Hoja de horas por día y semana (como reloj checador), promedios por pieza y estimados.
+- Tablero de punch del jefe de área: entrada y salida de cada persona por etapa, trabajos de días o semanas, espera con motivo, captura manual, corregir o borrar tiempos y deshacer. Solo cuenta el horario laboral (con festivos); el tiempo extra se agrega a mano.
+- Hoja de horas por día y persona, promedios por pieza, estimados contra el tiempo real y salud del taller.
 - PIN con bloqueo, respaldo cifrado (AES-GCM) para guardar o pasar datos a otro dispositivo, modo presentación de solo lectura.
 - Modo Empresa:
   - fichas técnicas llegada/salida con comparación, marcado láser y fotos con anotaciones;
   - checklists, refacciones y firma de aprobación;
-  - reporte PDF por orden en es/en/it, etiquetas QR y exportación a Excel.
+  - reporte PDF por orden en es/en/it, etiquetas QR (se pueden leer desde la app) y exportación a Excel.
 - Tablero con alertas de fecha compromiso y tendencias.
-- Español, inglés e italiano; tema claro y oscuro; botones grandes para el taller.
+- Español, inglés e italiano (se elige en Ajustes); tema claro y oscuro; botones grandes para el taller.
 
 ## Documentación
 | Documento | Para qué |

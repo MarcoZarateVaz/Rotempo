@@ -94,8 +94,8 @@ test('punches in at a forgotten time and creates a job with order and customer i
   const p = (n: number) => String(n).padStart(2, '0')
   await dlg.getByLabel('Hora de entrada').fill(`${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`)
   await dlg.getByRole('button', { name: 'Entrada' }).click()
-  // The board shows the back-dated start (12- or 24-hour clock, by locale).
-  await expect(page.getByText(new RegExp(`desde \\d{1,2}:${p(d.getMinutes())}`)).first()).toBeVisible()
+  // The board shows the back-dated start (12- or 24-hour clock, by locale; with the date when it was yesterday).
+  await expect(page.getByText(new RegExp(`desde .*?\\d{1,2}:${p(d.getMinutes())}`)).first()).toBeVisible()
 })
 
 test('timesheet and averages show demo data', async ({ page }) => {

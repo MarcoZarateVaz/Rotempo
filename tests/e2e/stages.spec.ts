@@ -64,10 +64,10 @@ test('the job page in admin has the same punch actions as the board', async ({ p
   await expect(page.getByText('En espera: Falta de partes')).toBeHidden()
   await page.getByRole('button', { name: 'Terminar trabajo' }).click()
   await dlg.getByRole('button', { name: 'Terminar trabajo' }).click()
-  await expect(page.getByText('Terminado').first()).toBeVisible()
+  await expect(page.getByText('Terminado', { exact: true }).first()).toBeVisible()
   // Shipping and reopening are the only status changes made by hand.
   await page.getByRole('button', { name: 'Marcar como enviado' }).click()
-  await expect(page.getByText('Enviado').first()).toBeVisible()
+  await expect(page.getByText('Enviado', { exact: true }).first()).toBeVisible()
   await page.getByRole('button', { name: 'Reabrir trabajo' }).click()
   await expect(page.getByRole('button', { name: 'Terminar trabajo' })).toBeVisible()
 })

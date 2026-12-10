@@ -42,10 +42,10 @@ export function LockScreen({ admin, onCancel }: Props) {
 
   const waiting = lockedUntil && lockedUntil > now ? Math.ceil((lockedUntil - now) / 1000) : 0
 
-  const submit = async () => {
-    if (waiting || checking || pin.length < 4) return
+  const submit = async (entered = pin) => {
+    if (waiting || checking || entered.length < 4) return
     setChecking(true)
-    const r = await repos.security.verify(pin)
+    const r = await repos.security.verify(entered)
     setChecking(false)
     setPin('')
     if (r.ok) return unlock(admin)
@@ -64,7 +64,7 @@ export function LockScreen({ admin, onCancel }: Props) {
       <Logo className="h-12" />
       <h1 className="text-xl font-semibold">{admin ? t('pin.adminEnter') : t('pin.enter')}</h1>
       {!admin && <p className="-mt-4 text-sm text-muted">{t('pin.timerKeepsRunning')}</p>}
-      <PinPad value={pin} onChange={(v) => { setPin(v); setError('') }} onSubmit={() => void submit()} disabled={!!waiting || checking} label={t('pin.enter')} />
+      <PinPad value={pin} onChange={(v) => { setPin(v); setError('') }} onSubmit={(v) => void submit(v)} disabled={!!waiting || checking} label={t('pin.enter')} />
       <p role="alert" className="min-h-6 text-center text-alert">
         {waiting ? t('pin.waitSeconds', { count: waiting }) : error}
       </p>

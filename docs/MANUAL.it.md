@@ -3,9 +3,9 @@
 Rotempo registra tempi e avanzamento della ricostruzione di teste, mandrini (spindle) e autocentranti (chuck). Funziona senza internet e salva tutto **solo sul tuo dispositivo**.
 
 ## 1. Primo utilizzo
-1. Scegli la lingua (español, English, italiano). Puoi cambiarla in qualsiasi momento in alto a destra.
+1. Scegli la lingua (español, English, italiano). Poi la cambi in **Impostazioni > Lingua** o nella schermata del PIN.
 2. Crea un PIN da 4 a 8 cifre.
-3. Leggi l'avviso: cancellando i dati del browser si perdono le informazioni. **Fai dei backup.**
+3. Leggi l'avviso: cancellando i dati del browser si perdono le informazioni. **Fai dei backup.** Quando tocchi **Inizia**, l'app chiede al browser di non cancellare i suoi dati anche se manca spazio.
 4. Per esplorare, vai in **Impostazioni > Carica dati demo**. I dati sono fittizi: Cliente A, Modelo Demo 1, Serie DEMO-001.
 5. Per provare **Scarica PDF** e **Condividi** senza toccare i tuoi dati: **Impostazioni > PDF di esempio > Vedi 5 esempi**. Sono cinque lavori fittizi tenuti a parte.
 
@@ -16,7 +16,7 @@ Rotempo registra tempi e avanzamento della ricostruzione di teste, mandrini (spi
   - **Lavori**, **Foglio ore**, **Medie**, **Salute officina**, **Personale**, **Cataloghi**, **Report** e **Impostazioni**.
 
 ## 3. Registrare un lavoro
-1. **Nuovo lavoro:** tipo, modello, quantità, ordine di lavoro, cliente, data di arrivo e data di consegna (facoltativa).
+1. **Nuovo lavoro** (dalla bacheca o da Amministrazione): tipo, modello, quantità, ordine di lavoro, cliente, data di arrivo e data di consegna (facoltativa). **Duplica**, nel dettaglio di un lavoro, ne inizia uno nuovo con stesso tipo, modello, quantità, cliente e note.
    - In modalità Azienda inserisci anche numeri di serie o posizioni.
 2. Scegli come misurare: **per fasi** (smontaggio, pulizia, ispezione…) o **solo tempo totale**.
 3. Aggiungi le persone in **Amministrazione > Personale** (tecnici, capi reparto, manager). Di default solo i tecnici contano per le medie.
@@ -28,13 +28,17 @@ Rotempo registra tempi e avanzamento della ricostruzione di teste, mandrini (spi
    - Il pulsante **⋯** di ogni fase permette **Salta fase** (risulta finita senza lavorarla e non conta nelle medie), **Annulla fine / Annulla salto** (riapre una fase finita o saltata per errore, con i suoi tempi) ed **Elimina fase** (se è stata aggiunta per errore; i suoi tempi restano sul lavoro senza fase). Tutto si può annullare per 10 minuti.
    - Più persone possono lavorare in fasi diverse dello stesso lavoro contemporaneamente.
    - **Foto** in ogni fase e foto generale del lavoro.
+   - Ogni scheda mostra le ore-uomo finora rispetto alla **stima** dallo storico del suo modello: verde nella norma, ambra sopra la stima, rosso sopra il solito.
+   - Chi è ancora registrato da un giorno precedente appare in ambra con **registrato da N giorni**, così non gonfia le ore senza che nessuno se ne accorga.
 5. Altri pulsanti:
    - In alto, il menu **Persona** mostra dove si trova ciascuno, con **Entrata**, **Cambia** e **Uscita**.
    - **In attesa** (con motivo: ricambi, approvazione del cliente, fermo): il tempo di attesa si salva a parte. **Riprendi** la toglie.
    - **Termina lavoro**.
    - **Annulla azione:** corregge l'ultima azione, fino a 10 minuti dopo.
    - **Inserimento manuale:** tempo di giorni passati, con inizio e fine o solo la durata.
-6. Il tempo si calcola dagli orari salvati: continua a contare anche se chiudi l'app. Conta solo il tempo dentro l'orario di lavoro (**Impostazioni**, senza la pausa pranzo), anche se qualcuno resta registrato per giorni: per esempio, da lunedì 14:00 a mercoledì 9:00 sono 12 ore. L'app misura quanto dura ogni lavoro; non serve per le buste paga, quindi non avvisa se qualcuno non ha registrato l'uscita. Lo **straordinario** si aggiunge a mano in ogni fase (**⋯ > Aggiungi straordinario**): chi, quale giorno e quante ore. Il dettaglio del lavoro (Amministrazione) ha gli stessi pulsanti della bacheca: Entrata, Uscita, Termina e ⋯ per fase, In attesa, Termina lavoro e Annulla; lì puoi anche aggiungere o correggere sessioni.
+   - **Scansiona QR** (modalità Azienda): legge con la fotocamera l'etichetta QR di un pezzo e porta alla scheda del suo lavoro nella bacheca.
+   - Se serve un backup, o il browser potrebbe cancellare i dati, la bacheca lo avvisa in alto con un pulsante per risolverlo.
+6. Il tempo si calcola dagli orari salvati: continua a contare anche se chiudi l'app. Conta solo il tempo dentro l'orario di lavoro (**Impostazioni**, senza la pausa pranzo), anche se qualcuno resta registrato per giorni: per esempio, da lunedì 14:00 a mercoledì 9:00 sono 12 ore. I **festivi e le chiusure** (**Impostazioni > Orario di lavoro**) non contano come giorni lavorativi. L'app misura quanto dura ogni lavoro; non serve per le buste paga, quindi non avvisa se qualcuno non ha registrato l'uscita. Lo **straordinario** si aggiunge a mano in ogni fase (**⋯ > Aggiungi straordinario**): chi, quale giorno e quante ore. Il dettaglio del lavoro (Amministrazione) ha gli stessi pulsanti della bacheca: Entrata, Uscita, Termina e ⋯ per fase, In attesa, Termina lavoro e Annulla; lì puoi anche aggiungere o correggere sessioni. Lo stato del lavoro segue quei pulsanti; a mano si segna solo **Spedito** o si usa **Riapri lavoro**.
 7. Se elimini un lavoro, anche i suoi tempi escono dal foglio ore, dalle medie e dai report.
 
 ## 4. Foglio ore e medie
@@ -55,13 +59,13 @@ Rotempo registra tempi e avanzamento della ricostruzione di teste, mandrini (spi
   - storico per numero di serie.
 
 ## 6. Gestione e rapporti
-- **Checklist:** si definiscono in **Cataloghi > Checklist** per tipo, modello e fase. Si spuntano nella vista Lavoro e nel dettaglio del lavoro.
+- **Checklist:** si definiscono in **Cataloghi > Checklist** per tipo, modello e fase. Si spuntano nel dettaglio del lavoro.
 - **Ricambi:** codice, quantità, se il magazzino l'ha consegnato corretto, cosa era sbagliato e quanto hai atteso.
 - **Approvazione finale:** nome, data e firma con il dito sullo schermo.
-- **Rapporto PDF del lavoro**, in qualsiasi fase, in inglese di default (spagnolo o italiano dalla pagina del rapporto), con il tuo logo (**Report > Intestazione dei rapporti**). Include tempi per fase e per persona, schede, foto per fase e firma. **Scarica PDF** o **Condividi** (sul telefono apre il menu di condivisione: WhatsApp, e-mail…) dalla bacheca o dal dettaglio del lavoro.
-- **Etichette QR** stampabili: scansionandole si apre la scheda del pezzo.
+- **Rapporto PDF del lavoro**, in qualsiasi fase, in inglese di default (spagnolo o italiano dalla pagina del rapporto), con il tuo logo (**Report > Intestazione dei rapporti**). Include tempi per fase e per persona, schede, foto per fase e firma. **Scarica PDF** o **Condividi** (sul telefono apre il menu di condivisione: WhatsApp, e-mail…) dalla bacheca o dal dettaglio del lavoro. **Altre opzioni PDF**, nel dettaglio, permette un'altra lingua, togliere le foto e stampare le etichette QR.
+- **Etichette QR** stampabili: scansionandole con il telefono si apre la scheda del pezzo; **Scansiona QR** nella bacheca porta al suo lavoro.
 - **Excel:** **Report > Esporta in Excel** esporta lavori, fasi, sessioni, ricambi, schede e medie.
-- **Cronologia globale delle modifiche** in Report.
+- **Cronologia delle modifiche** nel dettaglio di ogni lavoro.
 
 ## 7. Sicurezza e backup
 - Il PIN viene chiesto all'apertura e dopo un periodo di inattività. Si cambia in **Impostazioni > PIN e blocco**.

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { completeSetup, PIN, punchIn } from './helpers.ts'
+import { completeSetup, PIN, punchIn, typePin } from './helpers.ts'
 
 test('asks for the PIN on open, waits after wrong attempts and keeps people punched in', async ({ page }) => {
   await completeSetup(page, { demo: true })
@@ -11,8 +11,7 @@ test('asks for the PIN on open, waits after wrong attempts and keeps people punc
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Ingresa tu PIN' })).toBeVisible()
   for (let i = 1; i <= 3; i++) {
-    await page.keyboard.type('0000')
-    await page.keyboard.press('Enter')
+    await typePin(page, '0000')
     if (i < 3) await expect(page.getByText(`PIN incorrecto (${i} ${i === 1 ? 'intento' : 'intentos'})`)).toBeVisible()
   }
   await expect(page.getByText(/Espera \d+ segundos/)).toBeVisible()
@@ -29,10 +28,12 @@ test('asks for the PIN on open, waits after wrong attempts and keeps people punc
     await new Promise((r) => (tx.oncomplete = r))
   })
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Ingresa tu PIN' })).toBeVisible()
+  const lock = page.getByRole('heading', { name: 'Ingresa tu PIN' })
+  await expect(lock).toBeVisible()
   await expect(page.getByText(/Espera/)).toBeHidden()
-  await page.keyboard.type(PIN)
-  await page.keyboard.press('Enter')
+  await typePin(page, PIN)
+  // Checking the PIN (PBKDF2) is slow on purpose and slower still with several browsers testing at once.
+  await expect(lock).toBeHidden({ timeout: 20_000 })
   // The punch survived the reload: it is stored, not counted in memory.
   await expect(page.getByRole('button', { name: 'Salida: Técnico Demo A' })).toBeVisible()
 })

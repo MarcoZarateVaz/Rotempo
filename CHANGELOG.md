@@ -1,5 +1,30 @@
 # Changelog
 
+## [1.12.0] - 2026-12-10 · Menos ruido, más ayuda en el tablero
+
+**Nuevo**
+- **Nuevo trabajo desde el tablero**, sin pasar por Administración (ni su PIN). Al guardar regresa al tablero.
+- **Duplicar** en el detalle del trabajo: empieza uno nuevo con el mismo tipo, modelo, cantidad, forma de medir, cliente y notas (nunca la orden, las series ni las fechas).
+- **Estimado contra real** en cada tarjeta del tablero: horas-hombre que lleva contra el estimado del historial de su modelo, con una barra verde, ámbar o roja.
+- **Marcado desde días anteriores**: quien sigue marcado desde ayer o antes aparece en ámbar ("marcado desde ayer", "marcado hace 3 días") y su hora de entrada muestra la fecha.
+- **Días festivos y cierres** en **Ajustes > Horario laboral**: no cuentan como días laborales, así que no suman tiempo a quien quedó marcado.
+- **Escanear QR** en el tablero (modo Empresa): lee con la cámara la etiqueta de una pieza y lleva a la tarjeta de su trabajo. Usa el lector del navegador si existe (Android) y si no, jsQR (iPhone); todo en el dispositivo.
+- **Protección de datos**: al terminar el asistente inicial la app pide al navegador almacenamiento persistente. El tablero avisa arriba cuando toca respaldo o cuando el navegador podría borrar los datos, con botones **Hacer respaldo** y **Proteger datos**.
+- **Carga más ligera**: las pantallas de Administración se cargan al abrirlas. El archivo principal bajó de 270 a 230 KB comprimidos, y ya no se guardan en caché unos 380 KB de módulos de PDF que nunca se usan.
+
+**Se quitó**
+- El **historial global de cambios** de Reportes (cada trabajo conserva el suyo).
+- El botón **Reporte PDF** del detalle del trabajo: quedan Descargar y Compartir, y un enlace **Más opciones del PDF** (idioma, sin fotos, etiquetas QR).
+- El **selector de estado** del detalle y del formulario del trabajo: el estado sigue a los botones de punch. A mano solo quedan **Marcar como enviado** y **Reabrir trabajo**.
+- El **dictado por voz** en las notas (casi ningún navegador lo permite sin internet).
+- El **selector de idioma** de la barra superior: ahora está en **Ajustes > Idioma** (y sigue en la pantalla del PIN).
+- Ajustes y textos que quedaron del cronómetro y ya no se usaban.
+
+**Correcciones**
+- El teclado del PIN podía perder dígitos si se tecleaban muy rápido en un teclado físico.
+
+- Manual de usuario, README y lista de mejoras actualizados.
+
 ## [1.11.0] - 2026-12-09 · Tablero compacto
 
 - **El tablero muestra solo las etapas en curso** de cada trabajo: la actual, la siguiente, las que tienen gente y las que quedaron en pausa. Las terminadas y las que faltan se ocultan; **Ver las N etapas** las muestra todas y **Ver solo las etapas en curso** vuelve a la vista corta. En el celular, con los datos de prueba, el tablero pasó de unos 4 600 a 2 500 píxeles de alto.
