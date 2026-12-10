@@ -58,6 +58,13 @@ test('fills arrival/departure sheet, compares, asks reasons, adds laser mark and
   await page.getByRole('dialog', { name: 'Borrar foto' }).getByRole('button', { name: 'Borrar' }).click()
   await expect(gallery.getByRole('heading', { name: 'Fotos (0)' })).toBeVisible()
 
+  // A file the browser cannot read is not lost silently: the preview stays open with a message.
+  await gallery.getByTestId('photo-camera-input').setInputFiles({ name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from('not an image') })
+  await preview.getByRole('button', { name: 'Confirmar' }).click()
+  await expect(preview.getByRole('alert')).toHaveText(/No se pudo guardar la foto/)
+  await preview.getByRole('button', { name: 'Cancelar' }).click()
+  await expect(gallery.getByRole('heading', { name: 'Fotos (0)' })).toBeVisible()
+
   // Cancel saves nothing; a gallery photo can be confirmed without a comment.
   await gallery.getByTestId('photo-gallery-input').setInputFiles({ name: 'skip.png', mimeType: 'image/png', buffer: PNG })
   await preview.getByRole('button', { name: 'Cancelar' }).click()

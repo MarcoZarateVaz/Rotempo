@@ -585,7 +585,8 @@
     "retake": "Volver a tomar",
     "pickAnother": "Elegir otra",
     "confirm": "Confirmar",
-    "commentOptional": "Comentario (opcional)"
+    "commentOptional": "Comentario (opcional)",
+    "saveError": "No se pudo guardar la foto. Intenta con otra o revisa el espacio del dispositivo."
   },
   "laser": {
     "title": "Marcado láser",

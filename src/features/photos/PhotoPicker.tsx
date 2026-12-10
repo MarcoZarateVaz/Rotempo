@@ -23,15 +23,23 @@ export function PhotoPicker({ links, defaultTags = [], big, onAdded }: { links: 
   const [busy, setBusy] = useState(false)
   const [preview, setPreview] = useState<{ file: File; from: 'camera' | 'gallery' } | null>(null)
   const [comment, setComment] = useState('')
+  const [error, setError] = useState('')
   const reset = () => {
     if (cam.current) cam.current.value = ''
     if (gal.current) gal.current.value = ''
   }
-  const save = async (files: File[], caption?: string) => {
+  /** Saves the photos; on failure (an image the browser cannot read, storage full) says so. */
+  const save = async (files: File[], caption?: string): Promise<boolean> => {
     setBusy(true)
+    setError('')
     try {
       for (const f of files) await repos.photos.add(f, links, { maxDim: photoMaxDim, quality: photoQuality, keepOriginal: photoKeepOriginal, tags, caption })
       onAdded?.()
+      return true
+    } catch (e) {
+      console.error(e)
+      setError(t('photos.saveError'))
+      return false
     } finally {
       setBusy(false)
       reset()
@@ -41,13 +49,13 @@ export function PhotoPicker({ links, defaultTags = [], big, onAdded }: { links: 
     if (!files?.length) return
     if (files.length > 1) return void save(Array.from(files))
     setComment('')
+    setError('')
     setPreview({ file: files[0]!, from })
   }
   const confirm = async () => {
     if (!preview) return
-    const file = preview.file
-    setPreview(null)
-    await save([file], comment)
+    // The preview stays open until the photo is stored, so a failed save is never lost silently.
+    if (await save([preview.file], comment)) setPreview(null)
   }
   const retake = () => {
     const from = preview?.from
@@ -71,19 +79,21 @@ export function PhotoPicker({ links, defaultTags = [], big, onAdded }: { links: 
         <Button big={big} mutates icon={ImageIcon} disabled={busy} onClick={() => gal.current?.click()}>{t('photos.gallery')}</Button>
         {busy && <span role="status" className="self-center text-sm">{t('common.working')}</span>}
       </div>
+      {error && !preview && <p role="alert" className="text-sm text-alert">{error}</p>}
       <input ref={cam} type="file" accept="image/*" capture="environment" className="hidden" aria-label={t('photos.camera')} data-testid="photo-camera-input" onChange={(e) => picked(e.target.files, 'camera')} />
       <input ref={gal} type="file" accept="image/*" multiple className="hidden" aria-label={t('photos.gallery')} data-testid="photo-gallery-input" onChange={(e) => picked(e.target.files, 'gallery')} />
       <Modal open={!!preview} title={t('photos.previewTitle')} onClose={cancel}
         footer={<>
           <Button onClick={cancel}>{t('common.cancel')}</Button>
           <Button icon={preview?.from === 'gallery' ? ImageIcon : CameraIcon} onClick={retake}>{preview?.from === 'gallery' ? t('photos.pickAnother') : t('photos.retake')}</Button>
-          <Button variant="primary" mutates onClick={() => void confirm()}>{t('photos.confirm')}</Button>
+          <Button variant="primary" mutates disabled={busy} onClick={() => void confirm()}>{busy ? t('common.working') : t('photos.confirm')}</Button>
         </>}>
         {preview && <Preview file={preview.file} />}
         <label className="label mt-3 flex items-center gap-2"><CommentIcon size={16} aria-hidden />{t('photos.commentOptional')}</label>
         <textarea className="input mt-1 min-h-20" value={comment} maxLength={PHOTO_COMMENT_MAX} aria-label={t('photos.comment')}
           placeholder={t('photos.commentHint')} onChange={(e) => setComment(e.target.value)} />
         <p className="text-xs text-muted">{t('photos.commentCount', { n: comment.length, max: PHOTO_COMMENT_MAX })}</p>
+        {error && <p role="alert" className="mt-2 text-sm text-alert">{error}</p>}
       </Modal>
     </div>
   )

@@ -585,7 +585,8 @@
     "retake": "Scatta di nuovo",
     "pickAnother": "Scegline un'altra",
     "confirm": "Conferma",
-    "commentOptional": "Commento (facoltativo)"
+    "commentOptional": "Commento (facoltativo)",
+    "saveError": "Impossibile salvare la foto. Prova con un'altra o controlla lo spazio del dispositivo."
   },
   "laser": {
     "title": "Marcatura laser",

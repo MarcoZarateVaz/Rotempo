@@ -585,7 +585,8 @@
     "retake": "Retake",
     "pickAnother": "Pick another",
     "confirm": "Confirm",
-    "commentOptional": "Comment (optional)"
+    "commentOptional": "Comment (optional)",
+    "saveError": "The photo could not be saved. Try another one or check the device storage."
   },
   "laser": {
     "title": "Laser marking",
