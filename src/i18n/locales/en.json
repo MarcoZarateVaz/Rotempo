@@ -1028,6 +1028,12 @@
     "targetShort": "Test (lb·ft)",
     "otherTarget": "Other",
     "countReadings_one": "{{count}} reading",
-    "countReadings_other": "{{count}} readings"
+    "countReadings_other": "{{count}} readings",
+    "settingsTitle": "Quick head torques",
+    "settingsHelp": "The buttons shown when measuring heads with the torque wrench. Any other value can always be typed.",
+    "removePreset": "Remove {{value}} lb·ft",
+    "noPresets": "No buttons: type the value by hand.",
+    "newPreset": "New quick torque (lb·ft)",
+    "resetPresets": "Back to 10, 16 and 25"
   }
 }

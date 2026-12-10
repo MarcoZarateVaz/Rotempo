@@ -13,8 +13,15 @@ export type TorqueAnyKey = (typeof TORQUE_ALL_KEYS)[number]
  *  - 'wrench': one reading per piece in lb·ft (heads), with an optional target written by the user.
  */
 export type TorqueMode = 'machine' | 'wrench'
-/** Quick choices for the test torque of heads, lb·ft, as the shop uses them (any other value can be typed). */
-export const TORQUE_TARGET_PRESETS = [10, 16, 25] as const
+/** Default quick choices for the test torque of heads, lb·ft; changed in Settings (any other value can be typed). */
+export const TORQUE_TARGET_PRESETS: readonly number[] = [10, 16, 25]
+export const MAX_TORQUE_PRESETS = 6
+
+/** Adds a quick choice: positive, not repeated, kept in order, at most MAX_TORQUE_PRESETS. */
+export function addPreset(list: readonly number[], v: number | undefined): number[] {
+  if (v === undefined || !(v > 0) || list.includes(v) || list.length >= MAX_TORQUE_PRESETS) return [...list]
+  return [...list, v].sort((a, b) => a - b)
+}
 /** Heads default to the torque wrench, everything else to the test machine. The user can switch. */
 export const defaultTorqueMode = (jobTypeBuiltinKey?: string): TorqueMode => (jobTypeBuiltinKey === 'head' ? 'wrench' : 'machine')
 export type TorqueHead = 'A' | 'B'

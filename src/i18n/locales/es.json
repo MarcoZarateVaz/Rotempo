@@ -1028,6 +1028,12 @@
     "targetShort": "Prueba (lb·ft)",
     "otherTarget": "Otro",
     "countReadings_one": "{{count}} lectura",
-    "countReadings_other": "{{count}} lecturas"
+    "countReadings_other": "{{count}} lecturas",
+    "settingsTitle": "Torques rápidos de cabezales",
+    "settingsHelp": "Los botones que aparecen al medir cabezales con llave de torque. Siempre se puede escribir otro valor.",
+    "removePreset": "Quitar {{value}} lb·ft",
+    "noPresets": "Sin botones: se escribe el valor a mano.",
+    "newPreset": "Nuevo torque rápido (lb·ft)",
+    "resetPresets": "Volver a 10, 16 y 25"
   }
 }

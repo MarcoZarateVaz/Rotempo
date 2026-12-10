@@ -59,6 +59,8 @@ export interface Settings {
   /** Company name and logo printed on PDF reports (user supplied). */
   reportCompanyName?: string
   reportLogo?: Blob
+  /** Quick choices for the test torque of heads, lb·ft. Unset = 10, 16 and 25. */
+  torqueTargets?: number[]
   updatedAt: number
 }
 

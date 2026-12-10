@@ -9,6 +9,7 @@ import { BackupPanel } from '../../features/settings/BackupPanel'
 import { DataPanel } from '../../features/settings/DataPanel'
 import { WorkPanel } from '../../features/settings/WorkPanel'
 import { PhotoSettingsPanel } from '../../features/settings/PhotoSettingsPanel'
+import { TorqueSettingsPanel } from '../../features/settings/TorqueSettingsPanel'
 import { LanguageSwitcher } from '../../ui/LanguageSwitcher'
 
 export function SettingsPage() {
@@ -38,6 +39,7 @@ export function SettingsPage() {
         <WorkPanel />
         <DataPanel />
         <PhotoSettingsPanel />
+        <TorqueSettingsPanel />
         <section className="card" aria-labelledby="storage-h">
           <h2 id="storage-h" className="font-semibold">{t('settings.storage')}</h2>
           {info?.supported && (

@@ -38,6 +38,7 @@ export function TorquePanel({ job }: { job: Job }) {
   const pieceLabel = wrench ? t('torque.piece') : t('torque.spindle')
   const f = useFormat()
   const readOnly = useSettings((s) => s.settings.presentationMode)
+  const presets = useSettings((s) => s.settings.torqueTargets) ?? TORQUE_TARGET_PRESETS
   const rows = useLiveQuery(() => repos.torque.list(job.id), [job.id])
   const serials = useLiveQuery(async () => (await db.jobItems.where('jobId').equals(job.id).toArray()).filter((i) => !i.deletedAt && i.serialNumber).map((i) => i.serialNumber!).filter((s, i, a) => a.indexOf(s) === i), [job.id])
   const [open, setOpen] = useState(false)
@@ -189,7 +190,7 @@ export function TorquePanel({ job }: { job: Job }) {
               <div className="col-span-2 text-sm">
                 <label htmlFor={`torque-target-${job.id}`} className="text-muted">{t('torque.target')} ({unit})</label>
                 <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                  {TORQUE_TARGET_PRESETS.map((p) => (
+                  {presets.map((p) => (
                     <Button key={p} type="button" aria-pressed={parseReading(draft.target) === p} className={parseReading(draft.target) === p ? 'border-accent !bg-accent/15 font-semibold' : ''}
                       onClick={() => set('target', String(p))}>{f.number(p)}</Button>
                   ))}

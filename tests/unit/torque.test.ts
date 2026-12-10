@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { defaultTorqueMode, formatReading, nextSpindle, parseReading, readingWarnings } from '../../src/domain/torque'
+import { addPreset, defaultTorqueMode, formatReading, nextSpindle, parseReading, readingWarnings } from '../../src/domain/torque'
 import { createJobRepo } from '../../src/data/repositories/jobRepo'
 import { createTorqueRepo } from '../../src/data/repositories/torqueRepo'
 import { buildWorkbookTables, loadReportData, makeCtx } from '../../src/features/reports/reportData'
@@ -110,5 +110,15 @@ describe('torque wrench mode', () => {
     expect(sheet[1]!.slice(-3)).toEqual([16.2, 16, ''])
     expect(sheet[2]!.slice(-3)).toEqual([25.1, 25, ''])
     await db.delete()
+  })
+})
+
+describe('quick head torques', () => {
+  it('adds positive values once, in order, up to six', () => {
+    expect(addPreset([10, 16, 25], 20)).toEqual([10, 16, 20, 25])
+    expect(addPreset([10, 16, 25], 16)).toEqual([10, 16, 25])
+    expect(addPreset([10], 0)).toEqual([10])
+    expect(addPreset([10], undefined)).toEqual([10])
+    expect(addPreset([1, 2, 3, 4, 5, 6], 7)).toEqual([1, 2, 3, 4, 5, 6])
   })
 })

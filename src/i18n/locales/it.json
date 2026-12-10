@@ -1028,6 +1028,12 @@
     "targetShort": "Prova (lb·ft)",
     "otherTarget": "Altro",
     "countReadings_one": "{{count}} lettura",
-    "countReadings_other": "{{count}} letture"
+    "countReadings_other": "{{count}} letture",
+    "settingsTitle": "Coppie rapide per teste",
+    "settingsHelp": "I pulsanti mostrati quando si misurano le teste con la chiave dinamometrica. Si può sempre scrivere un altro valore.",
+    "removePreset": "Togli {{value}} lb·ft",
+    "noPresets": "Nessun pulsante: si scrive il valore a mano.",
+    "newPreset": "Nuova coppia rapida (lb·ft)",
+    "resetPresets": "Torna a 10, 16 e 25"
   }
 }

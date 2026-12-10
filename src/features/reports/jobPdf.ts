@@ -327,7 +327,8 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
   const torqueMode = job.torqueMode ?? defaultTorqueMode(all.catalogs.jobTypes.find((x) => x.id === job.jobTypeId)?.builtinKey)
   if (torque.length && torqueMode === 'wrench') {
     const u = t('torque.unitLbFt')
-    heading(`${t('torque.title')} (${u})`)
+    // Heading, conditions and a short table stay together on one page.
+    heading(`${t('torque.title')} (${u})`, undefined, Math.min(torque.length, 10) * 7 + 18)
     const intro = job.torqueTestNote ? `${t('torque.conditions')}: ${job.torqueTestNote}` : ''
     if (intro) {
       font('normal', 9)
@@ -336,7 +337,7 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
       doc.text(lines, M, y)
       y += lines.length * 4.4 + 1.5
     }
-    table(['#', t('torque.piece'), `${t('torque.target')} (${u})`, `${t('torque.value')} (${u})`, t('torque.note')],
+    table(['#', t('torque.piece'), t('torque.targetShort'), `${t('torque.value')} (${u})`, t('torque.note')],
       torque.map((m, i) => [i + 1, m.spindle || '-', m.target === undefined ? '' : nf(m.target, 3), m.value === undefined ? '' : nf(m.value, 3), m.note ?? '']),
       {
         columnStyles: { 0: { cellWidth: 8, textColor: MUTED }, 1: { fontStyle: 'bold', cellWidth: 40 }, 2: { halign: 'right', cellWidth: 32 }, 3: { halign: 'right', fontStyle: 'bold', cellWidth: 28 } },
@@ -346,7 +347,7 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
 
   // ---------- Torque readings: spindle test machine (N·m) ----------
   if (torque.length && torqueMode === 'machine') {
-    heading(`${t('torque.title')} (${t('torque.unit')})`)
+    heading(`${t('torque.title')} (${t('torque.unit')})`, undefined, Math.min(torque.length, 10) * 7 + 18)
     // Same head and controller on every row (the usual case): said once above the table.
     const t0 = torque[0]!
     const same = torque.every((m) => (m.head ?? '') === (t0.head ?? '') && (m.controllerSn ?? '') === (t0.controllerSn ?? ''))
