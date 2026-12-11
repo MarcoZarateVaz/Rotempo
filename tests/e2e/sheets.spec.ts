@@ -75,14 +75,15 @@ test('fills arrival/departure sheet, compares, asks reasons, adds laser mark and
   await expect(gallery.getByRole('heading', { name: 'Fotos (1)' })).toBeVisible()
   await expect(gallery.locator('[data-commented]')).toHaveCount(0)
   await gallery.locator('ul button').first().click()
-  await page.getByRole('button', { name: /Anotar/ }).click()
-  const canvas = page.getByRole('dialog', { name: 'Anotar' }).locator('div.relative').first()
+  await page.getByRole('button', { name: 'Marcar en la foto' }).click()
+  const canvas = page.getByRole('dialog', { name: 'Marcar la foto' }).getByTestId('editor-canvas')
   const box = (await canvas.boundingBox())!
   await page.mouse.move(box.x + 5, box.y + 5)
   await page.mouse.down()
   await page.mouse.move(box.x + box.width - 5, box.y + box.height - 5)
   await page.mouse.up()
-  await page.getByRole('dialog', { name: 'Anotar' }).getByRole('button', { name: 'Guardar' }).click()
+  await page.getByRole('dialog', { name: 'Marcar la foto' }).getByRole('button', { name: 'Guardar' }).click()
+  await expect(page.getByRole('dialog', { name: 'Foto' }).getByRole('button', { name: 'Editar marcas' })).toBeVisible()
   // Optional comment: add, edit, delete, add again.
   const photo = page.getByRole('dialog', { name: 'Foto' })
   await photo.getByRole('button', { name: 'Agregar comentario' }).click()

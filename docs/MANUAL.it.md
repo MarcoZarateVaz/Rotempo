@@ -56,7 +56,7 @@ Rotempo registra tempi e avanzamento della ricostruzione di teste, mandrini (spi
 - Se un valore cambia tra arrivo e uscita, viene evidenziato e l'app chiede il motivo.
 - Altre funzioni della scheda:
   - registro della marcatura laser;
-  - foto con frecce, cerchi e testo, e un **commento** facoltativo su ogni foto. Una foto appena scattata, o una o più scelte dalla galleria, vengono mostrate prima: **Conferma**, **Scatta di nuovo** (o **Scegline altre**) o **Annulla**, con un commento per ogni foto lì stesso; da una selezione della galleria si può togliere una foto prima di salvare. Si può aggiungere, modificare o eliminare dopo aprendo la foto, stampato sotto la foto nel PDF;
+  - foto con segni e un **commento** facoltativo su ogni foto. **Segna o scrivi sulla foto** (prima di confermarla, o dopo con **Segna sulla foto** aprendola) apre un piccolo editor: **Penna** (a mano libera), **Freccia**, **Cerchio**, **Riquadro** e **Testo** (tocca la foto dove va e scrivilo), in sei colori e tre spessori, con annulla, ripeti e cancella tutto. La foto originale non viene toccata: i segni sono salvati sopra e disegnati nel PDF. Una foto appena scattata, o una o più scelte dalla galleria, vengono mostrate prima: **Conferma**, **Scatta di nuovo** (o **Scegline altre**) o **Annulla**, con un commento per ogni foto lì stesso; da una selezione della galleria si può togliere una foto prima di salvare. Si può aggiungere, modificare o eliminare dopo aprendo la foto, stampato sotto la foto nel PDF;
   - storico per numero di serie.
 
 ## 6. Gestione e rapporti

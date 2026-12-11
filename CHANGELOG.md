@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.20.0] - 2026-12-11 · Editor para marcar y escribir en las fotos
+
+- **Al tomar o agregar una foto** hay un botón **Marcar o escribir en la foto** antes de confirmarla. Abre un editor pequeño para señalar detalles.
+- Herramientas: **Lápiz** (trazo libre), **Flecha**, **Círculo** (se dibuja arrastrando de esquina a esquina, sirve también para óvalos), **Cuadro** y **Texto**: tocas la foto donde va el texto y lo escribes.
+- **Seis colores** (amarillo, rojo, verde, azul, blanco y negro) y **tres grosores**; el grosor también cambia el tamaño del texto. El texto lleva un contorno para que se lea sobre cualquier fondo.
+- **Deshacer**, **Rehacer** y **Borrar anotaciones**. Si cancelas con cambios, la app pregunta antes de descartarlos.
+- La vista previa muestra las marcas y el botón cambia a **Editar marcas**. En fotos ya guardadas, el botón **Marcar en la foto** (antes **Anotar**) abre el mismo editor.
+- **La foto original no se toca**: las marcas se guardan encima y salen dibujadas en el **PDF**. Las marcas hechas antes con flechas, círculos y texto se siguen viendo igual.
+- Manual de usuario actualizado.
+
 ## [1.19.0] - 2026-12-11 · Check verde de correcto y límites de la máquina en las mediciones de torque
 
 - **Check verde de "correcto"** en el PDF para cada spindle y cada cabezal, en una columna **OK**. En la app cada fila trae **Correcto** marcado; si una lectura no está bien se desmarca y en el PDF sale una **X roja** en vez del check. La tabla de la app muestra lo mismo, y el Excel tiene la columna Correcto (Sí/No).

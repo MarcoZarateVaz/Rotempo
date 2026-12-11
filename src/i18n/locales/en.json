@@ -557,15 +557,16 @@
       "marking": "Marking",
       "evidence": "Evidence"
     },
-    "annotate": "Annotate",
+    "annotate": "Mark up photo",
     "clear": "Clear annotations",
     "color": "Colour",
     "tool": {
+      "pen": "Pen",
       "arrow": "Arrow",
-      "circle": "Circle",
+      "ellipse": "Circle",
+      "rect": "Box",
       "text": "Text"
     },
-    "textHint": "Type, then tap the photo",
     "downloadOriginal": "Download original",
     "hasOriginal": "original kept",
     "deleteTitle": "Delete photo",
@@ -595,7 +596,36 @@
     "confirmMany": "Save {{count}} photos",
     "commentFor": "Comment for photo {{n}} (optional)",
     "removeFromSelection": "Remove photo {{n}}",
-    "numbered": "Photo {{n}}"
+    "numbered": "Photo {{n}}",
+    "markPhoto": "Mark up or write on the photo",
+    "editMarks": "Edit marks",
+    "colors": {
+      "FFC21A": "Yellow",
+      "FF3B3B": "Red",
+      "3CCB7F": "Green",
+      "3D8BFF": "Blue",
+      "FFFFFF": "White",
+      "111111": "Black"
+    },
+    "editor": {
+      "title": "Mark up photo",
+      "redo": "Redo",
+      "tools": "Tools",
+      "size": "Thickness",
+      "thin": "Thin",
+      "medium": "Medium",
+      "thick": "Thick",
+      "textPlaceholder": "Type the text",
+      "addText": "Place text",
+      "hint": {
+        "draw": "Drag your finger over the photo to draw.",
+        "text": "Tap the photo where the text goes, then type it."
+      },
+      "discardTitle": "Discard the marks?",
+      "discardMessage": "The changes you made to this photo will not be saved.",
+      "discard": "Discard",
+      "saveError": "The marks could not be saved. Try again."
+    }
   },
   "laser": {
     "title": "Laser marking",

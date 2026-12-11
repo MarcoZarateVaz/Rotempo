@@ -8,7 +8,7 @@ import { jobHealth } from '../../domain/health'
 import { average, fieldValue } from '../../domain/sheets'
 import { TORQUE_VALUE_KEYS, formatReading, limitSets, readingWarnings, rowMode } from '../../domain/torque'
 import { pdfSafe } from '../../domain/pdfText'
-import { renderAnnotated } from '../photos/ShapesOverlay'
+import { renderAnnotated } from '../photos/renderShapes'
 import { makeCtx, loadReportData } from './reportData'
 
 type TFn = (k: string, o?: Record<string, unknown>) => string
