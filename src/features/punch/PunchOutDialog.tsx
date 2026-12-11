@@ -6,6 +6,7 @@ import { useFormat } from '../../ui/hooks'
 import { Modal } from '../../ui/Modal'
 import { Button } from '../../ui/Button'
 import { PunchOutIcon } from '../../ui/icons'
+import { WeekdayHint } from '../../ui/WeekdayHint'
 
 interface Props {
   /** People to punch out with their names and when they punched in; null closes the dialog. */
@@ -54,6 +55,7 @@ export function PunchOutDialog({ people, onClose }: Props) {
         </ul>
         <label className="label">{t('punch.outAt')}
           <input type="datetime-local" className="input mt-1" value={at} max={toLocalInput(Date.now())} onChange={(e) => setAt(e.target.value)} />
+            <WeekdayHint value={at} />
           <span className="mt-1 block text-xs font-normal">{t('punch.atHelp')}</span>
         </label>
         {error && <p role="alert" className="text-alert">{error}</p>}

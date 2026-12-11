@@ -13,6 +13,7 @@ import { useFormat } from '../../ui/hooks'
 import { STATUSES } from './JobForm'
 import { StatusBadge } from '../../ui/StatusBadge'
 import { useSettings } from '../../stores/settingsStore'
+import { WeekdayHint } from '../../ui/WeekdayHint'
 
 /** History with search and filters (type, model, status, customer, order, serial, dates). */
 export function JobsList() {
@@ -78,8 +79,10 @@ export function JobsList() {
           </select>
         </label>
         <div className="grid grid-cols-2 gap-2">
-          <label className="label">{t('common.from')}<input type="date" className="input mt-1" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
-          <label className="label">{t('common.to')}<input type="date" className="input mt-1" value={to} onChange={(e) => setTo(e.target.value)} /></label>
+          <label className="label">{t('common.from')}<input type="date" className="input mt-1" value={from} onChange={(e) => setFrom(e.target.value)} />
+            <WeekdayHint value={from} /></label>
+          <label className="label">{t('common.to')}<input type="date" className="input mt-1" value={to} onChange={(e) => setTo(e.target.value)} />
+            <WeekdayHint value={to} /></label>
         </div>
       </div>
       <p className="text-sm text-muted" aria-live="polite">{t('jobs.count', { count: rows.length })}</p>

@@ -8,6 +8,7 @@ import { useNames } from '../../ui/useNames'
 import { Modal } from '../../ui/Modal'
 import { Button } from '../../ui/Button'
 import { CheckIcon, PunchInIcon } from '../../ui/icons'
+import { WeekdayHint } from '../../ui/WeekdayHint'
 
 interface Props {
   open: boolean
@@ -115,6 +116,7 @@ export function PunchDialog({ open, onClose, personIds, jobId, stageId, hint }: 
         <label className="label">{t('punch.inAt')}
           <input type="datetime-local" className="input mt-1" value={at} max={toLocalInput(Date.now())}
             onChange={(e) => setAt(e.target.value)} />
+            <WeekdayHint value={at} />
           <span className="mt-1 block text-xs font-normal">{t('punch.atHelp')}</span>
         </label>
 

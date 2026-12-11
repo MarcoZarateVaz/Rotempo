@@ -14,6 +14,7 @@ import { Button } from '../../ui/Button'
 import { estimate, type StatsInput } from '../../domain/stats'
 import { formatHours } from '../../domain/time'
 import { useFormat } from '../../ui/hooks'
+import { WeekdayHint } from '../../ui/WeekdayHint'
 
 export const STATUSES: JobStatus[] = ['received', 'in_progress', 'waiting_parts', 'testing', 'done', 'shipped']
 
@@ -148,9 +149,11 @@ export function JobForm({ back }: { back?: string } = {}) {
         </fieldset>
         <label className="label">{t('jobs.receivedAt')}
           <input type="datetime-local" className="input mt-1" value={form.receivedAt} onChange={(e) => set('receivedAt', e.target.value)} />
+            <WeekdayHint value={form.receivedAt} />
         </label>
         <label className="label">{t('jobs.dueAt')}
           <input type="datetime-local" className="input mt-1" value={form.dueAt} onChange={(e) => set('dueAt', e.target.value)} />
+            <WeekdayHint value={form.dueAt} />
         </label>
         <div className="flex flex-col gap-2 sm:col-span-2">
           {(['isRework', 'excludeFromStats'] as const).map((k) => (

@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.25.0] - 2026-12-11 · Día de la semana al elegir fecha y hora
+
+- **Todos los campos de fecha y hora muestran el día de la semana** justo debajo, por ejemplo **Viernes · 11 dic 2026 · 2:00 p.m.** El selector del teléfono (Establecer fecha y hora) no lo muestra y la app no lo puede cambiar, así que la app lo escribe debajo y se actualiza al mover la fecha.
+- Está en **Entrada**, **Salida**, **Editar** y **Agregar tiempo**, **Tiempo extra**, **Recibido** y **Fecha de entrega** del trabajo, los filtros **Desde / Hasta** de Trabajos y Reportes, y los **días festivos** de Ajustes.
+- Las fechas que la app ya mostraba (tablero, trabajos, historial, PDF) ya llevaban el día abreviado (vie, 11 dic 2026) y siguen igual.
+- Manual de usuario actualizado.
+
 ## [1.23.0] - 2026-12-11 · Guía paso a paso con animaciones
 
 - **Guía nueva para quien empieza**, en español, inglés e italiano: 16 pasos (primer uso, personal, crear un trabajo, entrada, salida, corregir tiempos, terminar etapa, espera, fotos con marcas, terminar trabajo, datos de prueba, medir spindles y cabezales, PDF, administración y respaldo), cada uno con un **GIF grabado de la app real** con datos inventados (la cámara filma una pieza dibujada, ninguna foto del taller), los pasos numerados, un consejo, preguntas frecuentes y glosario.

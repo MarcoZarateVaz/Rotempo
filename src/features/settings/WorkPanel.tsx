@@ -6,6 +6,7 @@ import { dailyHoursMs } from '../../domain/worktime'
 import { formatHours } from '../../domain/time'
 import { Button } from '../../ui/Button'
 import { PlusIcon, XIcon } from '../../ui/icons'
+import { WeekdayHint } from '../../ui/WeekdayHint'
 
 /** Work schedule: only time inside it counts; overtime is added by hand on each stage. */
 export function WorkPanel() {
@@ -57,6 +58,7 @@ export function WorkPanel() {
         <div className="flex flex-wrap items-end gap-2">
           <label className="label">{t('schedule.holidayDate')}
             <input type="date" className="input mt-1" value={holiday} onChange={(e) => setHoliday(e.target.value)} />
+            <WeekdayHint value={holiday} />
           </label>
           <Button icon={PlusIcon} disabled={!holiday} onClick={addHoliday}>{t('schedule.addHoliday')}</Button>
         </div>
