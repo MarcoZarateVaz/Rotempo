@@ -101,3 +101,83 @@ export function shapeIsVisible(s: Shape): boolean {
     default: return Math.hypot(s.x2 - s.x1, s.y2 - s.y1) > 0.01
   }
 }
+
+/** The same shape moved by (dx, dy) in relative coordinates. */
+export function moveShape(s: Shape, dx: number, dy: number): Shape {
+  switch (s.kind) {
+    case 'pen': return { ...s, pts: s.pts.map((v, i) => v + (i % 2 ? dy : dx)) }
+    case 'text': return { ...s, x: s.x + dx, y: s.y + dy }
+    case 'circle': return { ...s, cx: s.cx + dx, cy: s.cy + dy }
+    default: return { ...s, x1: s.x1 + dx, y1: s.y1 + dy, x2: s.x2 + dx, y2: s.y2 + dy }
+  }
+}
+
+/** Distance from point p to segment a-b (any units). */
+export function distToSegment(px: number, py: number, ax: number, ay: number, bx: number, by: number): number {
+  const vx = bx - ax
+  const vy = by - ay
+  const len2 = vx * vx + vy * vy
+  const t = len2 ? Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / len2)) : 0
+  return Math.hypot(px - (ax + t * vx), py - (ay + t * vy))
+}
+
+export interface Box { x: number; y: number; w: number; h: number }
+
+/**
+ * Bounding box of a shape in pixels of a photo width×height. Text needs its width measured
+ * in the font it is drawn with: `measure(text, fontPx)` gives it.
+ */
+export function shapeBounds(s: Shape, width: number, height: number, measure: (text: string, fontPx: number) => number): Box {
+  const L = Math.max(width, height)
+  if (s.kind === 'text') {
+    const fs = (s.size ?? DEFAULT_TEXT_SIZE) * L
+    return { x: s.x * width, y: s.y * height - fs * 0.6, w: measure(s.text, fs), h: fs * 1.2 }
+  }
+  const pad = ((s.w ?? DEFAULT_SHAPE_W) * L) / 2
+  let x0: number, y0: number, x1: number, y1: number
+  if (s.kind === 'pen') {
+    const xs = s.pts.filter((_, i) => i % 2 === 0).map((v) => v * width)
+    const ys = s.pts.filter((_, i) => i % 2 === 1).map((v) => v * height)
+    ;[x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+  } else if (s.kind === 'circle') {
+    const r = s.r * L
+    ;[x0, x1, y0, y1] = [s.cx * width - r, s.cx * width + r, s.cy * height - r, s.cy * height + r]
+  } else {
+    ;[x0, x1] = [Math.min(s.x1, s.x2) * width, Math.max(s.x1, s.x2) * width]
+    ;[y0, y1] = [Math.min(s.y1, s.y2) * height, Math.max(s.y1, s.y2) * height]
+  }
+  return { x: x0 - pad, y: y0 - pad, w: x1 - x0 + pad * 2, h: y1 - y0 + pad * 2 }
+}
+
+/**
+ * Which shape a tap at (px, py) picks, in pixels of a photo width×height, with a tolerance
+ * `tol` (a fingertip). Lines (pen, arrow) are hit near the line; boxes, circles and text
+ * anywhere inside. When several are hit, the smallest wins, so a big box drawn around
+ * a detail does not hide the marks inside it. Returns the index or -1.
+ */
+export function hitShape(shapes: Shape[], px: number, py: number, width: number, height: number, tol: number, measure: (text: string, fontPx: number) => number): number {
+  let best = -1
+  let bestArea = Infinity
+  shapes.forEach((s, i) => {
+    let hit = false
+    if (s.kind === 'pen') {
+      const P = (k: number) => [s.pts[k * 2]! * width, s.pts[k * 2 + 1]! * height] as const
+      const n = s.pts.length / 2
+      for (let k = 0; k < Math.max(1, n - 1) && !hit; k++) {
+        const a = P(k)
+        const b = P(Math.min(k + 1, n - 1))
+        hit = distToSegment(px, py, a[0], a[1], b[0], b[1]) <= tol
+      }
+    } else if (s.kind === 'arrow') {
+      hit = distToSegment(px, py, s.x1 * width, s.y1 * height, s.x2 * width, s.y2 * height) <= tol
+    } else {
+      const b = shapeBounds(s, width, height, measure)
+      hit = px >= b.x - tol && px <= b.x + b.w + tol && py >= b.y - tol && py <= b.y + b.h + tol
+    }
+    if (!hit) return
+    const b = shapeBounds(s, width, height, measure)
+    const area = Math.max(1, b.w) * Math.max(1, b.h)
+    if (area <= bestArea) { best = i; bestArea = area }
+  })
+  return best
+}

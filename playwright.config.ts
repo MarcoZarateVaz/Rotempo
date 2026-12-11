@@ -10,7 +10,9 @@ export default defineConfig({
   retries: 0,
   use: {
     baseURL: 'http://localhost:4173/',
-    launchOptions: { executablePath },
+    // A fake camera for the in-app camera (photos), allowed without a prompt.
+    launchOptions: { executablePath, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] },
+    permissions: ['camera'],
     serviceWorkers: 'allow',
   },
   webServer: {

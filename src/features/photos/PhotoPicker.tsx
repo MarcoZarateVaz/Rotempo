@@ -10,6 +10,8 @@ import { Modal } from '../../ui/Modal'
 import { Button } from '../../ui/Button'
 import { Annotator } from './Annotator'
 import { ShapesOverlay } from './ShapesOverlay'
+import { CameraCapture } from './CameraCapture'
+import { canUseInAppCamera } from './camera'
 
 interface Pending { key: number; file: File; comment: string; shapes: Shape[] }
 
@@ -17,6 +19,7 @@ interface Pending { key: number; file: File; comment: string; shapes: Shape[] }
  * Camera or gallery input. Photos are shown before they are saved: confirm them, each with
  * an optional comment and marks (arrows, circles, pen, text), take or pick them again, or
  * drop one from a gallery selection.
+ * The camera opens inside the app (see CameraCapture); the phone's camera app is the fallback.
  * Photos are compressed and stored only on this device.
  */
 export function PhotoPicker({ links, defaultTags = [], big, onAdded }: { links: PhotoLinks; defaultTags?: PhotoTag[]; big?: boolean; onAdded?: () => void }) {
@@ -31,12 +34,13 @@ export function PhotoPicker({ links, defaultTags = [], big, onAdded }: { links: 
   const [items, setItems] = useState<Pending[]>([])
   const [error, setError] = useState('')
   const [editing, setEditing] = useState<number | null>(null)
+  const [camOpen, setCamOpen] = useState(false)
   const edited = items.find((x) => x.key === editing)
   const reset = () => {
     if (cam.current) cam.current.value = ''
     if (gal.current) gal.current.value = ''
   }
-  const picked = (files: FileList | null, source: 'camera' | 'gallery') => {
+  const picked = (files: FileList | File[] | null, source: 'camera' | 'gallery') => {
     if (!files?.length) return
     setError('')
     setFrom(source)
@@ -67,9 +71,11 @@ export function PhotoPicker({ links, defaultTags = [], big, onAdded }: { links: 
       setBusy(false)
     }
   }
+  const openCamera = () => (canUseInAppCamera() ? setCamOpen(true) : cam.current?.click())
   const again = () => {
     setItems([])
-    ;(from === 'gallery' ? gal : cam).current?.click()
+    if (from === 'gallery') gal.current?.click()
+    else openCamera()
   }
   const cancel = () => { if (!busy) setItems([]) }
   const many = items.length > 1
@@ -84,11 +90,14 @@ export function PhotoPicker({ links, defaultTags = [], big, onAdded }: { links: 
         ))}
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button big={big} mutates variant="primary" icon={CameraIcon} disabled={busy} onClick={() => cam.current?.click()}>{t('photos.camera')}</Button>
+        <Button big={big} mutates variant="primary" icon={CameraIcon} disabled={busy} onClick={openCamera}>{t('photos.camera')}</Button>
         <Button big={big} mutates icon={ImageIcon} disabled={busy} onClick={() => gal.current?.click()}>{t('photos.gallery')}</Button>
       </div>
       <input ref={cam} type="file" accept="image/*" capture="environment" className="hidden" aria-label={t('photos.camera')} data-testid="photo-camera-input" onChange={(e) => picked(e.target.files, 'camera')} />
       <input ref={gal} type="file" accept="image/*" multiple className="hidden" aria-label={t('photos.gallery')} data-testid="photo-gallery-input" onChange={(e) => picked(e.target.files, 'gallery')} />
+      {camOpen && <CameraCapture onClose={() => setCamOpen(false)}
+        onCapture={(file) => { setCamOpen(false); picked([file], 'camera') }}
+        onUsePhoneCamera={() => { setCamOpen(false); cam.current?.click() }} />}
       <Modal open={items.length > 0} wide={many} title={many ? t('photos.previewTitleMany', { count: items.length }) : t('photos.previewTitle')} onClose={cancel}
         footer={<>
           <Button disabled={busy} onClick={cancel}>{t('common.cancel')}</Button>

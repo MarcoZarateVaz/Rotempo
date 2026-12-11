@@ -561,6 +561,7 @@
     "clear": "Cancella annotazioni",
     "color": "Colore",
     "tool": {
+      "move": "Sposta",
       "pen": "Penna",
       "arrow": "Freccia",
       "ellipse": "Cerchio",
@@ -619,12 +620,25 @@
       "addText": "Inserisci testo",
       "hint": {
         "draw": "Trascina il dito sulla foto per disegnare.",
-        "text": "Tocca la foto dove va il testo e scrivilo."
+        "text": "Tocca la foto dove va il testo e scrivilo.",
+        "move": "Tocca un segno per sceglierlo e trascinalo per spostarlo."
       },
       "discardTitle": "Scartare i segni?",
       "discardMessage": "Le modifiche fatte a questa foto non verranno salvate.",
       "discard": "Scarta",
-      "saveError": "Non è stato possibile salvare i segni. Riprova."
+      "saveError": "Non è stato possibile salvare i segni. Riprova.",
+      "editText": "Modifica testo",
+      "deleteMark": "Elimina questo segno"
+    },
+    "cam": {
+      "title": "Scatta foto",
+      "shoot": "Scatta foto",
+      "torch": "Torcia",
+      "starting": "Apertura della fotocamera…",
+      "noCamera": "Questo browser non può aprire la fotocamera dentro l'app.",
+      "denied": "Non è stato possibile aprire la fotocamera. Verifica che l'app abbia il permesso della fotocamera.",
+      "failed": "Non è stato possibile scattare la foto. Riprova.",
+      "usePhoneCamera": "Usa la fotocamera del telefono"
     }
   },
   "laser": {

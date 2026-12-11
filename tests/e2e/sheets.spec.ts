@@ -44,9 +44,10 @@ test('fills arrival/departure sheet, compares, asks reasons, adds laser mark and
   await gallery.getByTestId('photo-camera-input').setInputFiles({ name: 'take1.png', mimeType: 'image/png', buffer: PNG })
   const preview = page.getByRole('dialog', { name: '¿Usar esta foto?' })
   await expect(preview.getByRole('img')).toBeVisible()
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), preview.getByRole('button', { name: 'Volver a tomar' }).click()])
+  // Retaking opens the camera inside the app (a fake camera in the tests).
+  await preview.getByRole('button', { name: 'Volver a tomar' }).click()
   await expect(preview).toBeHidden()
-  await chooser.setFiles({ name: 'take2.png', mimeType: 'image/png', buffer: PNG })
+  await page.getByRole('dialog', { name: 'Tomar foto' }).getByTestId('camera-shoot').click()
   await expect(preview).toBeVisible()
   await preview.getByRole('textbox', { name: 'Comentario' }).fill('Tomada en la llegada (demo)')
   await preview.getByRole('button', { name: 'Confirmar' }).click()
