@@ -53,9 +53,11 @@ export function TorqueLimitsPanel() {
       <input className="input mt-1 w-32 font-mono tabular-nums" inputMode="decimal" autoComplete="off" disabled={settings.presentationMode}
         key={`${key}-${value ?? ''}`} defaultValue={value === undefined ? '' : formatReading(value, f.locale)}
         onBlur={(e) => {
+          const shown = value === undefined ? '' : formatReading(value, f.locale)
           const raw = e.target.value.trim()
+          if (raw === shown) return // not edited: the stored value stays as it is (no rounding to what is shown)
           const v = raw === '' ? null : parseReading(raw)
-          if (v === undefined || (v !== null && v <= 0)) { e.target.value = value === undefined ? '' : formatReading(value, f.locale); return }
+          if (v === undefined || (v !== null && (!Number.isFinite(v) || v <= 0))) { e.target.value = shown; return }
           if (v !== (value ?? null)) void update({ [key]: v })
         }} />
     </label>

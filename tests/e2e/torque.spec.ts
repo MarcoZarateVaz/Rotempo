@@ -182,4 +182,8 @@ test('the machine limits are shown for reference and changed in Settings', async
   await page.goto('./#/admin/settings')
   await card.getByRole('button', { name: 'Volver a 0.550 y 0.070' }).click()
   await expect(card.getByLabel('Torque limit (N·m)')).toHaveValue('0.550')
+  // A value that is too big to be a number is refused; the field goes back.
+  await card.getByLabel('Torque limit (N·m)').fill('1' + '0'.repeat(320))
+  await card.getByLabel('Dev limit (N·m)').click()
+  await expect(card.getByLabel('Torque limit (N·m)')).toHaveValue('0.550')
 })
