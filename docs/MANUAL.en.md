@@ -2,6 +2,8 @@
 
 Rotempo tracks time and progress when rebuilding heads, spindles and chucks. It works offline and stores everything **only on your device**.
 
+> **First time?** Start with the [step-by-step guide with animations](GUIA.en.md) ([web page](https://marcozaratevaz.github.io/Rotempo/guia/en.html)). In the app it is under **Settings > Step-by-step guide** and on the board while there are no people yet. This manual covers every feature briefly.
+
 ## 1. First use
 1. Choose the language (español, English, italiano). Change it later in **Settings > Language** or on the PIN screen.
 2. Create a 4 to 8 digit PIN.

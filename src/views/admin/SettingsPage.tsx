@@ -11,6 +11,7 @@ import { WorkPanel } from '../../features/settings/WorkPanel'
 import { PhotoSettingsPanel } from '../../features/settings/PhotoSettingsPanel'
 import { TorqueLimitsPanel, TorqueSettingsPanel } from '../../features/settings/TorqueSettingsPanel'
 import { LanguageSwitcher } from '../../ui/LanguageSwitcher'
+import { GuideLink } from '../../ui/GuideLink'
 
 export function SettingsPage() {
   const { t } = useTranslation()
@@ -26,6 +27,14 @@ export function SettingsPage() {
       <section className="card flex flex-wrap items-center gap-3" aria-labelledby="lang-h">
         <h2 id="lang-h" className="mr-auto font-semibold">{t('lang.label')}</h2>
         <LanguageSwitcher />
+      </section>
+
+      <section className="card flex flex-wrap items-center gap-3" aria-labelledby="guide-h">
+        <div className="mr-auto min-w-0 max-w-prose">
+          <h2 id="guide-h" className="font-semibold">{t('guide.title')}</h2>
+          <p className="text-sm text-muted">{t('guide.help')}</p>
+        </div>
+        <GuideLink />
       </section>
 
       <section className="card">

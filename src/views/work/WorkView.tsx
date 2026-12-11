@@ -11,6 +11,7 @@ import { estimate, type Estimate } from '../../domain/stats'
 import { useFormat, useNow, useWakeLock } from '../../ui/hooks'
 import { useNames } from '../../ui/useNames'
 import { useSettings } from '../../stores/settingsStore'
+import { GuideLink } from '../../ui/GuideLink'
 import { Button, buttonBase, buttonSize, buttonVariants } from '../../ui/Button'
 import {
   AlertIcon, ArrowIcon, CameraIcon, CheckCircleIcon, CheckIcon, CollapseIcon, ExpandIcon, HourglassIcon, NextIcon, PauseIcon, PencilIcon, PlayIcon, PlusIcon,
@@ -152,6 +153,7 @@ export function WorkView() {
           <div className="card space-y-3">
             <p>{t('punch.noPeople')}</p>
             <QuickAddPerson />
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border pt-3 text-sm text-muted">{t('guide.firstTime')} <GuideLink /></p>
           </div>
         ) : (
           <PersonPanel people={data.people} person={selected} onPick={pick} openWork={openWork} jobs={data.jobs} stages={data.stages}

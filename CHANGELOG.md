@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.23.0] - 2026-12-11 · Guía paso a paso con animaciones
+
+- **Guía nueva para quien empieza**, en español, inglés e italiano: 16 pasos (primer uso, personal, crear un trabajo, entrada, salida, corregir tiempos, terminar etapa, espera, fotos con marcas, terminar trabajo, datos de prueba, medir spindles y cabezales, PDF, administración y respaldo), cada uno con un **GIF grabado de la app real** con datos inventados (la cámara filma una pieza dibujada, ninguna foto del taller), los pasos numerados, un consejo, preguntas frecuentes y glosario.
+- Se publica con la app en **/guia/** (https://marcozaratevaz.github.io/Rotempo/guia/) y está en `docs/GUIA.es.md`, `GUIA.en.md` y `GUIA.it.md`.
+- En la app: **Ajustes > Guía paso a paso > Abrir la guía**, y en el tablero, mientras no hay personal, **¿Primera vez con Rotempo? Abrir la guía**. Se abre en el navegador en el idioma de la app; necesita internet (la app sigue funcionando sin internet y no descarga los GIFs).
+- Los manuales apuntan a la guía. Los GIFs se vuelven a grabar con `scripts/guide/` cuando cambie una pantalla.
+
 ## [1.22.0] - 2026-12-11 · Cámara dentro de la app y marcas que se pueden mover
 
 - **Arreglado: al tomar una foto con la cámara, la app se bloqueaba, pedía el PIN y la foto se perdía.** La cámara del teléfono mandaba la app al fondo y Android la cerraba para liberar memoria. Ahora **Cámara** abre la cámara **dentro de la app**, que no sale de la pantalla: tomas la foto con **Tomar foto** y sigue igual que antes (vista previa, comentario, marcas). Usa la resolución completa de la cámara cuando el navegador lo permite, y si la cámara tiene **Linterna**, aparece el botón.

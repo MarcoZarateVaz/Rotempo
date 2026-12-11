@@ -65,3 +65,20 @@ test.describe('offline', () => {
     await context.setOffline(false)
   })
 })
+
+test.describe('step-by-step guide', () => {
+  test('the board and Settings link to the guide in the app language, and the guide page opens', async ({ page }) => {
+    await completeSetup(page)
+    // First time: no people yet, the board points to the guide.
+    await expect(page.getByRole('link', { name: 'Abrir la guía' })).toHaveAttribute('href', './guia/es.html')
+    await page.goto('./#/admin/settings')
+    const link = page.getByRole('region', { name: 'Guía paso a paso' }).getByRole('link', { name: 'Abrir la guía' })
+    await expect(link).toHaveAttribute('target', '_blank')
+    // Served as its own page (not the app shell), even with the service worker running.
+    await page.goto('./guia/es.html')
+    await expect(page.getByRole('heading', { level: 1, name: 'Guía paso a paso de Rotempo' })).toBeVisible()
+    await expect(page.locator('section.step img')).toHaveCount(16)
+    const gif = await page.request.get('./guia/gifs/es/01-primer-uso.gif')
+    expect(gif.headers()['content-type']).toContain('image/gif')
+  })
+})
