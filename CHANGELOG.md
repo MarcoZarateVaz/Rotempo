@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.21.0] - 2026-12-11 · Formulario de spindles más simple
+
+- **Nuevo spindle** ya no tiene el desplegable **Cabeza**, y **SN del controlador** ahora se llama solo **SN**. Las filas que ya tenían cabeza la conservan y se sigue viendo.
+- El número del spindle puede ser **cualquiera**: la app sugiere el siguiente (2706 → 2707), pero si el próximo no es consecutivo solo escribe su número. Los pasos del formulario ahora lo dicen.
+- Manual de usuario actualizado.
+
 ## [1.20.0] - 2026-12-11 · Editor para marcar y escribir en las fotos
 
 - **Al tomar o agregar una foto** hay un botón **Marcar o escribir en la foto** antes de confirmarla. Abre un editor pequeño para señalar detalles.

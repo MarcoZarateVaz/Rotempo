@@ -66,7 +66,7 @@ export function TorquePanel({ job }: { job: Job }) {
     const last = list[list.length - 1]
     return m === 'wrench'
       ? { ...blank, spindle: last ? nextSpindle(last.spindle) : '', target: num(last?.target ?? job.torqueTarget ?? lastTarget) }
-      : { ...blank, spindle: last ? nextSpindle(last.spindle) : (serials?.[0] ?? ''), head: last?.head ?? '', controllerSn: last?.controllerSn ?? '' }
+      : { ...blank, spindle: last ? nextSpindle(last.spindle) : (serials?.[0] ?? ''), controllerSn: last?.controllerSn ?? '' } // no head: the picker is gone (1.21)
   }
   if (!rows || jobType === undefined) return null
   // The row being edited was deleted elsewhere (another tab): leave edit mode.
@@ -82,7 +82,6 @@ export function TorquePanel({ job }: { job: Job }) {
     l.limit !== undefined && `${t('torque.limit')} ${fmt(l.limit)}`,
     l.dev !== undefined && `${t('torque.devLimit')} ${fmt(l.dev)}`,
   ].filter(Boolean).join(' · ')
-  const lastSn = (head: Draft['head']) => [...ofMode('machine')].reverse().find((r) => (r.head ?? '') === head)?.controllerSn ?? ''
 
   const startNew = (m: TorqueMode = mode) => setDraft(freshDraft(m))
   const openForm = (m: TorqueMode) => {
@@ -119,7 +118,7 @@ export function TorquePanel({ job }: { job: Job }) {
       repos.jobs.update(job.id, { torqueTarget: input.target }).catch((e) => console.error(e))
     }
     // Ready for the next spindle: number goes up, head and controller stay.
-    setDraft({ ...blank, spindle: nextSpindle(input.spindle), head: draft.head, controllerSn: draft.controllerSn, target: draft.target })
+    setDraft({ ...blank, spindle: nextSpindle(input.spindle), controllerSn: draft.controllerSn, target: draft.target })
     ;(nextSpindle(input.spindle) ? firstValue : spindleInput).current?.focus()
   }
   const edit = (r: TorqueMeasurement) => {
@@ -253,12 +252,8 @@ export function TorquePanel({ job }: { job: Job }) {
               </label>
             )}
             {!wrench && <>
-            <label className="text-sm"><span className="text-muted">{t('torque.head')}</span>
-              <select className="input mt-1 w-full" value={draft.head} onChange={(e) => { const h = e.target.value as Draft['head']; setDraft((x) => ({ ...x, head: h, controllerSn: editing ? x.controllerSn : (lastSn(h) || x.controllerSn) })) }}>
-                <option value="">{t('torque.headNone')}</option><option value="A">{t('torque.headA')}</option><option value="B">{t('torque.headB')}</option>
-              </select>
-            </label>
-            <label className="col-span-2 text-sm"><span className="text-muted">{t('torque.controllerSn')}</span>
+            {/* No head picker any more (Joker, 1.21): rows saved with a head keep it and still show it. */}
+            <label className="col-span-1 text-sm sm:col-span-3"><span className="text-muted">{t('torque.controllerSn')}</span>
               <input className="input mt-1 w-full font-mono" value={draft.controllerSn} maxLength={40} onChange={(e) => set('controllerSn', e.target.value)} />
             </label>
             </>}

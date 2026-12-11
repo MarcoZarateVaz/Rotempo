@@ -14,8 +14,9 @@ test('spindle torque readings: add with next number, edit, delete, PDF', async (
   await expect(panel.getByText('Nuevo spindle')).toBeVisible()
   await panel.getByLabel('Condiciones de la prueba').fill('#20 · 400 · 200')
   await panel.getByLabel('Spindle').fill('2706')
-  await panel.getByLabel('Cabeza').selectOption('A')
-  await panel.getByLabel('SN del controlador').fill('4137220172')
+  // No head picker: just the SN.
+  await expect(panel.getByLabel('Cabeza')).toHaveCount(0)
+  await panel.getByLabel('SN', { exact: true }).fill('4137220172')
   for (const [k, v] of [['Min', '0.267'], ['Mean', '0,386'], ['Max', '0.531'], ['Oscil', '0.004'], ['Dev', '0.003']]) await panel.getByLabel(k, { exact: true }).fill(v)
   await panel.getByRole('button', { name: 'Agregar fila' }).click()
 
@@ -23,12 +24,14 @@ test('spindle torque readings: add with next number, edit, delete, PDF', async (
   await expect(table.getByRole('row')).toHaveCount(2)
   await expect(table.getByRole('row').nth(1)).toContainText('2706')
   await expect(table.getByRole('row').nth(1)).toContainText('0.386')
-  // Ready for the next spindle: number up, head and controller kept, values empty.
+  // Ready for the next spindle: number suggested, SN kept, values empty.
   await expect(panel.getByLabel('Spindle')).toHaveValue('2707')
-  await expect(panel.getByLabel('SN del controlador')).toHaveValue('4137220172')
+  await expect(panel.getByLabel('SN', { exact: true })).toHaveValue('4137220172')
   await expect(panel.getByLabel('Min', { exact: true })).toHaveValue('')
   await expect(panel.getByLabel('Min', { exact: true })).toBeFocused()
 
+  // Numbers don't have to be consecutive: the suggestion is just a suggestion.
+  await panel.getByLabel('Spindle').fill('2715')
   // A typo is flagged before saving.
   await panel.getByLabel('Min', { exact: true }).fill('0.5')
   await panel.getByLabel('Mean', { exact: true }).fill('0.36')
@@ -37,6 +40,8 @@ test('spindle torque readings: add with next number, edit, delete, PDF', async (
   await panel.getByLabel('Max', { exact: true }).fill('0.470')
   await panel.getByRole('button', { name: 'Agregar fila' }).click()
   await expect(table.getByRole('row')).toHaveCount(3)
+  await expect(table.getByRole('row').nth(2)).toContainText('2715')
+  await expect(panel.getByLabel('Spindle')).toHaveValue('2716')
 
   // Edit the second row.
   await table.getByRole('row').nth(2).getByRole('button', { name: 'Editar' }).click()
