@@ -6,6 +6,7 @@ import { MS_MIN, startOfDay } from '../../domain/time'
 import { Modal } from '../../ui/Modal'
 import { Button } from '../../ui/Button'
 import { CheckIcon, TimerIcon } from '../../ui/icons'
+import { WeekdayHint } from '../../ui/WeekdayHint'
 
 interface Props {
   open: boolean
@@ -86,6 +87,7 @@ export function OvertimeDialog({ open, onClose, jobId, stageId, stageName, perso
         <div className="grid grid-cols-2 gap-3">
           <label className="label">{t('overtime.day')}
             <input type="date" className="input mt-1" value={day} max={dateInput(Date.now())} onChange={(e) => setDay(e.target.value)} />
+            <WeekdayHint value={day} />
           </label>
           <label className="label">{t('overtime.hours')}
             <input type="number" inputMode="decimal" min={0.25} max={MAX_OVERTIME_H} step={0.25} className="input mt-1" value={hours} onChange={(e) => setHours(e.target.value)} />

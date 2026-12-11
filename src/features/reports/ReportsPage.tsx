@@ -7,6 +7,7 @@ import { fromLocalInput } from '../../domain/time'
 import { Button } from '../../ui/Button'
 import { useBlobUrl } from '../../ui/useBlobUrl'
 import { buildWorkbookTables, exportXlsx, loadReportData, makeCtx } from './reportData'
+import { WeekdayHint } from '../../ui/WeekdayHint'
 
 /** Excel export and report header settings (each job keeps its own change history). */
 export function ReportsPage() {
@@ -42,8 +43,10 @@ function ExcelExport() {
       <h2 className="flex items-center gap-2 font-semibold"><ChartIcon size={18} className="text-muted" />{t('excel.title')}</h2>
       <p className="text-sm text-muted">{t('excel.help')}</p>
       <div className="flex flex-wrap gap-3">
-        <label><span className="label">{t('common.from')}</span><input type="date" className="input mt-1" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
-        <label><span className="label">{t('common.to')}</span><input type="date" className="input mt-1" value={to} onChange={(e) => setTo(e.target.value)} /></label>
+        <label><span className="label">{t('common.from')}</span><input type="date" className="input mt-1" value={from} onChange={(e) => setFrom(e.target.value)} />
+            <WeekdayHint value={from} /></label>
+        <label><span className="label">{t('common.to')}</span><input type="date" className="input mt-1" value={to} onChange={(e) => setTo(e.target.value)} />
+            <WeekdayHint value={to} /></label>
       </div>
       <Button variant="primary" icon={DownloadIcon} disabled={busy} onClick={() => void run()}>{t('excel.download')}</Button>
     </section>

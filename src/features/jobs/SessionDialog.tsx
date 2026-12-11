@@ -10,6 +10,7 @@ import { useSettings } from '../../stores/settingsStore'
 import { Modal } from '../../ui/Modal'
 import { Button } from '../../ui/Button'
 import { useNames } from '../../ui/useNames'
+import { WeekdayHint } from '../../ui/WeekdayHint'
 
 interface Props {
   open: boolean
@@ -190,9 +191,11 @@ export function SessionDialog({ open, jobId, entry, stageId: presetStage, onClos
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="label">{t('sessions.start')}
               <input type="datetime-local" className="input mt-1" value={start} onChange={(e) => setStart(e.target.value)} />
+            <WeekdayHint value={start} />
             </label>
             <label className="label">{t('sessions.end')}
               <input type="datetime-local" className="input mt-1" value={end} onChange={(e) => setEnd(e.target.value)} />
+            <WeekdayHint value={end} />
               {entry && !entry.endAt && <span className="mt-1 block text-xs font-normal">{t('sessions.openEndHelp')}</span>}
             </label>
           </div>
@@ -200,6 +203,7 @@ export function SessionDialog({ open, jobId, entry, stageId: presetStage, onClos
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="label">{t('sessions.date')}
               <input type="date" className="input mt-1" value={day} onChange={(e) => setDay(e.target.value)} />
+            <WeekdayHint value={day} />
             </label>
             <label className="label">{t('sessions.duration')}
               <input inputMode="decimal" className="input mt-1" placeholder="2.5" value={hours} onChange={(e) => setHours(e.target.value)} />

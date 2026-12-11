@@ -2,6 +2,7 @@
 // All decorative: pair them with text or an aria-label on the control.
 import type { ComponentType, SVGProps } from 'react'
 import {
+  CalendarDays,
   AlertTriangle, ArrowDown, ArrowLeft, ArrowUp, ArrowUpRight, BarChart3, Camera, Check, CheckCircle2,
   ChevronLeft, ChevronRight, Circle, ClipboardCheck, ClipboardList, Clock, Copy, Delete, Download, Eye,
   FileText, FolderOpen, Gauge, Hourglass, Image, Inbox, LayoutDashboard, ListChecks, Loader, Mic, Moon,
@@ -97,3 +98,4 @@ export const RedoIcon = make(Redo2)
 export const EraserIcon = make(Eraser)
 export const RectIcon = make(RectangleHorizontal)
 export const MoveIcon = make(Move)
+export const CalendarIcon = make(CalendarDays)
