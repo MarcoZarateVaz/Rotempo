@@ -5,7 +5,7 @@ import { db } from '../../data/db'
 import { repos } from '../../data/repositories'
 import type { TorqueInput } from '../../data/repositories/torqueRepo'
 import type { Job, TorqueMeasurement } from '../../domain/types'
-import { TORQUE_ALL_KEYS, TORQUE_TARGET_PRESETS, TORQUE_VALUE_KEYS, defaultTorqueMode, rowMode, formatReading, nextSpindle, parseReading, readingWarnings, type TorqueAnyKey, type TorqueHead, type TorqueMode } from '../../domain/torque'
+import { TORQUE_ALL_KEYS, TORQUE_TARGET_PRESETS, TORQUE_VALUE_KEYS, defaultTorqueMode, rowMode, formatReading, nextSpindle, parseReading, readingWarnings, limitsFromSettings, limitsOf, type TorqueAnyKey, type TorqueHead, type TorqueMode } from '../../domain/torque'
 import { Button } from '../../ui/Button'
 import { ConfirmDialog } from '../../ui/ConfirmDialog'
 import { AlertIcon, GaugeIcon, PlusIcon } from '../../ui/icons'
@@ -37,6 +37,9 @@ export function TorquePanel({ job }: { job: Job }) {
   const f = useFormat()
   const readOnly = useSettings((s) => s.settings.presentationMode)
   const presets = useSettings((s) => s.settings.torqueTargets) ?? TORQUE_TARGET_PRESETS
+  const limLimit = useSettings((s) => s.settings.torqueLimit)
+  const limDev = useSettings((s) => s.settings.torqueDevLimit)
+  const current = limitsFromSettings({ torqueLimit: limLimit, torqueDevLimit: limDev })
   const rows = useLiveQuery(() => repos.torque.list(job.id), [job.id])
   const serials = useLiveQuery(async () => (await db.jobItems.where('jobId').equals(job.id).toArray()).filter((i) => !i.deletedAt && i.serialNumber).map((i) => i.serialNumber!).filter((s, i, a) => a.indexOf(s) === i), [job.id])
   const [draft, setDraft] = useState<Draft>(blank)
@@ -73,6 +76,12 @@ export function TorquePanel({ job }: { job: Job }) {
   const fmt = (n?: number) => formatReading(n, f.locale)
   const fmtWrench = (n?: number) => (n === undefined ? '' : f.number(n))
   const warnings = wrench ? [] : readingWarnings(Object.fromEntries(TORQUE_VALUE_KEYS.map((k) => [k, parseReading(draft[k])])))
+  // The machine limits are kept with each row for reference (nothing is flagged); a new row gets today's.
+  const draftLimits = editing ? limitsOf(editing, current) : current
+  const limitText = (l: { limit?: number; dev?: number }) => [
+    l.limit !== undefined && `${t('torque.limit')} ${fmt(l.limit)}`,
+    l.dev !== undefined && `${t('torque.devLimit')} ${fmt(l.dev)}`,
+  ].filter(Boolean).join(' · ')
   const lastSn = (head: Draft['head']) => [...ofMode('machine')].reverse().find((r) => (r.head ?? '') === head)?.controllerSn ?? ''
 
   const startNew = (m: TorqueMode = mode) => setDraft(freshDraft(m))
@@ -86,6 +95,7 @@ export function TorquePanel({ job }: { job: Job }) {
   const submit = async () => {
     if (saving) return // a quick double tap must not save the same row twice
     const input = toInput(draft, mode)
+    if (mode === 'machine') { input.limit = draftLimits.limit; input.devLimit = draftLimits.dev }
     if (!input.spindle.trim() && keys.every((k) => input[k] === undefined)) { setError('empty'); return }
     setSaving(true)
     try {
@@ -138,7 +148,7 @@ export function TorquePanel({ job }: { job: Job }) {
     return (
       <div key={m} className="space-y-1">
         <h3 className="text-sm font-semibold">{w8 ? t('torque.headsTitle') : t('torque.spindlesTitle')} <span className="font-normal text-muted">· {t(w8 ? 'torque.countReadings' : 'torque.count', { count: list.length })}</span></h3>
-        {shared && <p className="text-sm text-muted">{shared}</p>}
+        {(shared || (!w8 && limitText(current))) && <p className="text-sm text-muted">{[shared, !w8 && limitText(current) && `${t('torque.limits')}: ${limitText(current)} ${t('torque.unit')}`].filter(Boolean).join(' · ')}</p>}
         <div className="-mx-1 overflow-x-auto">
           <table className={`w-full ${w8 ? '' : 'min-w-[30rem]'} whitespace-nowrap text-sm [&_td]:px-1.5 [&_th]:px-1.5`} aria-label={name}>
             <thead><tr className="text-left text-muted">
@@ -256,6 +266,7 @@ export function TorquePanel({ job }: { job: Job }) {
           </label>
           <datalist id={`torque-serials-${job.id}`}>{serials?.map((s) => <option key={s} value={s} />)}</datalist>
           {warnings.length > 0 && <p className="flex items-center gap-1 text-sm text-warn" role="status"><AlertIcon size={15} />{warnings.map((k) => t(`torque.warn.${k}`)).join(' · ')}</p>}
+          {!wrench && limitText(draftLimits) && <p className="text-xs text-muted">{t('torque.limits')}: {limitText(draftLimits)} {t('torque.unit')}</p>}
           {error && <p className="text-sm text-alert" role="alert">{t(`torque.error.${error}`)}</p>}
           <div className="flex flex-wrap items-center gap-2">
             <Button type="submit" variant="primary" mutates disabled={saving} icon={editing ? undefined : PlusIcon}>{editing ? t('torque.save') : t('torque.add')}</Button>

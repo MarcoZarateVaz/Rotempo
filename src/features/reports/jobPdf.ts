@@ -6,7 +6,7 @@ import { effectiveMs, elapsedEffective, entryWork, waitingMs } from '../../domai
 import { calendarDaysBetween, workingDaysBetween } from '../../domain/schedule'
 import { jobHealth } from '../../domain/health'
 import { average, fieldValue } from '../../domain/sheets'
-import { TORQUE_VALUE_KEYS, formatReading, readingWarnings, rowMode } from '../../domain/torque'
+import { TORQUE_VALUE_KEYS, formatReading, limitsFromSettings, limitsOf, readingWarnings, rowMode } from '../../domain/torque'
 import { pdfSafe } from '../../domain/pdfText'
 import { renderAnnotated } from '../photos/ShapesOverlay'
 import { makeCtx, loadReportData } from './reportData'
@@ -352,18 +352,25 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
   // ---------- Torque readings: spindle test machine (N·m) ----------
   if (machineRows.length) {
     const torque = machineRows
-    heading(t('torque.spindlesTitle'), undefined, Math.min(torque.length, 10) * 7 + 18)
     // Same head and controller on every row (the usual case): said once above the table.
     const t0 = torque[0]!
     const same = torque.every((m) => (m.head ?? '') === (t0.head ?? '') && (m.controllerSn ?? '') === (t0.controllerSn ?? ''))
+    const current = limitsFromSettings(o.settings)
+    const lim = limitsOf(torque[0]!, current)
+    const limTxt = [lim.limit !== undefined && `${t('torque.limit')} ${formatReading(lim.limit, locale)}`, lim.dev !== undefined && `${t('torque.devLimit')} ${formatReading(lim.dev, locale)}`].filter(Boolean).join(', ')
     const intro = [
+      limTxt && `${t('torque.limits')}: ${limTxt} ${t('torque.unit')}`,
       !wrenchRows.length && job.torqueTestNote && `${t('torque.conditions')}: ${job.torqueTestNote}`, // said once, above the first table
       same && t0.head && `${t('torque.head')} ${t0.head}`,
       same && t0.controllerSn && `${t('torque.controllerSn')}: ${t0.controllerSn}`,
     ].filter(Boolean).join('  ·  ')
+    font('normal', 9)
+    const introLines = intro ? doc.splitTextToSize(S(intro), W - 2 * M) as string[] : []
+    // Heading, intro and a short table stay together on one page.
+    heading(t('torque.spindlesTitle'), undefined, Math.min(torque.length, 10) * 7 + 18 + (introLines.length ? introLines.length * 4.4 + 1.5 : 0))
     if (intro) {
       font('normal', 9)
-      const lines = doc.splitTextToSize(S(intro), W - 2 * M) as string[]
+      const lines = introLines
       ensure(lines.length * 4.4 + 2)
       doc.text(lines, M, y)
       y += lines.length * 4.4 + 1.5
@@ -383,11 +390,12 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
           ...TORQUE_VALUE_KEYS.map((k, i) => [first + i, { halign: 'right', cellWidth: 17, ...(k === 'mean' ? { fontStyle: 'bold' } : {}) }])]),
         didParseCell: (d: { section: string; column: { index: number }; cell: { styles: { halign: string } } }) => { if (d.section === 'head' && isValue(d.column.index)) d.cell.styles.halign = 'right' },
       })
-    if (torque.some((m) => readingWarnings(m).length)) {
+    const legend = torque.some((m) => readingWarnings(m).length) ? `(!) ${t('torque.checkValues')}` : ''
+    if (legend) {
       y -= 2 // the note sits right under the table
       ensure(5)
       font('italic', 8, MUTED)
-      doc.text(S(`(!) ${t('torque.checkValues')}`), M, y)
+      doc.text(S(legend), M, y)
       y += 5
     }
   }

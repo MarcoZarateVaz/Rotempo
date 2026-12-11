@@ -4,7 +4,7 @@ import { decimalHours } from '../../domain/time'
 import { effectiveMs, sumEffective, waitingMs } from '../../domain/worktime'
 import { describe, perPieceTotals } from '../../domain/stats'
 import { BUILTIN_FIELDS, average } from '../../domain/sheets'
-import { TORQUE_VALUE_KEYS, rowMode } from '../../domain/torque'
+import { TORQUE_VALUE_KEYS, limitsFromSettings, limitsOf, rowMode } from '../../domain/torque'
 
 export interface ReportFilter { from?: number; to?: number }
 
@@ -28,6 +28,7 @@ export async function loadReportData(db: RotempoDB, f: ReportFilter = {}) {
     reasons: await db.pauseReasons.toArray(),
     people: await db.people.toArray(),
     schedule: (await db.settings.get('app'))?.workSchedule,
+    torqueLimits: limitsFromSettings((await db.settings.get('app')) ?? {}),
     fields: live(await db.sheetFields.toArray()),
     catalogs: {
       jobTypes: await db.jobTypes.toArray(),
@@ -152,14 +153,17 @@ export function buildWorkbookTables(data: ReportData, c: ReportCtx): Record<stri
     out[t('excel.sheetTorque')] = [
       [t('excel.job'), t('torque.conditions'), t('torque.modeLabel'), '#', t('torque.piece'), t('torque.head'), t('torque.controllerSn'),
         ...TORQUE_VALUE_KEYS.map((k) => `${t(`torque.${k}`)} (${t('torque.unit')})`),
-        `${t('torque.value')} (${t('torque.unitLbFt')})`, `${t('torque.target')} (${t('torque.unitLbFt')})`, t('torque.note')],
+        `${t('torque.value')} (${t('torque.unitLbFt')})`, `${t('torque.target')} (${t('torque.unitLbFt')})`,
+        `${t('torque.limit')} (${t('torque.unit')})`, `${t('torque.devLimit')} (${t('torque.unit')})`, t('torque.note')],
       ...data.torque.map((m) => {
         const job = jobById.get(m.jobId)
         const mode = rowMode(m)
         const key = `${m.jobId}|${mode}` // numbered per job and per table, as in the PDF
         const n = (rowNo.get(key) ?? 0) + 1
         rowNo.set(key, n)
-        return [ref(job), job?.torqueTestNote ?? '', t(`torque.mode.${mode}`), n, m.spindle, m.head ?? '', m.controllerSn ?? '', ...TORQUE_VALUE_KEYS.map((k) => m[k] ?? null), m.value ?? null, m.target ?? null, m.note ?? '']
+        return [ref(job), job?.torqueTestNote ?? '', t(`torque.mode.${mode}`), n, m.spindle, m.head ?? '', m.controllerSn ?? '', ...TORQUE_VALUE_KEYS.map((k) => m[k] ?? null), m.value ?? null, m.target ?? null,
+          ...(mode === 'machine' ? (() => { const l = limitsOf(m, data.torqueLimits); return [l.limit ?? null, l.dev ?? null] })() : [null, null]),
+          m.note ?? '']
       }),
     ]
   }

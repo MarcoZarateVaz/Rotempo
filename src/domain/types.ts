@@ -61,6 +61,9 @@ export interface Settings {
   reportLogo?: Blob
   /** Quick choices for the test torque of heads, lb·ft. Unset = 10, 16 and 25. */
   torqueTargets?: number[]
+  /** Spindle test-machine limits, N·m. undefined = machine defaults (0.550 / 0.070), null = off. */
+  torqueLimit?: number | null
+  torqueDevLimit?: number | null
   updatedAt: number
 }
 
@@ -347,6 +350,9 @@ export interface TorqueMeasurement extends BaseEntity {
   mode?: 'machine' | 'wrench'
   /** Test torque this reading was taken at, lb·ft (wrench mode). */
   target?: number
+  /** Test-machine limits in force when the row was taken, N·m (so later changes in Settings don't re-judge it). */
+  limit?: number
+  devLimit?: number
   note?: string
 }
 

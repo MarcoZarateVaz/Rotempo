@@ -58,6 +58,21 @@ export function readingWarnings(r: Partial<Record<TorqueValueKey, number>>): Arr
   return out
 }
 
+/** Limits set on the spindle test machine (Heads parameters screen, heads A and B), N·m. Shown for reference only. */
+export const TORQUE_LIMIT_DEFAULT = 0.55
+export const TORQUE_DEV_LIMIT_DEFAULT = 0.07
+export interface TorqueLimits { limit?: number; dev?: number }
+
+/** Limits in Settings: undefined = the machine's defaults, null = turned off. */
+export const limitsFromSettings = (s: { torqueLimit?: number | null; torqueDevLimit?: number | null }): TorqueLimits => ({
+  limit: s.torqueLimit === null ? undefined : s.torqueLimit ?? TORQUE_LIMIT_DEFAULT,
+  dev: s.torqueDevLimit === null ? undefined : s.torqueDevLimit ?? TORQUE_DEV_LIMIT_DEFAULT,
+})
+
+/** The limits a row is judged by: the ones saved with it, else the current ones. */
+export const limitsOf = (r: { limit?: number; devLimit?: number }, current: TorqueLimits): TorqueLimits =>
+  r.limit !== undefined || r.devLimit !== undefined ? { limit: r.limit, dev: r.devLimit } : current
+
 /** Shows a reading with three decimals as the machine does (four when it was typed with four). */
 export const formatReading = (n: number | undefined, locale: string) =>
   n === undefined ? '' : new Intl.NumberFormat(locale, { minimumFractionDigits: 3, maximumFractionDigits: 4 }).format(n)

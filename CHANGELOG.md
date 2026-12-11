@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.19.0] - 2026-12-11 · Límites de la máquina en las mediciones de spindles
+
+- **Límites de la máquina de prueba como referencia**: los mismos de la pantalla **Heads parameters**: **Torque limit 0.550 N·m** y **Torque dev limit 0.070 N·m**. Salen arriba de la tabla de spindles, debajo del formulario y en el PDF. La app no marca ninguna fila.
+- Se cambian en **Ajustes > Límites de la máquina de prueba (spindles)**, con un botón para volver a 0.550 y 0.070. Un campo vacío lo oculta.
+- Cada fila **guarda los límites con los que se midió**. **Excel**: columnas Torque limit y Dev limit.
+- Los cabezales (llave de torque, lb·ft) no cambian.
+- Manual de usuario actualizado.
+
 ## [1.18.0] - 2026-12-10 · Animaciones al cambiar de página
 
 - **Cada cambio de pantalla se anima**: la página nueva entra deslizándose desde la derecha al avanzar (abrir un trabajo, editar, ir a una sección más abajo del menú) y desde la izquierda al regresar (botón Atrás o una sección más arriba).
