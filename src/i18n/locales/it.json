@@ -1100,5 +1100,11 @@
     "stepsSpindles": "Scrivi il numero dello spindle (qualsiasi, non deve seguire un ordine).|Copia i 5 valori dallo schermo della macchina.|Aggiungi riga. Viene proposto il numero successivo; cambialo se il prossimo non è consecutivo.",
     "stepsHeads": "Scrivi la testa.|Tocca la coppia di prova.|Scrivi la lettura della chiave.|Aggiungi riga.",
     "done": "Fatto"
+  },
+  "guide": {
+    "title": "Guida passo passo",
+    "help": "Come usare Rotempo da zero, con un'animazione di ogni passo. Si apre nel browser e serve internet.",
+    "open": "Apri la guida",
+    "firstTime": "Prima volta con Rotempo?"
   }
 }

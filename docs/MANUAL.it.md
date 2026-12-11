@@ -2,6 +2,8 @@
 
 Rotempo registra tempi e avanzamento della ricostruzione di teste, mandrini (spindle) e autocentranti (chuck). Funziona senza internet e salva tutto **solo sul tuo dispositivo**.
 
+> **Prima volta?** Inizia dalla [guida passo passo con animazioni](GUIA.it.md) ([pagina web](https://marcozaratevaz.github.io/Rotempo/guia/it.html)). Nell'app è in **Impostazioni > Guida passo passo** e nella bacheca finché non c'è personale. Questo manuale descrive brevemente tutte le funzioni.
+
 ## 1. Primo utilizzo
 1. Scegli la lingua (español, English, italiano). Poi la cambi in **Impostazioni > Lingua** o nella schermata del PIN.
 2. Crea un PIN da 4 a 8 cifre.

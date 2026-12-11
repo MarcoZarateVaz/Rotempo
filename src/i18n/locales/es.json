@@ -1100,5 +1100,11 @@
     "stepsSpindles": "Escribe el número del spindle (el que sea, no tiene que seguir un orden).|Copia los 5 valores de la pantalla de la máquina.|Agregar fila. Se sugiere el número siguiente; cámbialo si el próximo no es consecutivo.",
     "stepsHeads": "Escribe el cabezal.|Toca el torque de prueba.|Escribe lo que marcó la llave.|Agregar fila.",
     "done": "Listo"
+  },
+  "guide": {
+    "title": "Guía paso a paso",
+    "help": "Cómo usar Rotempo desde cero, con una animación de cada paso. Se abre en el navegador y necesita internet.",
+    "open": "Abrir la guía",
+    "firstTime": "¿Primera vez con Rotempo?"
   }
 }

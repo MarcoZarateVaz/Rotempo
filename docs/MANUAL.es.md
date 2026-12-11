@@ -2,6 +2,8 @@
 
 Rotempo registra el tiempo y el seguimiento de la reconstrucción de cabezales, spindles y chucks. Funciona sin internet y guarda todo **solo en tu dispositivo**.
 
+> **¿Primera vez?** Empieza por la [guía paso a paso con animaciones](GUIA.es.md) ([página web](https://marcozaratevaz.github.io/Rotempo/guia/es.html)). En la app está en **Ajustes > Guía paso a paso** y en el tablero mientras no hay personal. Este manual describe todas las funciones de forma breve.
+
 ## 1. Primer uso
 1. Elige el idioma (español, English, italiano). Después lo cambias en **Ajustes > Idioma** o en la pantalla del PIN.
 2. Crea un PIN de 4 a 8 dígitos.

@@ -1100,5 +1100,11 @@
     "stepsSpindles": "Type the spindle number (any number, it doesn't have to follow an order).|Copy the 5 values from the machine screen.|Add row. The next number is suggested; change it if the next one is not consecutive.",
     "stepsHeads": "Type the head.|Tap the test torque.|Type what the wrench read.|Add row.",
     "done": "Done"
+  },
+  "guide": {
+    "title": "Step-by-step guide",
+    "help": "How to use Rotempo from scratch, with an animation of every step. It opens in the browser and needs internet.",
+    "open": "Open the guide",
+    "firstTime": "First time using Rotempo?"
   }
 }

@@ -56,8 +56,10 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,txt,webmanifest}'],
         // jsPDF's optional helpers for .html() and SVG (html2canvas, DOMPurify, canvg) are never used: don't cache ~380 KB for nothing.
-        globIgnores: ['**/splash-links.html', '**/html2canvas-*.js', '**/purify.es-*.js', '**/index.es-*.js'],
+        globIgnores: ['**/splash-links.html', '**/html2canvas-*.js', '**/purify.es-*.js', '**/index.es-*.js', 'guia/**'],
         navigateFallback: 'index.html',
+        // The step-by-step guide (public/guia) is a plain web page with large GIFs: online only, never the app shell.
+        navigateFallbackDenylist: [/\/guia\//],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       },
     }),
