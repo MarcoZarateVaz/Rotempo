@@ -561,6 +561,7 @@
     "clear": "Clear annotations",
     "color": "Colour",
     "tool": {
+      "move": "Move",
       "pen": "Pen",
       "arrow": "Arrow",
       "ellipse": "Circle",
@@ -619,12 +620,25 @@
       "addText": "Place text",
       "hint": {
         "draw": "Drag your finger over the photo to draw.",
-        "text": "Tap the photo where the text goes, then type it."
+        "text": "Tap the photo where the text goes, then type it.",
+        "move": "Tap a mark to pick it, and drag it to move it."
       },
       "discardTitle": "Discard the marks?",
       "discardMessage": "The changes you made to this photo will not be saved.",
       "discard": "Discard",
-      "saveError": "The marks could not be saved. Try again."
+      "saveError": "The marks could not be saved. Try again.",
+      "editText": "Edit text",
+      "deleteMark": "Delete this mark"
+    },
+    "cam": {
+      "title": "Take photo",
+      "shoot": "Take photo",
+      "torch": "Flashlight",
+      "starting": "Opening the camera…",
+      "noCamera": "This browser cannot open the camera inside the app.",
+      "denied": "The camera could not be opened. Check that the app has camera permission.",
+      "failed": "The photo could not be taken. Try again.",
+      "usePhoneCamera": "Use the phone's camera"
     }
   },
   "laser": {

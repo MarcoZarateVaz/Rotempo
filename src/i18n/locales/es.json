@@ -561,6 +561,7 @@
     "clear": "Borrar anotaciones",
     "color": "Color",
     "tool": {
+      "move": "Mover",
       "pen": "Lápiz",
       "arrow": "Flecha",
       "ellipse": "Círculo",
@@ -619,12 +620,25 @@
       "addText": "Poner texto",
       "hint": {
         "draw": "Arrastra el dedo sobre la foto para dibujar.",
-        "text": "Toca la foto donde va el texto y escríbelo."
+        "text": "Toca la foto donde va el texto y escríbelo.",
+        "move": "Toca una marca para elegirla y arrástrala para moverla."
       },
       "discardTitle": "¿Descartar las marcas?",
       "discardMessage": "Los cambios que hiciste en esta foto no se guardarán.",
       "discard": "Descartar",
-      "saveError": "No se pudieron guardar las marcas. Intenta de nuevo."
+      "saveError": "No se pudieron guardar las marcas. Intenta de nuevo.",
+      "editText": "Editar texto",
+      "deleteMark": "Borrar esta marca"
+    },
+    "cam": {
+      "title": "Tomar foto",
+      "shoot": "Tomar foto",
+      "torch": "Linterna",
+      "starting": "Abriendo la cámara…",
+      "noCamera": "Este navegador no puede abrir la cámara dentro de la app.",
+      "denied": "No se pudo abrir la cámara. Revisa que la app tenga permiso de cámara.",
+      "failed": "No se pudo tomar la foto. Intenta de nuevo.",
+      "usePhoneCamera": "Usar la cámara del teléfono"
     }
   },
   "laser": {

@@ -70,3 +70,94 @@ test('a new photo can be marked up (pen, arrow, circle, box, text) before it is 
   })
   expect(saved).toEqual([['pen', 'arrow', 'ellipse', 'rect', 'text:Desgaste aquí']])
 })
+
+async function openEditorOnNewPhoto(page: Page) {
+  await completeSetup(page, { demo: true })
+  await page.goto('./#/work')
+  const card = page.getByRole('listitem').filter({ hasText: 'ORD-DEMO-100' })
+  await card.getByRole('button', { name: 'Foto general del trabajo' }).click()
+  const picker = page.getByRole('dialog', { name: 'Foto general del trabajo' }).or(page.getByRole('dialog', { name: 'Foto de la etapa actual' }))
+  return picker
+}
+
+test('the camera opens inside the app, so the app never leaves the screen and the photo is kept', async ({ page }) => {
+  const picker = await openEditorOnNewPhoto(page)
+  let chooser = false
+  page.on('filechooser', () => { chooser = true })
+  await picker.getByRole('button', { name: 'Cámara' }).click()
+  const cam = page.getByRole('dialog', { name: 'Tomar foto' })
+  await expect(cam.getByTestId('camera-shoot')).toBeEnabled()
+  await cam.getByTestId('camera-shoot').click()
+  const preview = page.getByRole('dialog', { name: '¿Usar esta foto?' })
+  await expect(preview.getByRole('img')).toBeVisible()
+  expect(chooser).toBe(false)
+  await preview.getByRole('button', { name: 'Confirmar' }).click()
+  await expect(preview).toBeHidden()
+  const n = await page.evaluate(async () => {
+    const req = indexedDB.open('rotempo')
+    await new Promise((r) => (req.onsuccess = r))
+    const get = req.result.transaction('photos').objectStore('photos').getAll()
+    await new Promise((r) => (get.onsuccess = r))
+    return (get.result as Array<{ width: number }>).filter((p) => p.width > 0).length
+  })
+  expect(n).toBe(1)
+})
+
+test('without camera access, the phone camera is offered instead', async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('denied', 'NotAllowedError'))
+  })
+  const picker = await openEditorOnNewPhoto(page)
+  await picker.getByRole('button', { name: 'Cámara' }).click()
+  const cam = page.getByRole('dialog', { name: 'Tomar foto' })
+  await expect(cam.getByRole('alert')).toHaveText(/permiso de cámara/)
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), cam.getByRole('button', { name: 'Usar la cámara del teléfono' }).click()])
+  await chooser.setFiles({ name: 'part.png', mimeType: 'image/png', buffer: PNG })
+  await expect(page.getByRole('dialog', { name: '¿Usar esta foto?' })).toBeVisible()
+})
+
+test('a mark can be picked again to move it, recolor it, edit its text or delete it', async ({ page }) => {
+  test.setTimeout(60_000)
+  const picker = await openEditorOnNewPhoto(page)
+  await picker.getByTestId('photo-camera-input').setInputFiles({ name: 'part.png', mimeType: 'image/png', buffer: PNG })
+  const preview = page.getByRole('dialog', { name: '¿Usar esta foto?' })
+  await preview.getByRole('button', { name: 'Marcar o escribir en la foto' }).click()
+  const editor = page.getByRole('dialog', { name: 'Marcar la foto' })
+  const canvas = editor.getByTestId('editor-canvas')
+  await editor.getByRole('button', { name: 'Cuadro' }).click()
+  await drag(page, canvas, [0.1, 0.1], [0.3, 0.3])
+  await editor.getByRole('button', { name: 'Texto' }).click()
+  const b = (await canvas.boundingBox())!
+  await canvas.click({ position: { x: b.width * 0.5, y: b.height * 0.8 } })
+  await editor.getByTestId('editor-text').fill('Golpe')
+  await editor.getByRole('button', { name: 'Poner texto' }).click()
+
+  // Move: pick the box by its middle and drag it to the right.
+  await editor.getByRole('button', { name: 'Mover' }).click()
+  await drag(page, canvas, [0.2, 0.2], [0.6, 0.4])
+  await expect(editor.getByTestId('editor-selection')).toBeVisible()
+  const rect = canvas.locator('svg rect')
+  expect(Number(await rect.getAttribute('x')) / 40).toBeGreaterThan(0.45)
+  // Picked: a color applies to it.
+  await editor.getByRole('button', { name: 'Rojo' }).click()
+  await expect(rect).toHaveAttribute('stroke', '#FF3B3B')
+  // Undo puts the color back, then the position.
+  await editor.getByRole('button', { name: 'Deshacer' }).click()
+  await expect(rect).toHaveAttribute('stroke', '#FFC21A')
+  await editor.getByRole('button', { name: 'Deshacer' }).click()
+  expect(Number(await rect.getAttribute('x')) / 40).toBeLessThan(0.15)
+  await editor.getByRole('button', { name: 'Rehacer' }).click()
+
+  // Pick the text, change it, then delete the box.
+  await canvas.click({ position: { x: b.width * 0.52, y: b.height * 0.8 } })
+  await editor.getByRole('button', { name: 'Editar texto' }).click()
+  await editor.getByTestId('editor-text').fill('Golpe fuerte')
+  await editor.getByRole('button', { name: 'Guardar', exact: true }).first().click()
+  await expect(canvas.locator('svg text')).toHaveText('Golpe fuerte')
+  await drag(page, canvas, [0.6, 0.4], [0.6, 0.4])
+  await editor.getByRole('button', { name: 'Borrar esta marca' }).click()
+  await expect(canvas.locator('svg rect')).toHaveCount(0)
+  await expect(editor.getByTestId('editor-selection')).toHaveCount(0)
+  await editor.getByTestId('editor-save').click()
+  await expect(preview.locator('svg[data-shapes="1"]')).toBeVisible()
+})

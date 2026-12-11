@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.22.0] - 2026-12-11 · Cámara dentro de la app y marcas que se pueden mover
+
+- **Arreglado: al tomar una foto con la cámara, la app se bloqueaba, pedía el PIN y la foto se perdía.** La cámara del teléfono mandaba la app al fondo y Android la cerraba para liberar memoria. Ahora **Cámara** abre la cámara **dentro de la app**, que no sale de la pantalla: tomas la foto con **Tomar foto** y sigue igual que antes (vista previa, comentario, marcas). Usa la resolución completa de la cámara cuando el navegador lo permite, y si la cámara tiene **Linterna**, aparece el botón.
+- Si la app no puede abrir la cámara (sin permiso o navegador sin soporte), ofrece **Usar la cámara del teléfono** como antes.
+- **Editor de fotos: nueva herramienta Mover.** Toca una marca (flecha, círculo, cuadro, trazo o texto) para elegirla, queda con un recuadro punteado, y arrástrala a otro lugar.
+- Con una marca elegida, los botones de **color** y **grosor** se la cambian, **Borrar esta marca** (botón rojo en la esquina de la foto) la quita y en un texto **Editar texto** cambia lo escrito.
+- **Deshacer** y **Rehacer** también deshacen movimientos, cambios de color y borrados.
+- Manual de usuario actualizado.
+
 ## [1.21.0] - 2026-12-11 · Formulario de spindles más simple
 
 - **Nuevo spindle** ya no tiene el desplegable **Cabeza**, y **SN del controlador** ahora se llama solo **SN**. Las filas que ya tenían cabeza la conservan y se sigue viendo.
