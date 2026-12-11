@@ -557,15 +557,16 @@
       "marking": "Marcatura",
       "evidence": "Evidenza"
     },
-    "annotate": "Annota",
+    "annotate": "Segna sulla foto",
     "clear": "Cancella annotazioni",
     "color": "Colore",
     "tool": {
+      "pen": "Penna",
       "arrow": "Freccia",
-      "circle": "Cerchio",
+      "ellipse": "Cerchio",
+      "rect": "Riquadro",
       "text": "Testo"
     },
-    "textHint": "Scrivi e tocca la foto",
     "downloadOriginal": "Scarica originale",
     "hasOriginal": "originale conservato",
     "deleteTitle": "Elimina foto",
@@ -595,7 +596,35 @@
     "confirmMany": "Salva {{count}} foto",
     "commentFor": "Commento della foto {{n}} (facoltativo)",
     "removeFromSelection": "Togli la foto {{n}}",
-    "numbered": "Foto {{n}}"
+    "numbered": "Foto {{n}}",
+    "markPhoto": "Segna o scrivi sulla foto",
+    "editMarks": "Modifica segni",
+    "colors": {
+      "FFC21A": "Giallo",
+      "FF3B3B": "Rosso",
+      "3CCB7F": "Verde",
+      "3D8BFF": "Blu",
+      "FFFFFF": "Bianco",
+      "111111": "Nero"
+    },
+    "editor": {
+      "title": "Segna la foto",
+      "redo": "Ripeti",
+      "tools": "Strumenti",
+      "size": "Spessore",
+      "thin": "Sottile",
+      "medium": "Medio",
+      "thick": "Spesso",
+      "textPlaceholder": "Scrivi il testo",
+      "addText": "Inserisci testo",
+      "hint": {
+        "draw": "Trascina il dito sulla foto per disegnare.",
+        "text": "Tocca la foto dove va il testo e scrivilo."
+      },
+      "discardTitle": "Scartare i segni?",
+      "discardMessage": "Le modifiche fatte a questa foto non verranno salvate.",
+      "discard": "Scarta"
+    }
   },
   "laser": {
     "title": "Marcatura laser",

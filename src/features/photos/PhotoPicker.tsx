@@ -1,19 +1,22 @@
 import { useRef, useState } from 'react'
-import { CameraIcon, CommentIcon, ImageIcon, TrashIcon } from '../../ui/icons'
+import { CameraIcon, CommentIcon, ImageIcon, PencilIcon, TrashIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
 import { repos } from '../../data/repositories'
 import type { PhotoLinks } from '../../data/repositories/photoRepo'
-import { PHOTO_COMMENT_MAX, PHOTO_TAGS, type PhotoTag } from '../../domain/photos'
+import { PHOTO_COMMENT_MAX, PHOTO_TAGS, type PhotoTag, type Shape } from '../../domain/photos'
 import { useSettings } from '../../stores/settingsStore'
 import { useBlobUrl } from '../../ui/useBlobUrl'
 import { Modal } from '../../ui/Modal'
 import { Button } from '../../ui/Button'
+import { Annotator } from './Annotator'
+import { ShapesOverlay } from './ShapesOverlay'
 
-interface Pending { key: number; file: File; comment: string }
+interface Pending { key: number; file: File; comment: string; shapes: Shape[] }
 
 /**
  * Camera or gallery input. Photos are shown before they are saved: confirm them, each with
- * an optional comment, take or pick them again, or drop one from a gallery selection.
+ * an optional comment and marks (arrows, circles, pen, text), take or pick them again, or
+ * drop one from a gallery selection.
  * Photos are compressed and stored only on this device.
  */
 export function PhotoPicker({ links, defaultTags = [], big, onAdded }: { links: PhotoLinks; defaultTags?: PhotoTag[]; big?: boolean; onAdded?: () => void }) {
@@ -27,6 +30,8 @@ export function PhotoPicker({ links, defaultTags = [], big, onAdded }: { links: 
   const [from, setFrom] = useState<'camera' | 'gallery'>('camera')
   const [items, setItems] = useState<Pending[]>([])
   const [error, setError] = useState('')
+  const [editing, setEditing] = useState<number | null>(null)
+  const edited = items.find((x) => x.key === editing)
   const reset = () => {
     if (cam.current) cam.current.value = ''
     if (gal.current) gal.current.value = ''
@@ -35,7 +40,7 @@ export function PhotoPicker({ links, defaultTags = [], big, onAdded }: { links: 
     if (!files?.length) return
     setError('')
     setFrom(source)
-    setItems(Array.from(files).map((file) => ({ key: seq.current++, file, comment: '' })))
+    setItems(Array.from(files).map((file) => ({ key: seq.current++, file, comment: '', shapes: [] })))
     reset()
   }
   /**
@@ -49,7 +54,7 @@ export function PhotoPicker({ links, defaultTags = [], big, onAdded }: { links: 
     let left = items
     try {
       for (const it of items) {
-        await repos.photos.add(it.file, links, { maxDim: photoMaxDim, quality: photoQuality, keepOriginal: photoKeepOriginal, tags, caption: it.comment })
+        await repos.photos.add(it.file, links, { maxDim: photoMaxDim, quality: photoQuality, keepOriginal: photoKeepOriginal, tags, caption: it.comment, shapes: it.shapes })
         left = left.filter((x) => x.key !== it.key)
       }
       setItems([])
@@ -97,7 +102,11 @@ export function PhotoPicker({ links, defaultTags = [], big, onAdded }: { links: 
         <ul className={many ? 'grid gap-4 sm:grid-cols-2' : ''}>
           {items.map((it, i) => (
             <li key={it.key} className="space-y-1" aria-label={t('photos.numbered', { n: i + 1 })}>
-              <Preview file={it.file} small={many} />
+              <Preview file={it.file} shapes={it.shapes} small={many} />
+              <Button mutates icon={PencilIcon} disabled={busy} className="w-full" data-testid="photo-mark"
+                onClick={() => setEditing(it.key)}>
+                {it.shapes.length ? t('photos.editMarks') : t('photos.markPhoto')}
+              </Button>
               <div className="flex items-center gap-2">
                 <label className="label flex flex-1 items-center gap-2" htmlFor={`pc-${it.key}`}>
                   <CommentIcon size={16} aria-hidden />{many ? t('photos.commentFor', { n: i + 1 }) : t('photos.commentOptional')}
@@ -115,17 +124,26 @@ export function PhotoPicker({ links, defaultTags = [], big, onAdded }: { links: 
           ))}
         </ul>
         {error && <p role="alert" className="mt-2 text-sm text-alert">{error}</p>}
+        {edited && (
+          <Annotator key={edited.key} blob={edited.file} shapes={edited.shapes} open onClose={() => setEditing(null)}
+            onSave={(shapes) => { setItems((s) => s.map((x) => (x.key === edited.key ? { ...x, shapes } : x))); setEditing(null) }} />
+        )}
       </Modal>
     </div>
   )
 }
 
-function Preview({ file, small }: { file: File; small?: boolean }) {
+function Preview({ file, shapes, small }: { file: File; shapes: Shape[]; small?: boolean }) {
   const { t } = useTranslation()
   const url = useBlobUrl(file)
+  const [size, setSize] = useState<{ width: number; height: number } | null>(null)
   return (
     <div className="flex justify-center rounded-lg bg-surface-3">
-      {url && <img src={url} alt={t('photos.previewTitle')} className={`${small ? 'max-h-48' : 'max-h-[50vh]'} w-auto object-contain`} />}
+      <div className="relative">
+        {url && <img src={url} alt={t('photos.previewTitle')} className={`${small ? 'max-h-48' : 'max-h-[45vh]'} block w-auto object-contain`}
+          onLoad={(e) => setSize({ width: e.currentTarget.naturalWidth, height: e.currentTarget.naturalHeight })} />}
+        {size && shapes.length > 0 && <ShapesOverlay shapes={shapes} width={size.width} height={size.height} />}
+      </div>
     </div>
   )
 }

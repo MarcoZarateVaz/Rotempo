@@ -56,7 +56,7 @@ Rotempo tracks time and progress when rebuilding heads, spindles and chucks. It 
 - When a value differs between arrival and departure, it is highlighted and the app asks for the reason.
 - Other sheet features:
   - laser marking log;
-  - photos with arrows, circles and text, and an optional **comment** on each photo. A photo just taken, or one or more picked from the gallery, is shown first: **Confirm**, **Retake** (or **Pick others**) or **Cancel**, with a comment for each photo right there; a photo can be dropped from a gallery selection before saving. It can be added, edited or deleted later by opening the photo, printed under the photo in the PDF;
+  - photos with marks and an optional **comment** on each photo. **Mark up or write on the photo** (before confirming it, or later with **Mark up photo** when it is open) opens a small editor: **Pen** (freehand), **Arrow**, **Circle**, **Box** and **Text** (tap the photo where it goes and type it), in six colors and three thicknesses, with undo, redo and clear all. The original photo is never changed: the marks are stored on top and drawn into the PDF. A photo just taken, or one or more picked from the gallery, is shown first: **Confirm**, **Retake** (or **Pick others**) or **Cancel**, with a comment for each photo right there; a photo can be dropped from a gallery selection before saving. It can be added, edited or deleted later by opening the photo, printed under the photo in the PDF;
   - history by serial number.
 
 ## 6. Management and reports

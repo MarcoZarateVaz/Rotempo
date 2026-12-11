@@ -56,7 +56,7 @@ Rotempo registra el tiempo y el seguimiento de la reconstrucción de cabezales, 
 - Si un valor cambia entre llegada y salida, se resalta y la app pide el motivo.
 - Otras funciones de la ficha:
   - registro del marcado láser;
-  - fotos con flechas, círculos y texto, y un **comentario** opcional en cada foto. Al tomar una foto, o al elegir una o varias de la galería, la app las muestra primero: **Confirmar**, **Volver a tomar** (o **Elegir otras**) o **Cancelar**, con un comentario por foto ahí mismo; de una selección de la galería se puede quitar una foto antes de guardar. Después se puede agregar, editar o borrar abriendo la foto, que sale debajo de la foto en el PDF;
+  - fotos con marcas y un **comentario** opcional en cada foto. **Marcar o escribir en la foto** (antes de confirmarla, o después con **Marcar en la foto** al abrirla) abre un editor pequeño: **Lápiz** (trazo libre), **Flecha**, **Círculo**, **Cuadro** y **Texto** (toca la foto donde va y escríbelo), en seis colores y tres grosores, con deshacer, rehacer y borrar todo. La foto original no se toca: las marcas se guardan encima y salen dibujadas en el PDF. Al tomar una foto, o al elegir una o varias de la galería, la app las muestra primero: **Confirmar**, **Volver a tomar** (o **Elegir otras**) o **Cancelar**, con un comentario por foto ahí mismo; de una selección de la galería se puede quitar una foto antes de guardar. Después se puede agregar, editar o borrar abriendo la foto, que sale debajo de la foto en el PDF;
   - historial por número de serie.
 
 ## 6. Gestión y reportes

@@ -74,13 +74,13 @@ function Lightbox({ photo, onClose }: { photo: Photo; onClose: () => void }) {
   return (
     <Modal open wide title={t('photos.photo')} onClose={onClose}
       footer={<>
-        <Button mutates icon={PencilIcon} onClick={() => setAnnotate(true)}>{t('photos.annotate')}</Button>
+        <Button mutates icon={PencilIcon} onClick={() => setAnnotate(true)}>{photo.shapes.length ? t('photos.editMarks') : t('photos.annotate')}</Button>
         {photo.original && <Button onClick={() => downloadBytes(photo.original!, `foto-original-${photo.id.slice(0, 8)}.jpg`)}>{t('photos.downloadOriginal')}</Button>}
         <Button mutates className="!text-alert" onClick={() => setDel(true)}>{t('common.delete')}</Button>
         <Button variant="primary" onClick={onClose}>{t('common.close')}</Button>
       </>}>
-      <div className="relative mx-auto" style={{ aspectRatio: `${photo.width}/${photo.height}`, maxHeight: '65vh' }}>
-        {url && <img src={url} alt={photo.caption ?? ''} className="h-full w-full object-contain" />}
+      <div className="relative mx-auto" style={{ aspectRatio: `${photo.width}/${photo.height}`, width: `min(100%, ${(65 * photo.width) / photo.height}vh)` }}>
+        {url && <img src={url} alt={photo.caption ?? ''} className="h-full w-full" />}
         <ShapesOverlay shapes={photo.shapes} width={photo.width} height={photo.height} />
       </div>
       <p className="mt-2 text-sm text-muted">{f.dateTime(photo.createdAt)} · {photo.width}×{photo.height}{photo.original ? ` · ${t('photos.hasOriginal')}` : ''}</p>
@@ -94,7 +94,7 @@ function Lightbox({ photo, onClose }: { photo: Photo; onClose: () => void }) {
         ))}
       </div>
       <PhotoComment photo={photo} />
-      {annotate && <Annotator photo={photo} open onClose={() => setAnnotate(false)} onSave={(shapes) => { void repos.photos.update(photo.id, { shapes }); setAnnotate(false) }} />}
+      {annotate && <Annotator blob={photo.blob} width={photo.width} height={photo.height} shapes={photo.shapes} open onClose={() => setAnnotate(false)} onSave={(shapes) => { void repos.photos.update(photo.id, { shapes }); setAnnotate(false) }} />}
       <ConfirmDialog open={del} danger title={t('photos.deleteTitle')} message={t('photos.deleteMessage')} confirmLabel={t('common.delete')}
         onCancel={() => setDel(false)} onConfirm={async () => { await repos.photos.remove(photo.id); setDel(false); onClose() }} />
     </Modal>

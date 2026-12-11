@@ -557,15 +557,16 @@
       "marking": "Marcado",
       "evidence": "Evidencia"
     },
-    "annotate": "Anotar",
+    "annotate": "Marcar en la foto",
     "clear": "Borrar anotaciones",
     "color": "Color",
     "tool": {
+      "pen": "Lápiz",
       "arrow": "Flecha",
-      "circle": "Círculo",
+      "ellipse": "Círculo",
+      "rect": "Cuadro",
       "text": "Texto"
     },
-    "textHint": "Escribe y toca la foto",
     "downloadOriginal": "Descargar original",
     "hasOriginal": "original guardado",
     "deleteTitle": "Borrar foto",
@@ -595,7 +596,35 @@
     "confirmMany": "Guardar {{count}} fotos",
     "commentFor": "Comentario de la foto {{n}} (opcional)",
     "removeFromSelection": "Quitar la foto {{n}}",
-    "numbered": "Foto {{n}}"
+    "numbered": "Foto {{n}}",
+    "markPhoto": "Marcar o escribir en la foto",
+    "editMarks": "Editar marcas",
+    "colors": {
+      "FFC21A": "Amarillo",
+      "FF3B3B": "Rojo",
+      "3CCB7F": "Verde",
+      "3D8BFF": "Azul",
+      "FFFFFF": "Blanco",
+      "111111": "Negro"
+    },
+    "editor": {
+      "title": "Marcar la foto",
+      "redo": "Rehacer",
+      "tools": "Herramientas",
+      "size": "Grosor",
+      "thin": "Fino",
+      "medium": "Medio",
+      "thick": "Grueso",
+      "textPlaceholder": "Escribe el texto",
+      "addText": "Poner texto",
+      "hint": {
+        "draw": "Arrastra el dedo sobre la foto para dibujar.",
+        "text": "Toca la foto donde va el texto y escríbelo."
+      },
+      "discardTitle": "¿Descartar las marcas?",
+      "discardMessage": "Los cambios que hiciste en esta foto no se guardarán.",
+      "discard": "Descartar"
+    }
   },
   "laser": {
     "title": "Marcado láser",
