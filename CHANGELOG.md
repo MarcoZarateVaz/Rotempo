@@ -7,6 +7,11 @@
 - Las fechas que la app ya mostraba (tablero, trabajos, historial, PDF) ya llevaban el día abreviado (vie, 11 dic 2026) y siguen igual.
 - Manual de usuario actualizado.
 
+## [1.24.0] - 2026-12-11 · Check verde curvo en el PDF
+
+- El **check verde** de cada spindle y cabezal correcto en el PDF ahora es una **palomita curva**, con un trazo corto, una esquina gruesa y un trazo largo curvado que termina en punta, en lugar de una "V" de dos líneas rectas.
+- La cruz roja de las filas marcadas como no correctas no cambia.
+
 ## [1.23.0] - 2026-12-11 · Guía paso a paso con animaciones
 
 - **Guía nueva para quien empieza**, en español, inglés e italiano: 16 pasos (primer uso, personal, crear un trabajo, entrada, salida, corregir tiempos, terminar etapa, espera, fotos con marcas, terminar trabajo, datos de prueba, medir spindles y cabezales, PDF, administración y respaldo), cada uno con un **GIF grabado de la app real** con datos inventados (la cámara filma una pieza dibujada, ninguna foto del taller), los pasos numerados, un consejo, preguntas frecuentes y glosario.

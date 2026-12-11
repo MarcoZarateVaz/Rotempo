@@ -135,6 +135,38 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
     })
     y = lastY() + 5
   }
+  /** Outline of a brush stroke along a cubic curve: width w0 at the start, w1 at the end, round ends. */
+  type Pt = [number, number]
+  const brushStroke = (p: [Pt, Pt, Pt, Pt], w0: number, w1: number, n = 16): Pt[] => {
+    const at = (t: number): Pt => {
+      const u = 1 - t
+      const f = (k: 0 | 1) => u * u * u * p[0][k] + 3 * u * u * t * p[1][k] + 3 * u * t * t * p[2][k] + t * t * t * p[3][k]
+      return [f(0), f(1)]
+    }
+    const left: Pt[] = []
+    const right: Pt[] = []
+    for (let i = 0; i <= n; i++) {
+      const t = i / n
+      const a = at(Math.max(0, t - 0.01))
+      const b = at(Math.min(1, t + 0.01))
+      const dx = b[0] - a[0]
+      const dy = b[1] - a[1]
+      const d = Math.hypot(dx, dy) || 1
+      const c = at(t)
+      const w = (w0 + (w1 - w0) * t) / 2
+      left.push([c[0] - (dy / d) * w, c[1] + (dx / d) * w])
+      right.push([c[0] + (dy / d) * w, c[1] - (dx / d) * w])
+    }
+    // Half circle around an end point, starting from one side of the stroke.
+    const cap = (c: Pt, from: Pt, r: number, steps = 8): Pt[] => {
+      const a0 = Math.atan2(from[1] - c[1], from[0] - c[0])
+      return Array.from({ length: steps - 1 }, (_, i) => {
+        const a = a0 - (Math.PI * (i + 1)) / steps
+        return [c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r] as Pt
+      })
+    }
+    return [...left, ...cap(at(1), left[n]!, w1 / 2), ...right.reverse(), ...cap(at(0), right[n]!, w0 / 2)]
+  }
   /** A big green check (correct) or a red cross (marked not correct), centred in a table cell. */
   type Cell = { section: string; row: { index: number }; column: { index: number }; cell: { x: number; y: number; width: number; height: number } }
   const okMark = (c: Cell['cell'], ok: boolean) => {
@@ -145,8 +177,19 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
     doc.setLineJoin('round')
     doc.setLineWidth(0.9)
     if (ok) {
-      doc.setDrawColor(...OK)
-      doc.lines([[s * 0.32, s * 0.36], [s * 0.62, -s * 0.78]], cx - s * 0.47, cy + s * 0.02, [1, 1], 'S', false)
+      // A brush-style check: a short stroke into the corner, then a long stroke
+      // that curves up and thins toward the end (not a straight-lined "V").
+      doc.setFillColor(...OK)
+      const P = (x: number, y: number): Pt => [cx + x * s, cy + y * s]
+      for (const pts of [
+        brushStroke([P(-0.46, -0.02), P(-0.36, 0.08), P(-0.26, 0.22), P(-0.16, 0.36)], 0.12 * s, 0.17 * s),
+        brushStroke([P(-0.16, 0.36), P(0, 0.06), P(0.24, -0.26), P(0.5, -0.44)], 0.17 * s, 0.07 * s),
+      ]) {
+        doc.moveTo(...pts[0]!)
+        for (const q of pts.slice(1)) doc.lineTo(...q)
+        doc.close()
+        doc.fill()
+      }
     } else {
       doc.setDrawColor(...ALERT)
       const r = s * 0.32
