@@ -23,6 +23,7 @@ export async function renderAnnotated(blob: Blob, shapes: Shape[], width: number
 /** Same drawing as ShapesOverlay, on a canvas. */
 export function drawShapes(ctx: CanvasRenderingContext2D, shapes: Shape[], width: number, height: number) {
   const L = Math.max(width, height)
+  ctx.save()
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
   for (const s of shapes) {
@@ -66,4 +67,5 @@ export function drawShapes(ctx: CanvasRenderingContext2D, shapes: Shape[], width
         break
     }
   }
+  ctx.restore()
 }

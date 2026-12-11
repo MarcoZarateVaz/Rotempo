@@ -623,7 +623,8 @@
       },
       "discardTitle": "Discard the marks?",
       "discardMessage": "The changes you made to this photo will not be saved.",
-      "discard": "Discard"
+      "discard": "Discard",
+      "saveError": "The marks could not be saved. Try again."
     }
   },
   "laser": {

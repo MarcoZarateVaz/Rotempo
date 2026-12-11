@@ -623,7 +623,8 @@
       },
       "discardTitle": "¿Descartar las marcas?",
       "discardMessage": "Los cambios que hiciste en esta foto no se guardarán.",
-      "discard": "Descartar"
+      "discard": "Descartar",
+      "saveError": "No se pudieron guardar las marcas. Intenta de nuevo."
     }
   },
   "laser": {

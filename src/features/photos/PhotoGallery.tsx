@@ -94,7 +94,7 @@ function Lightbox({ photo, onClose }: { photo: Photo; onClose: () => void }) {
         ))}
       </div>
       <PhotoComment photo={photo} />
-      {annotate && <Annotator blob={photo.blob} width={photo.width} height={photo.height} shapes={photo.shapes} open onClose={() => setAnnotate(false)} onSave={(shapes) => { void repos.photos.update(photo.id, { shapes }); setAnnotate(false) }} />}
+      {annotate && <Annotator blob={photo.blob} width={photo.width} height={photo.height} shapes={photo.shapes} open onClose={() => setAnnotate(false)} onSave={async (shapes) => { await repos.photos.update(photo.id, { shapes }); setAnnotate(false) }} />}
       <ConfirmDialog open={del} danger title={t('photos.deleteTitle')} message={t('photos.deleteMessage')} confirmLabel={t('common.delete')}
         onCancel={() => setDel(false)} onConfirm={async () => { await repos.photos.remove(photo.id); setDel(false); onClose() }} />
     </Modal>

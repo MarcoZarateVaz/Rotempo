@@ -623,7 +623,8 @@
       },
       "discardTitle": "Scartare i segni?",
       "discardMessage": "Le modifiche fatte a questa foto non verranno salvate.",
-      "discard": "Scarta"
+      "discard": "Scarta",
+      "saveError": "Non è stato possibile salvare i segni. Riprova."
     }
   },
   "laser": {

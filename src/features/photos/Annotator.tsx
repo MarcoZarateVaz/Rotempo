@@ -29,7 +29,7 @@ function useImageSize(blob: Blob, known?: { width: number; height: number }) {
     void createImageBitmap(blob).then((b) => { if (alive) setSize({ width: b.width, height: b.height }); b.close?.() }).catch(() => { if (alive) setSize({ width: 4, height: 3 }) })
     return () => { alive = false }
   }, [blob, known])
-  return size
+  return [size, setSize] as const
 }
 
 /**
@@ -44,11 +44,12 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
   shapes: Shape[]
   open: boolean
   onClose: () => void
-  onSave: (shapes: Shape[]) => void
+  /** May return a promise: the editor stays open, with a message, if it fails. */
+  onSave: (shapes: Shape[]) => void | Promise<void>
 }) {
   const { t } = useTranslation()
   const url = useBlobUrl(blob)
-  const size = useImageSize(blob, width && height ? { width, height } : undefined)
+  const [size, setSize] = useImageSize(blob, width && height ? { width, height } : undefined)
   const [shapes, setShapes] = useState<Shape[]>(initial)
   const [redo, setRedo] = useState<Shape[]>([])
   const [tool, setTool] = useState<Tool>('pen')
@@ -58,6 +59,8 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
   const [textAt, setTextAt] = useState<{ x: number; y: number } | null>(null)
   const [text, setText] = useState('')
   const [discard, setDiscard] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   const pointer = useRef<number | null>(null)
   const textInput = useRef<HTMLInputElement>(null)
@@ -121,6 +124,18 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
     setShapes([...shapes, redo[redo.length - 1]!])
     setRedo(redo.slice(0, -1))
   }
+  const save = async () => {
+    setSaving(true)
+    setSaveError(false)
+    try {
+      await onSave(shapes)
+    } catch (e) {
+      console.error(e)
+      setSaveError(true)
+    } finally {
+      setSaving(false)
+    }
+  }
   const close = () => (changed ? setDiscard(true) : onClose())
 
   const W = size?.width ?? 4
@@ -131,7 +146,7 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
     <Modal open={open} wide title={t('photos.editor.title')} onClose={close}
       footer={<>
         <Button onClick={close}>{t('common.cancel')}</Button>
-        <Button variant="primary" mutates onClick={() => onSave(shapes)} data-testid="editor-save">{t('common.save')}</Button>
+        <Button variant="primary" mutates disabled={saving} onClick={() => void save()} data-testid="editor-save">{saving ? t('common.working') : t('common.save')}</Button>
       </>}>
       <div className="mb-2 grid grid-cols-5 gap-1.5" role="group" aria-label={t('photos.editor.tools')}>
         {TOOLS.map(({ id, icon: Icon }) => (
@@ -175,11 +190,13 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
         <div ref={box} data-testid="editor-canvas" className="relative mx-auto touch-none select-none overflow-hidden rounded-lg bg-surface-3"
           style={{ aspectRatio: `${W}/${H}`, width: `min(100%, max(12rem, calc((85vh - 330px) * ${W / H})))`, cursor: tool === 'text' ? 'text' : 'crosshair' }}
           onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancelPointer}>
-          {url && <img src={url} alt="" className="h-full w-full" draggable={false} />}
+          {url && <img src={url} alt="" className="h-full w-full" draggable={false}
+            onLoad={(e) => { const { naturalWidth: nw, naturalHeight: nh } = e.currentTarget; if (nw && nh && (nw !== W || nh !== H) && !(width && height)) setSize({ width: nw, height: nh }) }} />}
           <ShapesOverlay shapes={draft ? [...shapes, draft] : shapes} width={W} height={H} />
           {marker && <span aria-hidden className="pointer-events-none absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-accent/70 shadow" style={marker} />}
         </div>
       )}
+      {saveError && <p role="alert" className="mt-2 text-sm text-alert">{t('photos.editor.saveError')}</p>}
       <ConfirmDialog open={discard} danger title={t('photos.editor.discardTitle')} message={t('photos.editor.discardMessage')} confirmLabel={t('photos.editor.discard')}
         onCancel={() => setDiscard(false)} onConfirm={() => { setDiscard(false); onClose() }} />
     </Modal>

@@ -95,7 +95,7 @@ export function penPath(pts: number[], width: number, height: number): string {
 /** True when the shape has a sensible size (a tap without dragging draws nothing). */
 export function shapeIsVisible(s: Shape): boolean {
   switch (s.kind) {
-    case 'pen': return s.pts.length >= 2
+    case 'pen': return s.pts.length >= 4 // a tap leaves one point: no stray dot
     case 'text': return s.text.trim().length > 0
     case 'circle': return s.r > 0.005
     default: return Math.hypot(s.x2 - s.x1, s.y2 - s.y1) > 0.01

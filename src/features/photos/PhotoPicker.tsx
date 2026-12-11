@@ -71,7 +71,7 @@ export function PhotoPicker({ links, defaultTags = [], big, onAdded }: { links: 
     setItems([])
     ;(from === 'gallery' ? gal : cam).current?.click()
   }
-  const cancel = () => setItems([])
+  const cancel = () => { if (!busy) setItems([]) }
   const many = items.length > 1
   return (
     <div className="space-y-2">
@@ -91,7 +91,7 @@ export function PhotoPicker({ links, defaultTags = [], big, onAdded }: { links: 
       <input ref={gal} type="file" accept="image/*" multiple className="hidden" aria-label={t('photos.gallery')} data-testid="photo-gallery-input" onChange={(e) => picked(e.target.files, 'gallery')} />
       <Modal open={items.length > 0} wide={many} title={many ? t('photos.previewTitleMany', { count: items.length }) : t('photos.previewTitle')} onClose={cancel}
         footer={<>
-          <Button onClick={cancel}>{t('common.cancel')}</Button>
+          <Button disabled={busy} onClick={cancel}>{t('common.cancel')}</Button>
           <Button icon={from === 'gallery' ? ImageIcon : CameraIcon} disabled={busy} onClick={again}>
             {from === 'gallery' ? (many ? t('photos.pickOthers') : t('photos.pickAnother')) : t('photos.retake')}
           </Button>
