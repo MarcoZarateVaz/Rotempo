@@ -3,7 +3,7 @@
 Tiempos y seguimiento de reconstrucción de cabezales, spindles y chucks.
 PWA instalable (Windows, Android, iOS) que funciona **100 % sin internet**: todos los datos se guardan solo en el dispositivo.
 
-Versión 1.17.0 (Fases 0 a 3 completas; Fase 4 documentada; rediseño visual; registro de tiempos por persona; salud del taller; punch por etapa; saltar y borrar etapas; tiempo extra manual; corregir y borrar tiempos desde el tablero; tablero compacto; festivos, QR desde la app y estimado en el tablero; papelera de trabajos con PIN, comentarios en fotos confirmar la foto al tomarla y mediciones de torque de spindles; secciones plegables en el trabajo). Ver [CHANGELOG.md](CHANGELOG.md).
+Versión 1.18.0 (Fases 0 a 3 completas; Fase 4 documentada; rediseño visual; registro de tiempos por persona; salud del taller; punch por etapa; saltar y borrar etapas; tiempo extra manual; corregir y borrar tiempos desde el tablero; tablero compacto; festivos, QR desde la app y estimado en el tablero; papelera de trabajos con PIN, comentarios en fotos confirmar la foto al tomarla y mediciones de torque de spindles; secciones plegables en el trabajo; animaciones al cambiar de página). Ver [CHANGELOG.md](CHANGELOG.md).
 
 ## Qué hace
 - Tablero de punch del jefe de área: entrada y salida de cada persona por etapa, trabajos de días o semanas, espera con motivo, captura manual, corregir o borrar tiempos y deshacer. Solo cuenta el horario laboral (con festivos); el tiempo extra se agrega a mano.

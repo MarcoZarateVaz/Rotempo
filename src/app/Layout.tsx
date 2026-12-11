@@ -3,6 +3,8 @@ import { Outlet, useLocation } from 'react-router'
 import { useSettings } from '../stores/settingsStore'
 import { TopBar } from './TopBar'
 import { PwaBanner } from './PwaBanner'
+import { PageTransition } from './PageTransition'
+import { isAdminPath } from './pageMotion'
 
 export function Layout() {
   const path = useLocation().pathname
@@ -16,8 +18,12 @@ export function Layout() {
   return (
     <div className="flex min-h-full flex-col">
       <TopBar />
-      <main className="flex-1 pb-24">
-        <Outlet />
+      {/* overflow-x-clip hides the sideways slide of a page without breaking sticky bars. */}
+      <main className="flex-1 overflow-x-clip pb-24">
+        {/* Admin keeps one wrapper so its tab strip stays put; its pages animate inside it. */}
+        <PageTransition id={isAdminPath(path) ? '/admin' : path}>
+          <Outlet />
+        </PageTransition>
       </main>
       <PwaBanner />
     </div>

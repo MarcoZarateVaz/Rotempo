@@ -1,8 +1,10 @@
-import { NavLink, Outlet, useNavigate } from 'react-router'
+import { createPortal } from 'react-dom'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useLock } from '../../stores/lockStore'
 import { useSettings } from '../../stores/settingsStore'
 import { LockScreen } from '../../features/lock/LockScreen'
+import { PageTransition } from '../../app/PageTransition'
 import { ChartIcon, ClockIcon, DashboardIcon, EyeIcon, FileIcon, FolderIcon, HealthIcon, JobsIcon, SettingsIcon, UsersIcon } from '../../ui/icons'
 
 const LINKS = [
@@ -24,9 +26,12 @@ const LINKS = [
 export function AdminLayout() {
   const { t } = useTranslation()
   const nav = useNavigate()
+  const path = useLocation().pathname
   const { adminRequiresPin, presentationMode } = useSettings((s) => s.settings)
   const { hasPin, adminUnlocked } = useLock()
-  if (adminRequiresPin && hasPin && !adminUnlocked) return <LockScreen admin onCancel={() => nav('/work')} />
+  // Portal: the PIN screen is position: fixed, and the page entrance animation (a transform on an
+  // ancestor) would otherwise shrink it to the page area while it plays.
+  if (adminRequiresPin && hasPin && !adminUnlocked) return createPortal(<LockScreen admin onCancel={() => nav('/work')} />, document.body)
   const link = ({ isActive }: { isActive: boolean }) =>
     `group relative min-h-11 inline-flex shrink-0 items-center gap-2.5 rounded-lg px-3 text-sm font-medium whitespace-nowrap transition-colors ${
       isActive
@@ -59,7 +64,9 @@ export function AdminLayout() {
             <EyeIcon size={18} className="shrink-0" /> {t('data.presentationBanner')}
           </p>
         )}
-        <Outlet />
+        <PageTransition id={path} skipFirst>
+          <Outlet />
+        </PageTransition>
       </div>
     </div>
   )

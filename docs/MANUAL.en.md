@@ -14,6 +14,7 @@ Rotempo tracks time and progress when rebuilding heads, spindles and chucks. It 
 - **Admin:**
   - **Dashboard:** open jobs, hours this week, overdue jobs and trends.
   - **Jobs**, **Timesheet**, **Averages**, **Shop health**, **Staff**, **Catalogs**, **Reports** and **Settings**.
+- When you change screens, the new one comes in with a short animation: from the right when you go forward (open a job or a section further down), from the left when you go back, and with a soft zoom when you switch between Work and Admin. If the phone or computer has **Reduce motion** turned on, the app does not animate.
 
 ## 3. Recording a job
 1. **New job** (from the board or from Admin): type, model, quantity, work order, customer, received date and due date (optional). **Duplicate**, on a job's page, starts a new one with the same type, model, quantity, customer and notes.

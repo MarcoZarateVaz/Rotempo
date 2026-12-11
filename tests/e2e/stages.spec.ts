@@ -206,6 +206,8 @@ test('stages, sessions and change history open and close, and the choice is reme
   // Open stages: it stays open on the next visit.
   await stages.locator('summary').click()
   await expect(stages.getByRole('button', { name: /^Entrada: / }).first()).toBeVisible()
+  // The browser saves the choice on its "toggle" event, which can come a moment after the click.
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('rotempo.open.job.stages'))).toBe('1')
   await page.goto('./#/work')
   await page.getByRole('listitem').filter({ hasText: 'ORD-DEMO-100' }).getByRole('link').first().click()
   await expect(section('Etapas')).toHaveJSProperty('open', true)

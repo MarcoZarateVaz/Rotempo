@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
-import { completeSetup, PIN } from './helpers.ts'
+import { completeSetup, PIN, typePin } from './helpers.ts'
 
 test('checklist, parts, signature, PDF report, QR labels, Excel, history and insights', async ({ page }) => {
   test.setTimeout(90_000)
@@ -87,7 +87,6 @@ test('leaving presentation mode asks for the PIN', async ({ page }) => {
   await expect(page.getByRole('status').filter({ hasText: /presentación/i })).toBeVisible()
   await toggle.click()
   await expect(page.getByRole('dialog', { name: 'PIN para salir del modo presentación' })).toBeVisible()
-  await page.keyboard.type(PIN)
-  await page.keyboard.press('Enter')
+  await typePin(page, PIN)
   await expect(toggle).not.toBeChecked()
 })
