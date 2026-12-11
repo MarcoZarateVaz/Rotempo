@@ -66,7 +66,7 @@ export function TorquePanel({ job }: { job: Job }) {
     const last = list[list.length - 1]
     return m === 'wrench'
       ? { ...blank, spindle: last ? nextSpindle(last.spindle) : '', target: num(last?.target ?? job.torqueTarget ?? lastTarget) }
-      : { ...blank, spindle: last ? nextSpindle(last.spindle) : (serials?.[0] ?? ''), head: last?.head ?? '', controllerSn: last?.controllerSn ?? '' }
+      : { ...blank, spindle: last ? nextSpindle(last.spindle) : (serials?.[0] ?? ''), controllerSn: last?.controllerSn ?? '' } // no head: the picker is gone (1.21)
   }
   if (!rows || jobType === undefined) return null
   // The row being edited was deleted elsewhere (another tab): leave edit mode.
@@ -118,7 +118,7 @@ export function TorquePanel({ job }: { job: Job }) {
       repos.jobs.update(job.id, { torqueTarget: input.target }).catch((e) => console.error(e))
     }
     // Ready for the next spindle: number goes up, head and controller stay.
-    setDraft({ ...blank, spindle: nextSpindle(input.spindle), head: draft.head, controllerSn: draft.controllerSn, target: draft.target })
+    setDraft({ ...blank, spindle: nextSpindle(input.spindle), controllerSn: draft.controllerSn, target: draft.target })
     ;(nextSpindle(input.spindle) ? firstValue : spindleInput).current?.focus()
   }
   const edit = (r: TorqueMeasurement) => {

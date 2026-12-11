@@ -24,7 +24,7 @@ test('spindle torque readings: add with next number, edit, delete, PDF', async (
   await expect(table.getByRole('row')).toHaveCount(2)
   await expect(table.getByRole('row').nth(1)).toContainText('2706')
   await expect(table.getByRole('row').nth(1)).toContainText('0.386')
-  // Ready for the next spindle: number up, head and controller kept, values empty.
+  // Ready for the next spindle: number suggested, SN kept, values empty.
   await expect(panel.getByLabel('Spindle')).toHaveValue('2707')
   await expect(panel.getByLabel('SN', { exact: true })).toHaveValue('4137220172')
   await expect(panel.getByLabel('Min', { exact: true })).toHaveValue('')
