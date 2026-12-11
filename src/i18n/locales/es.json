@@ -1018,7 +1018,7 @@
     "headNone": "—",
     "headA": "A",
     "headB": "B",
-    "controllerSn": "SN del controlador",
+    "controllerSn": "SN",
     "min": "Min",
     "mean": "Mean",
     "max": "Max",
@@ -1083,7 +1083,7 @@
     "headsTitle": "Cabezales · llave de torque (lb·ft)",
     "newSpindle": "Nuevo spindle",
     "newHead": "Nueva lectura de cabezal",
-    "stepsSpindles": "Escribe el número del spindle.|Copia los 5 valores de la pantalla de la máquina.|Agregar fila. El número sube solo para el siguiente.",
+    "stepsSpindles": "Escribe el número del spindle (el que sea, no tiene que seguir un orden).|Copia los 5 valores de la pantalla de la máquina.|Agregar fila. Se sugiere el número siguiente; cámbialo si el próximo no es consecutivo.",
     "stepsHeads": "Escribe el cabezal.|Toca el torque de prueba.|Escribe lo que marcó la llave.|Agregar fila.",
     "done": "Listo"
   }

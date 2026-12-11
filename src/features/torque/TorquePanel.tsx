@@ -82,7 +82,6 @@ export function TorquePanel({ job }: { job: Job }) {
     l.limit !== undefined && `${t('torque.limit')} ${fmt(l.limit)}`,
     l.dev !== undefined && `${t('torque.devLimit')} ${fmt(l.dev)}`,
   ].filter(Boolean).join(' · ')
-  const lastSn = (head: Draft['head']) => [...ofMode('machine')].reverse().find((r) => (r.head ?? '') === head)?.controllerSn ?? ''
 
   const startNew = (m: TorqueMode = mode) => setDraft(freshDraft(m))
   const openForm = (m: TorqueMode) => {
@@ -253,12 +252,8 @@ export function TorquePanel({ job }: { job: Job }) {
               </label>
             )}
             {!wrench && <>
-            <label className="text-sm"><span className="text-muted">{t('torque.head')}</span>
-              <select className="input mt-1 w-full" value={draft.head} onChange={(e) => { const h = e.target.value as Draft['head']; setDraft((x) => ({ ...x, head: h, controllerSn: editing ? x.controllerSn : (lastSn(h) || x.controllerSn) })) }}>
-                <option value="">{t('torque.headNone')}</option><option value="A">{t('torque.headA')}</option><option value="B">{t('torque.headB')}</option>
-              </select>
-            </label>
-            <label className="col-span-2 text-sm"><span className="text-muted">{t('torque.controllerSn')}</span>
+            {/* No head picker any more (Joker, 1.21): rows saved with a head keep it and still show it. */}
+            <label className="col-span-1 text-sm sm:col-span-3"><span className="text-muted">{t('torque.controllerSn')}</span>
               <input className="input mt-1 w-full font-mono" value={draft.controllerSn} maxLength={40} onChange={(e) => set('controllerSn', e.target.value)} />
             </label>
             </>}

@@ -1018,7 +1018,7 @@
     "headNone": "—",
     "headA": "A",
     "headB": "B",
-    "controllerSn": "SN del controller",
+    "controllerSn": "SN",
     "min": "Min",
     "mean": "Mean",
     "max": "Max",
@@ -1083,7 +1083,7 @@
     "headsTitle": "Teste · chiave dinamometrica (lb·ft)",
     "newSpindle": "Nuovo spindle",
     "newHead": "Nuova lettura della testa",
-    "stepsSpindles": "Scrivi il numero dello spindle.|Copia i 5 valori dallo schermo della macchina.|Aggiungi riga. Il numero sale da solo per il successivo.",
+    "stepsSpindles": "Scrivi il numero dello spindle (qualsiasi, non deve seguire un ordine).|Copia i 5 valori dallo schermo della macchina.|Aggiungi riga. Viene proposto il numero successivo; cambialo se il prossimo non è consecutivo.",
     "stepsHeads": "Scrivi la testa.|Tocca la coppia di prova.|Scrivi la lettura della chiave.|Aggiungi riga.",
     "done": "Fatto"
   }
