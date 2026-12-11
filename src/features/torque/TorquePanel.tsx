@@ -5,7 +5,7 @@ import { db } from '../../data/db'
 import { repos } from '../../data/repositories'
 import type { TorqueInput } from '../../data/repositories/torqueRepo'
 import type { Job, TorqueMeasurement } from '../../domain/types'
-import { TORQUE_ALL_KEYS, TORQUE_TARGET_PRESETS, TORQUE_VALUE_KEYS, defaultTorqueMode, rowMode, formatReading, nextSpindle, parseReading, readingWarnings, limitsFromSettings, limitsOf, type TorqueAnyKey, type TorqueHead, type TorqueMode } from '../../domain/torque'
+import { TORQUE_ALL_KEYS, TORQUE_TARGET_PRESETS, TORQUE_VALUE_KEYS, defaultTorqueMode, rowMode, formatReading, nextSpindle, parseReading, readingWarnings, limitsFromSettings, limitsOf, limitSets, type TorqueAnyKey, type TorqueHead, type TorqueMode } from '../../domain/torque'
 import { Button } from '../../ui/Button'
 import { ConfirmDialog } from '../../ui/ConfirmDialog'
 import { AlertIcon, GaugeIcon, PlusIcon } from '../../ui/icons'
@@ -95,7 +95,8 @@ export function TorquePanel({ job }: { job: Job }) {
   const submit = async () => {
     if (saving) return // a quick double tap must not save the same row twice
     const input = toInput(draft, mode)
-    if (mode === 'machine') { input.limit = draftLimits.limit; input.devLimit = draftLimits.dev }
+    // A new row keeps today's limits; an edit keeps the row's own (rows from before 1.19 stay without).
+    if (mode === 'machine' && (!editing || editing.limitsSaved)) { input.limit = draftLimits.limit; input.devLimit = draftLimits.dev; input.limitsSaved = true }
     if (!input.spindle.trim() && keys.every((k) => input[k] === undefined)) { setError('empty'); return }
     setSaving(true)
     try {
@@ -148,7 +149,12 @@ export function TorquePanel({ job }: { job: Job }) {
     return (
       <div key={m} className="space-y-1">
         <h3 className="text-sm font-semibold">{w8 ? t('torque.headsTitle') : t('torque.spindlesTitle')} <span className="font-normal text-muted">· {t(w8 ? 'torque.countReadings' : 'torque.count', { count: list.length })}</span></h3>
-        {(shared || (!w8 && limitText(current))) && <p className="text-sm text-muted">{[shared, !w8 && limitText(current) && `${t('torque.limits')}: ${limitText(current)} ${t('torque.unit')}`].filter(Boolean).join(' · ')}</p>}
+        {(() => {
+          // The limits the rows were measured with (usually one set).
+          const lims = w8 ? '' : limitSets(list, current).map(limitText).filter(Boolean).join(' / ')
+          const line = [shared, lims && `${t('torque.limits')}: ${lims} ${t('torque.unit')}`].filter(Boolean).join(' · ')
+          return line && <p className="text-sm text-muted">{line}</p>
+        })()}
         <div className="-mx-1 overflow-x-auto">
           <table className={`w-full ${w8 ? '' : 'min-w-[30rem]'} whitespace-nowrap text-sm [&_td]:px-1.5 [&_th]:px-1.5`} aria-label={name}>
             <thead><tr className="text-left text-muted">

@@ -6,7 +6,7 @@ import { effectiveMs, elapsedEffective, entryWork, waitingMs } from '../../domai
 import { calendarDaysBetween, workingDaysBetween } from '../../domain/schedule'
 import { jobHealth } from '../../domain/health'
 import { average, fieldValue } from '../../domain/sheets'
-import { TORQUE_VALUE_KEYS, formatReading, limitsFromSettings, limitsOf, readingWarnings, rowMode } from '../../domain/torque'
+import { TORQUE_VALUE_KEYS, formatReading, limitSets, limitsFromSettings, readingWarnings, rowMode } from '../../domain/torque'
 import { pdfSafe } from '../../domain/pdfText'
 import { renderAnnotated } from '../photos/ShapesOverlay'
 import { makeCtx, loadReportData } from './reportData'
@@ -356,8 +356,9 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
     const t0 = torque[0]!
     const same = torque.every((m) => (m.head ?? '') === (t0.head ?? '') && (m.controllerSn ?? '') === (t0.controllerSn ?? ''))
     const current = limitsFromSettings(o.settings)
-    const lim = limitsOf(torque[0]!, current)
-    const limTxt = [lim.limit !== undefined && `${t('torque.limit')} ${formatReading(lim.limit, locale)}`, lim.dev !== undefined && `${t('torque.devLimit')} ${formatReading(lim.dev, locale)}`].filter(Boolean).join(', ')
+    const limTxt = limitSets(torque, current).map((lim) =>
+      [lim.limit !== undefined && `${t('torque.limit')} ${formatReading(lim.limit, locale)}`, lim.dev !== undefined && `${t('torque.devLimit')} ${formatReading(lim.dev, locale)}`].filter(Boolean).join(', '),
+    ).filter(Boolean).join(' / ')
     const intro = [
       limTxt && `${t('torque.limits')}: ${limTxt} ${t('torque.unit')}`,
       !wrenchRows.length && job.torqueTestNote && `${t('torque.conditions')}: ${job.torqueTestNote}`, // said once, above the first table

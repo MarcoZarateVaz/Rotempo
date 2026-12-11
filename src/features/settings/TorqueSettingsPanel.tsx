@@ -45,16 +45,17 @@ export function TorqueSettingsPanel() {
 /** Spindle test-machine limits (N·m), as on the machine's Heads parameters screen. */
 export function TorqueLimitsPanel() {
   const { t } = useTranslation()
+  const f = useFormat()
   const { settings, update } = useSettings()
   const lim = limitsFromSettings(settings)
   const field = (key: 'torqueLimit' | 'torqueDevLimit', label: string, value: number | undefined) => (
     <label className="text-sm"><span className="text-muted">{label} ({t('torque.unit')})</span>
       <input className="input mt-1 w-32 font-mono tabular-nums" inputMode="decimal" autoComplete="off" disabled={settings.presentationMode}
-        key={`${key}-${value ?? ''}`} defaultValue={value === undefined ? '' : formatReading(value, 'en')}
+        key={`${key}-${value ?? ''}`} defaultValue={value === undefined ? '' : formatReading(value, f.locale)}
         onBlur={(e) => {
           const raw = e.target.value.trim()
           const v = raw === '' ? null : parseReading(raw)
-          if (v === undefined || (v !== null && v <= 0)) { e.target.value = value === undefined ? '' : formatReading(value, 'en'); return }
+          if (v === undefined || (v !== null && v <= 0)) { e.target.value = value === undefined ? '' : formatReading(value, f.locale); return }
           if (v !== (value ?? null)) void update({ [key]: v })
         }} />
     </label>
@@ -66,7 +67,7 @@ export function TorqueLimitsPanel() {
       <div className="flex flex-wrap items-end gap-3">
         {field('torqueLimit', t('torque.limit'), lim.limit)}
         {field('torqueDevLimit', t('torque.devLimit'), lim.dev)}
-        <Button type="button" variant="ghost" mutates onClick={() => void update({ torqueLimit: undefined, torqueDevLimit: undefined })}>{t('torque.resetLimits')}</Button>
+        <Button type="button" variant="ghost" mutates disabled={settings.presentationMode} onClick={() => void update({ torqueLimit: undefined, torqueDevLimit: undefined })}>{t('torque.resetLimits')}</Button>
       </div>
     </section>
   )

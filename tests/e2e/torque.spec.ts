@@ -175,6 +175,9 @@ test('the machine limits are shown for reference and changed in Settings', async
   await card.getByLabel('Dev limit (N·m)').click()
   await page.goto('./#/admin/jobs')
   await page.getByRole('link', { name: /ORD-DEMO-101/ }).click()
+  // The saved row keeps the limits it was measured with; a new row gets the new ones.
+  await expect(panel.getByText(/Torque limit 0.550/)).toBeVisible()
+  await panel.getByRole('button', { name: /Medir spindles/ }).click()
   await expect(panel.getByText(/Torque limit 0.500/)).toBeVisible()
   await page.goto('./#/admin/settings')
   await card.getByRole('button', { name: 'Volver a 0.550 y 0.070' }).click()

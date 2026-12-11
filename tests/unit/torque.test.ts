@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addPreset, defaultTorqueMode, rowMode, formatReading, limitsFromSettings, limitsOf, nextSpindle, parseReading, readingWarnings } from '../../src/domain/torque'
+import { addPreset, defaultTorqueMode, rowMode, formatReading, limitSets, limitsFromSettings, limitsOf, nextSpindle, parseReading, readingWarnings } from '../../src/domain/torque'
 import { createJobRepo } from '../../src/data/repositories/jobRepo'
 import { createTorqueRepo } from '../../src/data/repositories/torqueRepo'
 import { buildWorkbookTables, loadReportData, makeCtx } from '../../src/features/reports/reportData'
@@ -154,16 +154,22 @@ describe('test machine limits', () => {
   })
 
   it('a row keeps the limits it was measured with', async () => {
-    expect(limitsOf({ limit: 0.5, devLimit: 0.05 }, { limit: 0.55, dev: 0.07 })).toEqual({ limit: 0.5, dev: 0.05 })
-    expect(limitsOf({}, { limit: 0.55, dev: 0.07 })).toEqual({ limit: 0.55, dev: 0.07 })
+    const now = { limit: 0.55, dev: 0.07 }
+    expect(limitsOf({ limit: 0.5, devLimit: 0.05, limitsSaved: true }, now)).toEqual({ limit: 0.5, dev: 0.05 })
+    // Saved while a limit was off: it stays off, it is not filled with today's.
+    expect(limitsOf({ limit: 0.5, limitsSaved: true }, now)).toEqual({ limit: 0.5, dev: undefined })
+    // Rows from before 1.19 show the current ones.
+    expect(limitsOf({}, now)).toEqual(now)
+    expect(limitSets([{ limit: 0.55, devLimit: 0.07, limitsSaved: true }, { limitsSaved: false }, { limit: 0.5, devLimit: 0.07, limitsSaved: true }], now))
+      .toEqual([now, { limit: 0.5, dev: 0.07 }])
     const db = await freshDb()
     const jobs = createJobRepo(db)
     const torque = createTorqueRepo(db)
     const type = (await db.jobTypes.toArray())[0]!
     const job = await jobs.create({ jobTypeId: type.id, quantity: 1, timingMode: 'total', status: 'received', isRework: false, excludeFromStats: false, receivedAt: Date.now() })
-    await torque.add(job.id, { mode: 'machine', spindle: '2706', mean: 0.4, max: 0.6, dev: 0.02, limit: 0.55, devLimit: 0.07 })
+    await torque.add(job.id, { mode: 'machine', spindle: '2706', mean: 0.4, max: 0.6, dev: 0.02, limit: 0.55, devLimit: 0.07, limitsSaved: true })
     const [row] = await torque.list(job.id)
-    expect([row!.limit, row!.devLimit]).toEqual([0.55, 0.07])
+    expect([row!.limit, row!.devLimit, row!.limitsSaved]).toEqual([0.55, 0.07, true])
     const data = await loadReportData(db)
     const sheet = buildWorkbookTables(data, makeCtx(data, (k) => k, false))['excel.sheetTorque']!
     expect(sheet[1]!.slice(-3)).toEqual([0.55, 0.07, ''])

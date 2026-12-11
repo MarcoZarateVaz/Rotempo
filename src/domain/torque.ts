@@ -69,9 +69,19 @@ export const limitsFromSettings = (s: { torqueLimit?: number | null; torqueDevLi
   dev: s.torqueDevLimit === null ? undefined : s.torqueDevLimit ?? TORQUE_DEV_LIMIT_DEFAULT,
 })
 
-/** The limits a row is judged by: the ones saved with it, else the current ones. */
-export const limitsOf = (r: { limit?: number; devLimit?: number }, current: TorqueLimits): TorqueLimits =>
-  r.limit !== undefined || r.devLimit !== undefined ? { limit: r.limit, dev: r.devLimit } : current
+/** The limits shown for a row: the ones saved with it (even "off"), else (rows from before 1.19) the current ones. */
+export const limitsOf = (r: { limit?: number; devLimit?: number; limitsSaved?: boolean }, current: TorqueLimits): TorqueLimits =>
+  r.limitsSaved ? { limit: r.limit, dev: r.devLimit } : current
+
+/** The different limit sets used by a list of rows, in order of first use (usually just one). */
+export function limitSets(rows: Array<{ limit?: number; devLimit?: number; limitsSaved?: boolean }>, current: TorqueLimits): TorqueLimits[] {
+  const out: TorqueLimits[] = []
+  for (const r of rows) {
+    const l = limitsOf(r, current)
+    if (!out.some((o) => o.limit === l.limit && o.dev === l.dev)) out.push(l)
+  }
+  return out
+}
 
 /** Shows a reading with three decimals as the machine does (four when it was typed with four). */
 export const formatReading = (n: number | undefined, locale: string) =>

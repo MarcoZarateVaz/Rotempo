@@ -12,6 +12,7 @@ const clean = (r: TorqueInput): TorqueInput => {
   if (r.head) out.head = r.head
   if (r.controllerSn?.trim()) out.controllerSn = r.controllerSn.trim()
   for (const k of ['min', 'mean', 'max', 'oscil', 'dev', 'value', 'target', 'limit', 'devLimit'] as const) if (r[k] !== undefined && Number.isFinite(r[k])) out[k] = r[k]
+  if (r.limitsSaved) out.limitsSaved = true
   if (r.note?.trim()) out.note = r.note.trim().slice(0, 300)
   return out
 }

@@ -10,6 +10,7 @@ export interface ReportFilter { from?: number; to?: number }
 
 /** Everything an export needs, read once. Deleted rows are dropped. */
 export async function loadReportData(db: RotempoDB, f: ReportFilter = {}) {
+  const appSettings = await db.settings.get('app')
   const live = <T extends { deletedAt?: number }>(a: T[]) => a.filter((x) => !x.deletedAt)
   const jobs = live(await db.jobs.toArray())
     .filter((j) => (f.from === undefined || j.receivedAt >= f.from) && (f.to === undefined || j.receivedAt <= f.to))
@@ -27,8 +28,8 @@ export async function loadReportData(db: RotempoDB, f: ReportFilter = {}) {
     torque: inJobs(await db.torqueMeasurements.toArray()).sort((a, b) => a.createdAt - b.createdAt),
     reasons: await db.pauseReasons.toArray(),
     people: await db.people.toArray(),
-    schedule: (await db.settings.get('app'))?.workSchedule,
-    torqueLimits: limitsFromSettings((await db.settings.get('app')) ?? {}),
+    schedule: appSettings?.workSchedule,
+    torqueLimits: limitsFromSettings(appSettings ?? {}),
     fields: live(await db.sheetFields.toArray()),
     catalogs: {
       jobTypes: await db.jobTypes.toArray(),
