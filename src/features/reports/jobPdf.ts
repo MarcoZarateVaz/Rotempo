@@ -135,6 +135,27 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
     })
     y = lastY() + 5
   }
+  /** A big green check (correct) or a red cross (marked not correct), centred in a table cell. */
+  type Cell = { section: string; row: { index: number }; column: { index: number }; cell: { x: number; y: number; width: number; height: number } }
+  const okMark = (c: Cell['cell'], ok: boolean) => {
+    const s = Math.min(c.height * 0.8, 5.5)
+    const cx = c.x + c.width / 2
+    const cy = c.y + c.height / 2
+    doc.setLineCap('round')
+    doc.setLineJoin('round')
+    doc.setLineWidth(0.9)
+    if (ok) {
+      doc.setDrawColor(...OK)
+      doc.lines([[s * 0.32, s * 0.36], [s * 0.62, -s * 0.78]], cx - s * 0.47, cy + s * 0.02, [1, 1], 'S', false)
+    } else {
+      doc.setDrawColor(...ALERT)
+      const r = s * 0.32
+      doc.line(cx - r, cy - r, cx + r, cy + r)
+      doc.line(cx - r, cy + r, cx + r, cy - r)
+    }
+    doc.setLineWidth(0.2)
+    doc.setDrawColor(...LINE)
+  }
   const pill = (txt: string, x: number, yy: number, bg: RGB, fg: RGB, align: 'left' | 'right' = 'left') => {
     font('bold', 8, fg)
     const w = doc.getTextWidth(S(txt)) + 6
@@ -341,11 +362,16 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
       doc.text(lines, M, y)
       y += lines.length * 4.4 + 1.5
     }
-    table(['#', t('torque.piece'), t('torque.targetShort'), `${t('torque.value')} (${u})`, t('torque.note')],
-      torque.map((m, i) => [i + 1, m.spindle || '-', m.target === undefined ? '' : nf(m.target, 3), m.value === undefined ? '' : nf(m.value, 3), m.note ?? '']),
+    table(['#', t('torque.piece'), t('torque.targetShort'), `${t('torque.value')} (${u})`, t('torque.okShort'), t('torque.note')],
+      torque.map((m, i) => [i + 1, m.spindle || '-', m.target === undefined ? '' : nf(m.target, 3), m.value === undefined ? '' : nf(m.value, 3), '', m.note ?? '']),
       {
-        columnStyles: { 0: { cellWidth: 8, textColor: MUTED }, 1: { fontStyle: 'bold', cellWidth: 40 }, 2: { halign: 'right', cellWidth: 32 }, 3: { halign: 'right', fontStyle: 'bold', cellWidth: 28 } },
-        didParseCell: (d: { section: string; column: { index: number }; cell: { styles: { halign: string } } }) => { if (d.section === 'head' && (d.column.index === 2 || d.column.index === 3)) d.cell.styles.halign = 'right' },
+        styles: { fontSize: 8.5, cellPadding: { top: 2.4, bottom: 2.4, left: 2, right: 2 }, textColor: INK, lineColor: LINE, minCellHeight: 8, valign: 'middle' },
+        columnStyles: { 0: { cellWidth: 8, textColor: MUTED }, 1: { fontStyle: 'bold', cellWidth: 40 }, 2: { halign: 'right', cellWidth: 32 }, 3: { halign: 'right', fontStyle: 'bold', cellWidth: 28 }, 4: { halign: 'center', cellWidth: 14 } },
+        didParseCell: (d: { section: string; column: { index: number }; cell: { styles: { halign: string } } }) => {
+          if (d.section === 'head' && (d.column.index === 2 || d.column.index === 3)) d.cell.styles.halign = 'right'
+          if (d.section === 'head' && d.column.index === 4) d.cell.styles.halign = 'center'
+        },
+        didDrawCell: (d: Cell) => { if (d.section === 'body' && d.column.index === 4) okMark(d.cell, torque[d.row.index]!.ok !== false) },
       })
   }
 
@@ -380,15 +406,21 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
     const vals = TORQUE_VALUE_KEYS.map((k) => t(`torque.${k}`))
     const first = withHead ? 4 : 2
     const isValue = (i: number) => i >= first && i < first + TORQUE_VALUE_KEYS.length
-    table(['#', t('torque.spindle'), ...(withHead ? [t('torque.head'), t('torque.controllerSn')] : []), ...vals, t('torque.note')],
+    const okCol = first + TORQUE_VALUE_KEYS.length
+    table(['#', t('torque.spindle'), ...(withHead ? [t('torque.head'), t('torque.controllerSn')] : []), ...vals, t('torque.okShort'), t('torque.note')],
       torque.map((m, i) => {
         const flag = readingWarnings(m).length ? ' (!)' : ''
-        return [i + 1, `${m.spindle || '-'}${flag}`, ...(withHead ? [m.head ?? '', m.controllerSn ?? ''] : []), ...TORQUE_VALUE_KEYS.map((k) => num(m[k])), m.note ?? '']
+        return [i + 1, `${m.spindle || '-'}${flag}`, ...(withHead ? [m.head ?? '', m.controllerSn ?? ''] : []), ...TORQUE_VALUE_KEYS.map((k) => num(m[k])), '', m.note ?? '']
       }),
       {
         columnStyles: Object.fromEntries([[0, { cellWidth: 8, textColor: MUTED }], [1, { fontStyle: 'bold' }],
-          ...TORQUE_VALUE_KEYS.map((k, i) => [first + i, { halign: 'right', cellWidth: 17, ...(k === 'mean' ? { fontStyle: 'bold' } : {}) }])]),
-        didParseCell: (d: { section: string; column: { index: number }; cell: { styles: { halign: string } } }) => { if (d.section === 'head' && isValue(d.column.index)) d.cell.styles.halign = 'right' },
+          ...TORQUE_VALUE_KEYS.map((k, i) => [first + i, { halign: 'right', cellWidth: 17, ...(k === 'mean' ? { fontStyle: 'bold' } : {}) }]), [okCol, { halign: 'center', cellWidth: 12 }]]),
+        styles: { fontSize: 8.5, cellPadding: { top: 2.4, bottom: 2.4, left: 2, right: 2 }, textColor: INK, lineColor: LINE, minCellHeight: 8, valign: 'middle' },
+        didDrawCell: (d: Cell) => { if (d.section === 'body' && d.column.index === okCol) okMark(d.cell, torque[d.row.index]!.ok !== false) },
+        didParseCell: (d: { section: string; column: { index: number }; cell: { styles: { halign: string } } }) => {
+          if (d.section === 'head' && isValue(d.column.index)) d.cell.styles.halign = 'right'
+          if (d.section === 'head' && d.column.index === okCol) d.cell.styles.halign = 'center'
+        },
       })
     const legend = torque.some((m) => readingWarnings(m).length) ? `(!) ${t('torque.checkValues')}` : ''
     if (legend) {

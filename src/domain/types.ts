@@ -353,6 +353,8 @@ export interface TorqueMeasurement extends BaseEntity {
   /** Test-machine limits in force when the row was taken, N·m (so later changes in Settings don't re-judge it). */
   limit?: number
   devLimit?: number
+  /** false when the reading was marked not correct; missing = correct (a green check in the PDF). */
+  ok?: boolean
   /** true once the limits were saved with the row (a limit may be missing because it was turned off). */
   limitsSaved?: boolean
   note?: string

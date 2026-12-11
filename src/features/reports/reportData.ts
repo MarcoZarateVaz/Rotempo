@@ -154,7 +154,7 @@ export function buildWorkbookTables(data: ReportData, c: ReportCtx): Record<stri
       [t('excel.job'), t('torque.conditions'), t('torque.modeLabel'), '#', t('torque.piece'), t('torque.head'), t('torque.controllerSn'),
         ...TORQUE_VALUE_KEYS.map((k) => `${t(`torque.${k}`)} (${t('torque.unit')})`),
         `${t('torque.value')} (${t('torque.unitLbFt')})`, `${t('torque.target')} (${t('torque.unitLbFt')})`,
-        `${t('torque.limit')} (${t('torque.unit')})`, `${t('torque.devLimit')} (${t('torque.unit')})`, t('torque.note')],
+        `${t('torque.limit')} (${t('torque.unit')})`, `${t('torque.devLimit')} (${t('torque.unit')})`, t('torque.ok'), t('torque.note')],
       ...data.torque.map((m) => {
         const job = jobById.get(m.jobId)
         const mode = rowMode(m)
@@ -163,6 +163,7 @@ export function buildWorkbookTables(data: ReportData, c: ReportCtx): Record<stri
         rowNo.set(key, n)
         return [ref(job), job?.torqueTestNote ?? '', t(`torque.mode.${mode}`), n, m.spindle, m.head ?? '', m.controllerSn ?? '', ...TORQUE_VALUE_KEYS.map((k) => m[k] ?? null), m.value ?? null, m.target ?? null,
           ...(mode === 'machine' ? (() => { const l = limitsOf(m); return [l.limit ?? null, l.dev ?? null] })() : [null, null]),
+          m.ok === false ? t('common.no') : t('common.yes'),
           m.note ?? '']
       }),
     ]

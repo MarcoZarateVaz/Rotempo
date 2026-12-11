@@ -1010,6 +1010,10 @@
       "minMax": "Min es mayor que Max"
     },
     "checkValues": "Revisa los valores",
+    "ok": "Correcto",
+    "okShort": "OK",
+    "okHint": "sale con un check verde en el PDF",
+    "notOk": "No correcto",
     "limit": "Torque limit",
     "devLimit": "Dev limit",
     "limits": "Límites de la máquina",

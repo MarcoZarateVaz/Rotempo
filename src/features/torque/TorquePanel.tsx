@@ -8,18 +8,18 @@ import type { Job, TorqueMeasurement } from '../../domain/types'
 import { TORQUE_ALL_KEYS, TORQUE_TARGET_PRESETS, TORQUE_VALUE_KEYS, defaultTorqueMode, rowMode, formatReading, nextSpindle, parseReading, readingWarnings, limitsFromSettings, limitsOf, limitSets, type TorqueAnyKey, type TorqueHead, type TorqueMode } from '../../domain/torque'
 import { Button } from '../../ui/Button'
 import { ConfirmDialog } from '../../ui/ConfirmDialog'
-import { AlertIcon, GaugeIcon, PlusIcon } from '../../ui/icons'
+import { AlertIcon, CheckIcon, GaugeIcon, PlusIcon, XIcon } from '../../ui/icons'
 import { useFormat } from '../../ui/hooks'
 import { useSettings } from '../../stores/settingsStore'
 
-type Draft = { spindle: string; head: '' | TorqueHead; controllerSn: string; note: string; target: string } & Record<TorqueAnyKey, string>
-const blank: Draft = { spindle: '', head: '', controllerSn: '', note: '', target: '', min: '', mean: '', max: '', oscil: '', dev: '', value: '' }
+type Draft = { spindle: string; head: '' | TorqueHead; controllerSn: string; note: string; target: string; ok: boolean } & Record<TorqueAnyKey, string>
+const blank: Draft = { spindle: '', head: '', controllerSn: '', note: '', target: '', ok: true, min: '', mean: '', max: '', oscil: '', dev: '', value: '' }
 
 const keysOf = (m: TorqueMode): readonly TorqueAnyKey[] => (m === 'wrench' ? ['value'] : TORQUE_VALUE_KEYS)
 
 const toInput = (d: Draft, mode: TorqueMode): TorqueInput => mode === 'wrench'
-  ? { mode, spindle: d.spindle, note: d.note, value: parseReading(d.value), target: parseReading(d.target) }
-  : { mode, spindle: d.spindle, head: d.head || undefined, controllerSn: d.controllerSn, note: d.note, ...Object.fromEntries(TORQUE_VALUE_KEYS.map((k) => [k, parseReading(d[k])])) }
+  ? { mode, spindle: d.spindle, note: d.note, value: parseReading(d.value), target: parseReading(d.target), ok: d.ok ? undefined : false }
+  : { mode, spindle: d.spindle, head: d.head || undefined, controllerSn: d.controllerSn, note: d.note, ok: d.ok ? undefined : false, ...Object.fromEntries(TORQUE_VALUE_KEYS.map((k) => [k, parseReading(d[k])])) }
 
 /**
  * Torque readings of a job, one row per piece. A job can mix pieces, so each row keeps how it was taken:
@@ -127,7 +127,7 @@ export function TorquePanel({ job }: { job: Job }) {
     setFormMode(rowMode(r))
     setError('')
     setDraft({
-      spindle: r.spindle, head: r.head ?? '', controllerSn: r.controllerSn ?? '', note: r.note ?? '', target: num(r.target),
+      spindle: r.spindle, head: r.head ?? '', controllerSn: r.controllerSn ?? '', note: r.note ?? '', target: num(r.target), ok: r.ok !== false,
       ...Object.fromEntries(TORQUE_ALL_KEYS.map((k) => [k, r[k] === undefined ? '' : String(r[k])])) as Record<TorqueAnyKey, string>,
     })
     spindleInput.current?.scrollIntoView({ block: 'center' })
@@ -171,6 +171,10 @@ export function TorquePanel({ job }: { job: Job }) {
                   <tr key={r.id} className={`border-t border-border align-top ${editing?.id === r.id ? 'bg-surface-2' : ''}`}>
                     <td className="py-1.5 pr-2 font-mono text-muted">{i + 1}</td>
                     <td className="py-1.5 font-mono font-medium">
+                      {/* Correct (green check, as in the PDF) or marked not correct (red X), right by the number so it shows on a phone. */}
+                      {r.ok === false
+                        ? <XIcon size={16} strokeWidth={3} className="mr-1 inline align-[-3px] text-alert" role="img" aria-label={t('torque.notOk')} />
+                        : <CheckIcon size={18} strokeWidth={3.5} className="mr-1 inline align-[-3px] text-ok" role="img" aria-label={t('torque.ok')} />}
                       {r.spindle || '—'}
                       {w.length > 0 && <span className="ml-1 inline-flex align-middle text-warn" title={w.map((k) => t(`torque.warn.${k}`)).join(' · ')}><AlertIcon size={14} aria-label={t('torque.checkValues')} /></span>}
                       {r.note && <span className="block whitespace-normal font-sans text-xs font-normal text-muted">{r.note}</span>}
@@ -267,6 +271,11 @@ export function TorquePanel({ job }: { job: Job }) {
               </label>
             ))}
           </div>}
+          <label className="flex min-h-11 items-center gap-2 text-sm font-semibold">
+            <input type="checkbox" className="size-5 accent-[var(--ok-green)]" checked={draft.ok} onChange={(e) => set('ok', e.target.checked)} />
+            {t('torque.ok')}
+            <span className="font-normal text-muted">· {t('torque.okHint')}</span>
+          </label>
           <label className="block text-sm"><span className="text-muted">{t('torque.note')}</span>
             <input className="input mt-1 w-full" value={draft.note} maxLength={300} onChange={(e) => set('note', e.target.value)} />
           </label>
