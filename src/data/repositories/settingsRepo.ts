@@ -15,9 +15,12 @@ export const createSettingsRepo = (db: RotempoDB): SettingsRepository => ({
     return { ...defaultSettings(), ...(await db.settings.get('app')) }
   },
   async update(patch) {
-    const current = { ...defaultSettings(), ...(await db.settings.get('app')) }
-    const next: Settings = { ...current, ...patch, id: 'app', updatedAt: now() }
-    await db.settings.put(next)
-    return next
+    // One transaction: two quick updates (e.g. two fields left one after the other) never overwrite each other.
+    return db.transaction('rw', db.settings, async () => {
+      const current = { ...defaultSettings(), ...(await db.settings.get('app')) }
+      const next: Settings = { ...current, ...patch, id: 'app', updatedAt: now() }
+      await db.settings.put(next)
+      return next
+    })
   },
 })

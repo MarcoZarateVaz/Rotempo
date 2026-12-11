@@ -5,21 +5,21 @@ import { db } from '../../data/db'
 import { repos } from '../../data/repositories'
 import type { TorqueInput } from '../../data/repositories/torqueRepo'
 import type { Job, TorqueMeasurement } from '../../domain/types'
-import { TORQUE_ALL_KEYS, TORQUE_TARGET_PRESETS, TORQUE_VALUE_KEYS, defaultTorqueMode, rowMode, formatReading, nextSpindle, parseReading, readingWarnings, type TorqueAnyKey, type TorqueHead, type TorqueMode } from '../../domain/torque'
+import { TORQUE_ALL_KEYS, TORQUE_TARGET_PRESETS, TORQUE_VALUE_KEYS, defaultTorqueMode, rowMode, formatReading, nextSpindle, parseReading, readingWarnings, limitsFromSettings, limitsOf, limitSets, type TorqueAnyKey, type TorqueHead, type TorqueMode } from '../../domain/torque'
 import { Button } from '../../ui/Button'
 import { ConfirmDialog } from '../../ui/ConfirmDialog'
-import { AlertIcon, GaugeIcon, PlusIcon } from '../../ui/icons'
+import { AlertIcon, CheckIcon, GaugeIcon, PlusIcon, XIcon } from '../../ui/icons'
 import { useFormat } from '../../ui/hooks'
 import { useSettings } from '../../stores/settingsStore'
 
-type Draft = { spindle: string; head: '' | TorqueHead; controllerSn: string; note: string; target: string } & Record<TorqueAnyKey, string>
-const blank: Draft = { spindle: '', head: '', controllerSn: '', note: '', target: '', min: '', mean: '', max: '', oscil: '', dev: '', value: '' }
+type Draft = { spindle: string; head: '' | TorqueHead; controllerSn: string; note: string; target: string; ok: boolean } & Record<TorqueAnyKey, string>
+const blank: Draft = { spindle: '', head: '', controllerSn: '', note: '', target: '', ok: true, min: '', mean: '', max: '', oscil: '', dev: '', value: '' }
 
 const keysOf = (m: TorqueMode): readonly TorqueAnyKey[] => (m === 'wrench' ? ['value'] : TORQUE_VALUE_KEYS)
 
 const toInput = (d: Draft, mode: TorqueMode): TorqueInput => mode === 'wrench'
-  ? { mode, spindle: d.spindle, note: d.note, value: parseReading(d.value), target: parseReading(d.target) }
-  : { mode, spindle: d.spindle, head: d.head || undefined, controllerSn: d.controllerSn, note: d.note, ...Object.fromEntries(TORQUE_VALUE_KEYS.map((k) => [k, parseReading(d[k])])) }
+  ? { mode, spindle: d.spindle, note: d.note, value: parseReading(d.value), target: parseReading(d.target), ok: d.ok ? undefined : false }
+  : { mode, spindle: d.spindle, head: d.head || undefined, controllerSn: d.controllerSn, note: d.note, ok: d.ok ? undefined : false, ...Object.fromEntries(TORQUE_VALUE_KEYS.map((k) => [k, parseReading(d[k])])) }
 
 /**
  * Torque readings of a job, one row per piece. A job can mix pieces, so each row keeps how it was taken:
@@ -37,6 +37,9 @@ export function TorquePanel({ job }: { job: Job }) {
   const f = useFormat()
   const readOnly = useSettings((s) => s.settings.presentationMode)
   const presets = useSettings((s) => s.settings.torqueTargets) ?? TORQUE_TARGET_PRESETS
+  const limLimit = useSettings((s) => s.settings.torqueLimit)
+  const limDev = useSettings((s) => s.settings.torqueDevLimit)
+  const current = limitsFromSettings({ torqueLimit: limLimit, torqueDevLimit: limDev })
   const rows = useLiveQuery(() => repos.torque.list(job.id), [job.id])
   const serials = useLiveQuery(async () => (await db.jobItems.where('jobId').equals(job.id).toArray()).filter((i) => !i.deletedAt && i.serialNumber).map((i) => i.serialNumber!).filter((s, i, a) => a.indexOf(s) === i), [job.id])
   const [draft, setDraft] = useState<Draft>(blank)
@@ -73,6 +76,12 @@ export function TorquePanel({ job }: { job: Job }) {
   const fmt = (n?: number) => formatReading(n, f.locale)
   const fmtWrench = (n?: number) => (n === undefined ? '' : f.number(n))
   const warnings = wrench ? [] : readingWarnings(Object.fromEntries(TORQUE_VALUE_KEYS.map((k) => [k, parseReading(draft[k])])))
+  // The machine limits are kept with each row for reference (nothing is flagged); a new row gets today's.
+  const draftLimits = editing ? limitsOf(editing) : current
+  const limitText = (l: { limit?: number; dev?: number }) => [
+    l.limit !== undefined && `${t('torque.limit')} ${fmt(l.limit)}`,
+    l.dev !== undefined && `${t('torque.devLimit')} ${fmt(l.dev)}`,
+  ].filter(Boolean).join(' · ')
   const lastSn = (head: Draft['head']) => [...ofMode('machine')].reverse().find((r) => (r.head ?? '') === head)?.controllerSn ?? ''
 
   const startNew = (m: TorqueMode = mode) => setDraft(freshDraft(m))
@@ -86,6 +95,8 @@ export function TorquePanel({ job }: { job: Job }) {
   const submit = async () => {
     if (saving) return // a quick double tap must not save the same row twice
     const input = toInput(draft, mode)
+    // A new row keeps today's limits; an edit keeps the row's own (rows from before 1.19 stay without).
+    if (mode === 'machine' && (!editing || editing.limitsSaved)) { input.limit = draftLimits.limit; input.devLimit = draftLimits.dev; input.limitsSaved = true }
     if (!input.spindle.trim() && keys.every((k) => input[k] === undefined)) { setError('empty'); return }
     setSaving(true)
     try {
@@ -116,7 +127,7 @@ export function TorquePanel({ job }: { job: Job }) {
     setFormMode(rowMode(r))
     setError('')
     setDraft({
-      spindle: r.spindle, head: r.head ?? '', controllerSn: r.controllerSn ?? '', note: r.note ?? '', target: num(r.target),
+      spindle: r.spindle, head: r.head ?? '', controllerSn: r.controllerSn ?? '', note: r.note ?? '', target: num(r.target), ok: r.ok !== false,
       ...Object.fromEntries(TORQUE_ALL_KEYS.map((k) => [k, r[k] === undefined ? '' : String(r[k])])) as Record<TorqueAnyKey, string>,
     })
     spindleInput.current?.scrollIntoView({ block: 'center' })
@@ -138,7 +149,12 @@ export function TorquePanel({ job }: { job: Job }) {
     return (
       <div key={m} className="space-y-1">
         <h3 className="text-sm font-semibold">{w8 ? t('torque.headsTitle') : t('torque.spindlesTitle')} <span className="font-normal text-muted">· {t(w8 ? 'torque.countReadings' : 'torque.count', { count: list.length })}</span></h3>
-        {shared && <p className="text-sm text-muted">{shared}</p>}
+        {(() => {
+          // The limits the rows were measured with (usually one set).
+          const lims = w8 ? '' : limitSets(list).map(limitText).filter(Boolean).join(' / ')
+          const line = [shared, lims && `${t('torque.limits')}: ${lims} ${t('torque.unit')}`].filter(Boolean).join(' · ')
+          return line && <p className="text-sm text-muted">{line}</p>
+        })()}
         <div className="-mx-1 overflow-x-auto">
           <table className={`w-full ${w8 ? '' : 'min-w-[30rem]'} whitespace-nowrap text-sm [&_td]:px-1.5 [&_th]:px-1.5`} aria-label={name}>
             <thead><tr className="text-left text-muted">
@@ -155,6 +171,10 @@ export function TorquePanel({ job }: { job: Job }) {
                   <tr key={r.id} className={`border-t border-border align-top ${editing?.id === r.id ? 'bg-surface-2' : ''}`}>
                     <td className="py-1.5 pr-2 font-mono text-muted">{i + 1}</td>
                     <td className="py-1.5 font-mono font-medium">
+                      {/* Correct (green check, as in the PDF) or marked not correct (red X), right by the number so it shows on a phone. */}
+                      {r.ok === false
+                        ? <XIcon size={16} strokeWidth={3} className="mr-1 inline align-[-3px] text-alert" role="img" aria-label={t('torque.notOk')} />
+                        : <CheckIcon size={18} strokeWidth={3.5} className="mr-1 inline align-[-3px] text-ok" role="img" aria-label={t('torque.ok')} />}
                       {r.spindle || '—'}
                       {w.length > 0 && <span className="ml-1 inline-flex align-middle text-warn" title={w.map((k) => t(`torque.warn.${k}`)).join(' · ')}><AlertIcon size={14} aria-label={t('torque.checkValues')} /></span>}
                       {r.note && <span className="block whitespace-normal font-sans text-xs font-normal text-muted">{r.note}</span>}
@@ -251,11 +271,17 @@ export function TorquePanel({ job }: { job: Job }) {
               </label>
             ))}
           </div>}
+          <label className="flex min-h-11 items-center gap-2 text-sm font-semibold">
+            <input type="checkbox" className="size-5 accent-[var(--ok-green)]" checked={draft.ok} onChange={(e) => set('ok', e.target.checked)} />
+            {t('torque.ok')}
+            <span className="font-normal text-muted">· {t('torque.okHint')}</span>
+          </label>
           <label className="block text-sm"><span className="text-muted">{t('torque.note')}</span>
             <input className="input mt-1 w-full" value={draft.note} maxLength={300} onChange={(e) => set('note', e.target.value)} />
           </label>
           <datalist id={`torque-serials-${job.id}`}>{serials?.map((s) => <option key={s} value={s} />)}</datalist>
           {warnings.length > 0 && <p className="flex items-center gap-1 text-sm text-warn" role="status"><AlertIcon size={15} />{warnings.map((k) => t(`torque.warn.${k}`)).join(' · ')}</p>}
+          {!wrench && limitText(draftLimits) && <p className="text-xs text-muted">{t('torque.limits')}: {limitText(draftLimits)} {t('torque.unit')}</p>}
           {error && <p className="text-sm text-alert" role="alert">{t(`torque.error.${error}`)}</p>}
           <div className="flex flex-wrap items-center gap-2">
             <Button type="submit" variant="primary" mutates disabled={saving} icon={editing ? undefined : PlusIcon}>{editing ? t('torque.save') : t('torque.add')}</Button>

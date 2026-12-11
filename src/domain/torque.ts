@@ -58,6 +58,35 @@ export function readingWarnings(r: Partial<Record<TorqueValueKey, number>>): Arr
   return out
 }
 
+/** Limits set on the spindle test machine (Heads parameters screen, heads A and B), N·m. Shown for reference only. */
+export const TORQUE_LIMIT_DEFAULT = 0.55
+export const TORQUE_DEV_LIMIT_DEFAULT = 0.07
+export interface TorqueLimits { limit?: number; dev?: number }
+
+/** Limits in Settings: undefined = the machine's defaults, null = turned off. */
+export const limitsFromSettings = (s: { torqueLimit?: number | null; torqueDevLimit?: number | null }): TorqueLimits => ({
+  limit: s.torqueLimit === null ? undefined : s.torqueLimit ?? TORQUE_LIMIT_DEFAULT,
+  dev: s.torqueDevLimit === null ? undefined : s.torqueDevLimit ?? TORQUE_DEV_LIMIT_DEFAULT,
+})
+
+/**
+ * The limits saved with a row (a missing one was off). Rows from before 1.19 saved none, so none are shown for them:
+ * today's limits are not presented as the ones they were measured with.
+ */
+export const limitsOf = (r: { limit?: number; devLimit?: number; limitsSaved?: boolean }): TorqueLimits =>
+  r.limitsSaved ? { limit: r.limit, dev: r.devLimit } : {}
+
+/** The different limit sets used by a list of rows, in order of first use (usually just one). */
+export function limitSets(rows: Array<{ limit?: number; devLimit?: number; limitsSaved?: boolean }>): TorqueLimits[] {
+  const out: TorqueLimits[] = []
+  for (const r of rows) {
+    const l = limitsOf(r)
+    if (l.limit === undefined && l.dev === undefined) continue
+    if (!out.some((o) => o.limit === l.limit && o.dev === l.dev)) out.push(l)
+  }
+  return out
+}
+
 /** Shows a reading with three decimals as the machine does (four when it was typed with four). */
 export const formatReading = (n: number | undefined, locale: string) =>
   n === undefined ? '' : new Intl.NumberFormat(locale, { minimumFractionDigits: 3, maximumFractionDigits: 4 }).format(n)

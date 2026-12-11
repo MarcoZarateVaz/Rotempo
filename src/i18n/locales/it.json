@@ -1010,6 +1010,16 @@
       "minMax": "Min è maggiore di Max"
     },
     "checkValues": "Controlla i valori",
+    "ok": "Corretto",
+    "okShort": "OK",
+    "okHint": "compare con una spunta verde nel PDF",
+    "notOk": "Non corretto",
+    "limit": "Torque limit",
+    "devLimit": "Dev limit",
+    "limits": "Limiti della macchina",
+    "limitsTitle": "Limiti della macchina di prova (spindle)",
+    "limitsHelp": "Gli stessi della schermata Heads parameters della macchina. Compaiono come riferimento sopra la tabella degli spindle e nel PDF; nessuna riga viene segnalata. Ogni riga conserva i limiti con cui è stata misurata. Lascia vuoto un campo per non mostrarlo.",
+    "resetLimits": "Torna a 0.550 e 0.070",
     "modeLabel": "Come si misura",
     "mode": {
       "machine": "Macchina di prova (Min, Mean, Max… in N·m)",

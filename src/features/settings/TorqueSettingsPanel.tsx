@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSettings } from '../../stores/settingsStore'
-import { MAX_TORQUE_PRESETS, TORQUE_TARGET_PRESETS, addPreset, parseReading } from '../../domain/torque'
+import { MAX_TORQUE_PRESETS, TORQUE_TARGET_PRESETS, addPreset, formatReading, limitsFromSettings, parseReading } from '../../domain/torque'
 import { Button } from '../../ui/Button'
 import { XIcon } from '../../ui/icons'
 import { useFormat } from '../../ui/hooks'
@@ -38,6 +38,39 @@ export function TorqueSettingsPanel() {
         <Button type="submit" mutates disabled={list.length >= MAX_TORQUE_PRESETS}>{t('common.add')}</Button>
         <Button type="button" variant="ghost" mutates onClick={() => void update({ torqueTargets: undefined })}>{t('torque.resetPresets')}</Button>
       </form>
+    </section>
+  )
+}
+
+/** Spindle test-machine limits (N·m), as on the machine's Heads parameters screen. */
+export function TorqueLimitsPanel() {
+  const { t } = useTranslation()
+  const f = useFormat()
+  const { settings, update } = useSettings()
+  const lim = limitsFromSettings(settings)
+  const field = (key: 'torqueLimit' | 'torqueDevLimit', label: string, value: number | undefined) => (
+    <label className="text-sm"><span className="text-muted">{label} ({t('torque.unit')})</span>
+      <input className="input mt-1 w-32 font-mono tabular-nums" inputMode="decimal" autoComplete="off" disabled={settings.presentationMode}
+        key={`${key}-${value ?? ''}`} defaultValue={value === undefined ? '' : formatReading(value, f.locale)}
+        onBlur={(e) => {
+          const shown = value === undefined ? '' : formatReading(value, f.locale)
+          const raw = e.target.value.trim()
+          if (raw === shown) return // not edited: the stored value stays as it is (no rounding to what is shown)
+          const v = raw === '' ? null : parseReading(raw)
+          if (v === undefined || (v !== null && (!Number.isFinite(v) || v <= 0))) { e.target.value = shown; return }
+          if (v !== (value ?? null)) void update({ [key]: v })
+        }} />
+    </label>
+  )
+  return (
+    <section className="card space-y-3" aria-labelledby="tql-h">
+      <h2 id="tql-h" className="font-semibold">{t('torque.limitsTitle')}</h2>
+      <p className="text-sm text-muted">{t('torque.limitsHelp')}</p>
+      <div className="flex flex-wrap items-end gap-3">
+        {field('torqueLimit', t('torque.limit'), lim.limit)}
+        {field('torqueDevLimit', t('torque.devLimit'), lim.dev)}
+        <Button type="button" variant="ghost" mutates disabled={settings.presentationMode} onClick={() => void update({ torqueLimit: undefined, torqueDevLimit: undefined })}>{t('torque.resetLimits')}</Button>
+      </div>
     </section>
   )
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addPreset, defaultTorqueMode, rowMode, formatReading, nextSpindle, parseReading, readingWarnings } from '../../src/domain/torque'
+import { addPreset, defaultTorqueMode, rowMode, formatReading, limitSets, limitsFromSettings, limitsOf, nextSpindle, parseReading, readingWarnings } from '../../src/domain/torque'
 import { createJobRepo } from '../../src/data/repositories/jobRepo'
 import { createTorqueRepo } from '../../src/data/repositories/torqueRepo'
 import { buildWorkbookTables, loadReportData, makeCtx } from '../../src/features/reports/reportData'
@@ -107,8 +107,8 @@ describe('torque wrench mode', () => {
     const data = await loadReportData(db)
     const sheet = buildWorkbookTables(data, makeCtx(data, (k) => k, false))['excel.sheetTorque']!
     expect(sheet[0]).toContain('torque.value (torque.unitLbFt)')
-    expect(sheet[1]!.slice(-3)).toEqual([16.2, 16, ''])
-    expect(sheet[2]!.slice(-3)).toEqual([25.1, 25, ''])
+    expect(sheet[1]!.slice(-6)).toEqual([16.2, 16, null, null, 'common.yes', ''])
+    expect(sheet[2]!.slice(-6)).toEqual([25.1, 25, null, null, 'common.yes', ''])
     await db.delete()
   })
 })
@@ -143,6 +143,56 @@ describe('jobs that mix heads and spindles', () => {
     const data = await loadReportData(db)
     const sheet = buildWorkbookTables(data, makeCtx(data, (k) => k, false))['excel.sheetTorque']!
     expect(sheet.slice(1).map((r) => [r[2], r[3], r[4]])).toEqual([['torque.mode.machine', 1, '2706'], ['torque.mode.wrench', 1, 'H-01'], ['torque.mode.machine', 2, '2707']])
+    await db.delete()
+  })
+})
+
+describe('test machine limits', () => {
+  it('uses the machine defaults, can be changed or turned off', () => {
+    expect(limitsFromSettings({})).toEqual({ limit: 0.55, dev: 0.07 })
+    expect(limitsFromSettings({ torqueLimit: 0.6, torqueDevLimit: null })).toEqual({ limit: 0.6, dev: undefined })
+  })
+
+  it('a row keeps the limits it was measured with', async () => {
+    const now = { limit: 0.55, dev: 0.07 }
+    expect(limitsOf({ limit: 0.5, devLimit: 0.05, limitsSaved: true })).toEqual({ limit: 0.5, dev: 0.05 })
+    // Saved while a limit was off: it stays off, it is not filled with today's.
+    expect(limitsOf({ limit: 0.5, limitsSaved: true })).toEqual({ limit: 0.5, dev: undefined })
+    // Rows from before 1.19 saved no limits: none are shown (today's are not passed off as theirs).
+    expect(limitsOf({})).toEqual({})
+    expect(limitSets([{ limit: 0.55, devLimit: 0.07, limitsSaved: true }, { limitsSaved: false }, { limit: 0.5, devLimit: 0.07, limitsSaved: true }]))
+      .toEqual([now, { limit: 0.5, dev: 0.07 }])
+    const db = await freshDb()
+    const jobs = createJobRepo(db)
+    const torque = createTorqueRepo(db)
+    const type = (await db.jobTypes.toArray())[0]!
+    const job = await jobs.create({ jobTypeId: type.id, quantity: 1, timingMode: 'total', status: 'received', isRework: false, excludeFromStats: false, receivedAt: Date.now() })
+    await torque.add(job.id, { mode: 'machine', spindle: '2706', mean: 0.4, max: 0.6, dev: 0.02, limit: 0.55, devLimit: 0.07, limitsSaved: true })
+    const [row] = await torque.list(job.id)
+    expect([row!.limit, row!.devLimit, row!.limitsSaved]).toEqual([0.55, 0.07, true])
+    const data = await loadReportData(db)
+    const sheet = buildWorkbookTables(data, makeCtx(data, (k) => k, false))['excel.sheetTorque']!
+    expect(sheet[1]!.slice(-4)).toEqual([0.55, 0.07, 'common.yes', ''])
+    await db.delete()
+  })
+})
+
+describe('correct mark', () => {
+  it('rows are correct unless marked otherwise, and the mark is exported', async () => {
+    const db = await freshDb()
+    const jobs = createJobRepo(db)
+    const torque = createTorqueRepo(db)
+    const type = (await db.jobTypes.toArray())[0]!
+    const job = await jobs.create({ jobTypeId: type.id, quantity: 1, timingMode: 'total', status: 'received', isRework: false, excludeFromStats: false, receivedAt: Date.now() })
+    await torque.add(job.id, { mode: 'machine', spindle: '2706', mean: 0.4 })
+    const bad = await torque.add(job.id, { mode: 'machine', spindle: '2707', mean: 0.3, ok: false })
+    expect((await torque.list(job.id)).map((m) => m.ok)).toEqual([undefined, false])
+    await torque.update(bad.id, { mode: 'machine', spindle: '2707', mean: 0.3 })
+    expect((await torque.list(job.id)).map((m) => m.ok)).toEqual([undefined, undefined])
+    await torque.update(bad.id, { mode: 'machine', spindle: '2707', mean: 0.3, ok: false })
+    const data = await loadReportData(db)
+    const sheet = buildWorkbookTables(data, makeCtx(data, (k) => k, false))['excel.sheetTorque']!
+    expect(sheet.slice(1).map((r) => r.at(-2))).toEqual(['common.yes', 'common.no'])
     await db.delete()
   })
 })
