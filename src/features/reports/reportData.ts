@@ -4,7 +4,7 @@ import { decimalHours } from '../../domain/time'
 import { effectiveMs, sumEffective, waitingMs } from '../../domain/worktime'
 import { describe, perPieceTotals } from '../../domain/stats'
 import { BUILTIN_FIELDS, average } from '../../domain/sheets'
-import { TORQUE_VALUE_KEYS, limitsFromSettings, limitsOf, rowMode } from '../../domain/torque'
+import { TORQUE_VALUE_KEYS, limitsOf, rowMode } from '../../domain/torque'
 
 export interface ReportFilter { from?: number; to?: number }
 
@@ -29,7 +29,6 @@ export async function loadReportData(db: RotempoDB, f: ReportFilter = {}) {
     reasons: await db.pauseReasons.toArray(),
     people: await db.people.toArray(),
     schedule: appSettings?.workSchedule,
-    torqueLimits: limitsFromSettings(appSettings ?? {}),
     fields: live(await db.sheetFields.toArray()),
     catalogs: {
       jobTypes: await db.jobTypes.toArray(),
@@ -163,7 +162,7 @@ export function buildWorkbookTables(data: ReportData, c: ReportCtx): Record<stri
         const n = (rowNo.get(key) ?? 0) + 1
         rowNo.set(key, n)
         return [ref(job), job?.torqueTestNote ?? '', t(`torque.mode.${mode}`), n, m.spindle, m.head ?? '', m.controllerSn ?? '', ...TORQUE_VALUE_KEYS.map((k) => m[k] ?? null), m.value ?? null, m.target ?? null,
-          ...(mode === 'machine' ? (() => { const l = limitsOf(m, data.torqueLimits); return [l.limit ?? null, l.dev ?? null] })() : [null, null]),
+          ...(mode === 'machine' ? (() => { const l = limitsOf(m); return [l.limit ?? null, l.dev ?? null] })() : [null, null]),
           m.note ?? '']
       }),
     ]

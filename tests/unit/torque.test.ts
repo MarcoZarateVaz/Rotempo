@@ -155,12 +155,12 @@ describe('test machine limits', () => {
 
   it('a row keeps the limits it was measured with', async () => {
     const now = { limit: 0.55, dev: 0.07 }
-    expect(limitsOf({ limit: 0.5, devLimit: 0.05, limitsSaved: true }, now)).toEqual({ limit: 0.5, dev: 0.05 })
+    expect(limitsOf({ limit: 0.5, devLimit: 0.05, limitsSaved: true })).toEqual({ limit: 0.5, dev: 0.05 })
     // Saved while a limit was off: it stays off, it is not filled with today's.
-    expect(limitsOf({ limit: 0.5, limitsSaved: true }, now)).toEqual({ limit: 0.5, dev: undefined })
-    // Rows from before 1.19 show the current ones.
-    expect(limitsOf({}, now)).toEqual(now)
-    expect(limitSets([{ limit: 0.55, devLimit: 0.07, limitsSaved: true }, { limitsSaved: false }, { limit: 0.5, devLimit: 0.07, limitsSaved: true }], now))
+    expect(limitsOf({ limit: 0.5, limitsSaved: true })).toEqual({ limit: 0.5, dev: undefined })
+    // Rows from before 1.19 saved no limits: none are shown (today's are not passed off as theirs).
+    expect(limitsOf({})).toEqual({})
+    expect(limitSets([{ limit: 0.55, devLimit: 0.07, limitsSaved: true }, { limitsSaved: false }, { limit: 0.5, devLimit: 0.07, limitsSaved: true }]))
       .toEqual([now, { limit: 0.5, dev: 0.07 }])
     const db = await freshDb()
     const jobs = createJobRepo(db)

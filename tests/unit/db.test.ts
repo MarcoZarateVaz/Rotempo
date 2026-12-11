@@ -4,6 +4,7 @@ import { RotempoDB } from '../../src/data/db'
 import { ensureSeeded, BUILTIN_STAGES } from '../../src/data/seed'
 import { createSettingsRepo } from '../../src/data/repositories/settingsRepo'
 import { createCatalogRepo } from '../../src/data/repositories/catalogRepo'
+import { freshDb } from './helpers'
 
 let n = 0
 const fresh = () => new RotempoDB(`test-${n++}`)
@@ -57,5 +58,16 @@ describe('migrations', () => {
     expect(db2.verno).toBe(6)
     expect((await createSettingsRepo(db2).get()).language).toBe('en')
     expect(await Dexie.exists(name)).toBe(true)
+  })
+})
+
+describe('settings updates', () => {
+  it('two quick updates of different fields both stick', async () => {
+    const db = await freshDb()
+    const repo = createSettingsRepo(db)
+    await Promise.all([repo.update({ torqueLimit: 0.5 }), repo.update({ torqueDevLimit: 0.06 })])
+    const s = await repo.get()
+    expect([s.torqueLimit, s.torqueDevLimit]).toEqual([0.5, 0.06])
+    await db.delete()
   })
 })

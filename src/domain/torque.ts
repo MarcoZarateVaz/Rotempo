@@ -69,15 +69,19 @@ export const limitsFromSettings = (s: { torqueLimit?: number | null; torqueDevLi
   dev: s.torqueDevLimit === null ? undefined : s.torqueDevLimit ?? TORQUE_DEV_LIMIT_DEFAULT,
 })
 
-/** The limits shown for a row: the ones saved with it (even "off"), else (rows from before 1.19) the current ones. */
-export const limitsOf = (r: { limit?: number; devLimit?: number; limitsSaved?: boolean }, current: TorqueLimits): TorqueLimits =>
-  r.limitsSaved ? { limit: r.limit, dev: r.devLimit } : current
+/**
+ * The limits saved with a row (a missing one was off). Rows from before 1.19 saved none, so none are shown for them:
+ * today's limits are not presented as the ones they were measured with.
+ */
+export const limitsOf = (r: { limit?: number; devLimit?: number; limitsSaved?: boolean }): TorqueLimits =>
+  r.limitsSaved ? { limit: r.limit, dev: r.devLimit } : {}
 
 /** The different limit sets used by a list of rows, in order of first use (usually just one). */
-export function limitSets(rows: Array<{ limit?: number; devLimit?: number; limitsSaved?: boolean }>, current: TorqueLimits): TorqueLimits[] {
+export function limitSets(rows: Array<{ limit?: number; devLimit?: number; limitsSaved?: boolean }>): TorqueLimits[] {
   const out: TorqueLimits[] = []
   for (const r of rows) {
-    const l = limitsOf(r, current)
+    const l = limitsOf(r)
+    if (l.limit === undefined && l.dev === undefined) continue
     if (!out.some((o) => o.limit === l.limit && o.dev === l.dev)) out.push(l)
   }
   return out

@@ -77,7 +77,7 @@ export function TorquePanel({ job }: { job: Job }) {
   const fmtWrench = (n?: number) => (n === undefined ? '' : f.number(n))
   const warnings = wrench ? [] : readingWarnings(Object.fromEntries(TORQUE_VALUE_KEYS.map((k) => [k, parseReading(draft[k])])))
   // The machine limits are kept with each row for reference (nothing is flagged); a new row gets today's.
-  const draftLimits = editing ? limitsOf(editing, current) : current
+  const draftLimits = editing ? limitsOf(editing) : current
   const limitText = (l: { limit?: number; dev?: number }) => [
     l.limit !== undefined && `${t('torque.limit')} ${fmt(l.limit)}`,
     l.dev !== undefined && `${t('torque.devLimit')} ${fmt(l.dev)}`,
@@ -151,7 +151,7 @@ export function TorquePanel({ job }: { job: Job }) {
         <h3 className="text-sm font-semibold">{w8 ? t('torque.headsTitle') : t('torque.spindlesTitle')} <span className="font-normal text-muted">· {t(w8 ? 'torque.countReadings' : 'torque.count', { count: list.length })}</span></h3>
         {(() => {
           // The limits the rows were measured with (usually one set).
-          const lims = w8 ? '' : limitSets(list, current).map(limitText).filter(Boolean).join(' / ')
+          const lims = w8 ? '' : limitSets(list).map(limitText).filter(Boolean).join(' / ')
           const line = [shared, lims && `${t('torque.limits')}: ${lims} ${t('torque.unit')}`].filter(Boolean).join(' · ')
           return line && <p className="text-sm text-muted">{line}</p>
         })()}
