@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.26.0] - 2026-12-12 · Arreglos de la revisión automática (versiones 1.16 a 1.22)
+
+Correcciones de los fallos que encontró la revisión automática de código (Graphify) en las versiones 1.16 a 1.22. Varios ya se habían corregido antes de publicar cada versión; estos son los que quedaban:
+
+- **Cámara: Cancelar mientras se toma la foto ya no la guarda.** Antes, si tocabas Cancelar justo después de **Tomar foto**, la foto llegaba igual a la vista previa.
+- **Cámara: si una foto falla, se puede intentar de nuevo dentro de la app.** Antes la cámara se quitaba y solo quedaba **Usar la cámara del teléfono**. Ahora la cámara sigue abierta con **Intentar de nuevo**, y la cámara del teléfono queda como opción extra.
+- **Editor de fotos: una marca ya no se puede sacar de la foto.** Al arrastrarla con **Mover** se detiene en la orilla; antes podía quedar fuera, sin verse y sin forma de tomarla otra vez.
+- **Editor de fotos: editar un texto ya no puede cambiar otra marca ni perder lo escrito.** Mientras el texto se edita, la foto queda quieta (tocar otra marca no hace nada) y **Borrar esta marca**, **Deshacer**, **Rehacer** y **Borrar anotaciones** esperan a que guardes o canceles el texto.
+- **Límites de la máquina de prueba: si cambiaron entre una fila y otra**, la tabla de spindles y el PDF muestran los límites **de cada fila** en dos columnas (Torque limit y Dev limit), en lugar de una sola línea arriba que no decía cuál era de cuál. Con un solo juego de límites (lo normal) todo se ve igual que antes. Siguen siendo solo referencia: no marcan ninguna fila.
+- **Sesiones: el resumen de la sección cerrada cuenta aparte las sesiones y las esperas** (por ejemplo **2 sesiones · 1 espera**); antes sumaba las esperas como sesiones.
+- **Salud del taller:** el panel del trabajo y la ficha que aparece al pasar sobre un punto ya no se desacomodan si se abren mientras la página todavía está entrando con su animación.
+- **Animaciones:** en páginas con más de seis bloques, los bloques siguen entrando uno tras otro hasta el décimo (antes del séptimo en adelante entraban todos juntos).
+- Pruebas nuevas para cada arreglo. Manual de usuario actualizado.
+
 ## [1.25.0] - 2026-12-11 · Día de la semana al elegir fecha y hora
 
 - **Todos los campos de fecha y hora muestran el día de la semana** justo debajo, por ejemplo **Viernes · 11 dic 2026 · 2:00 p.m.** El selector del teléfono (Establecer fecha y hora) no lo muestra y la app no lo puede cambiar, así que la app lo escribe debajo y se actualiza al mover la fecha.

@@ -26,9 +26,19 @@ export function CameraCapture({ onClose, onCapture, onUsePhoneCamera }: {
   const video = useRef<HTMLVideoElement>(null)
   const stream = useRef<MediaStream | null>(null)
   const [ready, setReady] = useState(false)
+  // Camera could not start: only the phone camera is left.
   const [error, setError] = useState('')
+  // One shot failed: the viewfinder stays, so it can be tried again.
+  const [shotError, setShotError] = useState('')
   const [busy, setBusy] = useState(false)
+  // False once the dialog closes: a capture still running must not deliver its photo.
+  const alive = useRef(true)
   const [torch, setTorch] = useState<boolean | null>(null) // null: no torch on this camera
+
+  useEffect(() => {
+    alive.current = true
+    return () => { alive.current = false }
+  }, [])
 
   useEffect(() => {
     let stopped = false
@@ -74,8 +84,9 @@ export function CameraCapture({ onClose, onCapture, onUsePhoneCamera }: {
   const shoot = async () => {
     const track = stream.current?.getVideoTracks()[0]
     const v = video.current
-    if (!track || !v) return
+    if (!track || !v || busy) return
     setBusy(true)
+    setShotError('')
     try {
       let blob: Blob | null = null
       const IC = (window as unknown as { ImageCapture?: ImageCaptureCtor }).ImageCapture
@@ -83,6 +94,7 @@ export function CameraCapture({ onClose, onCapture, onUsePhoneCamera }: {
         try { blob = await new IC(track).takePhoto() } catch { blob = null }
       }
       if (!blob || !blob.size) {
+        if (!v.videoWidth || !v.videoHeight) throw new Error('no frame yet')
         const c = document.createElement('canvas')
         c.width = v.videoWidth
         c.height = v.videoHeight
@@ -90,12 +102,13 @@ export function CameraCapture({ onClose, onCapture, onUsePhoneCamera }: {
         blob = await new Promise<Blob | null>((res) => c.toBlob(res, 'image/jpeg', 0.92))
       }
       if (!blob) throw new Error('capture')
+      if (!alive.current) return // closed (Cancel) while the photo was being taken: nothing is saved
       onCapture(new File([blob], `foto-${Date.now()}.jpg`, { type: blob.type || 'image/jpeg' }))
     } catch (e) {
       console.error(e)
-      setError(t('photos.cam.failed'))
+      if (alive.current) setShotError(t('photos.cam.failed'))
     } finally {
-      setBusy(false)
+      if (alive.current) setBusy(false)
     }
   }
 
@@ -108,11 +121,12 @@ export function CameraCapture({ onClose, onCapture, onUsePhoneCamera }: {
         )}
         {error ? (
           <Button variant="primary" icon={CameraIcon} onClick={onUsePhoneCamera}>{t('photos.cam.usePhoneCamera')}</Button>
-        ) : (
+        ) : (<>
+          {shotError && <Button icon={CameraIcon} onClick={onUsePhoneCamera}>{t('photos.cam.usePhoneCamera')}</Button>}
           <Button big variant="primary" icon={CameraIcon} disabled={!ready || busy} onClick={() => void shoot()} data-testid="camera-shoot">
-            {busy ? t('common.working') : t('photos.cam.shoot')}
+            {busy ? t('common.working') : shotError ? t('photos.cam.retry') : t('photos.cam.shoot')}
           </Button>
-        )}
+        </>)}
       </>}>
       {error ? (
         <p role="alert" className="text-alert">{error}</p>
@@ -122,6 +136,7 @@ export function CameraCapture({ onClose, onCapture, onUsePhoneCamera }: {
           {!ready && <p className="absolute text-sm text-white/80">{t('photos.cam.starting')}</p>}
         </div>
       )}
+      {!error && shotError && <p role="alert" className="mt-2 text-sm text-alert">{shotError}</p>}
     </Modal>
   )
 }

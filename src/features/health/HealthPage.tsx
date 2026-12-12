@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -267,14 +268,17 @@ function Tooltip({ tip, title, reference, h }: { tip: { r: JobHealth; x: number;
     })
   }, [tip.x, tip.y])
   const row = (k: string, v: string) => <div className="flex justify-between gap-4 text-muted"><span>{k}</span><span className="font-mono text-text">{v}</span></div>
-  return (
+  // On <body>: while the page's entrance animation runs, a transform on the page would move
+  // anything position: fixed inside it.
+  return createPortal(
     <div ref={ref} role="tooltip" className="pointer-events-none fixed z-50 min-w-48 rounded-lg border border-border bg-surface-2 px-3 py-2 text-[12.5px] shadow-panel" style={pos}>
       <div className="mb-1 flex items-center justify-between gap-3"><b className="font-mono">{reference}</b><StatusChip s={tip.r.status} /></div>
       <p className="mb-1">{title}</p>
       {row(t('health.perPiece'), h(tip.r.perPiece))}
       {row(t(tip.r.basis === 'type' ? 'health.referenceType' : 'health.referenceModel'), tip.r.reference ? h(tip.r.reference) : '—')}
       {row(t('health.deviation'), tip.r.dev !== undefined ? pct(tip.r.dev) : '—')}
-    </div>
+    </div>,
+    document.body,
   )
 }
 
@@ -296,7 +300,8 @@ function JobPanel({ row, onClose, title, reference, groupColor }: { row: JobHeal
   const h = (ms: number) => formatHours(ms, f.locale)
   const max = row ? Math.max(1, ...row.stages.map((s) => Math.max(s.real, s.avg ?? 0))) * 1.1 : 1
   const kv = (k: string, v: ReactNode) => <div className="bg-surface px-3 py-2.5"><dt className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted">{k}</dt><dd className="mt-0.5 font-mono text-base font-semibold">{v}</dd></div>
-  return (
+  // On <body>, like the tooltip: the page's entrance animation must not move the drawer.
+  return createPortal(
     <>
       <div aria-hidden onClick={onClose} className={`fixed inset-0 z-40 bg-black/30 transition-opacity duration-300 ${row ? 'opacity-100' : 'pointer-events-none opacity-0'}`} />
       <aside ref={asideRef} aria-hidden={!row} aria-labelledby="panel-title" role="dialog"
@@ -340,6 +345,7 @@ function JobPanel({ row, onClose, title, reference, groupColor }: { row: JobHeal
           </>
         )}
       </aside>
-    </>
+    </>,
+    document.body,
   )
 }

@@ -25,8 +25,8 @@ export function PageTransition({ id, skipFirst = false, children }: { id: string
   return <Stage key={id} motion={shown.id === id ? shown.motion : ''}>{children}</Stage>
 }
 
-// Long enough for the last staggered block (0.3 s delay + 0.42 s) to finish.
-const SETTLE_MS = 800
+// Long enough for the last staggered block (0.44 s delay + 0.42 s) to finish.
+const SETTLE_MS = 900
 
 function Stage({ motion, children }: { motion: PageMotion | ''; children: ReactNode }) {
   // Once the entrance is over the hook for the staggered blocks goes away, so a block that

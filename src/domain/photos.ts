@@ -102,8 +102,32 @@ export function shapeIsVisible(s: Shape): boolean {
   }
 }
 
-/** The same shape moved by (dx, dy) in relative coordinates. */
-export function moveShape(s: Shape, dx: number, dy: number): Shape {
+/** The points that place a shape (relative coordinates): ends, corners, center or text anchor. */
+function anchorPoints(s: Shape): { xs: number[]; ys: number[] } {
+  switch (s.kind) {
+    case 'pen': return { xs: s.pts.filter((_, i) => i % 2 === 0), ys: s.pts.filter((_, i) => i % 2 === 1) }
+    case 'text': return { xs: [s.x], ys: [s.y] }
+    case 'circle': return { xs: [s.cx], ys: [s.cy] }
+    default: return { xs: [s.x1, s.x2], ys: [s.y1, s.y2] }
+  }
+}
+
+/** Keeps a shift so that every point stays on the photo (0..1); a point already outside may not go further out. */
+function clampShift(d: number, vals: number[]): number {
+  if (!vals.length) return d
+  const lo = Math.min(...vals), hi = Math.max(...vals)
+  const min = Math.min(0, -lo), max = Math.max(0, 1 - hi)
+  return Math.min(max, Math.max(min, d))
+}
+
+/**
+ * The same shape moved by (dx, dy) in relative coordinates. The move stops at the photo's edge,
+ * so a mark can't be dragged off the photo, where it could no longer be seen or picked.
+ */
+export function moveShape(s: Shape, rawDx: number, rawDy: number): Shape {
+  const a = anchorPoints(s)
+  const dx = clampShift(rawDx, a.xs)
+  const dy = clampShift(rawDy, a.ys)
   switch (s.kind) {
     case 'pen': return { ...s, pts: s.pts.map((v, i) => v + (i % 2 ? dy : dx)) }
     case 'text': return { ...s, x: s.x + dx, y: s.y + dy }

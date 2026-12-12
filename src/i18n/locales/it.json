@@ -346,7 +346,9 @@
     "duration": "Durata (ore)",
     "durationHelp": "Distribuita dall’inizio di quel giorno seguendo l’orario e la pausa pranzo. In un giorno non lavorativo conta come straordinario.",
     "alreadyOpen": "Questa persona è già registrata altrove. Inserisci l'ora di fine o registra prima la sua uscita lì.",
-    "openEndHelp": "Lascialo vuoto se la persona sta ancora lavorando. Se è già uscita, inserisci l'ora in cui è uscita."
+    "openEndHelp": "Lascialo vuoto se la persona sta ancora lavorando. Se è già uscita, inserisci l'ora in cui è uscita.",
+    "waitCount_one": "{{count}} attesa",
+    "waitCount_other": "{{count}} attese"
   },
   "timesheet": {
     "title": "Foglio ore",
@@ -638,7 +640,8 @@
       "noCamera": "Questo browser non può aprire la fotocamera dentro l'app.",
       "denied": "Non è stato possibile aprire la fotocamera. Verifica che l'app abbia il permesso della fotocamera.",
       "failed": "Non è stato possibile scattare la foto. Riprova.",
-      "usePhoneCamera": "Usa la fotocamera del telefono"
+      "usePhoneCamera": "Usa la fotocamera del telefono",
+      "retry": "Riprova"
     }
   },
   "laser": {
