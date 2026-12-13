@@ -145,12 +145,16 @@ export function TorquePanel({ job }: { job: Job }) {
     const hasHead = !w8 && !sameHead && list.some((r) => r.head || r.controllerSn)
     const shared = sameHead ? [first.head && `${t('torque.head')} ${first.head}`, first.controllerSn && `${t('torque.controllerSn')} ${first.controllerSn}`].filter(Boolean).join(' · ') : ''
     const name = w8 ? t('torque.mode.wrench') : t('torque.mode.machine')
+    // The limits the rows were measured with: one set (the usual case) is said once above the
+    // table; when they changed between rows, each row shows its own so none is misread.
+    const sets = w8 ? [] : limitSets(list)
+    const perRow = sets.length > 1
     return (
       <div key={m} className="space-y-1">
         <h3 className="text-sm font-semibold">{w8 ? t('torque.headsTitle') : t('torque.spindlesTitle')} <span className="font-normal text-muted">· {t(w8 ? 'torque.countReadings' : 'torque.count', { count: list.length })}</span></h3>
         {(() => {
           // The limits the rows were measured with (usually one set).
-          const lims = w8 ? '' : limitSets(list).map(limitText).filter(Boolean).join(' / ')
+          const lims = perRow ? '' : sets.map(limitText).filter(Boolean).join(' / ')
           const line = [shared, lims && `${t('torque.limits')}: ${lims} ${t('torque.unit')}`].filter(Boolean).join(' · ')
           return line && <p className="text-sm text-muted">{line}</p>
         })()}
@@ -161,6 +165,7 @@ export function TorquePanel({ job }: { job: Job }) {
               {hasHead && <><th>{t('torque.head')}</th><th>{t('torque.controllerSn')}</th></>}
               {w8 && <th className="text-right">{t('torque.targetShort')}</th>}
               {ks.map((k) => <th key={k} className="text-right">{w8 ? `${t('torque.value')} (${u})` : t(`torque.${k}`)}</th>)}
+              {perRow && <><th className="text-right">{t('torque.limit')}</th><th className="text-right">{t('torque.devLimit')}</th></>}
               <th />
             </tr></thead>
             <tbody>
@@ -181,6 +186,7 @@ export function TorquePanel({ job }: { job: Job }) {
                     {hasHead && <><td className="py-1.5">{r.head ?? ''}</td><td className="py-1.5 font-mono text-xs">{r.controllerSn ?? ''}</td></>}
                     {w8 && <td className="py-1.5 text-right font-mono tabular-nums text-muted">{fmtWrench(r.target)}</td>}
                     {ks.map((k) => <td key={k} className={`py-1.5 text-right font-mono tabular-nums ${k === 'mean' || k === 'value' ? 'font-semibold' : ''}`}>{w8 ? fmtWrench(r.value) : fmt(r[k])}</td>)}
+                    {perRow && (() => { const l = limitsOf(r); return <><td className="py-1.5 text-right font-mono tabular-nums text-muted">{fmt(l.limit)}</td><td className="py-1.5 text-right font-mono tabular-nums text-muted">{fmt(l.dev)}</td></> })()}
                     <td className="whitespace-nowrap py-0.5 text-right">
                       <Button variant="ghost" mutates onClick={() => edit(r)}>{t('common.edit')}</Button>
                       <Button variant="ghost" mutates className="!text-alert" onClick={() => setDel(r)}>{t('common.delete')}</Button>

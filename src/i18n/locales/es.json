@@ -346,7 +346,9 @@
     "duration": "Duración (horas)",
     "durationHelp": "Se acomoda desde la entrada de ese día siguiendo el horario y el lunch. En un día no laboral cuenta como tiempo extra.",
     "alreadyOpen": "Esa persona ya está marcada en otro lugar. Pon la hora de fin o márcale salida allá primero.",
-    "openEndHelp": "Déjalo vacío si la persona sigue trabajando. Si ya se fue, pon la hora en que salió."
+    "openEndHelp": "Déjalo vacío si la persona sigue trabajando. Si ya se fue, pon la hora en que salió.",
+    "waitCount_one": "{{count}} espera",
+    "waitCount_other": "{{count}} esperas"
   },
   "timesheet": {
     "title": "Hoja de horas",
@@ -638,7 +640,8 @@
       "noCamera": "Este navegador no puede abrir la cámara dentro de la app.",
       "denied": "No se pudo abrir la cámara. Revisa que la app tenga permiso de cámara.",
       "failed": "No se pudo tomar la foto. Intenta de nuevo.",
-      "usePhoneCamera": "Usar la cámara del teléfono"
+      "usePhoneCamera": "Usar la cámara del teléfono",
+      "retry": "Intentar de nuevo"
     }
   },
   "laser": {

@@ -219,3 +219,18 @@ test('stages, sessions and change history open and close, and the choice is reme
   await section('Historial de cambios').locator('summary').click()
   await expect(section('Historial de cambios').getByRole('listitem').first()).toBeVisible()
 })
+
+test('the closed Sessions header counts work sessions and waits apart, as the list shows them', async ({ page }) => {
+  await completeSetup(page, { demo: true })
+  await page.goto('./#/admin/jobs')
+  await page.getByRole('link', { name: /ORD-DEMO-102/ }).click()
+  const sessions = page.locator('details', { has: page.getByRole('heading', { name: /^Sesiones/ }) })
+  const summary = sessions.locator('summary > span.text-muted')
+  await expect(summary).toHaveText(/esperas?$/)
+  const text = (await summary.textContent())!
+  await sessions.locator('summary').click()
+  const work = await sessions.locator('li > span.chip-ok:first-child').count()
+  const waits = await sessions.locator('li > span.chip-warn:first-child').count()
+  expect(waits).toBeGreaterThan(0)
+  expect(text).toBe(`${work} ${work === 1 ? 'sesión' : 'sesiones'} · ${waits} ${waits === 1 ? 'espera' : 'esperas'}`)
+})

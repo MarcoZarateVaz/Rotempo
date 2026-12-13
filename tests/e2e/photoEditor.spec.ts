@@ -103,6 +103,45 @@ test('the camera opens inside the app, so the app never leaves the screen and th
   expect(n).toBe(1)
 })
 
+test('Cancel while the photo is being taken keeps nothing', async ({ page }) => {
+  // A slow camera: the photo arrives 1.5 s after Shoot.
+  await page.addInitScript(() => {
+    ;(window as unknown as { ImageCapture: unknown }).ImageCapture = class {
+      takePhoto() { return new Promise<Blob>((r) => setTimeout(() => { const c = document.createElement('canvas'); c.width = 40; c.height = 30; c.toBlob((b) => r(b!), 'image/jpeg') }, 1500)) }
+    }
+  })
+  const picker = await openEditorOnNewPhoto(page)
+  await picker.getByRole('button', { name: 'Cámara' }).click()
+  const cam = page.getByRole('dialog', { name: 'Tomar foto' })
+  await expect(cam.getByTestId('camera-shoot')).toBeEnabled()
+  await cam.getByTestId('camera-shoot').click()
+  await cam.getByRole('button', { name: 'Cancelar' }).click()
+  await expect(cam).toBeHidden()
+  await page.waitForTimeout(2000)
+  await expect(page.getByRole('dialog', { name: '¿Usar esta foto?' })).toHaveCount(0)
+})
+
+test('a photo that fails to be taken can be tried again in the app', async ({ page }) => {
+  // The first shot fails (no full-size photo and no frame); the next one works.
+  await page.addInitScript(() => {
+    let fails = 1
+    ;(window as unknown as { ImageCapture: unknown }).ImageCapture = class { takePhoto() { return Promise.reject(new Error('busy')) } }
+    const toBlob = HTMLCanvasElement.prototype.toBlob
+    HTMLCanvasElement.prototype.toBlob = function (cb, ...rest) { if (fails-- > 0) return cb(null); return toBlob.call(this, cb, ...rest) }
+  })
+  const picker = await openEditorOnNewPhoto(page)
+  await picker.getByRole('button', { name: 'Cámara' }).click()
+  const cam = page.getByRole('dialog', { name: 'Tomar foto' })
+  await expect(cam.getByTestId('camera-shoot')).toBeEnabled()
+  await cam.getByTestId('camera-shoot').click()
+  await expect(cam.getByRole('alert')).toHaveText(/No se pudo tomar la foto/)
+  // The viewfinder stays and the button tries again; the phone camera is only an extra choice.
+  await expect(cam.locator('video')).toBeVisible()
+  await expect(cam.getByRole('button', { name: 'Usar la cámara del teléfono' })).toBeVisible()
+  await cam.getByRole('button', { name: 'Intentar de nuevo' }).click()
+  await expect(page.getByRole('dialog', { name: '¿Usar esta foto?' })).toBeVisible()
+})
+
 test('without camera access, the phone camera is offered instead', async ({ page }) => {
   await page.addInitScript(() => {
     navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('denied', 'NotAllowedError'))
@@ -154,7 +193,22 @@ test('a mark can be picked again to move it, recolor it, edit its text or delete
   await editor.getByTestId('editor-text').fill('Golpe fuerte')
   await editor.getByRole('button', { name: 'Guardar', exact: true }).first().click()
   await expect(canvas.locator('svg text')).toHaveText('Golpe fuerte')
-  await drag(page, canvas, [0.6, 0.4], [0.6, 0.4])
+  // While a text is being edited the photo is still: tapping the box neither picks it nor
+  // takes the edit, and there is no delete or undo that could lose what is typed.
+  await canvas.click({ position: { x: b.width * 0.52, y: b.height * 0.8 } })
+  await editor.getByRole('button', { name: 'Editar texto' }).click()
+  await editor.getByTestId('editor-text').fill('Golpe arriba')
+  await canvas.click({ position: { x: b.width * 0.6, y: b.height * 0.4 } })
+  await expect(editor.getByRole('button', { name: 'Borrar esta marca' })).toHaveCount(0)
+  await expect(editor.getByRole('button', { name: 'Deshacer' })).toBeDisabled()
+  await editor.getByRole('button', { name: 'Guardar', exact: true }).first().click()
+  await expect(canvas.locator('svg text')).toHaveText('Golpe arriba')
+  await expect(canvas.locator('svg rect')).toHaveCount(1)
+  // A mark dragged past the edge stops at the edge, so it can be picked again.
+  await drag(page, canvas, [0.6, 0.4], [1.4, 0.4])
+  expect(Number(await rect.getAttribute('x')) + Number(await rect.getAttribute('width'))).toBeLessThanOrEqual(40.01)
+  await drag(page, canvas, [0.95, 0.4], [0.6, 0.4])
+  expect(Number(await rect.getAttribute('x')) / 40).toBeLessThan(0.8)
   await editor.getByRole('button', { name: 'Borrar esta marca' }).click()
   await expect(canvas.locator('svg rect')).toHaveCount(0)
   await expect(editor.getByTestId('editor-selection')).toHaveCount(0)

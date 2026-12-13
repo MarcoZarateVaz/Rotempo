@@ -6,7 +6,7 @@ import { effectiveMs, elapsedEffective, entryWork, waitingMs } from '../../domai
 import { calendarDaysBetween, workingDaysBetween } from '../../domain/schedule'
 import { jobHealth } from '../../domain/health'
 import { average, fieldValue } from '../../domain/sheets'
-import { TORQUE_VALUE_KEYS, formatReading, limitSets, readingWarnings, rowMode } from '../../domain/torque'
+import { TORQUE_VALUE_KEYS, formatReading, limitSets, limitsOf, readingWarnings, rowMode } from '../../domain/torque'
 import { pdfSafe } from '../../domain/pdfText'
 import { renderAnnotated } from '../photos/renderShapes'
 import { makeCtx, loadReportData } from './reportData'
@@ -424,7 +424,11 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
     // Same head and controller on every row (the usual case): said once above the table.
     const t0 = torque[0]!
     const same = torque.every((m) => (m.head ?? '') === (t0.head ?? '') && (m.controllerSn ?? '') === (t0.controllerSn ?? ''))
-    const limTxt = limitSets(torque).map((lim) =>
+    // One set of limits (the usual case) is said once above the table; when they changed
+    // between rows, each row prints its own, so no row is read against limits it wasn't taken with.
+    const sets = limitSets(torque)
+    const perRow = sets.length > 1
+    const limTxt = perRow ? '' : sets.map((lim) =>
       [lim.limit !== undefined && `${t('torque.limit')} ${formatReading(lim.limit, locale)}`, lim.dev !== undefined && `${t('torque.devLimit')} ${formatReading(lim.dev, locale)}`].filter(Boolean).join(', '),
     ).filter(Boolean).join(' / ')
     const intro = [
@@ -449,19 +453,23 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
     const vals = TORQUE_VALUE_KEYS.map((k) => t(`torque.${k}`))
     const first = withHead ? 4 : 2
     const isValue = (i: number) => i >= first && i < first + TORQUE_VALUE_KEYS.length
-    const okCol = first + TORQUE_VALUE_KEYS.length
-    table(['#', t('torque.spindle'), ...(withHead ? [t('torque.head'), t('torque.controllerSn')] : []), ...vals, t('torque.okShort'), t('torque.note')],
+    const limCols = perRow ? [`${t('torque.limit')}`, `${t('torque.devLimit')}`] : []
+    const isLimit = (i: number) => perRow && i >= first + TORQUE_VALUE_KEYS.length && i < first + TORQUE_VALUE_KEYS.length + 2
+    const okCol = first + TORQUE_VALUE_KEYS.length + limCols.length
+    table(['#', t('torque.spindle'), ...(withHead ? [t('torque.head'), t('torque.controllerSn')] : []), ...vals, ...limCols, t('torque.okShort'), t('torque.note')],
       torque.map((m, i) => {
         const flag = readingWarnings(m).length ? ' (!)' : ''
-        return [i + 1, `${m.spindle || '-'}${flag}`, ...(withHead ? [m.head ?? '', m.controllerSn ?? ''] : []), ...TORQUE_VALUE_KEYS.map((k) => num(m[k])), '', m.note ?? '']
+        const l = limitsOf(m)
+        return [i + 1, `${m.spindle || '-'}${flag}`, ...(withHead ? [m.head ?? '', m.controllerSn ?? ''] : []), ...TORQUE_VALUE_KEYS.map((k) => num(m[k])), ...(perRow ? [num(l.limit), num(l.dev)] : []), '', m.note ?? '']
       }),
       {
         columnStyles: Object.fromEntries([[0, { cellWidth: 8, textColor: MUTED }], [1, { fontStyle: 'bold' }],
-          ...TORQUE_VALUE_KEYS.map((k, i) => [first + i, { halign: 'right', cellWidth: 17, ...(k === 'mean' ? { fontStyle: 'bold' } : {}) }]), [okCol, { halign: 'center', cellWidth: 12 }]]),
+          ...TORQUE_VALUE_KEYS.map((k, i) => [first + i, { halign: 'right', cellWidth: 17, ...(k === 'mean' ? { fontStyle: 'bold' } : {}) }]),
+          ...limCols.map((_, i) => [first + TORQUE_VALUE_KEYS.length + i, { halign: 'right', cellWidth: 17, textColor: MUTED }]), [okCol, { halign: 'center', cellWidth: 12 }]]),
         styles: { fontSize: 8.5, cellPadding: { top: 2.4, bottom: 2.4, left: 2, right: 2 }, textColor: INK, lineColor: LINE, minCellHeight: 8, valign: 'middle' },
         didDrawCell: (d: Cell) => { if (d.section === 'body' && d.column.index === okCol) okMark(d.cell, torque[d.row.index]!.ok !== false) },
         didParseCell: (d: { section: string; column: { index: number }; cell: { styles: { halign: string } } }) => {
-          if (d.section === 'head' && isValue(d.column.index)) d.cell.styles.halign = 'right'
+          if (d.section === 'head' && (isValue(d.column.index) || isLimit(d.column.index))) d.cell.styles.halign = 'right'
           if (d.section === 'head' && d.column.index === okCol) d.cell.styles.halign = 'center'
         },
       })

@@ -217,7 +217,11 @@ export function JobDetail() {
       )}
 
       <Collapsible id="job.sessions" title={t('sessions.title')}
-        summary={entries.length ? t('sessions.count', { count: entries.length }) : t('sessions.none')}
+        summary={entries.length ? [
+          // Work sessions and waits are counted apart, as the list shows them.
+          t('sessions.count', { count: entries.filter((e) => e.kind === 'work').length }),
+          entries.some((e) => e.kind === 'pause') && t('sessions.waitCount', { count: entries.filter((e) => e.kind === 'pause').length }),
+        ].filter(Boolean).join(' · ') : t('sessions.none')}
         actions={<Button mutates icon={PlusIcon} onClick={() => { setEditEntry(undefined); setSessionOpen(true) }}>{t('sessions.add')}</Button>}>
         {!entries.length && <p className="text-muted">{t('sessions.none')}</p>}
         {[...byDay.entries()].map(([day, list]) => (

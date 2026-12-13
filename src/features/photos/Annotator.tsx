@@ -101,6 +101,9 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
     pointer.current = e.pointerId
     box.current?.setPointerCapture?.(e.pointerId)
     const p = rel(e)
+    // While a text is being edited the photo is still: save or cancel the text first, so the
+    // edit can't land on another mark or be lost.
+    if (editIx !== null) { pointer.current = null; return }
     if (tool === 'move') {
       const r = box.current!.getBoundingClientRect()
       const ix = hitShape(shapes, p.x * W, p.y * H, W, H, TOUCH_TOL * (W / r.width), measureText)
@@ -170,21 +173,23 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
   }
   const addText = () => {
     const v = text.trim()
-    if (editIx !== null && v) patchSelected((s) => (s.kind === 'text' ? { ...s, text: v } : s))
+    // The edit goes to the mark it was opened on (editIx), whatever is picked now.
+    if (editIx !== null && v) { if (shapes[editIx]?.kind === 'text') commit(shapes.map((s, i) => (i === editIx && s.kind === 'text' ? { ...s, text: v } : s))) }
     else if (textAt && v) push({ kind: 'text', x: textAt.x, y: textAt.y, text: v, color, size: TEXT_SIZES[sizeIx] })
     setText('')
     setTextAt(null)
     setEditIx(null)
   }
+  const editingText = editIx !== null
   const undo = () => {
-    if (!past.length) return
+    if (!past.length || editingText) return
     setFuture([...future, shapes])
     setShapes(past[past.length - 1]!)
     setPast(past.slice(0, -1))
     setSelected(null)
   }
   const redoOne = () => {
-    if (!future.length) return
+    if (!future.length || editingText) return
     setPast([...past, shapes])
     setShapes(future[future.length - 1]!)
     setFuture(future.slice(0, -1))
@@ -201,7 +206,7 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
     patchSelected((s) => (s.kind === 'text' ? { ...s, size: TEXT_SIZES[i] } : { ...s, w: SHAPE_WIDTHS[i] }))
   }
   const removeSelected = () => {
-    if (selected === null) return
+    if (selected === null || editingText) return
     commit(shapes.filter((_, i) => i !== selected))
     setSelected(null)
   }
@@ -260,9 +265,9 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
           ))}
         </div>
         <span className="mx-1 h-6 w-px bg-border" aria-hidden />
-        <Button icon={UndoIcon} className="!min-h-10 !px-2.5" onClick={undo} disabled={!past.length} aria-label={t('timer.undo')} title={t('timer.undo')} />
-        <Button icon={RedoIcon} className="!min-h-10 !px-2.5" onClick={redoOne} disabled={!future.length} aria-label={t('photos.editor.redo')} title={t('photos.editor.redo')} />
-        <Button icon={EraserIcon} className="!min-h-10 !px-2.5" onClick={() => { commit([]); setSelected(null) }} disabled={!shapes.length} aria-label={t('photos.clear')} title={t('photos.clear')} />
+        <Button icon={UndoIcon} className="!min-h-10 !px-2.5" onClick={undo} disabled={!past.length || editingText} aria-label={t('timer.undo')} title={t('timer.undo')} />
+        <Button icon={RedoIcon} className="!min-h-10 !px-2.5" onClick={redoOne} disabled={!future.length || editingText} aria-label={t('photos.editor.redo')} title={t('photos.editor.redo')} />
+        <Button icon={EraserIcon} className="!min-h-10 !px-2.5" onClick={() => { commit([]); setSelected(null) }} disabled={!shapes.length || editingText} aria-label={t('photos.clear')} title={t('photos.clear')} />
 
       </div>
       {textAt && (
@@ -286,7 +291,7 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
             <span aria-hidden data-testid="editor-selection" className="pointer-events-none absolute rounded border-2 border-dashed border-accent shadow-[0_0_0_1px_rgba(0,0,0,.6)]"
               style={{ left: `${(selBox.x / W) * 100}%`, top: `${(selBox.y / H) * 100}%`, width: `${(selBox.w / W) * 100}%`, height: `${(selBox.h / H) * 100}%`, margin: -4, padding: 4, boxSizing: 'content-box' }} />
           )}
-          {sel && (
+          {sel && !editingText && (
             // Actions for the picked mark, over the photo's corner: the toolbars do not move.
             <div className="absolute right-1.5 top-1.5 flex gap-1.5" onPointerDown={(e) => e.stopPropagation()}>
               {sel.kind === 'text' && (
