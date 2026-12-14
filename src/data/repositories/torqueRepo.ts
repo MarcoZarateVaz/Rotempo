@@ -37,6 +37,22 @@ export function createTorqueRepo(db: RotempoDB) {
       })
     },
 
+    /** Several rows at once (import from a spreadsheet), in order, in one go: all or none are saved. */
+    async addMany(jobId: string, inputs: TorqueInput[]): Promise<number> {
+      if (!inputs.length) return 0
+      return db.transaction('rw', [db.torqueMeasurements, db.auditLog], async () => {
+        const t = now()
+        let last = (await db.torqueMeasurements.where('jobId').equals(jobId).toArray()).reduce((a, m) => Math.max(a, m.createdAt), 0)
+        for (const input of inputs) {
+          last = Math.max(t, last + 1)
+          const m: TorqueMeasurement = { id: newId(), createdAt: last, updatedAt: t, jobId, ...clean(input) }
+          await db.torqueMeasurements.add(m)
+          await audit(db, 'torqueMeasurement', m.id, 'create', undefined, m)
+        }
+        return inputs.length
+      })
+    },
+
     /** false when the row no longer exists or was deleted meanwhile (nothing is written). */
     async update(id: string, input: TorqueInput): Promise<boolean> {
       return db.transaction('rw', [db.torqueMeasurements, db.auditLog], async () => {

@@ -13,6 +13,8 @@ import { useFormat } from '../../ui/hooks'
 import { useSettings } from '../../stores/settingsStore'
 import { MAIN_GROUP, groupOfRow, groupTitle, jobGroups } from '../../domain/jobGroups'
 import { useNames } from '../../ui/useNames'
+import { SpindleImport } from './SpindleImport'
+import type { ImportedSpindle } from '../../domain/torqueImport'
 
 type Draft = { spindle: string; head: '' | TorqueHead; controllerSn: string; note: string; target: string; ok: boolean } & Record<TorqueAnyKey, string>
 const blank: Draft = { spindle: '', head: '', controllerSn: '', note: '', target: '', ok: true, min: '', mean: '', max: '', oscil: '', dev: '', value: '' }
@@ -144,6 +146,17 @@ export function TorquePanel({ job }: { job: Job }) {
     })
     spindleInput.current?.scrollIntoView({ block: 'center' })
   }
+  /** Rows from a spreadsheet: added to the open spindle table (and its group) with today's limits, like typed rows. */
+  const importRows = async (list: ImportedSpindle[]) => {
+    await repos.torque.addMany(job.id, list.map((r) => ({
+      mode: 'machine' as const, spindle: r.spindle, note: r.note, ok: r.ok,
+      ...Object.fromEntries(TORQUE_VALUE_KEYS.flatMap((k) => (r[k] === undefined ? [] : [[k, r[k]]]))),
+      limit: current.limit, devLimit: current.dev, limitsSaved: true,
+      ...(multi && group !== MAIN_GROUP ? { groupId: group } : {}),
+    })))
+    const last = list[list.length - 1]
+    if (last) setDraft({ ...blank, spindle: nextSpindle(last.spindle) })
+  }
   const closeForm = () => { setEditing(null); setFormMode(null); setError('') }
   const kindRows = (m: TorqueMode) => (rows ?? []).filter((r) => rowMode(r) === m)
 
@@ -255,6 +268,7 @@ export function TorquePanel({ job }: { job: Job }) {
             </div>
             <Button type="button" className="shrink-0" onClick={closeForm}>{editing ? t('common.cancel') : t('torque.done')}</Button>
           </div>
+          {!wrench && !editing && <SpindleImport existing={ofMode('machine').map((r) => r.spindle)} onImport={importRows} />}
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             <label className="text-sm"><span className="text-muted">{pieceLabel}</span>
               <input ref={spindleInput} className="input mt-1 w-full font-mono" list={`torque-serials-${job.id}`} value={draft.spindle} onChange={(e) => set('spindle', e.target.value)} />

@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.29.0] - 2026-12-14 · Importar spindles desde Excel
+
+- **Importar desde Excel:** en **Medir spindles**, toca **Importar desde Excel** y elige un archivo .xlsx o .csv con una fila por spindle. La app muestra cuántos spindles encontró y una **vista previa** con sus valores; toca **Agregar N filas** y entran todas de una vez a la tabla, con los límites de la máquina de hoy, igual que si las escribieras.
+- **Plantilla de Excel:** el botón descarga **rotempo-plantilla-spindles.xlsx** con las columnas **SN, Min, Mean, Max, Oscil, Dev, OK y Nota**, y una hoja **Cómo llenarla**.
+- También lee hojas que ya tengas: busca los títulos en las primeras filas, en cualquier orden y en español, inglés o italiano (SN, Serie, Mínimo, Media, Promedio, Desviación…), con o sin unidades. Sin títulos, lee las columnas en el orden de la plantilla. Acepta punto o coma decimal, y CSV con coma o punto y coma.
+- Las filas **sin valores se saltan** (por ejemplo spindles que faltan por medir) y se dice en qué líneas. Una fila con un valor que no es número también se salta.
+- Los **SN que ya están en la tabla no se agregan otra vez**; si sí quieres agregarlos, desmarca la casilla.
+- Escribe **NO** en la columna OK para que la fila salga como no correcta (X roja en el PDF). Vacío = correcto (check verde).
+- En un trabajo con varios modelos, se importa al modelo cuyo formulario está abierto.
+- Manual de usuario y guía actualizados.
+
 ## [1.28.0] - 2026-12-14 · Varios modelos en un mismo trabajo
 
 - **Un trabajo puede llevar piezas de distintos modelos**, por ejemplo **13 spindles DS-2 y 13 cabezales H-40** en la misma orden. Al crear o editar el trabajo, en **Otros modelos en este trabajo**, toca **Agregar otro modelo** y elige tipo, modelo (o escribe uno nuevo) y cantidad. Se pueden agregar los que hagan falta y **Quitar** cualquiera.

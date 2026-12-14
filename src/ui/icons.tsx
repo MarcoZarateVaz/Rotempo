@@ -9,7 +9,7 @@ import {
   Package, PackageCheck, Pause, PenLine, Pencil, Play, Plus, Printer, RefreshCw, Settings, Shield,
   SkipForward, Square, Star, Sun, Type, Undo2, Wrench, X, AlarmClock, Microscope, Cog, Bolt, Timer, BookOpen, File,
   Users, UserRound, LogIn, LogOut, ArrowRightLeft, Trash2, Minus, Activity, Table2, Share2, Ellipsis, RotateCcw, FlaskConical,
-  ChevronDown, ChevronUp, ScanQrCode, MessageSquareText, Brush, Redo2, Eraser, RectangleHorizontal, Move,
+  ChevronDown, ChevronUp, ScanQrCode, MessageSquareText, Brush, Redo2, Eraser, RectangleHorizontal, Move, FileSpreadsheet, Upload,
 } from 'lucide-react'
 
 type IconProps = SVGProps<SVGSVGElement> & { size?: number | string; strokeWidth?: number | string }
@@ -99,3 +99,5 @@ export const EraserIcon = make(Eraser)
 export const RectIcon = make(RectangleHorizontal)
 export const MoveIcon = make(Move)
 export const CalendarIcon = make(CalendarDays)
+export const SpreadsheetIcon = make(FileSpreadsheet)
+export const UploadIcon = make(Upload)

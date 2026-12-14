@@ -1109,7 +1109,28 @@
     "newHead": "Nuova lettura della testa",
     "stepsSpindles": "Scrivi l'SN dello spindle (qualsiasi, non deve seguire un ordine).|Copia i 5 valori dallo schermo della macchina.|Aggiungi riga. Viene proposto l'SN successivo; cambialo se il prossimo non è consecutivo.",
     "stepsHeads": "Scrivi la testa.|Tocca la coppia di prova.|Scrivi la lettura della chiave.|Aggiungi riga.",
-    "done": "Fatto"
+    "done": "Fatto",
+    "import": {
+      "lead": "Molti spindle?",
+      "button": "Importa da Excel",
+      "template": "Modello Excel",
+      "title": "Importa spindle da Excel",
+      "found_one": "{{count}} spindle con valori",
+      "found_other": "{{count}} spindle con valori",
+      "noHeader": "Non sono stati trovati i titoli delle colonne: il foglio è stato letto nell'ordine del modello (SN, Min, Mean, Max, Oscil, Dev, OK, Nota). Controlla l'anteprima.",
+      "nothing": "Nessuno spindle con valori. Usa il modello: una riga per spindle, con il suo SN e i 5 valori.",
+      "skipped_one": "Si salta {{count}} riga senza valori o con un numero non leggibile (riga {{lines}}).",
+      "skipped_other": "Si saltano {{count}} righe senza valori o con un numero non leggibile (righe {{lines}}).",
+      "skipDup_one": "Non aggiungere {{count}} SN già in tabella ({{list}})",
+      "skipDup_other": "Non aggiungere {{count}} SN già in tabella ({{list}})",
+      "preview": "Anteprima",
+      "add_one": "Aggiungi {{count}} riga",
+      "add_other": "Aggiungi {{count}} righe",
+      "readFailed": "Impossibile leggere il file. Usa un Excel (.xlsx) o un CSV.",
+      "sheetName": "Spindle",
+      "helpSheet": "Come compilarlo",
+      "templateHelp": "Modello di Rotempo per importare spindle misurati sulla macchina di prova.|Una riga per spindle, nel foglio Spindle. Non cambiare i titoli della prima riga.|SN: l'SN dello spindle.|Min, Mean, Max, Oscil, Dev: i valori in N·m come li mostra la macchina (punto o virgola decimale).|OK: lascialo vuoto se la lettura è corretta; scrivi NO per stamparla con una X rossa.|Nota: facoltativa.|Le righe senza valori si saltano. Nell'app: lavoro > Misure di coppia > Misura spindle > Importa da Excel."
+    }
   },
   "guide": {
     "title": "Guida passo passo",
