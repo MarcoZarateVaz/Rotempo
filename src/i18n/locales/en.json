@@ -255,13 +255,6 @@
     "model": "Model",
     "newModel": "New model",
     "newModelHint": "Type to add it",
-    "otherGroups": "Other models in this job",
-    "otherGroupsHelp": "For a job with different pieces, for example 13 spindles and 13 heads. Each model has its own quantity and its own measurements; everything prints in one PDF. Stages and statistics follow the first model.",
-    "addGroup": "Add another model",
-    "removeGroup": "Remove",
-    "group": "Model {{n}}",
-    "groupShort": "Job model",
-    "totalPieces": "Total pieces",
     "quantity": "Quantity",
     "timingMode": "Timing mode",
     "timing": {
@@ -842,7 +835,14 @@
     "signature": "Customer's signature",
     "share": "Share",
     "shareNow": "Share now",
-    "shareHelp": "On a phone it opens the share menu (WhatsApp, email…). Where sharing is not available, the PDF downloads."
+    "shareHelp": "On a phone it opens the share menu (WhatsApp, email…). Where sharing is not available, the PDF downloads.",
+    "orderPdf_one": "PDF of the whole order ({{count}} job)",
+    "orderPdf_other": "PDF of the whole order ({{count}} jobs)",
+    "orderKicker": "WORK ORDER",
+    "orderJobs_one": "{{count}} job",
+    "orderJobs_other": "{{count}} jobs",
+    "orderTotal": "Total",
+    "orderHelp": "Each job follows on the next pages with its own report: stages, times, photos, readings and how it compares with the average of its type and model."
   },
   "qr": {
     "title": "QR label",
@@ -1131,8 +1131,7 @@
       "sheetName": "Spindles",
       "helpSheet": "How to fill it in",
       "templateHelp": "Rotempo template to import spindles measured on the test machine.|One row per spindle, in the Spindles sheet. Don't change the titles in the first row.|SN: the spindle's SN.|Min, Mean, Max, Oscil, Dev: the values in N·m as the machine shows them (dot or comma decimal).|OK: leave it empty if the reading is correct; type NO to print it with a red X.|Note: optional.|Rows without values are skipped. In the app: job > Torque measurements > Measure spindles > Import from Excel."
-    },
-    "helpGroups": "One button for each model in this job. Each model has its own table, here and in the PDF."
+    }
   },
   "guide": {
     "title": "Step-by-step guide",

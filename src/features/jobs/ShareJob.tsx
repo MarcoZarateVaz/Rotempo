@@ -10,7 +10,6 @@ import { ShareIcon, SpinnerIcon, UploadIcon } from '../../ui/icons'
 import { useFormat } from '../../ui/hooks'
 import { usePdfShare } from '../reports/usePdfShare'
 import type { Job } from '../../domain/types'
-import { jobTitleOf } from '../../domain/jobGroups'
 
 /** "Share job": a .rtjob file with this job only, to the share sheet (WhatsApp, mail…) or downloaded. */
 export function ShareJobButton({ job, title }: { job: Job; title: string }) {
@@ -34,10 +33,8 @@ export function ShareJobButton({ job, title }: { job: Job; title: string }) {
 const describe = (p: JobSharePayload, typeName: (r: Record<string, unknown>) => string) => {
   const job = p.job as unknown as Job
   const find = (list: Array<{ id: string; [k: string]: unknown }>, id?: string) => list.find((x) => x.id === id)
-  const title = jobTitleOf(job, {
-    jobType: (id) => { const r = find(p.catalogs.jobTypes, id); return r ? typeName(r) : '' },
-    model: (id) => String(find(p.catalogs.models, id)?.name ?? ''),
-  })
+  const type = find(p.catalogs.jobTypes, job.jobTypeId)
+  const title = [type ? typeName(type) : '', String(find(p.catalogs.models, job.modelId)?.name ?? '')].filter(Boolean).join(' · ') + (job.quantity > 1 ? ` ×${job.quantity}` : '')
   const n = (k: keyof JobSharePayload['tables']) => (p.tables[k] ?? []).filter((r) => !r.deletedAt).length
   return { title, order: job.orderNumber, customer: String(find(p.catalogs.customers, job.customerId)?.name ?? ''), sessions: n('timeEntries'), photos: n('photos'), torque: n('torqueMeasurements'), stages: n('jobStages') }
 }

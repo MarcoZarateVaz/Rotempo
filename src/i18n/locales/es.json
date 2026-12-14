@@ -255,13 +255,6 @@
     "model": "Modelo",
     "newModel": "Modelo nuevo",
     "newModelHint": "Escribe para agregarlo",
-    "otherGroups": "Otros modelos en este trabajo",
-    "otherGroupsHelp": "Para un trabajo con piezas distintas, por ejemplo 13 spindles y 13 cabezales. Cada modelo tiene su cantidad y sus propias mediciones; todo sale en un solo PDF. Las etapas y las estadísticas siguen al primer modelo.",
-    "addGroup": "Agregar otro modelo",
-    "removeGroup": "Quitar",
-    "group": "Modelo {{n}}",
-    "groupShort": "Modelo del trabajo",
-    "totalPieces": "Total de piezas",
     "quantity": "Cantidad",
     "timingMode": "Forma de medir",
     "timing": {
@@ -842,7 +835,14 @@
     "signature": "Firma del cliente",
     "share": "Compartir",
     "shareNow": "Compartir ahora",
-    "shareHelp": "En el celular abre el menú para compartir (WhatsApp, correo…). Donde no se puede compartir, se descarga el PDF."
+    "shareHelp": "En el celular abre el menú para compartir (WhatsApp, correo…). Donde no se puede compartir, se descarga el PDF.",
+    "orderPdf_one": "PDF de toda la orden ({{count}} trabajo)",
+    "orderPdf_other": "PDF de toda la orden ({{count}} trabajos)",
+    "orderKicker": "ORDEN DE TRABAJO",
+    "orderJobs_one": "{{count}} trabajo",
+    "orderJobs_other": "{{count}} trabajos",
+    "orderTotal": "Total",
+    "orderHelp": "Cada trabajo sigue en las páginas siguientes con su propio reporte: etapas, tiempos, fotos, mediciones y su comparación con el promedio de su tipo y modelo."
   },
   "qr": {
     "title": "Etiqueta QR",
@@ -1131,8 +1131,7 @@
       "sheetName": "Spindles",
       "helpSheet": "Cómo llenarla",
       "templateHelp": "Plantilla de Rotempo para importar spindles medidos en la máquina de prueba.|Una fila por spindle, en la hoja Spindles. No cambies los títulos de la primera fila.|SN: el SN del spindle.|Min, Mean, Max, Oscil, Dev: los valores en N·m como los marca la máquina (punto o coma decimal).|OK: déjalo vacío si la lectura es correcta; escribe NO para que salga con una X roja.|Nota: opcional.|Las filas sin valores se saltan. En la app: trabajo > Mediciones de torque > Medir spindles > Importar desde Excel."
-    },
-    "helpGroups": "Un botón por cada modelo de este trabajo. Cada modelo tiene su propia tabla, aquí y en el PDF."
+    }
   },
   "guide": {
     "title": "Guía paso a paso",

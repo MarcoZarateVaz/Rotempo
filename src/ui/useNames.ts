@@ -2,7 +2,6 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import { db } from '../data/db'
 import type { CatalogItem, Job } from '../domain/types'
-import { jobTitleOf } from '../domain/jobGroups'
 
 /** Lookup maps for showing names (types, models, stages, reasons, customers). */
 export function useNames() {
@@ -25,7 +24,6 @@ export function useNames() {
     stage: (templateId?: string) => cat('stages', find(data?.stages, templateId)),
     reason: (id?: string) => cat('pauseReasons', find(data?.reasons, id)),
     customer: (id?: string) => find(data?.customers, id)?.name ?? '',
-    /** Type · model ×quantity of every group of the job, joined with " + ". */
-    jobTitle: (j: Job) => jobTitleOf(j, { jobType: (id) => cat('jobTypes', find(data?.jobTypes, id)), model: (id) => find(data?.models, id)?.name ?? '' }),
+    jobTitle: (j: Job) => [cat('jobTypes', find(data?.jobTypes, j.jobTypeId)), find(data?.models, j.modelId)?.name].filter(Boolean).join(' · ') + (j.quantity > 1 ? ` ×${j.quantity}` : ''),
   }
 }

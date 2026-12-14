@@ -2,7 +2,7 @@ import i18n, { LOCALE_TAG, type Language } from '../../i18n'
 import { db as appDb, type RotempoDB } from '../../data/db'
 import type { Settings } from '../../domain/types'
 import { downloadBytes } from '../../ui/files'
-import { buildJobPdf, pdfFileName } from './jobPdf'
+import { buildJobPdf, buildOrderPdf, pdfFileName } from './jobPdf'
 
 /** Reports come out in English unless another language is picked on the report page. */
 export const DEFAULT_PDF_LANGUAGE: Language = 'en'
@@ -25,6 +25,22 @@ export async function buildJobPdfFile(jobId: string, o: ExportOptions): Promise<
   if (!job) throw new Error('job not found')
   const blob = await buildJobPdf(db, jobId, { t: i18n.getFixedT(lang) as never, locale: LOCALE_TAG[lang], includePhotos: o.includePhotos ?? true, settings: o.settings })
   return new File([blob], pdfFileName(job, o.title, lang), { type: 'application/pdf' })
+}
+
+/** The other jobs with the same work order (not deleted), the given one included, oldest first. */
+export async function orderJobIds(db: RotempoDB, orderNumber?: string): Promise<string[]> {
+  const order = orderNumber?.trim()
+  if (!order) return []
+  return (await db.jobs.toArray()).filter((j) => !j.deletedAt && j.orderNumber?.trim() === order).sort((a, b) => a.receivedAt - b.receivedAt || a.createdAt - b.createdAt).map((j) => j.id)
+}
+
+/** One PDF with every job of a work order (cover + each job's report). */
+export async function buildOrderPdfFile(orderNumber: string, o: ExportOptions): Promise<File> {
+  const lang = o.lang ?? DEFAULT_PDF_LANGUAGE
+  const db = o.db ?? appDb
+  const ids = await orderJobIds(db, orderNumber)
+  const blob = await buildOrderPdf(db, ids, { t: i18n.getFixedT(lang) as never, locale: LOCALE_TAG[lang], includePhotos: o.includePhotos ?? true, settings: o.settings })
+  return new File([blob], `rotempo-orden-${orderNumber.trim().replace(/[^\w.-]+/g, '_')}-${lang}.pdf`, { type: 'application/pdf' })
 }
 
 export function downloadFile(file: File) {

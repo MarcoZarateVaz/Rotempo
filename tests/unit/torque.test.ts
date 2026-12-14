@@ -142,29 +142,7 @@ describe('jobs that mix heads and spindles', () => {
     await torque.add(job.id, { mode: 'machine', spindle: '2707', mean: 0.4 })
     const data = await loadReportData(db)
     const sheet = buildWorkbookTables(data, makeCtx(data, (k) => k, false))['excel.sheetTorque']!
-    expect(sheet.slice(1).map((r) => [r[2], r[4], r[5]])).toEqual([['torque.mode.machine', 1, '2706'], ['torque.mode.wrench', 1, 'H-01'], ['torque.mode.machine', 2, '2707']])
-    // One job, one model: the model column stays empty.
-    expect(sheet.slice(1).every((r) => r[3] === '')).toBe(true)
-    await db.delete()
-  })
-
-  it('a job with several models numbers and names the rows of each group (1.28)', async () => {
-    const db = await freshDb()
-    const jobs = createJobRepo(db)
-    const torque = createTorqueRepo(db)
-    const [spindle, head] = await db.jobTypes.toArray()
-    const job = await jobs.create({ jobTypeId: spindle!.id, quantity: 13, timingMode: 'total', status: 'received', isRework: false, excludeFromStats: false, receivedAt: Date.now(),
-      extraGroups: [{ id: 'g2', jobTypeId: head!.id, quantity: 13 }] })
-    await torque.add(job.id, { mode: 'machine', spindle: '2706', mean: 0.39 })
-    await torque.add(job.id, { mode: 'machine', spindle: 'X-1', mean: 0.4, groupId: 'g2' })
-    await torque.add(job.id, { mode: 'machine', spindle: '2707', mean: 0.4, groupId: 'main' })
-    // 'main' is the first group: not stored.
-    expect((await torque.list(job.id)).map((r) => r.groupId)).toEqual([undefined, 'g2', undefined])
-    const data = await loadReportData(db)
-    const c = makeCtx(data, (k) => k, false)
-    const sheet = buildWorkbookTables(data, c)['excel.sheetTorque']!
-    expect(sheet.slice(1).map((r) => [r[4], r[5]])).toEqual([[1, '2706'], [1, 'X-1'], [2, '2707']])
-    expect(sheet[2]![3]).toBe(`${c.jobType(head!.id)} ×13`)
+    expect(sheet.slice(1).map((r) => [r[2], r[3], r[4]])).toEqual([['torque.mode.machine', 1, '2706'], ['torque.mode.wrench', 1, 'H-01'], ['torque.mode.machine', 2, '2707']])
     await db.delete()
   })
 })

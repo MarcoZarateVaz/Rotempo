@@ -2,7 +2,6 @@ import type { Job, Person, TimeEntry } from './types'
 import { dueState } from './insights'
 import { stageStats, totalStats, type StageStat, type StatsInput } from './stats'
 import { effectiveMs, waitingMs } from './worktime'
-import { totalQuantity } from './jobGroups'
 
 /**
  * "Shop health": each job compared with the average of its model (falling back to
@@ -68,7 +67,7 @@ export function jobHealth(input: StatsInput & { people?: Person[] }, jobs: Job[]
     const entries = byJob.get(job.id) ?? []
     const work = entries.filter((e) => e.kind === 'work')
     const counting = work.filter((e) => !(e.personId && skip.has(e.personId)))
-    const q = Math.max(1, totalQuantity(job))
+    const q = Math.max(1, job.quantity)
     const manHours = counting.reduce((a, e) => a + effectiveMs(e, now, s), 0)
     const perPiece = manHours / q
     const open = entries.some((e) => e.kind === 'pause' && e.endAt === undefined)
