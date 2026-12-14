@@ -129,6 +129,16 @@ export interface Job extends BaseEntity {
   torqueMode?: 'machine' | 'wrench'
   /** Last test torque used on this job, lb·ft (wrench mode); the next row starts with it. */
   torqueTarget?: number
+  /** Other types/models in the same job (1.28), e.g. 13 heads next to 13 spindles. The job's own type/model/quantity is the first group. */
+  extraGroups?: JobGroup[]
+}
+
+/** One type and model of pieces inside a job, with how many there are. */
+export interface JobGroup {
+  id: string
+  jobTypeId: string
+  modelId?: string
+  quantity: number
 }
 
 export interface JobItem extends BaseEntity {
@@ -335,6 +345,8 @@ export interface PartUsed extends BaseEntity {
 /** One spindle's reading on the torque test machine (values in N·m). */
 export interface TorqueMeasurement extends BaseEntity {
   jobId: string
+  /** Group of the job the piece belongs to (Job.extraGroups id); missing = the job's first group. */
+  groupId?: string
   /** Spindle or piece (head) number or serial, as written on the sheet. */
   spindle: string
   head?: 'A' | 'B'

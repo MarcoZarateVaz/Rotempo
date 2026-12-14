@@ -255,6 +255,13 @@
     "model": "Modello",
     "newModel": "Nuovo modello",
     "newModelHint": "Scrivi per aggiungerlo",
+    "otherGroups": "Altri modelli in questo lavoro",
+    "otherGroupsHelp": "Per un lavoro con pezzi diversi, per esempio 13 spindle e 13 teste. Ogni modello ha la sua quantità e le sue misure; tutto esce in un solo PDF. Le fasi e le statistiche seguono il primo modello.",
+    "addGroup": "Aggiungi un altro modello",
+    "removeGroup": "Togli",
+    "group": "Modello {{n}}",
+    "groupShort": "Modello del lavoro",
+    "totalPieces": "Totale pezzi",
     "quantity": "Quantità",
     "timingMode": "Modalità di misura",
     "timing": {

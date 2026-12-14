@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.28.0] - 2026-12-14 · Varios modelos en un mismo trabajo
+
+- **Un trabajo puede llevar piezas de distintos modelos**, por ejemplo **13 spindles DS-2 y 13 cabezales H-40** en la misma orden. Al crear o editar el trabajo, en **Otros modelos en este trabajo**, toca **Agregar otro modelo** y elige tipo, modelo (o escribe uno nuevo) y cantidad. Se pueden agregar los que hagan falta y **Quitar** cualquiera.
+- El nombre del trabajo muestra todos: **Spindle · DS-2 ×13 + Cabezal · H-40 ×13**, en el tablero, la lista de trabajos y el PDF.
+- **Mediciones de torque:** sale un botón por modelo (**Medir spindles · Spindle · DS-2 ×13**, **Medir cabezales · Cabezal · H-40 ×13**) y cada modelo tiene su propia tabla, con su numeración. Los spindles se miden con la máquina de prueba y los cabezales con la llave de torque, como siempre.
+- **PDF:** en *Datos del trabajo* aparece cada modelo (Modelo 1, Modelo 2…) y el **total de piezas**; después van las tablas de torque de cada modelo con su nombre. Todo en un solo PDF.
+- **Excel:** la hoja de trabajos tiene la columna **Otros modelos en este trabajo** y la de torque, la columna **Modelo del trabajo**.
+- Las horas por pieza se dividen entre **todas** las piezas del trabajo. Las etapas, las estimaciones y las comparaciones siguen al primer modelo.
+- **Duplicar** copia también los otros modelos. Si quitas un modelo que ya tenía mediciones, no se pierden: pasan al primer modelo.
+- Los trabajos de antes no cambian. Manual de usuario actualizado.
+
 ## [1.27.0] - 2026-12-14 · Spindles: un solo campo SN
 
 - En **Medir spindles**, el campo que decía **Spindle** ahora dice **SN**, y **se quitó el campo SN aparte**. Escribes el SN del spindle, copias los 5 valores y **Agregar fila**; la app sigue sugiriendo el SN siguiente (2717 → 2718) y lo puedes cambiar si el próximo no es consecutivo.

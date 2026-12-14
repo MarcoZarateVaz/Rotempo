@@ -1,5 +1,6 @@
 import type { Job, JobStage, Person, TimeEntry, WorkSchedule } from './types'
 import { effectiveMs, elapsedEffective, waitingMs } from './worktime'
+import { totalQuantity } from './jobGroups'
 
 export interface Stat {
   n: number
@@ -91,7 +92,7 @@ const manHours = (entries: TimeEntry[], now: number, s?: WorkSchedule) => entrie
 export function perPieceTotals(input: StatsInput, f: StatsFilter, now = Date.now()): Array<{ job: Job; perPiece: number }> {
   const entries = groupBy(countingWork(input), (e) => e.jobId)
   return eligibleJobs(input, f)
-    .map((job) => ({ job, perPiece: manHours(entries.get(job.id) ?? [], now, input.schedule) / Math.max(1, job.quantity) }))
+    .map((job) => ({ job, perPiece: manHours(entries.get(job.id) ?? [], now, input.schedule) / Math.max(1, totalQuantity(job)) }))
     .filter((r) => r.perPiece > 0)
 }
 
@@ -136,7 +137,7 @@ function collect(samples: StageSample[], now: number, s?: WorkSchedule): StageSt
   const el: number[] = []
   const mh: number[] = []
   for (const x of samples) {
-    const q = Math.max(1, x.job.quantity)
+    const q = Math.max(1, totalQuantity(x.job))
     const e = elapsedEffective(x.entries, now, s) / q
     const m = manHours(x.entries, now, s) / q
     if (m <= 0) continue
@@ -182,7 +183,7 @@ export function crewStats(input: StatsInput, f: StatsFilter, now = Date.now()): 
 export function personStageStats(input: StatsInput, f: StatsFilter, now = Date.now()): Map<string, Map<string, Stat>> {
   const values = new Map<string, Map<string, number[]>>()
   for (const x of stageSamples(input, f)) {
-    const q = Math.max(1, x.job.quantity)
+    const q = Math.max(1, totalQuantity(x.job))
     for (const [pid, list] of groupBy(x.entries, (e) => e.personId)) {
       const ms = manHours(list, now, input.schedule) / q
       if (ms <= 0) continue

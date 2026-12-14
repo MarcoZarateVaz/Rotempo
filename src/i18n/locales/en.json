@@ -255,6 +255,13 @@
     "model": "Model",
     "newModel": "New model",
     "newModelHint": "Type to add it",
+    "otherGroups": "Other models in this job",
+    "otherGroupsHelp": "For a job with different pieces, for example 13 spindles and 13 heads. Each model has its own quantity and its own measurements; everything prints in one PDF. Stages and statistics follow the first model.",
+    "addGroup": "Add another model",
+    "removeGroup": "Remove",
+    "group": "Model {{n}}",
+    "groupShort": "Job model",
+    "totalPieces": "Total pieces",
     "quantity": "Quantity",
     "timingMode": "Timing mode",
     "timing": {

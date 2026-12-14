@@ -14,6 +14,7 @@ import { useNames } from '../../ui/useNames'
 import { Button } from '../../ui/Button'
 import { AlertIcon, ArrowIcon, CheckIcon, CogIcon, HealthIcon, HourglassIcon, TableIcon, XIcon } from '../../ui/icons'
 import { Beeswarm, type SwarmGroup, type SwarmView } from './Beeswarm'
+import { totalQuantity } from '../../domain/jobGroups'
 
 const PERIODS = [30, 90, 180, 365, 0] as const
 const SERIES = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)']
@@ -105,7 +106,7 @@ export function HealthPage() {
   const watch = rows.filter((r) => r.status === 'late' || r.status === 'wait' || (r.dev ?? 0) > 0.35)
     .sort((a, b) => Number(b.status === 'late') - Number(a.status === 'late') || (b.dev ?? 0) - (a.dev ?? 0)).slice(0, 8)
   const sel = rows.find((r) => r.job.id === selected) ?? null
-  const title = (r: JobHealth) => `${names.jobType(r.job.jobTypeId)}${r.job.modelId ? ` · ${names.model(r.job.modelId)}` : ''}${r.job.quantity > 1 ? ` ×${r.job.quantity}` : ''}`
+  const title = (r: JobHealth) => names.jobTitle(r.job)
   const ref = (r: JobHealth) => r.job.orderNumber || f.date(r.job.receivedAt)
   const dot = (g: SwarmGroup) => <i aria-hidden className="inline-block h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: g.color }} />
 
@@ -167,7 +168,7 @@ export function HealthPage() {
                     <td className="py-2 pr-2"><Link className="font-mono underline-offset-2 hover:underline" to={`/admin/jobs/${r.job.id}`}>{ref(r)}</Link></td>
                     <td className="py-2 pr-2"><span className="inline-flex items-center gap-2">{dot(groupOf(r))}{title(r)}</span></td>
                     <td className="py-2 pr-2"><StatusChip s={r.status} /></td>
-                    <td className="py-2 pr-2 text-right font-mono">{r.job.quantity}</td>
+                    <td className="py-2 pr-2 text-right font-mono">{totalQuantity(r.job)}</td>
                     <td className="py-2 pr-2 text-right font-mono">{f.number(decimalHours(r.manHours), 1)}</td>
                     <td className="py-2 pr-2 text-right font-mono">{f.number(decimalHours(r.perPiece), 1)}</td>
                     <td className="py-2 pr-2 text-right font-mono">{r.reference ? f.number(decimalHours(r.reference), 1) : '—'}</td>
