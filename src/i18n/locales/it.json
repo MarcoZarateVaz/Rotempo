@@ -320,7 +320,8 @@
     "markShipped": "Segna come spedito",
     "reopen": "Riapri lavoro",
     "duplicate": "Duplica",
-    "duplicateTitle": "Nuovo lavoro (copia)"
+    "duplicateTitle": "Nuovo lavoro (copia)",
+    "saveAndHome": "Salva e torna all'inizio"
   },
   "sessions": {
     "count_one": "{{count}} sessione",

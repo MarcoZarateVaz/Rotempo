@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.31.0] - 2026-12-14 · Guardar y volver al inicio
+
+- En el detalle de un trabajo hay un botón nuevo, **Guardar y volver al inicio**: arriba, junto a **Entrada**, y otra vez al final de la página. Guarda lo que estabas escribiendo (por ejemplo las **condiciones de la prueba**, que se guardan al salir del campo) y te regresa al **tablero de punch**.
+- Lo demás de esa página ya se guardaba solo al cambiarlo; el botón es para salir sin dudas. Una fila de torque a medio escribir sigue necesitando **Agregar fila**.
+- Manual de usuario actualizado.
+
 ## [1.30.0] - 2026-12-14 · Compartir un solo trabajo
 
 - **Compartir trabajo:** en el detalle de un trabajo, el botón nuevo prepara un archivo **.rtjob** con **solo ese trabajo**: etapas, sesiones, esperas, fotos (con sus marcas y comentarios), fichas, refacciones, checklists, firma, los modelos del trabajo y las mediciones de torque. En el teléfono abre el menú de compartir (WhatsApp, correo…); donde no se puede, el archivo se descarga para mandarlo a mano.

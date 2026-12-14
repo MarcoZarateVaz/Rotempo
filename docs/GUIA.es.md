@@ -1,6 +1,6 @@
 # Guía paso a paso de Rotempo
 
-_Para quien abre la app por primera vez. Cada paso trae una animación grabada de la app real con datos de prueba._ · Guía para la versión 1.30.0
+_Para quien abre la app por primera vez. Cada paso trae una animación grabada de la app real con datos de prueba._ · Guía para la versión 1.31.0
 
 **Rotempo** mide cuánto tarda cada reconstrucción de cabezales, spindles y chucks. El jefe de área la usa en un teléfono o tablet: marca la **entrada** y la **salida** de cada persona en cada **etapa** del trabajo (desarmado, limpieza, inspección…), toma fotos, anota mediciones de torque y saca un **PDF** del trabajo.
 
