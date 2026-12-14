@@ -1,6 +1,6 @@
 # Guida passo passo di Rotempo
 
-_Per chi apre l'app per la prima volta. Ogni passo ha un'animazione registrata dall'app vera con dati di prova._ · Guida per la versione 1.23.0
+_Per chi apre l'app per la prima volta. Ogni passo ha un'animazione registrata dall'app vera con dati di prova._ · Guida per la versione 1.27.0
 
 **Rotempo** misura quanto dura ogni ricostruzione di teste, spindle e autocentranti (chuck). Il capo reparto la usa su un telefono o tablet: registra l'**entrata** e l'**uscita** di ogni persona in ogni **fase** del lavoro (smontaggio, pulizia, ispezione…), scatta foto, annota le misure di coppia e genera un **PDF** del lavoro.
 
@@ -201,10 +201,10 @@ Si copiano i valori che mostra la macchina di prova, una riga per spindle.
 
 1. Tocca il **nome del lavoro** nella bacheca: si apre il dettaglio.
 2. Scorri fino a **Misure di coppia** e tocca **Misura spindle**.
-3. Scrivi il **numero dello spindle** e il suo **SN**.
+3. Scrivi l'**SN** dello spindle (il numero inciso).
 4. Copia **Min, Mean, Max, Oscil e Dev** come li mostra la macchina (punto o virgola decimale).
 5. **Corretto** è spuntato: esce con una **spunta verde** nel PDF. Tocca **Aggiungi riga**.
-6. L'app propone il numero seguente. Scrivi i valori e aggiungi un'altra riga.
+6. L'app propone l'SN seguente. Scrivi i valori e aggiungi un'altra riga.
 7. Tocca **Fatto**.
 
 > **Consiglio:** Se una lettura non va bene, togli la spunta a **Corretto** e uscirà una **X rossa**. Sopra la tabella ci sono, come riferimento, i limiti della macchina (Torque limit 0.550 e Dev limit 0.070 N·m).

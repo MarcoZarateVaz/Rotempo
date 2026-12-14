@@ -125,6 +125,13 @@ export class RotempoDB extends Dexie {
     this.version(6).stores({
       torqueMeasurements: 'id, jobId, createdAt',
     })
+    // v7 (1.27.0): the spindle form has one SN field (the old "Spindle" field) and no separate SN.
+    // A row that only had the separate SN gets it as its SN; rows with both keep both (shown as controller SN).
+    this.version(7).stores({}).upgrade(async (tx) => {
+      await tx.table('torqueMeasurements')
+        .filter((m: TorqueMeasurement) => !m.spindle?.trim() && !!m.controllerSn?.trim())
+        .modify((m: TorqueMeasurement) => { m.spindle = m.controllerSn!.trim(); delete m.controllerSn })
+    })
   }
 }
 

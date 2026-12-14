@@ -66,7 +66,7 @@ export function TorquePanel({ job }: { job: Job }) {
     const last = list[list.length - 1]
     return m === 'wrench'
       ? { ...blank, spindle: last ? nextSpindle(last.spindle) : '', target: num(last?.target ?? job.torqueTarget ?? lastTarget) }
-      : { ...blank, spindle: last ? nextSpindle(last.spindle) : (serials?.[0] ?? ''), controllerSn: last?.controllerSn ?? '' } // no head: the picker is gone (1.21)
+      : { ...blank, spindle: last ? nextSpindle(last.spindle) : (serials?.[0] ?? '') } // no head picker (1.21) and no separate SN field (1.27): the spindle number is its SN
   }
   if (!rows || jobType === undefined) return null
   // The row being edited was deleted elsewhere (another tab): leave edit mode.
@@ -117,8 +117,8 @@ export function TorquePanel({ job }: { job: Job }) {
     if (input.target !== undefined && input.target !== job.torqueTarget) {
       repos.jobs.update(job.id, { torqueTarget: input.target }).catch((e) => console.error(e))
     }
-    // Ready for the next spindle: number goes up, head and controller stay.
-    setDraft({ ...blank, spindle: nextSpindle(input.spindle), controllerSn: draft.controllerSn, target: draft.target })
+    // Ready for the next spindle: the SN goes up, the test torque stays.
+    setDraft({ ...blank, spindle: nextSpindle(input.spindle), target: draft.target })
     ;(nextSpindle(input.spindle) ? firstValue : spindleInput).current?.focus()
   }
   const edit = (r: TorqueMeasurement) => {
@@ -258,10 +258,13 @@ export function TorquePanel({ job }: { job: Job }) {
               </label>
             )}
             {!wrench && <>
-            {/* No head picker any more (Joker, 1.21): rows saved with a head keep it and still show it. */}
-            <label className="col-span-1 text-sm sm:col-span-3"><span className="text-muted">{t('torque.controllerSn')}</span>
-              <input className="input mt-1 w-full font-mono" value={draft.controllerSn} maxLength={40} onChange={(e) => set('controllerSn', e.target.value)} />
-            </label>
+            {/* No head picker (1.21) and no separate SN field (1.27): the first field is the spindle's SN.
+                Rows saved before with a controller SN keep it; editing one still shows it so it can be cleared. */}
+            {editing?.controllerSn && (
+              <label className="col-span-1 text-sm sm:col-span-3"><span className="text-muted">{t('torque.controllerSn')}</span>
+                <input className="input mt-1 w-full font-mono" value={draft.controllerSn} maxLength={40} onChange={(e) => set('controllerSn', e.target.value)} />
+              </label>
+            )}
             </>}
           </div>
           {!wrench && <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">

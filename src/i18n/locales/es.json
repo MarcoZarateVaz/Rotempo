@@ -1030,12 +1030,12 @@
     "title": "Mediciones de torque",
     "conditions": "Condiciones de la prueba (opcional)",
     "conditionsHint": "Programa, velocidad, carga… (ej. #20 · 400 · 200)",
-    "spindle": "Spindle",
+    "spindle": "SN",
     "head": "Cabeza",
     "headNone": "—",
     "headA": "A",
     "headB": "B",
-    "controllerSn": "SN",
+    "controllerSn": "SN del controlador",
     "min": "Min",
     "mean": "Mean",
     "max": "Max",
@@ -1077,7 +1077,7 @@
     "value": "Torque",
     "unitLbFt": "lb·ft",
     "error": {
-      "empty": "Escribe el spindle o al menos un valor.",
+      "empty": "Escribe el SN o al menos un valor.",
       "gone": "Esa fila ya se había borrado. Los valores siguen aquí: agrégala de nuevo si hace falta.",
       "saveFailed": "No se pudo guardar. Revisa el espacio del dispositivo e inténtalo otra vez."
     },
@@ -1100,7 +1100,7 @@
     "headsTitle": "Cabezales · llave de torque (lb·ft)",
     "newSpindle": "Nuevo spindle",
     "newHead": "Nueva lectura de cabezal",
-    "stepsSpindles": "Escribe el número del spindle (el que sea, no tiene que seguir un orden).|Copia los 5 valores de la pantalla de la máquina.|Agregar fila. Se sugiere el número siguiente; cámbialo si el próximo no es consecutivo.",
+    "stepsSpindles": "Escribe el SN del spindle (el que sea, no tiene que seguir un orden).|Copia los 5 valores de la pantalla de la máquina.|Agregar fila. Se sugiere el SN siguiente; cámbialo si el próximo no es consecutivo.",
     "stepsHeads": "Escribe el cabezal.|Toca el torque de prueba.|Escribe lo que marcó la llave.|Agregar fila.",
     "done": "Listo"
   },

@@ -55,7 +55,7 @@ describe('migrations', () => {
     db1.close()
     const db2 = new RotempoDB(name); opened.push(db2)
     await db2.open()
-    expect(db2.verno).toBe(6)
+    expect(db2.verno).toBe(7)
     expect((await createSettingsRepo(db2).get()).language).toBe('en')
     expect(await Dexie.exists(name)).toBe(true)
   })

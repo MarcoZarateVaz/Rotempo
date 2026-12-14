@@ -67,7 +67,6 @@ try {
   rec.caption(C.sp3)
   const tb = (n) => form.getByRole('textbox', { name: n, exact: true })
   const sp = form.getByRole('combobox', { name: T('torque.spindle'), exact: true }); await sp.fill(''); await type(page, sp, '2706')
-  await type(page, tb(T('torque.controllerSn')), 'C-4410')
   rec.caption(C.sp4)
   const vals = [['0.212', '0.265', '0.318', '0.106', '0.031'], ['0.204', '0.258', '0.309', '0.105', '0.028']]
   for (const [k, v] of ['min', 'mean', 'max', 'oscil', 'dev'].map((k, i) => [k, vals[0][i]])) await type(page, tb(T(`torque.${k}`)), v, { delay: 50 })

@@ -1030,12 +1030,12 @@
     "title": "Torque measurements",
     "conditions": "Test conditions (optional)",
     "conditionsHint": "Program, speed, load… (e.g. #20 · 400 · 200)",
-    "spindle": "Spindle",
+    "spindle": "SN",
     "head": "Head",
     "headNone": "—",
     "headA": "A",
     "headB": "B",
-    "controllerSn": "SN",
+    "controllerSn": "Controller SN",
     "min": "Min",
     "mean": "Mean",
     "max": "Max",
@@ -1077,7 +1077,7 @@
     "value": "Torque",
     "unitLbFt": "lb·ft",
     "error": {
-      "empty": "Type the spindle or at least one value.",
+      "empty": "Type the SN or at least one value.",
       "gone": "That row had already been deleted. The values are still here: add it again if needed.",
       "saveFailed": "Could not save. Check the device storage and try again."
     },
@@ -1100,7 +1100,7 @@
     "headsTitle": "Heads · torque wrench (lb·ft)",
     "newSpindle": "New spindle",
     "newHead": "New head reading",
-    "stepsSpindles": "Type the spindle number (any number, it doesn't have to follow an order).|Copy the 5 values from the machine screen.|Add row. The next number is suggested; change it if the next one is not consecutive.",
+    "stepsSpindles": "Type the spindle SN (any number, it doesn't have to follow an order).|Copy the 5 values from the machine screen.|Add row. The next SN is suggested; change it if the next one is not consecutive.",
     "stepsHeads": "Type the head.|Tap the test torque.|Type what the wrench read.|Add row.",
     "done": "Done"
   },

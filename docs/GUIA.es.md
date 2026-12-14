@@ -1,6 +1,6 @@
 # Guía paso a paso de Rotempo
 
-_Para quien abre la app por primera vez. Cada paso trae una animación grabada de la app real con datos de prueba._ · Guía para la versión 1.23.0
+_Para quien abre la app por primera vez. Cada paso trae una animación grabada de la app real con datos de prueba._ · Guía para la versión 1.27.0
 
 **Rotempo** mide cuánto tarda cada reconstrucción de cabezales, spindles y chucks. El jefe de área la usa en un teléfono o tablet: marca la **entrada** y la **salida** de cada persona en cada **etapa** del trabajo (desarmado, limpieza, inspección…), toma fotos, anota mediciones de torque y saca un **PDF** del trabajo.
 
@@ -201,10 +201,10 @@ Se copian los valores que muestra la máquina de prueba, uno por spindle.
 
 1. Toca el **nombre del trabajo** en el tablero: se abre su detalle.
 2. Baja a **Mediciones de torque** y toca **Medir spindles**.
-3. Escribe el **número del spindle** y su **SN**.
+3. Escribe el **SN** del spindle (el número que lleva grabado).
 4. Copia **Min, Mean, Max, Oscil y Dev** como los marca la máquina (punto o coma decimal).
 5. **Correcto** viene marcado: sale con un **check verde** en el PDF. Toca **Agregar fila**.
-6. La app sugiere el número siguiente. Escribe los valores y agrega otra fila.
+6. La app sugiere el SN siguiente. Escribe los valores y agrega otra fila.
 7. Toca **Listo**.
 
 > **Consejo:** Si una lectura no está bien, desmarca **Correcto** y saldrá una **X roja**. Arriba de la tabla salen como referencia los límites de la máquina (Torque limit 0.550 y Dev limit 0.070 N·m).

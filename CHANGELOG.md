@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.27.0] - 2026-12-14 · Spindles: un solo campo SN
+
+- En **Medir spindles**, el campo que decía **Spindle** ahora dice **SN**, y **se quitó el campo SN aparte**. Escribes el SN del spindle, copias los 5 valores y **Agregar fila**; la app sigue sugiriendo el SN siguiente (2717 → 2718) y lo puedes cambiar si el próximo no es consecutivo.
+- La tabla de spindles, el PDF y el Excel dicen **SN** en la columna del spindle.
+- Filas guardadas antes: si solo tenían el SN aparte (sin número de spindle), ese SN pasa a ser su SN. Si tenían los dos, no se pierde nada: el SN aparte se sigue viendo como **SN del controlador**, y al editar esa fila aparece su campo para cambiarlo o borrarlo.
+- Manual de usuario y guía actualizados.
+
 ## [1.26.0] - 2026-12-12 · Arreglos de la revisión automática (versiones 1.16 a 1.22)
 
 Correcciones de los fallos que encontró la revisión automática de código (Graphify) en las versiones 1.16 a 1.22. Varios ya se habían corregido antes de publicar cada versión; estos son los que quedaban:

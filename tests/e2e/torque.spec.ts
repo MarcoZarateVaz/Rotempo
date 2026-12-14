@@ -9,14 +9,14 @@ test('spindle torque readings: add with next number, edit, delete, PDF', async (
 
   const panel = page.locator('section', { has: page.getByRole('heading', { name: 'Mediciones de torque' }) })
   // Nothing to type until a kind is chosen: the two buttons say what each one measures.
-  await expect(panel.getByLabel('Spindle')).toHaveCount(0)
+  await expect(panel.getByLabel('SN', { exact: true })).toHaveCount(0)
   await panel.getByRole('button', { name: /Medir spindles/ }).click()
   await expect(panel.getByText('Nuevo spindle')).toBeVisible()
   await panel.getByLabel('Condiciones de la prueba').fill('#20 · 400 · 200')
-  await panel.getByLabel('Spindle').fill('2706')
-  // No head picker: just the SN.
+  await panel.getByLabel('SN', { exact: true }).fill('2706')
+  // No head picker and no separate SN field (1.27): the first field is the spindle's SN.
   await expect(panel.getByLabel('Cabeza')).toHaveCount(0)
-  await panel.getByLabel('SN', { exact: true }).fill('4137220172')
+  await expect(panel.getByLabel('SN del controlador')).toHaveCount(0)
   for (const [k, v] of [['Min', '0.267'], ['Mean', '0,386'], ['Max', '0.531'], ['Oscil', '0.004'], ['Dev', '0.003']]) await panel.getByLabel(k, { exact: true }).fill(v)
   await panel.getByRole('button', { name: 'Agregar fila' }).click()
 
@@ -24,14 +24,13 @@ test('spindle torque readings: add with next number, edit, delete, PDF', async (
   await expect(table.getByRole('row')).toHaveCount(2)
   await expect(table.getByRole('row').nth(1)).toContainText('2706')
   await expect(table.getByRole('row').nth(1)).toContainText('0.386')
-  // Ready for the next spindle: number suggested, SN kept, values empty.
-  await expect(panel.getByLabel('Spindle')).toHaveValue('2707')
-  await expect(panel.getByLabel('SN', { exact: true })).toHaveValue('4137220172')
+  // Ready for the next spindle: next SN suggested, values empty.
+  await expect(panel.getByLabel('SN', { exact: true })).toHaveValue('2707')
   await expect(panel.getByLabel('Min', { exact: true })).toHaveValue('')
   await expect(panel.getByLabel('Min', { exact: true })).toBeFocused()
 
   // Numbers don't have to be consecutive: the suggestion is just a suggestion.
-  await panel.getByLabel('Spindle').fill('2715')
+  await panel.getByLabel('SN', { exact: true }).fill('2715')
   // A typo is flagged before saving.
   await panel.getByLabel('Min', { exact: true }).fill('0.5')
   await panel.getByLabel('Mean', { exact: true }).fill('0.36')
@@ -41,7 +40,7 @@ test('spindle torque readings: add with next number, edit, delete, PDF', async (
   await panel.getByRole('button', { name: 'Agregar fila' }).click()
   await expect(table.getByRole('row')).toHaveCount(3)
   await expect(table.getByRole('row').nth(2)).toContainText('2715')
-  await expect(panel.getByLabel('Spindle')).toHaveValue('2716')
+  await expect(panel.getByLabel('SN', { exact: true })).toHaveValue('2716')
 
   // Edit the second row.
   await table.getByRole('row').nth(2).getByRole('button', { name: 'Editar' }).click()
@@ -50,7 +49,7 @@ test('spindle torque readings: add with next number, edit, delete, PDF', async (
   await panel.getByRole('button', { name: 'Guardar cambios' }).click()
   await expect(table.getByRole('row').nth(2)).toContainText('0.002')
   // Saving an edit closes the form.
-  await expect(panel.getByLabel('Spindle')).toHaveCount(0)
+  await expect(panel.getByLabel('SN', { exact: true })).toHaveCount(0)
 
   // Delete the first row.
   await table.getByRole('row').nth(1).getByRole('button', { name: 'Borrar' }).click()
@@ -137,10 +136,10 @@ test('a job that mixes heads and spindles keeps two tables and prints both', asy
   await panel.getByLabel('Torque (lb·ft)').fill('16.1')
   await panel.getByRole('button', { name: 'Agregar fila' }).click()
   await panel.getByRole('button', { name: /Medir spindles/ }).click()
-  await panel.getByLabel('Spindle').fill('2706')
+  await panel.getByLabel('SN', { exact: true }).fill('2706')
   await panel.getByLabel('Mean', { exact: true }).fill('0.39')
   await panel.getByRole('button', { name: 'Agregar fila' }).click()
-  await expect(panel.getByLabel('Spindle')).toHaveValue('2707')
+  await expect(panel.getByLabel('SN', { exact: true })).toHaveValue('2707')
   const wrench = panel.getByRole('table', { name: 'Llave de torque (un valor en lb·ft)' })
   const machine = panel.getByRole('table', { name: 'Máquina de prueba (Min, Mean, Max… en N·m)' })
   await expect(wrench).toContainText('H-01')
@@ -165,7 +164,7 @@ test('the machine limits are shown for reference and changed in Settings', async
   const panel = page.locator('section', { has: page.getByRole('heading', { name: 'Mediciones de torque' }) })
   await panel.getByRole('button', { name: /Medir spindles/ }).click()
   await expect(panel.getByText('Límites de la máquina: Torque limit 0.550 · Dev limit 0.070 N·m')).toBeVisible()
-  await panel.getByLabel('Spindle').fill('2706')
+  await panel.getByLabel('SN', { exact: true }).fill('2706')
   for (const [k, v] of [['Mean', '0.420'], ['Max', '0.561'], ['Dev', '0.050']]) await panel.getByLabel(k, { exact: true }).fill(v)
   await panel.getByRole('button', { name: 'Agregar fila' }).click()
   // Reference only: a value over the limit is saved and nothing is flagged.

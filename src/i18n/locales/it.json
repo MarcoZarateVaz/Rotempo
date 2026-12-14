@@ -1030,12 +1030,12 @@
     "title": "Misure di coppia",
     "conditions": "Condizioni della prova (facoltativo)",
     "conditionsHint": "Programma, velocità, carico… (es. #20 · 400 · 200)",
-    "spindle": "Spindle",
+    "spindle": "SN",
     "head": "Testa",
     "headNone": "—",
     "headA": "A",
     "headB": "B",
-    "controllerSn": "SN",
+    "controllerSn": "SN controller",
     "min": "Min",
     "mean": "Mean",
     "max": "Max",
@@ -1077,7 +1077,7 @@
     "value": "Coppia",
     "unitLbFt": "lb·ft",
     "error": {
-      "empty": "Scrivi lo spindle o almeno un valore.",
+      "empty": "Scrivi l'SN o almeno un valore.",
       "gone": "Quella riga era già stata eliminata. I valori sono ancora qui: aggiungila di nuovo se serve.",
       "saveFailed": "Impossibile salvare. Controlla lo spazio del dispositivo e riprova."
     },
@@ -1100,7 +1100,7 @@
     "headsTitle": "Teste · chiave dinamometrica (lb·ft)",
     "newSpindle": "Nuovo spindle",
     "newHead": "Nuova lettura della testa",
-    "stepsSpindles": "Scrivi il numero dello spindle (qualsiasi, non deve seguire un ordine).|Copia i 5 valori dallo schermo della macchina.|Aggiungi riga. Viene proposto il numero successivo; cambialo se il prossimo non è consecutivo.",
+    "stepsSpindles": "Scrivi l'SN dello spindle (qualsiasi, non deve seguire un ordine).|Copia i 5 valori dallo schermo della macchina.|Aggiungi riga. Viene proposto l'SN successivo; cambialo se il prossimo non è consecutivo.",
     "stepsHeads": "Scrivi la testa.|Tocca la coppia di prova.|Scrivi la lettura della chiave.|Aggiungi riga.",
     "done": "Fatto"
   },
