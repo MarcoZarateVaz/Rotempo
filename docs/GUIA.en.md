@@ -1,6 +1,6 @@
 # Rotempo step-by-step guide
 
-_For anyone opening the app for the first time. Every step has an animation recorded from the real app with demo data._ · Guide for version 1.23.0
+_For anyone opening the app for the first time. Every step has an animation recorded from the real app with demo data._ · Guide for version 1.30.0
 
 **Rotempo** measures how long each rebuild of heads, spindles and chucks takes. The area lead uses it on a phone or tablet: they **punch in** and **punch out** each person on each **stage** of the job (disassembly, cleaning, inspection…), take photos, write down torque measurements and get a **PDF** of the job.
 
@@ -83,7 +83,7 @@ A job is what arrives at the shop: an order with one or more pieces.
 5. Keep **By stages** to time each step on its own.
 6. Tap **Save**. The job shows on the board.
 
-> **Tip:** Next time the customer and model are already in the list. On a job page, **Duplicate** makes a copy.
+> **Tip:** Next time the customer and model are already in the list. On a job page, **Duplicate** makes a copy. Pieces of different models in the same order (for example 13 spindles and 13 heads)? Tap **Add another model** before saving.
 
 ## 4. Punch in
 
@@ -201,13 +201,13 @@ You copy the values the test machine shows, one row per spindle.
 
 1. Tap the **job name** on the board: its page opens.
 2. Scroll to **Torque measurements** and tap **Measure spindles**.
-3. Type the **spindle number** and its **SN**.
+3. Type the spindle **SN** (the number engraved on it).
 4. Copy **Min, Mean, Max, Oscil and Dev** as the machine shows them (dot or comma decimal).
 5. **Correct** is ticked: it prints with a **green check** in the PDF. Tap **Add row**.
-6. The app suggests the next number. Type the values and add another row.
+6. The app suggests the next SN. Type the values and add another row.
 7. Tap **Done**.
 
-> **Tip:** If a reading is not right, untick **Correct** and it prints a **red X**. The machine limits (Torque limit 0.550 and Dev limit 0.070 N·m) show above the table for reference.
+> **Tip:** If a reading is not right, untick **Correct** and it prints a **red X**. The machine limits (Torque limit 0.550 and Dev limit 0.070 N·m) show above the table for reference. Many spindles? **Import from Excel** adds them all at once; **Excel template** downloads the file with the columns ready.
 
 ## 13. Measure heads (torque wrench)
 
@@ -286,6 +286,9 @@ In Settings > Data, **Company mode** adds serial numbers, technical sheets per p
 
 **Can I export everything to Excel?**  
 Yes: Admin > Reports > **Export to Excel**.
+
+**How do I pass a single job to a coworker?**  
+On the job's page tap **Share job** and send it by WhatsApp or e-mail. They open **Jobs > Import job**, pick the file and tap **Add job**: it shows up as a new job, with stages, sessions, photos and readings.
 
 ## Words the app uses
 

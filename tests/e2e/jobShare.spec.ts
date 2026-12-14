@@ -1,0 +1,44 @@
+import { expect, test } from '@playwright/test'
+import { completeSetup } from './helpers.ts'
+
+test('a job is shared as a file and added on another device as a new job', async ({ browser, page }) => {
+  test.setTimeout(90_000)
+  await completeSetup(page, { demo: true })
+  await page.goto('./#/admin/jobs')
+  await page.getByRole('link', { name: /ORD-DEMO-100/ }).click()
+  // A torque reading travels with the job.
+  const panel = page.locator('section', { has: page.getByRole('heading', { name: 'Mediciones de torque' }) })
+  await expect(panel).toBeVisible()
+  await expect(page.locator('main h1')).not.toHaveText('Trabajos') // the list's title may still be leaving
+  const title = (await page.locator('main h1').textContent())!
+  await panel.getByRole('button', { name: /Medir spindles/ }).click()
+  await panel.getByLabel('SN', { exact: true }).fill('2717')
+  await panel.getByLabel('Mean', { exact: true }).fill('0.39')
+  await panel.getByRole('button', { name: 'Agregar fila' }).click()
+  // No share sheet on a desktop browser: the file is downloaded.
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Compartir trabajo' }).click()
+  const file = await download
+  expect(file.suggestedFilename()).toBe('rotempo-trabajo-ORD-DEMO-100.rtjob')
+  const path = test.info().outputPath('job.rtjob')
+  await file.saveAs(path)
+
+  // Another device: fresh, without the demo data.
+  const other = await browser.newContext({ baseURL: test.info().project.use.baseURL, serviceWorkers: 'block' })
+  const p2 = await other.newPage()
+  await completeSetup(p2)
+  await p2.goto('./#/admin/jobs')
+  // A file that isn't a job is refused.
+  await p2.getByLabel('Importar trabajo').setInputFiles({ name: 'x.txt', mimeType: 'text/plain', buffer: Buffer.from('hola') })
+  await expect(p2.getByText(/no es un trabajo de Rotempo/)).toBeVisible()
+  await p2.getByLabel('Importar trabajo').setInputFiles(path)
+  const dlg = p2.getByRole('dialog', { name: 'Importar un trabajo compartido' })
+  await expect(dlg.getByText(title, { exact: true })).toBeVisible()
+  await expect(dlg.getByText(/1 medición de torque/)).toBeVisible()
+  await dlg.getByRole('button', { name: 'Agregar trabajo' }).click()
+  const done = p2.getByRole('dialog', { name: 'Trabajo agregado' })
+  await done.getByRole('button', { name: 'Abrir el trabajo' }).click()
+  await expect(p2.locator('main h1')).toHaveText(title)
+  await expect(p2.getByRole('table', { name: 'Máquina de prueba (Min, Mean, Max… en N·m)' })).toContainText('2717')
+  await other.close()
+})

@@ -33,6 +33,7 @@ import { itemIdFromQr } from '../../features/reports/qrText'
 import { isComplete } from '../../data/punchService'
 import { backupDue } from '../../features/settings/BackupPanel'
 import { getStorageInfo, requestPersistence } from '../../domain/storage'
+import { totalQuantity } from '../../domain/jobGroups'
 
 interface Board {
   people: Person[]
@@ -112,7 +113,7 @@ export function WorkView() {
     const out = new Map<string, Estimate>()
     for (const j of input.jobs) {
       if (j.status === 'done' || j.status === 'shipped') continue
-      out.set(j.id, estimate({ ...input, jobs: input.jobs.filter((x) => x.id !== j.id) }, j.jobTypeId, j.modelId, j.quantity))
+      out.set(j.id, estimate({ ...input, jobs: input.jobs.filter((x) => x.id !== j.id) }, j.jobTypeId, j.modelId, totalQuantity(j)))
     }
     return out
   }, [schedule])

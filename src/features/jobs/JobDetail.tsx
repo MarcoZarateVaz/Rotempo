@@ -28,6 +28,8 @@ import { PauseDialog } from '../timer/PauseDialog'
 import { PinCheckDialog } from '../lock/PinCheckDialog'
 import { PhotoGallery } from '../photos/PhotoGallery'
 import { JobPdfButtons } from '../reports/JobPdfButtons'
+import { ShareJobButton } from './ShareJob'
+import { totalQuantity } from '../../domain/jobGroups'
 
 export function JobDetail() {
   const { t } = useTranslation()
@@ -78,7 +80,7 @@ export function JobDetail() {
   const crewSize = new Set(entries.filter((e) => isWork(e) && !e.deletedAt).map((e) => e.personId ?? '·')).size
   const first = entries[0]?.startAt
   const last = entries.length ? Math.max(...entries.map((e) => e.endAt ?? now)) : undefined
-  const est = estimate({ ...data.all, schedule, jobs: data.all.jobs.filter((j) => j.id !== job.id) }, job.jobTypeId, job.modelId, job.quantity, now)
+  const est = estimate({ ...data.all, schedule, jobs: data.all.jobs.filter((j) => j.id !== job.id) }, job.jobTypeId, job.modelId, totalQuantity(job), now)
   const h = (ms: number) => formatHours(ms, f.locale)
 
   const byDay = new Map<string, TimeEntry[]>()
@@ -105,6 +107,7 @@ export function JobDetail() {
           <Button mutates variant="go" icon={PunchInIcon} onClick={() => setPunchOpen(true)}>{t('punch.punchIn')}</Button>
           <Link to={`/admin/jobs/${job.id}/edit`} className="min-h-11 inline-flex items-center rounded-lg border border-border bg-surface-2 px-4 text-sm">{t('common.edit')}</Link>
           <JobPdfButtons jobId={job.id} title={names.jobTitle(job)} />
+          <ShareJobButton job={job} title={names.jobTitle(job)} />
           <Link to={`/admin/jobs/new?from=${job.id}`} className="min-h-11 inline-flex items-center gap-2 rounded-lg border border-border bg-surface-2 px-4 text-sm"><CopyIcon size={18} aria-hidden />{t('jobs.duplicate')}</Link>
           <Button mutates className="!text-alert" onClick={() => setDelJob(true)}>{t('common.delete')}</Button>
           {/* Download / Share give the English PDF in one tap; other options live on the report page. */}
@@ -153,7 +156,7 @@ export function JobDetail() {
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {tile(t('jobs.manHours'), h(manHours))}
-        {tile(t('jobs.perPiece'), h(manHours / job.quantity))}
+        {tile(t('jobs.perPiece'), h(manHours / Math.max(1, totalQuantity(job))))}
         {tile(t('jobs.extraHours'), h(work.extra))}
         {tile(t('jobs.waitHours'), h(wait))}
         {tile(t('jobs.crew'), crewSize)}

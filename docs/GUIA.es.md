@@ -1,6 +1,6 @@
 # Guía paso a paso de Rotempo
 
-_Para quien abre la app por primera vez. Cada paso trae una animación grabada de la app real con datos de prueba._ · Guía para la versión 1.23.0
+_Para quien abre la app por primera vez. Cada paso trae una animación grabada de la app real con datos de prueba._ · Guía para la versión 1.30.0
 
 **Rotempo** mide cuánto tarda cada reconstrucción de cabezales, spindles y chucks. El jefe de área la usa en un teléfono o tablet: marca la **entrada** y la **salida** de cada persona en cada **etapa** del trabajo (desarmado, limpieza, inspección…), toma fotos, anota mediciones de torque y saca un **PDF** del trabajo.
 
@@ -83,7 +83,7 @@ Un trabajo es lo que llega al taller: una orden con una o varias piezas.
 5. Deja **Por etapas** para medir cada paso por separado.
 6. Toca **Guardar**. El trabajo aparece en el tablero.
 
-> **Consejo:** La próxima vez el cliente y el modelo ya salen en la lista. En el detalle de un trabajo, **Duplicar** crea uno igual.
+> **Consejo:** La próxima vez el cliente y el modelo ya salen en la lista. En el detalle de un trabajo, **Duplicar** crea uno igual. ¿Piezas de distintos modelos en la misma orden (por ejemplo 13 spindles y 13 cabezales)? Toca **Agregar otro modelo** antes de guardar.
 
 ## 4. Marcar entrada
 
@@ -201,13 +201,13 @@ Se copian los valores que muestra la máquina de prueba, uno por spindle.
 
 1. Toca el **nombre del trabajo** en el tablero: se abre su detalle.
 2. Baja a **Mediciones de torque** y toca **Medir spindles**.
-3. Escribe el **número del spindle** y su **SN**.
+3. Escribe el **SN** del spindle (el número que lleva grabado).
 4. Copia **Min, Mean, Max, Oscil y Dev** como los marca la máquina (punto o coma decimal).
 5. **Correcto** viene marcado: sale con un **check verde** en el PDF. Toca **Agregar fila**.
-6. La app sugiere el número siguiente. Escribe los valores y agrega otra fila.
+6. La app sugiere el SN siguiente. Escribe los valores y agrega otra fila.
 7. Toca **Listo**.
 
-> **Consejo:** Si una lectura no está bien, desmarca **Correcto** y saldrá una **X roja**. Arriba de la tabla salen como referencia los límites de la máquina (Torque limit 0.550 y Dev limit 0.070 N·m).
+> **Consejo:** Si una lectura no está bien, desmarca **Correcto** y saldrá una **X roja**. Arriba de la tabla salen como referencia los límites de la máquina (Torque limit 0.550 y Dev limit 0.070 N·m). ¿Muchos spindles? **Importar desde Excel** los agrega todos de una vez; **Plantilla de Excel** baja el archivo con las columnas listas.
 
 ## 13. Medir cabezales (llave de torque)
 
@@ -286,6 +286,9 @@ En Ajustes > Datos, **modo Empresa** agrega números de serie, fichas técnicas 
 
 **¿Puedo sacar todo a Excel?**  
 Sí: Administración > Reportes > **Exportar a Excel**.
+
+**¿Cómo le paso un solo trabajo a un compañero?**  
+En el detalle del trabajo toca **Compartir trabajo** y mándalo por WhatsApp o correo. Él, en **Trabajos > Importar trabajo**, elige el archivo y toca **Agregar trabajo**: le aparece como un trabajo nuevo, con etapas, sesiones, fotos y mediciones.
 
 ## Palabras que usa la app
 

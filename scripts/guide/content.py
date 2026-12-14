@@ -144,7 +144,7 @@ SECTIONS = [
             'Pon la **cantidad** de piezas con **+** y **−**.',
             'Deja **Por etapas** para medir cada paso por separado.',
             'Toca **Guardar**. El trabajo aparece en el tablero.',
-        ], 'La próxima vez el cliente y el modelo ya salen en la lista. En el detalle de un trabajo, **Duplicar** crea uno igual.'),
+        ], 'La próxima vez el cliente y el modelo ya salen en la lista. En el detalle de un trabajo, **Duplicar** crea uno igual. ¿Piezas de distintos modelos en la misma orden (por ejemplo 13 spindles y 13 cabezales)? Toca **Agregar otro modelo** antes de guardar.'),
         'en': ('Create a job', 'A job is what arrives at the shop: an order with one or more pieces.', [
             'On the board, tap **New job**.',
             'Type the **order number** and the **customer** (a new one goes in **New customer**).',
@@ -152,7 +152,7 @@ SECTIONS = [
             'Set the **quantity** with **+** and **−**.',
             'Keep **By stages** to time each step on its own.',
             'Tap **Save**. The job shows on the board.',
-        ], 'Next time the customer and model are already in the list. On a job page, **Duplicate** makes a copy.'),
+        ], 'Next time the customer and model are already in the list. On a job page, **Duplicate** makes a copy. Pieces of different models in the same order (for example 13 spindles and 13 heads)? Tap **Add another model** before saving.'),
         'it': ('Crea un lavoro', "Un lavoro è ciò che arriva in officina: un ordine con uno o più pezzi.", [
             'Nella bacheca, tocca **Nuovo lavoro**.',
             "Scrivi il **numero d'ordine** e il **cliente** (se è nuovo, in **Nuovo cliente**).",
@@ -160,7 +160,7 @@ SECTIONS = [
             'Indica la **quantità** con **+** e **−**.',
             'Lascia **Per fasi** per misurare ogni passo separatamente.',
             'Tocca **Salva**. Il lavoro appare nella bacheca.',
-        ], 'La volta dopo cliente e modello sono già nella lista. Nel dettaglio di un lavoro, **Duplica** ne crea uno uguale.'),
+        ], 'La volta dopo cliente e modello sono già nella lista. Nel dettaglio di un lavoro, **Duplica** ne crea uno uguale. Pezzi di modelli diversi nello stesso ordine (per esempio 13 spindle e 13 teste)? Tocca **Aggiungi un altro modello** prima di salvare.'),
     }),
     ('entrada', '04-entrada', 1, {
         'es': ('Marcar entrada', 'Así empieza a contar el tiempo de una etapa.', [
@@ -326,30 +326,30 @@ SECTIONS = [
         'es': ('Medir spindles (máquina de prueba)', 'Se copian los valores que muestra la máquina de prueba, uno por spindle.', [
             'Toca el **nombre del trabajo** en el tablero: se abre su detalle.',
             'Baja a **Mediciones de torque** y toca **Medir spindles**.',
-            'Escribe el **número del spindle** y su **SN**.',
+            'Escribe el **SN** del spindle (el número que lleva grabado).',
             'Copia **Min, Mean, Max, Oscil y Dev** como los marca la máquina (punto o coma decimal).',
             '**Correcto** viene marcado: sale con un **check verde** en el PDF. Toca **Agregar fila**.',
-            'La app sugiere el número siguiente. Escribe los valores y agrega otra fila.',
+            'La app sugiere el SN siguiente. Escribe los valores y agrega otra fila.',
             'Toca **Listo**.',
-        ], 'Si una lectura no está bien, desmarca **Correcto** y saldrá una **X roja**. Arriba de la tabla salen como referencia los límites de la máquina (Torque limit 0.550 y Dev limit 0.070 N·m).'),
+        ], 'Si una lectura no está bien, desmarca **Correcto** y saldrá una **X roja**. Arriba de la tabla salen como referencia los límites de la máquina (Torque limit 0.550 y Dev limit 0.070 N·m). ¿Muchos spindles? **Importar desde Excel** los agrega todos de una vez; **Plantilla de Excel** baja el archivo con las columnas listas.'),
         'en': ('Measure spindles (test machine)', 'You copy the values the test machine shows, one row per spindle.', [
             'Tap the **job name** on the board: its page opens.',
             'Scroll to **Torque measurements** and tap **Measure spindles**.',
-            'Type the **spindle number** and its **SN**.',
+            'Type the spindle **SN** (the number engraved on it).',
             'Copy **Min, Mean, Max, Oscil and Dev** as the machine shows them (dot or comma decimal).',
             '**Correct** is ticked: it prints with a **green check** in the PDF. Tap **Add row**.',
-            'The app suggests the next number. Type the values and add another row.',
+            'The app suggests the next SN. Type the values and add another row.',
             'Tap **Done**.',
-        ], 'If a reading is not right, untick **Correct** and it prints a **red X**. The machine limits (Torque limit 0.550 and Dev limit 0.070 N·m) show above the table for reference.'),
+        ], 'If a reading is not right, untick **Correct** and it prints a **red X**. The machine limits (Torque limit 0.550 and Dev limit 0.070 N·m) show above the table for reference. Many spindles? **Import from Excel** adds them all at once; **Excel template** downloads the file with the columns ready.'),
         'it': ('Misura spindle (macchina di prova)', 'Si copiano i valori che mostra la macchina di prova, una riga per spindle.', [
             'Tocca il **nome del lavoro** nella bacheca: si apre il dettaglio.',
             'Scorri fino a **Misure di coppia** e tocca **Misura spindle**.',
-            'Scrivi il **numero dello spindle** e il suo **SN**.',
+            "Scrivi l'**SN** dello spindle (il numero inciso).",
             'Copia **Min, Mean, Max, Oscil e Dev** come li mostra la macchina (punto o virgola decimale).',
             '**Corretto** è spuntato: esce con una **spunta verde** nel PDF. Tocca **Aggiungi riga**.',
-            "L'app propone il numero seguente. Scrivi i valori e aggiungi un'altra riga.",
+            "L'app propone l'SN seguente. Scrivi i valori e aggiungi un'altra riga.",
             'Tocca **Fatto**.',
-        ], 'Se una lettura non va bene, togli la spunta a **Corretto** e uscirà una **X rossa**. Sopra la tabella ci sono, come riferimento, i limiti della macchina (Torque limit 0.550 e Dev limit 0.070 N·m).'),
+        ], 'Se una lettura non va bene, togli la spunta a **Corretto** e uscirà una **X rossa**. Sopra la tabella ci sono, come riferimento, i limiti della macchina (Torque limit 0.550 e Dev limit 0.070 N·m). Molti spindle? **Importa da Excel** li aggiunge tutti insieme; **Modello Excel** scarica il file con le colonne pronte.'),
     }),
     ('cabezales', '13-medir-cabezales', 2, {
         'es': ('Medir cabezales (llave de torque)', 'Un valor en lb·ft por cada torque de prueba.', [
@@ -445,6 +445,7 @@ FAQ = {
         ('¿Cómo paso mis datos a otro teléfono?', 'En el viejo: **Crear respaldo**. Copia el archivo al nuevo, instala la app y en la primera pantalla toca **Restaurar desde un respaldo**.'),
         ('¿Para qué es el modo Empresa?', 'En Ajustes > Datos, **modo Empresa** agrega números de serie, fichas técnicas por pieza, refacciones, firma de aprobación y etiquetas QR. El modo Personal los oculta para una app más sencilla.'),
         ('¿Puedo sacar todo a Excel?', 'Sí: Administración > Reportes > **Exportar a Excel**.'),
+        ('¿Cómo le paso un solo trabajo a un compañero?', 'En el detalle del trabajo toca **Compartir trabajo** y mándalo por WhatsApp o correo. Él, en **Trabajos > Importar trabajo**, elige el archivo y toca **Agregar trabajo**: le aparece como un trabajo nuevo, con etapas, sesiones, fotos y mediciones.'),
     ],
     'en': [
         ('I forgot to punch in on time.', 'When you tap **Punch in**, change the **time** to the real one. If it is already past, use **See and fix times** (step 6) or **Manual entry** on the board for past days.'),
@@ -454,6 +455,7 @@ FAQ = {
         ('How do I move my data to another phone?', 'On the old one: **Create backup**. Copy the file to the new one, install the app and on the first screen tap **Restore from a backup**.'),
         ('What is Company mode for?', 'In Settings > Data, **Company mode** adds serial numbers, technical sheets per piece, spare parts, approval signature and QR labels. Personal mode hides them for a simpler app.'),
         ('Can I export everything to Excel?', 'Yes: Admin > Reports > **Export to Excel**.'),
+        ('How do I pass a single job to a coworker?', 'On the job\'s page tap **Share job** and send it by WhatsApp or e-mail. They open **Jobs > Import job**, pick the file and tap **Add job**: it shows up as a new job, with stages, sessions, photos and readings.'),
     ],
     'it': [
         ('Ho dimenticato di timbrare in tempo.', "Quando tocchi **Entrata**, cambia l'**ora** con quella vera. Se è già passato, usa **Vedi e correggi i tempi** (passo 6) o **Inserimento manuale** nella bacheca per i giorni passati."),
@@ -463,6 +465,7 @@ FAQ = {
         ('Come passo i dati a un altro telefono?', "Sul vecchio: **Crea backup**. Copia il file sul nuovo, installa l'app e nella prima schermata tocca **Ripristina da un backup**."),
         ('A cosa serve la modalità Azienda?', "In Impostazioni > Dati, la **modalità Azienda** aggiunge numeri di serie, schede tecniche per pezzo, ricambi, firma di approvazione ed etichette QR. La modalità Personale li nasconde per un'app più semplice."),
         ('Posso esportare tutto in Excel?', 'Sì: Amministrazione > Report > **Esporta in Excel**.'),
+        ('Come passo un solo lavoro a un collega?', 'Nel dettaglio del lavoro tocca **Condividi lavoro** e mandalo via WhatsApp o e-mail. Il collega, in **Lavori > Importa lavoro**, sceglie il file e tocca **Aggiungi lavoro**: gli compare come lavoro nuovo, con fasi, sessioni, foto e misure.'),
     ],
 }
 

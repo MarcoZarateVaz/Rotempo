@@ -14,6 +14,7 @@ import { STATUSES } from './JobForm'
 import { StatusBadge } from '../../ui/StatusBadge'
 import { useSettings } from '../../stores/settingsStore'
 import { WeekdayHint } from '../../ui/WeekdayHint'
+import { ImportJobButton } from './ShareJob'
 
 /** History with search and filters (type, model, status, customer, order, serial, dates). */
 export function JobsList() {
@@ -59,6 +60,7 @@ export function JobsList() {
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="mr-auto text-2xl font-bold tracking-tight">{t('nav.jobs')}</h1>
         <Link to="/admin/jobs/trash" className={`${buttonBase} ${buttonSize()} ${buttonVariants.secondary}`}><TrashIcon size={18} aria-hidden />{t('trash.link', { count: data?.trashed ?? 0 })}</Link>
+        <ImportJobButton />
         <Link to="/admin/jobs/new" className={`${buttonBase} ${buttonSize()} ${buttonVariants.primary}`}><PlusIcon size={18} />{t('jobs.new')}</Link>
       </div>
       <div className="card grid gap-3 sm:grid-cols-2 lg:grid-cols-5">

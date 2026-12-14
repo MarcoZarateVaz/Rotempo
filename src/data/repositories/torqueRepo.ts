@@ -9,6 +9,7 @@ export type TorqueInput = Omit<TorqueMeasurement, 'id' | 'createdAt' | 'updatedA
 const clean = (r: TorqueInput): TorqueInput => {
   const out: TorqueInput = { spindle: r.spindle.trim() }
   if (r.mode) out.mode = r.mode
+  if (r.groupId && r.groupId !== 'main') out.groupId = r.groupId
   if (r.head) out.head = r.head
   if (r.controllerSn?.trim()) out.controllerSn = r.controllerSn.trim()
   for (const k of ['min', 'mean', 'max', 'oscil', 'dev', 'value', 'target', 'limit', 'devLimit'] as const) if (r[k] !== undefined && Number.isFinite(r[k])) out[k] = r[k]
@@ -33,6 +34,22 @@ export function createTorqueRepo(db: RotempoDB) {
         await db.torqueMeasurements.add(m)
         await audit(db, 'torqueMeasurement', m.id, 'create', undefined, m)
         return m
+      })
+    },
+
+    /** Several rows at once (import from a spreadsheet), in order, in one go: all or none are saved. */
+    async addMany(jobId: string, inputs: TorqueInput[]): Promise<number> {
+      if (!inputs.length) return 0
+      return db.transaction('rw', [db.torqueMeasurements, db.auditLog], async () => {
+        const t = now()
+        let last = (await db.torqueMeasurements.where('jobId').equals(jobId).toArray()).reduce((a, m) => Math.max(a, m.createdAt), 0)
+        for (const input of inputs) {
+          last = Math.max(t, last + 1)
+          const m: TorqueMeasurement = { id: newId(), createdAt: last, updatedAt: t, jobId, ...clean(input) }
+          await db.torqueMeasurements.add(m)
+          await audit(db, 'torqueMeasurement', m.id, 'create', undefined, m)
+        }
+        return inputs.length
       })
     },
 

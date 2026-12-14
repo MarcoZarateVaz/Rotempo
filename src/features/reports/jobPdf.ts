@@ -1,6 +1,7 @@
 import type { RotempoDB } from '../../data/db'
 import { resolveFields } from '../../data/repositories/sheetRepo'
-import type { Job, Photo, Settings, TimeEntry } from '../../domain/types'
+import type { Job, Photo, Settings, TimeEntry, TorqueMeasurement } from '../../domain/types'
+import { groupOfRow, groupTitle, hasGroups, jobGroups, jobTitleOf, totalQuantity } from '../../domain/jobGroups'
 import { decimalHours } from '../../domain/time'
 import { effectiveMs, elapsedEffective, entryWork, waitingMs } from '../../domain/worktime'
 import { calendarDaysBetween, workingDaysBetween } from '../../domain/schedule'
@@ -95,7 +96,7 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
   const fmtDate = (ms?: number) => (ms ? new Date(ms).toLocaleDateString(locale, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }) : '-')
   const fmtTime = (ms?: number) => (ms ? new Date(ms).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }) : '-')
   const fmtDateTime = (ms?: number) => (ms ? `${fmtDate(ms)} ${fmtTime(ms)}` : '-')
-  const title = `${c.jobType(job.jobTypeId)}${job.modelId ? ` - ${c.model(job.modelId)}` : ''}${job.quantity > 1 ? ` x${job.quantity}` : ''}`
+  const title = jobTitleOf(job, c, ' - ', 'x')
 
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
   const W = doc.internal.pageSize.getWidth()
@@ -279,8 +280,12 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
   heading(t('pdf.jobData'))
   const kv: Array<[string, string]> = [
     [t('jobs.orderNumber'), job.orderNumber ?? '-'], [t('jobs.customer'), c.customer(job.customerId) || '-'],
-    [t('jobs.type'), c.jobType(job.jobTypeId)], [t('jobs.model'), c.model(job.modelId) || '-'],
-    [t('jobs.quantity'), String(job.quantity)], [t('jobs.timingMode'), t(`jobs.timing.${job.timingMode}`)],
+    // One job, several models (1.28): each group on its own line, and the total of pieces.
+    ...(hasGroups(job)
+      ? [...jobGroups(job).map((g, i): [string, string] => [`${t('jobs.group', { n: i + 1 })}`, groupTitle(g, c, ' - ', 'x') + (g.quantity === 1 ? ' x1' : '')]),
+        [t('jobs.totalPieces'), String(totalQuantity(job))] as [string, string]]
+      : [[t('jobs.type'), c.jobType(job.jobTypeId)], [t('jobs.model'), c.model(job.modelId) || '-'], [t('jobs.quantity'), String(job.quantity)]] as Array<[string, string]>),
+    [t('jobs.timingMode'), t(`jobs.timing.${job.timingMode}`)],
     [t('jobs.receivedAt'), fmtDateTime(job.receivedAt)], [t('jobs.dueAt'), fmtDateTime(job.dueAt)],
     [t('excel.closedAt'), fmtDateTime(job.closedAt)], [t('jobs.status'), t(`status.${job.status}`)],
   ]
@@ -389,16 +394,14 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
 
   // ---------- Torque readings: torque wrench (heads, lb·ft) ----------
   // A job can mix pieces: each kind of reading gets its own table.
-  const wrenchRows = torque.filter((m) => rowMode(m) === 'wrench')
-  const machineRows = torque.filter((m) => rowMode(m) === 'machine')
-  if (wrenchRows.length) {
-    const torque = wrenchRows
+  // `note`: the test conditions are said once, above the first torque table.
+  const wrenchTable = (torque: TorqueMeasurement[], title: string, note: boolean) => {
     const u = t('torque.unitLbFt')
     // Heading, conditions and a short table stay together on one page.
-    const intro = job.torqueTestNote ? `${t('torque.conditions')}: ${job.torqueTestNote}` : ''
+    const intro = note && job.torqueTestNote ? `${t('torque.conditions')}: ${job.torqueTestNote}` : ''
     font('normal', 9)
     const lines = intro ? doc.splitTextToSize(S(intro), W - 2 * M) as string[] : []
-    heading(t('torque.headsTitle'), undefined, Math.min(torque.length, 10) * 7 + 18 + (lines.length ? lines.length * 4.4 + 1.5 : 0))
+    heading(title, undefined, Math.min(torque.length, 10) * 7 + 18 + (lines.length ? lines.length * 4.4 + 1.5 : 0))
     if (intro) {
       font('normal', 9)
       ensure(lines.length * 4.4 + 2)
@@ -419,8 +422,7 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
   }
 
   // ---------- Torque readings: spindle test machine (N·m) ----------
-  if (machineRows.length) {
-    const torque = machineRows
+  const machineTable = (torque: TorqueMeasurement[], title: string, note: boolean) => {
     // Same head and controller on every row (the usual case): said once above the table.
     const t0 = torque[0]!
     const same = torque.every((m) => (m.head ?? '') === (t0.head ?? '') && (m.controllerSn ?? '') === (t0.controllerSn ?? ''))
@@ -433,14 +435,14 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
     ).filter(Boolean).join(' / ')
     const intro = [
       limTxt && `${t('torque.limits')}: ${limTxt} ${t('torque.unit')}`,
-      !wrenchRows.length && job.torqueTestNote && `${t('torque.conditions')}: ${job.torqueTestNote}`, // said once, above the first table
+      note && job.torqueTestNote && `${t('torque.conditions')}: ${job.torqueTestNote}`, // said once, above the first table
       same && t0.head && `${t('torque.head')} ${t0.head}`,
       same && t0.controllerSn && `${t('torque.controllerSn')}: ${t0.controllerSn}`,
     ].filter(Boolean).join('  ·  ')
     font('normal', 9)
     const introLines = intro ? doc.splitTextToSize(S(intro), W - 2 * M) as string[] : []
     // Heading, intro and a short table stay together on one page.
-    heading(t('torque.spindlesTitle'), undefined, Math.min(torque.length, 10) * 7 + 18 + (introLines.length ? introLines.length * 4.4 + 1.5 : 0))
+    heading(title, undefined, Math.min(torque.length, 10) * 7 + 18 + (introLines.length ? introLines.length * 4.4 + 1.5 : 0))
     if (intro) {
       font('normal', 9)
       const lines = introLines
@@ -481,6 +483,21 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
       doc.text(S(legend), M, y)
       y += 5
     }
+  }
+
+  // Heads first, then spindles. A job with several groups (1.28) gets the tables of each group in turn,
+  // named after the group ("Spindles · test machine (N·m) - Spindle - DS-2 x13").
+  {
+    const groups = jobGroups(job)
+    let first = true
+    const print = (rows: TorqueMeasurement[], suffix: string) => {
+      const w = rows.filter((m) => rowMode(m) === 'wrench')
+      const mm = rows.filter((m) => rowMode(m) === 'machine')
+      if (w.length) { wrenchTable(w, t('torque.headsTitle') + suffix, first); first = false }
+      if (mm.length) { machineTable(mm, t('torque.spindlesTitle') + suffix, first); first = false }
+    }
+    if (groups.length > 1) for (const g of groups) print(torque.filter((m) => groupOfRow(m, groups) === g.id), ` - ${groupTitle(g, c, ' - ', 'x')}`)
+    else print(torque, '')
   }
 
   if (parts.length) {

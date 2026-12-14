@@ -11,6 +11,10 @@ import { ConfirmDialog } from '../../ui/ConfirmDialog'
 import { AlertIcon, CheckIcon, GaugeIcon, PlusIcon, XIcon } from '../../ui/icons'
 import { useFormat } from '../../ui/hooks'
 import { useSettings } from '../../stores/settingsStore'
+import { MAIN_GROUP, groupOfRow, groupTitle, jobGroups } from '../../domain/jobGroups'
+import { useNames } from '../../ui/useNames'
+import { SpindleImport } from './SpindleImport'
+import type { ImportedSpindle } from '../../domain/torqueImport'
 
 type Draft = { spindle: string; head: '' | TorqueHead; controllerSn: string; note: string; target: string; ok: boolean } & Record<TorqueAnyKey, string>
 const blank: Draft = { spindle: '', head: '', controllerSn: '', note: '', target: '', ok: true, min: '', mean: '', max: '', oscil: '', dev: '', value: '' }
@@ -34,6 +38,12 @@ export function TorquePanel({ job }: { job: Job }) {
   const lastTarget = useLiveQuery(async () => (await db.jobs.orderBy('updatedAt').reverse().filter((j) => j.id !== job.id && j.torqueTarget !== undefined).first())?.torqueTarget, [job.id])
   // Which form is open: spindles (test machine) or heads (torque wrench). null = closed.
   const [formMode, setFormMode] = useState<TorqueMode | null>(null)
+  // Which group of the job the form adds to (jobs with several models, 1.28).
+  const [formGroup, setFormGroup] = useState<string>(MAIN_GROUP)
+  const names = useNames()
+  const allTypes = useLiveQuery(() => db.jobTypes.toArray(), [])
+  const groups = jobGroups(job)
+  const multi = groups.length > 1
   const f = useFormat()
   const readOnly = useSettings((s) => s.settings.presentationMode)
   const presets = useSettings((s) => s.settings.torqueTargets) ?? TORQUE_TARGET_PRESETS
@@ -59,14 +69,17 @@ export function TorquePanel({ job }: { job: Job }) {
   const pieceOf = (m: TorqueMode) => (m === 'wrench' ? t('torque.piece') : t('torque.spindle'))
   const unit = unitOf(mode)
   const pieceLabel = pieceOf(mode)
-  const ofMode = (m: TorqueMode) => (rows ?? []).filter((r) => rowMode(r) === m)
+  const group = editing ? groupOfRow(editing, groups) : formGroup
+  /** Rows of one kind; in a job with several models, only those of the given group. */
+  const ofMode = (m: TorqueMode, gid = group) => (rows ?? []).filter((r) => rowMode(r) === m && (!multi || groupOfRow(r, groups) === gid))
+  const groupName = (gid: string) => { const g = groups.find((x) => x.id === gid); return g ? groupTitle(g, names) : '' }
   /** A fresh form for the given kind: next number after its last row; head, controller and test torque carried over. */
-  const freshDraft = (m: TorqueMode): Draft => {
-    const list = ofMode(m)
+  const freshDraftIn = (m: TorqueMode, gid: string): Draft => {
+    const list = ofMode(m, gid)
     const last = list[list.length - 1]
     return m === 'wrench'
       ? { ...blank, spindle: last ? nextSpindle(last.spindle) : '', target: num(last?.target ?? job.torqueTarget ?? lastTarget) }
-      : { ...blank, spindle: last ? nextSpindle(last.spindle) : (serials?.[0] ?? ''), controllerSn: last?.controllerSn ?? '' } // no head: the picker is gone (1.21)
+      : { ...blank, spindle: last ? nextSpindle(last.spindle) : (serials?.[0] ?? '') } // no head picker (1.21) and no separate SN field (1.27): the spindle number is its SN
   }
   if (!rows || jobType === undefined) return null
   // The row being edited was deleted elsewhere (another tab): leave edit mode.
@@ -83,17 +96,18 @@ export function TorquePanel({ job }: { job: Job }) {
     l.dev !== undefined && `${t('torque.devLimit')} ${fmt(l.dev)}`,
   ].filter(Boolean).join(' · ')
 
-  const startNew = (m: TorqueMode = mode) => setDraft(freshDraft(m))
-  const openForm = (m: TorqueMode) => {
+  const openForm = (m: TorqueMode, gid = MAIN_GROUP) => {
     setEditing(null)
     setFormMode(m)
+    setFormGroup(gid)
     setError('')
-    startNew(m)
+    setDraft(freshDraftIn(m, gid))
     requestAnimationFrame(() => spindleInput.current?.focus())
   }
   const submit = async () => {
     if (saving) return // a quick double tap must not save the same row twice
     const input = toInput(draft, mode)
+    if (multi && group !== MAIN_GROUP) input.groupId = group
     // A new row keeps today's limits; an edit keeps the row's own (rows from before 1.19 stay without).
     if (mode === 'machine' && (!editing || editing.limitsSaved)) { input.limit = draftLimits.limit; input.devLimit = draftLimits.dev; input.limitsSaved = true }
     if (!input.spindle.trim() && keys.every((k) => input[k] === undefined)) { setError('empty'); return }
@@ -117,13 +131,14 @@ export function TorquePanel({ job }: { job: Job }) {
     if (input.target !== undefined && input.target !== job.torqueTarget) {
       repos.jobs.update(job.id, { torqueTarget: input.target }).catch((e) => console.error(e))
     }
-    // Ready for the next spindle: number goes up, head and controller stay.
-    setDraft({ ...blank, spindle: nextSpindle(input.spindle), controllerSn: draft.controllerSn, target: draft.target })
+    // Ready for the next spindle: the SN goes up, the test torque stays.
+    setDraft({ ...blank, spindle: nextSpindle(input.spindle), target: draft.target })
     ;(nextSpindle(input.spindle) ? firstValue : spindleInput).current?.focus()
   }
   const edit = (r: TorqueMeasurement) => {
     setEditing(r)
     setFormMode(rowMode(r))
+    setFormGroup(groupOfRow(r, groups))
     setError('')
     setDraft({
       spindle: r.spindle, head: r.head ?? '', controllerSn: r.controllerSn ?? '', note: r.note ?? '', target: num(r.target), ok: r.ok !== false,
@@ -131,12 +146,22 @@ export function TorquePanel({ job }: { job: Job }) {
     })
     spindleInput.current?.scrollIntoView({ block: 'center' })
   }
+  /** Rows from a spreadsheet: added to the open spindle table (and its group) with today's limits, like typed rows. */
+  const importRows = async (list: ImportedSpindle[]) => {
+    await repos.torque.addMany(job.id, list.map((r) => ({
+      mode: 'machine' as const, spindle: r.spindle, note: r.note, ok: r.ok,
+      ...Object.fromEntries(TORQUE_VALUE_KEYS.flatMap((k) => (r[k] === undefined ? [] : [[k, r[k]]]))),
+      limit: current.limit, devLimit: current.dev, limitsSaved: true,
+      ...(multi && group !== MAIN_GROUP ? { groupId: group } : {}),
+    })))
+    const last = list[list.length - 1]
+    if (last) setDraft({ ...blank, spindle: nextSpindle(last.spindle) })
+  }
   const closeForm = () => { setEditing(null); setFormMode(null); setError('') }
-  const machineRows = ofMode('machine')
-  const wrenchRows = ofMode('wrench')
+  const kindRows = (m: TorqueMode) => (rows ?? []).filter((r) => rowMode(r) === m)
 
   /** One table per kind. Machine rows show head and controller once above when they are all the same. */
-  const table = (m: TorqueMode, list: TorqueMeasurement[]) => {
+  const table = (m: TorqueMode, list: TorqueMeasurement[], gid?: string) => {
     const w8 = m === 'wrench'
     const ks = keysOf(m)
     const u = unitOf(m)
@@ -150,8 +175,8 @@ export function TorquePanel({ job }: { job: Job }) {
     const sets = w8 ? [] : limitSets(list)
     const perRow = sets.length > 1
     return (
-      <div key={m} className="space-y-1">
-        <h3 className="text-sm font-semibold">{w8 ? t('torque.headsTitle') : t('torque.spindlesTitle')} <span className="font-normal text-muted">· {t(w8 ? 'torque.countReadings' : 'torque.count', { count: list.length })}</span></h3>
+      <div key={`${gid ?? ''}-${m}`} className="space-y-1">
+        <h3 className="text-sm font-semibold">{w8 ? t('torque.headsTitle') : t('torque.spindlesTitle')}{gid && <> · <span>{groupName(gid)}</span></>} <span className="font-normal text-muted">· {t(w8 ? 'torque.countReadings' : 'torque.count', { count: list.length })}</span></h3>
         {(() => {
           // The limits the rows were measured with (usually one set).
           const lims = perRow ? '' : sets.map(limitText).filter(Boolean).join(' / ')
@@ -159,7 +184,7 @@ export function TorquePanel({ job }: { job: Job }) {
           return line && <p className="text-sm text-muted">{line}</p>
         })()}
         <div className="-mx-1 overflow-x-auto">
-          <table className={`w-full ${w8 ? '' : 'min-w-[30rem]'} whitespace-nowrap text-sm [&_td]:px-1.5 [&_th]:px-1.5`} aria-label={name}>
+          <table className={`w-full ${w8 ? '' : 'min-w-[30rem]'} whitespace-nowrap text-sm [&_td]:px-1.5 [&_th]:px-1.5`} aria-label={gid ? `${name} · ${groupName(gid)}` : name}>
             <thead><tr className="text-left text-muted">
               <th className="py-1 pr-2">#</th><th>{pieceOf(m)}</th>
               {hasHead && <><th>{t('torque.head')}</th><th>{t('torque.controllerSn')}</th></>}
@@ -201,21 +226,29 @@ export function TorquePanel({ job }: { job: Job }) {
     )
   }
 
-  const kindButton = (m: TorqueMode) => (
-    <Button mutates variant={formMode === m && !editing ? 'primary' : 'secondary'} icon={PlusIcon} aria-pressed={formMode === m && !editing}
-      className="flex-1 basis-56 !justify-start text-left" onClick={() => openForm(m)}>
+  const kindButton = (m: TorqueMode, gid?: string) => {
+    const on = formMode === m && !editing && (!gid || formGroup === gid)
+    return (
+    <Button key={`${gid ?? ''}-${m}`} mutates variant={on ? 'primary' : 'secondary'} icon={PlusIcon} aria-pressed={on}
+      className="flex-1 basis-56 !justify-start text-left" onClick={() => openForm(m, gid)}>
       <span className="flex flex-col leading-tight">
-        <span className="font-semibold">{m === 'wrench' ? t('torque.addHeads') : t('torque.addSpindles')}</span>
+        <span className="font-semibold">{m === 'wrench' ? t('torque.addHeads') : t('torque.addSpindles')}{gid && ` · ${groupName(gid)}`}</span>
         <span className="text-xs font-normal opacity-80">{m === 'wrench' ? t('torque.addHeadsHint') : t('torque.addSpindlesHint')}</span>
       </span>
     </Button>
-  )
+    )
+  }
+  // In a job with several models, each group gets one button, measured the usual way for its type (heads → wrench).
+  const groupMode = (gid: string): TorqueMode => {
+    const g = groups.find((x) => x.id === gid)
+    return defaultTorqueMode(allTypes?.find((x) => x.id === g?.jobTypeId)?.builtinKey)
+  }
 
   return (
     <section className="card space-y-3" aria-label={t('torque.title')}>
       <h2 className="flex items-center gap-2 font-semibold"><GaugeIcon size={18} className="text-muted" />{t('torque.title')}</h2>
-      <p className="text-sm text-muted">{t('torque.helpButtons')}</p>
-      {!readOnly && <div className="flex flex-wrap gap-2">{kindButton('machine')}{kindButton('wrench')}</div>}
+      <p className="text-sm text-muted">{t(multi ? 'torque.helpGroups' : 'torque.helpButtons')}</p>
+      {!readOnly && <div className="flex flex-wrap gap-2">{multi ? groups.map((g) => kindButton(groupMode(g.id), g.id)) : <>{kindButton('machine')}{kindButton('wrench')}</>}</div>}
 
       {!readOnly && formOpen && (
         <form className="space-y-2 rounded-lg border border-border p-3" onSubmit={(e) => { e.preventDefault(); void submit() }}>
@@ -225,6 +258,7 @@ export function TorquePanel({ job }: { job: Job }) {
                 {editing
                   ? t('torque.editing', { n: ofMode(mode).findIndex((r) => r.id === editing.id) + 1 }) + ' · ' + (wrench ? t('torque.headsTitle') : t('torque.spindlesTitle'))
                   : wrench ? t('torque.newHead') : t('torque.newSpindle')}
+                {multi && <span className="font-normal text-muted"> · {groupName(group)}</span>}
               </p>
               {!editing && (
                 <ol className="mt-1 list-decimal space-y-0.5 pl-5 text-sm text-muted">
@@ -234,6 +268,7 @@ export function TorquePanel({ job }: { job: Job }) {
             </div>
             <Button type="button" className="shrink-0" onClick={closeForm}>{editing ? t('common.cancel') : t('torque.done')}</Button>
           </div>
+          {!wrench && !editing && <SpindleImport existing={ofMode('machine').map((r) => r.spindle)} onImport={importRows} />}
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             <label className="text-sm"><span className="text-muted">{pieceLabel}</span>
               <input ref={spindleInput} className="input mt-1 w-full font-mono" list={`torque-serials-${job.id}`} value={draft.spindle} onChange={(e) => set('spindle', e.target.value)} />
@@ -258,10 +293,13 @@ export function TorquePanel({ job }: { job: Job }) {
               </label>
             )}
             {!wrench && <>
-            {/* No head picker any more (Joker, 1.21): rows saved with a head keep it and still show it. */}
-            <label className="col-span-1 text-sm sm:col-span-3"><span className="text-muted">{t('torque.controllerSn')}</span>
-              <input className="input mt-1 w-full font-mono" value={draft.controllerSn} maxLength={40} onChange={(e) => set('controllerSn', e.target.value)} />
-            </label>
+            {/* No head picker (1.21) and no separate SN field (1.27): the first field is the spindle's SN.
+                Rows saved before with a controller SN keep it; editing one still shows it so it can be cleared. */}
+            {editing?.controllerSn && (
+              <label className="col-span-1 text-sm sm:col-span-3"><span className="text-muted">{t('torque.controllerSn')}</span>
+                <input className="input mt-1 w-full font-mono" value={draft.controllerSn} maxLength={40} onChange={(e) => set('controllerSn', e.target.value)} />
+              </label>
+            )}
             </>}
           </div>
           {!wrench && <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
@@ -291,8 +329,12 @@ export function TorquePanel({ job }: { job: Job }) {
         </form>
       )}
 
-      {wrenchRows.length > 0 && table('wrench', wrenchRows)}
-      {machineRows.length > 0 && table('machine', machineRows)}
+      {multi
+        ? groups.flatMap((g) => (['wrench', 'machine'] as const).map((m) => { const list = ofMode(m, g.id); return list.length > 0 && table(m, list, g.id) }))
+        : <>
+          {kindRows('wrench').length > 0 && table('wrench', kindRows('wrench'))}
+          {kindRows('machine').length > 0 && table('machine', kindRows('machine'))}
+        </>}
 
       {(rows.length > 0 || formOpen || !!job.torqueTestNote) && (
         <label className="block text-sm">

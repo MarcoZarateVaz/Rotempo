@@ -1,6 +1,6 @@
 # Guida passo passo di Rotempo
 
-_Per chi apre l'app per la prima volta. Ogni passo ha un'animazione registrata dall'app vera con dati di prova._ · Guida per la versione 1.23.0
+_Per chi apre l'app per la prima volta. Ogni passo ha un'animazione registrata dall'app vera con dati di prova._ · Guida per la versione 1.30.0
 
 **Rotempo** misura quanto dura ogni ricostruzione di teste, spindle e autocentranti (chuck). Il capo reparto la usa su un telefono o tablet: registra l'**entrata** e l'**uscita** di ogni persona in ogni **fase** del lavoro (smontaggio, pulizia, ispezione…), scatta foto, annota le misure di coppia e genera un **PDF** del lavoro.
 
@@ -83,7 +83,7 @@ Un lavoro è ciò che arriva in officina: un ordine con uno o più pezzi.
 5. Lascia **Per fasi** per misurare ogni passo separatamente.
 6. Tocca **Salva**. Il lavoro appare nella bacheca.
 
-> **Consiglio:** La volta dopo cliente e modello sono già nella lista. Nel dettaglio di un lavoro, **Duplica** ne crea uno uguale.
+> **Consiglio:** La volta dopo cliente e modello sono già nella lista. Nel dettaglio di un lavoro, **Duplica** ne crea uno uguale. Pezzi di modelli diversi nello stesso ordine (per esempio 13 spindle e 13 teste)? Tocca **Aggiungi un altro modello** prima di salvare.
 
 ## 4. Registra entrata
 
@@ -201,13 +201,13 @@ Si copiano i valori che mostra la macchina di prova, una riga per spindle.
 
 1. Tocca il **nome del lavoro** nella bacheca: si apre il dettaglio.
 2. Scorri fino a **Misure di coppia** e tocca **Misura spindle**.
-3. Scrivi il **numero dello spindle** e il suo **SN**.
+3. Scrivi l'**SN** dello spindle (il numero inciso).
 4. Copia **Min, Mean, Max, Oscil e Dev** come li mostra la macchina (punto o virgola decimale).
 5. **Corretto** è spuntato: esce con una **spunta verde** nel PDF. Tocca **Aggiungi riga**.
-6. L'app propone il numero seguente. Scrivi i valori e aggiungi un'altra riga.
+6. L'app propone l'SN seguente. Scrivi i valori e aggiungi un'altra riga.
 7. Tocca **Fatto**.
 
-> **Consiglio:** Se una lettura non va bene, togli la spunta a **Corretto** e uscirà una **X rossa**. Sopra la tabella ci sono, come riferimento, i limiti della macchina (Torque limit 0.550 e Dev limit 0.070 N·m).
+> **Consiglio:** Se una lettura non va bene, togli la spunta a **Corretto** e uscirà una **X rossa**. Sopra la tabella ci sono, come riferimento, i limiti della macchina (Torque limit 0.550 e Dev limit 0.070 N·m). Molti spindle? **Importa da Excel** li aggiunge tutti insieme; **Modello Excel** scarica il file con le colonne pronte.
 
 ## 13. Misura teste (chiave dinamometrica)
 
@@ -286,6 +286,9 @@ In Impostazioni > Dati, la **modalità Azienda** aggiunge numeri di serie, sched
 
 **Posso esportare tutto in Excel?**  
 Sì: Amministrazione > Report > **Esporta in Excel**.
+
+**Come passo un solo lavoro a un collega?**  
+Nel dettaglio del lavoro tocca **Condividi lavoro** e mandalo via WhatsApp o e-mail. Il collega, in **Lavori > Importa lavoro**, sceglie il file e tocca **Aggiungi lavoro**: gli compare come lavoro nuovo, con fasi, sessioni, foto e misure.
 
 ## Parole che usa l'app
 

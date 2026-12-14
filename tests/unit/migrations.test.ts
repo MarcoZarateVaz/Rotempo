@@ -28,7 +28,7 @@ describe('database migrations never delete data', () => {
     expect(await cur.timeEntries.get('e1')).toMatchObject({ endAt: 3600_000 })
     expect((await cur.security.get('pin'))?.pinHash).toBe('h')
     expect(await cur.photos.count()).toBe(0)
-    expect(cur.verno).toBe(6)
+    expect(cur.verno).toBe(7)
     expect(await cur.torqueMeasurements.count()).toBe(0)
     // v4: the old work session is assigned to an "unassigned" person, nothing is lost.
     const e1 = await cur.timeEntries.get('e1')
@@ -63,6 +63,27 @@ describe('database migrations never delete data', () => {
     expect(await cur.timeEntries.get('a')).toMatchObject({ deletedAt: 9, endAt: 5 })
     expect(await cur.timeEntries.get('b')).toMatchObject({ deletedAt: 9, endAt: 9 })
     expect((await cur.timeEntries.get('c'))?.deletedAt).toBeUndefined()
+    await cur.delete()
+  })
+
+  it('v7 moves a separate SN into the spindle SN only when the spindle was empty', async () => {
+    const name = `mig7-${Date.now()}`
+    const v6 = new Dexie(name)
+    v6.version(6).stores({ torqueMeasurements: 'id, jobId, createdAt' })
+    await v6.open()
+    await v6.table('torqueMeasurements').bulkAdd([
+      { id: 'only', jobId: 'j', spindle: '', controllerSn: ' 2717 ', createdAt: 1, updatedAt: 1 },
+      { id: 'both', jobId: 'j', spindle: '5', controllerSn: 'C-1', createdAt: 1, updatedAt: 1 },
+      { id: 'none', jobId: 'j', spindle: '6', createdAt: 1, updatedAt: 1 },
+    ])
+    v6.close()
+    const cur = new RotempoDB(name)
+    await cur.open()
+    const only = await cur.torqueMeasurements.get('only')
+    expect(only?.spindle).toBe('2717')
+    expect(only?.controllerSn).toBeUndefined()
+    expect(await cur.torqueMeasurements.get('both')).toMatchObject({ spindle: '5', controllerSn: 'C-1' })
+    expect(await cur.torqueMeasurements.get('none')).toMatchObject({ spindle: '6' })
     await cur.delete()
   })
 })

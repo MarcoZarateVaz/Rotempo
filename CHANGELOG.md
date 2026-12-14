@@ -1,5 +1,43 @@
 # Changelog
 
+## [1.30.0] - 2026-12-14 · Compartir un solo trabajo
+
+- **Compartir trabajo:** en el detalle de un trabajo, el botón nuevo prepara un archivo **.rtjob** con **solo ese trabajo**: etapas, sesiones, esperas, fotos (con sus marcas y comentarios), fichas, refacciones, checklists, firma, los modelos del trabajo y las mediciones de torque. En el teléfono abre el menú de compartir (WhatsApp, correo…); donde no se puede, el archivo se descarga para mandarlo a mano.
+- **Importar trabajo:** en **Trabajos**, el botón nuevo lee el archivo, muestra qué trae (nombre, orden, cliente, cuántas etapas, sesiones, fotos y mediciones) y con **Agregar trabajo** lo agrega como **un trabajo nuevo**. Tus trabajos no cambian, y si importas el mismo archivo dos veces quedan dos copias.
+- En el otro dispositivo, los tipos, modelos, cliente, etapas, motivos de espera y personal **se buscan por nombre** y solo se crean si faltan. Las personas que no estaban quedan **inactivas** (no salen en el tablero hasta activarlas en Personal), así sus horas se conservan sin llenar el tablero.
+- Una sesión que seguía abierta en el teléfono que compartió queda **cerrada a la hora en que se hizo el archivo**.
+- No es el respaldo: no lleva los demás trabajos ni los ajustes, y **no lleva contraseña**, así que compártelo solo con quien deba verlo. Un respaldo (.rtbk) se sigue cargando en Ajustes > Respaldo; la app avisa si eliges uno por error.
+- Manual de usuario y guía actualizados.
+
+## [1.29.0] - 2026-12-14 · Importar spindles desde Excel
+
+- **Importar desde Excel:** en **Medir spindles**, toca **Importar desde Excel** y elige un archivo .xlsx o .csv con una fila por spindle. La app muestra cuántos spindles encontró y una **vista previa** con sus valores; toca **Agregar N filas** y entran todas de una vez a la tabla, con los límites de la máquina de hoy, igual que si las escribieras.
+- **Plantilla de Excel:** el botón descarga **rotempo-plantilla-spindles.xlsx** con las columnas **SN, Min, Mean, Max, Oscil, Dev, OK y Nota**, y una hoja **Cómo llenarla**.
+- También lee hojas que ya tengas: busca los títulos en las primeras filas, en cualquier orden y en español, inglés o italiano (SN, Serie, Mínimo, Media, Promedio, Desviación…), con o sin unidades. Sin títulos, lee las columnas en el orden de la plantilla. Acepta punto o coma decimal, y CSV con coma o punto y coma.
+- Las filas **sin valores se saltan** (por ejemplo spindles que faltan por medir) y se dice en qué líneas. Una fila con un valor que no es número también se salta.
+- Los **SN que ya están en la tabla no se agregan otra vez**; si sí quieres agregarlos, desmarca la casilla.
+- Escribe **NO** en la columna OK para que la fila salga como no correcta (X roja en el PDF). Vacío = correcto (check verde).
+- En un trabajo con varios modelos, se importa al modelo cuyo formulario está abierto.
+- Manual de usuario y guía actualizados.
+
+## [1.28.0] - 2026-12-14 · Varios modelos en un mismo trabajo
+
+- **Un trabajo puede llevar piezas de distintos modelos**, por ejemplo **13 spindles DS-2 y 13 cabezales H-40** en la misma orden. Al crear o editar el trabajo, en **Otros modelos en este trabajo**, toca **Agregar otro modelo** y elige tipo, modelo (o escribe uno nuevo) y cantidad. Se pueden agregar los que hagan falta y **Quitar** cualquiera.
+- El nombre del trabajo muestra todos: **Spindle · DS-2 ×13 + Cabezal · H-40 ×13**, en el tablero, la lista de trabajos y el PDF.
+- **Mediciones de torque:** sale un botón por modelo (**Medir spindles · Spindle · DS-2 ×13**, **Medir cabezales · Cabezal · H-40 ×13**) y cada modelo tiene su propia tabla, con su numeración. Los spindles se miden con la máquina de prueba y los cabezales con la llave de torque, como siempre.
+- **PDF:** en *Datos del trabajo* aparece cada modelo (Modelo 1, Modelo 2…) y el **total de piezas**; después van las tablas de torque de cada modelo con su nombre. Todo en un solo PDF.
+- **Excel:** la hoja de trabajos tiene la columna **Otros modelos en este trabajo** y la de torque, la columna **Modelo del trabajo**.
+- Las horas por pieza se dividen entre **todas** las piezas del trabajo. Las etapas, las estimaciones y las comparaciones siguen al primer modelo.
+- **Duplicar** copia también los otros modelos. Si quitas un modelo que ya tenía mediciones, no se pierden: pasan al primer modelo.
+- Los trabajos de antes no cambian. Manual de usuario actualizado.
+
+## [1.27.0] - 2026-12-14 · Spindles: un solo campo SN
+
+- En **Medir spindles**, el campo que decía **Spindle** ahora dice **SN**, y **se quitó el campo SN aparte**. Escribes el SN del spindle, copias los 5 valores y **Agregar fila**; la app sigue sugiriendo el SN siguiente (2717 → 2718) y lo puedes cambiar si el próximo no es consecutivo.
+- La tabla de spindles, el PDF y el Excel dicen **SN** en la columna del spindle.
+- Filas guardadas antes: si solo tenían el SN aparte (sin número de spindle), ese SN pasa a ser su SN. Si tenían los dos, no se pierde nada: el SN aparte se sigue viendo como **SN del controlador**, y al editar esa fila aparece su campo para cambiarlo o borrarlo.
+- Manual de usuario y guía actualizados.
+
 ## [1.26.0] - 2026-12-12 · Arreglos de la revisión automática (versiones 1.16 a 1.22)
 
 Correcciones de los fallos que encontró la revisión automática de código (Graphify) en las versiones 1.16 a 1.22. Varios ya se habían corregido antes de publicar cada versión; estos son los que quedaban:

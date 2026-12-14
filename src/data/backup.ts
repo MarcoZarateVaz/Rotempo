@@ -21,7 +21,7 @@ export interface BackupSummary {
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json }
 
 /** Blobs (photos, attachments) become base64 so the payload is plain JSON. */
-async function encodeValue(v: unknown): Promise<unknown> {
+export async function encodeValue(v: unknown): Promise<unknown> {
   if (v instanceof Blob) return { __blob: toB64(new Uint8Array(await v.arrayBuffer())), type: v.type }
   if (Array.isArray(v)) return Promise.all(v.map(encodeValue))
   if (v && typeof v === 'object') {
@@ -31,7 +31,7 @@ async function encodeValue(v: unknown): Promise<unknown> {
   }
   return v
 }
-function decodeValue(v: unknown): unknown {
+export function decodeValue(v: unknown): unknown {
   if (Array.isArray(v)) return v.map(decodeValue)
   if (v && typeof v === 'object') {
     const o = v as Record<string, unknown>
@@ -43,11 +43,11 @@ function decodeValue(v: unknown): unknown {
   return v
 }
 
-async function gzip(data: Uint8Array<ArrayBuffer>): Promise<Uint8Array<ArrayBuffer>> {
+export async function gzip(data: Uint8Array<ArrayBuffer>): Promise<Uint8Array<ArrayBuffer>> {
   const stream = new Blob([data]).stream().pipeThrough(new CompressionStream('gzip'))
   return new Uint8Array(await new Response(stream).arrayBuffer())
 }
-async function gunzip(data: Uint8Array<ArrayBuffer>): Promise<Uint8Array<ArrayBuffer>> {
+export async function gunzip(data: Uint8Array<ArrayBuffer>): Promise<Uint8Array<ArrayBuffer>> {
   const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))
   return new Uint8Array(await new Response(stream).arrayBuffer())
 }
