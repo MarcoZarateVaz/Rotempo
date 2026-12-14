@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { CameraIcon, CheckCircleIcon, CheckIcon, CircleIcon, CogIcon, HourglassIcon, NextIcon, PencilIcon, PlayIcon, PlusIcon, PunchInIcon, PunchOutIcon, PackageCheckIcon, CopyIcon, HomeIcon, ReopenIcon, UndoIcon, UsersIcon } from '../../ui/icons'
+import { CameraIcon, CheckCircleIcon, CheckIcon, CircleIcon, CogIcon, HourglassIcon, NextIcon, PencilIcon, PlayIcon, PlusIcon, PunchInIcon, PunchOutIcon, PackageCheckIcon, CopyIcon, BackIcon, ReopenIcon, UndoIcon, UsersIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -36,14 +36,14 @@ export function JobDetail() {
   const { id = '' } = useParams()
   const nav = useNavigate()
   /**
-   * "Save and go home" (1.31): everything on this page saves as it changes; fields that save when
-   * you leave them (test conditions, notes…) are saved by taking the focus away first. Then the board.
+   * "Save and back to jobs" (1.31, list since 1.32): everything on this page saves as it changes; fields that save when
+   * you leave them (test conditions, notes…) are saved by taking the focus away first. Then the jobs list.
    */
   const saveAndHome = () => {
     const el = document.activeElement
     if (el instanceof HTMLElement) el.blur()
     // The blur handlers start their writes now; they finish on their own after the page changes.
-    setTimeout(() => nav('/work'), 0)
+    setTimeout(() => nav('/admin/jobs'), 0)
   }
   const f = useFormat()
   const now = useNow(30_000)
@@ -115,7 +115,7 @@ export function JobDetail() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Button mutates variant="go" icon={PunchInIcon} onClick={() => setPunchOpen(true)}>{t('punch.punchIn')}</Button>
-          <Button variant="primary" icon={HomeIcon} onClick={saveAndHome}>{t('jobs.saveAndHome')}</Button>
+          <Button variant="primary" icon={BackIcon} onClick={saveAndHome}>{t('jobs.saveAndHome')}</Button>
           <Link to={`/admin/jobs/${job.id}/edit`} className="min-h-11 inline-flex items-center rounded-lg border border-border bg-surface-2 px-4 text-sm">{t('common.edit')}</Link>
           <JobPdfButtons jobId={job.id} title={names.jobTitle(job)} />
           <ShareJobButton job={job} title={names.jobTitle(job)} />
@@ -293,7 +293,7 @@ export function JobDetail() {
       <AuditTrail jobId={job.id} />
 
       <div className="flex justify-end">
-        <Button variant="primary" className="max-sm:w-full" icon={HomeIcon} onClick={saveAndHome}>{t('jobs.saveAndHome')}</Button>
+        <Button variant="primary" className="max-sm:w-full" icon={BackIcon} onClick={saveAndHome}>{t('jobs.saveAndHome')}</Button>
       </div>
 
       <SessionDialog open={sessionOpen} jobId={job.id} entry={editEntry} onClose={() => setSessionOpen(false)} />

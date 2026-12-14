@@ -321,7 +321,7 @@
     "reopen": "Riapri lavoro",
     "duplicate": "Duplica",
     "duplicateTitle": "Nuovo lavoro (copia)",
-    "saveAndHome": "Salva e torna all'inizio"
+    "saveAndHome": "Salva e torna ai lavori"
   },
   "sessions": {
     "count_one": "{{count}} sessione",
