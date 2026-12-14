@@ -1130,7 +1130,8 @@
       "sheetName": "Spindle",
       "helpSheet": "Come compilarlo",
       "templateHelp": "Modello di Rotempo per importare spindle misurati sulla macchina di prova.|Una riga per spindle, nel foglio Spindle. Non cambiare i titoli della prima riga.|SN: l'SN dello spindle.|Min, Mean, Max, Oscil, Dev: i valori in N·m come li mostra la macchina (punto o virgola decimale).|OK: lascialo vuoto se la lettura è corretta; scrivi NO per stamparla con una X rossa.|Nota: facoltativa.|Le righe senza valori si saltano. Nell'app: lavoro > Misure di coppia > Misura spindle > Importa da Excel."
-    }
+    },
+    "helpGroups": "Un pulsante per ogni modello di questo lavoro. Ogni modello ha la sua tabella, qui e nel PDF."
   },
   "guide": {
     "title": "Guida passo passo",

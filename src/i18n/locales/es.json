@@ -1130,7 +1130,8 @@
       "sheetName": "Spindles",
       "helpSheet": "Cómo llenarla",
       "templateHelp": "Plantilla de Rotempo para importar spindles medidos en la máquina de prueba.|Una fila por spindle, en la hoja Spindles. No cambies los títulos de la primera fila.|SN: el SN del spindle.|Min, Mean, Max, Oscil, Dev: los valores en N·m como los marca la máquina (punto o coma decimal).|OK: déjalo vacío si la lectura es correcta; escribe NO para que salga con una X roja.|Nota: opcional.|Las filas sin valores se saltan. En la app: trabajo > Mediciones de torque > Medir spindles > Importar desde Excel."
-    }
+    },
+    "helpGroups": "Un botón por cada modelo de este trabajo. Cada modelo tiene su propia tabla, aquí y en el PDF."
   },
   "guide": {
     "title": "Guía paso a paso",

@@ -6,9 +6,11 @@ test('a job is shared as a file and added on another device as a new job', async
   await completeSetup(page, { demo: true })
   await page.goto('./#/admin/jobs')
   await page.getByRole('link', { name: /ORD-DEMO-100/ }).click()
-  const title = (await page.locator('main h1').textContent())!
   // A torque reading travels with the job.
   const panel = page.locator('section', { has: page.getByRole('heading', { name: 'Mediciones de torque' }) })
+  await expect(panel).toBeVisible()
+  await expect(page.locator('main h1')).not.toHaveText('Trabajos') // the list's title may still be leaving
+  const title = (await page.locator('main h1').textContent())!
   await panel.getByRole('button', { name: /Medir spindles/ }).click()
   await panel.getByLabel('SN', { exact: true }).fill('2717')
   await panel.getByLabel('Mean', { exact: true }).fill('0.39')

@@ -247,7 +247,7 @@ export function TorquePanel({ job }: { job: Job }) {
   return (
     <section className="card space-y-3" aria-label={t('torque.title')}>
       <h2 className="flex items-center gap-2 font-semibold"><GaugeIcon size={18} className="text-muted" />{t('torque.title')}</h2>
-      <p className="text-sm text-muted">{t('torque.helpButtons')}</p>
+      <p className="text-sm text-muted">{t(multi ? 'torque.helpGroups' : 'torque.helpButtons')}</p>
       {!readOnly && <div className="flex flex-wrap gap-2">{multi ? groups.map((g) => kindButton(groupMode(g.id), g.id)) : <>{kindButton('machine')}{kindButton('wrench')}</>}</div>}
 
       {!readOnly && formOpen && (
