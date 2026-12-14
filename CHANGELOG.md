@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.32.0] - 2026-12-14 · El botón regresa a Trabajos
+
+- El botón del detalle del trabajo ahora se llama **Guardar y volver a trabajos** y te regresa a la **lista de Trabajos** (antes iba al tablero de punch). Sigue guardando lo que estabas escribiendo antes de salir.
+- Manual de usuario actualizado.
+
 ## [1.31.0] - 2026-12-14 · Guardar y volver al inicio
 
 - En el detalle de un trabajo hay un botón nuevo, **Guardar y volver al inicio**: arriba, junto a **Entrada**, y otra vez al final de la página. Guarda lo que estabas escribiendo (por ejemplo las **condiciones de la prueba**, que se guardan al salir del campo) y te regresa al **tablero de punch**.

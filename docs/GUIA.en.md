@@ -1,6 +1,6 @@
 # Rotempo step-by-step guide
 
-_For anyone opening the app for the first time. Every step has an animation recorded from the real app with demo data._ · Guide for version 1.31.0
+_For anyone opening the app for the first time. Every step has an animation recorded from the real app with demo data._ · Guide for version 1.32.0
 
 **Rotempo** measures how long each rebuild of heads, spindles and chucks takes. The area lead uses it on a phone or tablet: they **punch in** and **punch out** each person on each **stage** of the job (disassembly, cleaning, inspection…), take photos, write down torque measurements and get a **PDF** of the job.
 

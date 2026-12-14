@@ -321,7 +321,7 @@
     "reopen": "Reopen job",
     "duplicate": "Duplicate",
     "duplicateTitle": "New job (copy)",
-    "saveAndHome": "Save and go home"
+    "saveAndHome": "Save and back to jobs"
   },
   "sessions": {
     "count_one": "{{count}} session",
