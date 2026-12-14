@@ -320,7 +320,8 @@
     "markShipped": "Mark as shipped",
     "reopen": "Reopen job",
     "duplicate": "Duplicate",
-    "duplicateTitle": "New job (copy)"
+    "duplicateTitle": "New job (copy)",
+    "saveAndHome": "Save and go home"
   },
   "sessions": {
     "count_one": "{{count}} session",
