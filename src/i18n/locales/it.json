@@ -1137,5 +1137,32 @@
     "help": "Come usare Rotempo da zero, con un'animazione di ogni passo. Si apre nel browser e serve internet.",
     "open": "Apri la guida",
     "firstTime": "Prima volta con Rotempo?"
+  },
+  "jobShare": {
+    "share": "Condividi lavoro",
+    "shareNow": "Condividi ora",
+    "error": "Impossibile preparare il file del lavoro.",
+    "import": "Importa lavoro",
+    "importTitle": "Importa un lavoro condiviso",
+    "madeOn": "file del {{date}}",
+    "stages_one": "{{count}} fase",
+    "stages_other": "{{count}} fasi",
+    "sessions_one": "{{count}} sessione",
+    "sessions_other": "{{count}} sessioni",
+    "photos_one": "{{count}} foto",
+    "photos_other": "{{count}} foto",
+    "readings_one": "{{count}} misura di coppia",
+    "readings_other": "{{count}} misure di coppia",
+    "importHelp": "Si aggiunge come lavoro nuovo; i tuoi lavori non cambiano. Tipi, modelli, cliente e personale si cercano per nome su questo dispositivo e si creano solo se mancano.",
+    "add": "Aggiungi lavoro",
+    "invalid": "Questo file non è un lavoro di Rotempo (.rtjob). Un backup (.rtbk) si carica in Impostazioni > Backup.",
+    "importFailed": "Impossibile aggiungere il lavoro. Controlla lo spazio del dispositivo e riprova.",
+    "doneTitle": "Lavoro aggiunto",
+    "done": "Il lavoro è ora nella tua lista, con fasi, sessioni, foto e misure.",
+    "newPeople_one": "È stata aggiunta {{count}} persona che non era su questo dispositivo ({{names}}). È inattiva: non compare nella bacheca finché non la attivi in Personale.",
+    "newPeople_other": "Sono state aggiunte {{count}} persone che non erano su questo dispositivo ({{names}}). Sono inattive: non compaiono nella bacheca finché non le attivi in Personale.",
+    "closed_one": "{{count}} sessione era ancora aperta sull'altro dispositivo: qui è chiusa all'ora in cui è stato fatto il file.",
+    "closed_other": "{{count}} sessioni erano ancora aperte sull'altro dispositivo: qui sono chiuse all'ora in cui è stato fatto il file.",
+    "open": "Apri il lavoro"
   }
 }

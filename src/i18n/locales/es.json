@@ -1137,5 +1137,32 @@
     "help": "Cómo usar Rotempo desde cero, con una animación de cada paso. Se abre en el navegador y necesita internet.",
     "open": "Abrir la guía",
     "firstTime": "¿Primera vez con Rotempo?"
+  },
+  "jobShare": {
+    "share": "Compartir trabajo",
+    "shareNow": "Compartir ahora",
+    "error": "No se pudo preparar el archivo del trabajo.",
+    "import": "Importar trabajo",
+    "importTitle": "Importar un trabajo compartido",
+    "madeOn": "archivo del {{date}}",
+    "stages_one": "{{count}} etapa",
+    "stages_other": "{{count}} etapas",
+    "sessions_one": "{{count}} sesión",
+    "sessions_other": "{{count}} sesiones",
+    "photos_one": "{{count}} foto",
+    "photos_other": "{{count}} fotos",
+    "readings_one": "{{count}} medición de torque",
+    "readings_other": "{{count}} mediciones de torque",
+    "importHelp": "Se agrega como un trabajo nuevo; tus trabajos no cambian. Tipos, modelos, cliente y personal se buscan por nombre en este dispositivo y solo se crean si faltan.",
+    "add": "Agregar trabajo",
+    "invalid": "Ese archivo no es un trabajo de Rotempo (.rtjob). Un respaldo (.rtbk) se carga en Ajustes > Respaldo.",
+    "importFailed": "No se pudo agregar el trabajo. Revisa el espacio del dispositivo e inténtalo otra vez.",
+    "doneTitle": "Trabajo agregado",
+    "done": "El trabajo ya está en tu lista, con sus etapas, sesiones, fotos y mediciones.",
+    "newPeople_one": "Se agregó {{count}} persona que no estaba en este dispositivo ({{names}}). Queda inactiva: no sale en el tablero hasta que la actives en Personal.",
+    "newPeople_other": "Se agregaron {{count}} personas que no estaban en este dispositivo ({{names}}). Quedan inactivas: no salen en el tablero hasta que las actives en Personal.",
+    "closed_one": "{{count}} sesión seguía abierta en el otro dispositivo: aquí queda cerrada a la hora en que se hizo el archivo.",
+    "closed_other": "{{count}} sesiones seguían abiertas en el otro dispositivo: aquí quedan cerradas a la hora en que se hizo el archivo.",
+    "open": "Abrir el trabajo"
   }
 }

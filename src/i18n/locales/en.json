@@ -1137,5 +1137,32 @@
     "help": "How to use Rotempo from scratch, with an animation of every step. It opens in the browser and needs internet.",
     "open": "Open the guide",
     "firstTime": "First time using Rotempo?"
+  },
+  "jobShare": {
+    "share": "Share job",
+    "shareNow": "Share now",
+    "error": "The job file could not be prepared.",
+    "import": "Import job",
+    "importTitle": "Import a shared job",
+    "madeOn": "file from {{date}}",
+    "stages_one": "{{count}} stage",
+    "stages_other": "{{count}} stages",
+    "sessions_one": "{{count}} session",
+    "sessions_other": "{{count}} sessions",
+    "photos_one": "{{count}} photo",
+    "photos_other": "{{count}} photos",
+    "readings_one": "{{count}} torque reading",
+    "readings_other": "{{count}} torque readings",
+    "importHelp": "It is added as a new job; your jobs don't change. Types, models, customer and staff are looked up by name on this device and only created when missing.",
+    "add": "Add job",
+    "invalid": "That file is not a Rotempo job (.rtjob). A backup (.rtbk) is loaded in Settings > Backup.",
+    "importFailed": "The job could not be added. Check the device storage and try again.",
+    "doneTitle": "Job added",
+    "done": "The job is now in your list, with its stages, sessions, photos and readings.",
+    "newPeople_one": "{{count}} person who wasn't on this device was added ({{names}}). They are inactive: off the board until you activate them in Staff.",
+    "newPeople_other": "{{count}} people who weren't on this device were added ({{names}}). They are inactive: off the board until you activate them in Staff.",
+    "closed_one": "{{count}} session was still open on the other device: here it is closed at the time the file was made.",
+    "closed_other": "{{count}} sessions were still open on the other device: here they are closed at the time the file was made.",
+    "open": "Open the job"
   }
 }

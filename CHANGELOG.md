@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.30.0] - 2026-12-14 · Compartir un solo trabajo
+
+- **Compartir trabajo:** en el detalle de un trabajo, el botón nuevo prepara un archivo **.rtjob** con **solo ese trabajo**: etapas, sesiones, esperas, fotos (con sus marcas y comentarios), fichas, refacciones, checklists, firma, los modelos del trabajo y las mediciones de torque. En el teléfono abre el menú de compartir (WhatsApp, correo…); donde no se puede, el archivo se descarga para mandarlo a mano.
+- **Importar trabajo:** en **Trabajos**, el botón nuevo lee el archivo, muestra qué trae (nombre, orden, cliente, cuántas etapas, sesiones, fotos y mediciones) y con **Agregar trabajo** lo agrega como **un trabajo nuevo**. Tus trabajos no cambian, y si importas el mismo archivo dos veces quedan dos copias.
+- En el otro dispositivo, los tipos, modelos, cliente, etapas, motivos de espera y personal **se buscan por nombre** y solo se crean si faltan. Las personas que no estaban quedan **inactivas** (no salen en el tablero hasta activarlas en Personal), así sus horas se conservan sin llenar el tablero.
+- Una sesión que seguía abierta en el teléfono que compartió queda **cerrada a la hora en que se hizo el archivo**.
+- No es el respaldo: no lleva los demás trabajos ni los ajustes, y **no lleva contraseña**, así que compártelo solo con quien deba verlo. Un respaldo (.rtbk) se sigue cargando en Ajustes > Respaldo; la app avisa si eliges uno por error.
+- Manual de usuario y guía actualizados.
+
 ## [1.29.0] - 2026-12-14 · Importar spindles desde Excel
 
 - **Importar desde Excel:** en **Medir spindles**, toca **Importar desde Excel** y elige un archivo .xlsx o .csv con una fila por spindle. La app muestra cuántos spindles encontró y una **vista previa** con sus valores; toca **Agregar N filas** y entran todas de una vez a la tabla, con los límites de la máquina de hoy, igual que si las escribieras.

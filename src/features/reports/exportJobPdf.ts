@@ -45,7 +45,9 @@ export type ShareResult = 'shared' | 'cancelled' | 'downloaded' | 'needsTap'
  * allows sharing; then it answers "needsTap" and a second tap shares the ready file.
  */
 export async function shareFile(file: File, title: string): Promise<ShareResult> {
-  if (!canSharePdf()) {
+  // Each file is checked: a phone may share a PDF but not another kind of file (then it is downloaded).
+  const can = file.type === 'application/pdf' ? canSharePdf() : typeof navigator !== 'undefined' && typeof navigator.share === 'function' && !!navigator.canShare?.({ files: [file] })
+  if (!can) {
     downloadFile(file)
     return 'downloaded'
   }
