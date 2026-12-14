@@ -1,6 +1,6 @@
 # Guida passo passo di Rotempo
 
-_Per chi apre l'app per la prima volta. Ogni passo ha un'animazione registrata dall'app vera con dati di prova._ · Guida per la versione 1.32.0
+_Per chi apre l'app per la prima volta. Ogni passo ha un'animazione registrata dall'app vera con dati di prova._ · Guida per la versione 1.33.0
 
 **Rotempo** misura quanto dura ogni ricostruzione di teste, spindle e autocentranti (chuck). Il capo reparto la usa su un telefono o tablet: registra l'**entrata** e l'**uscita** di ogni persona in ogni **fase** del lavoro (smontaggio, pulizia, ispezione…), scatta foto, annota le misure di coppia e genera un **PDF** del lavoro.
 
@@ -83,7 +83,7 @@ Un lavoro è ciò che arriva in officina: un ordine con uno o più pezzi.
 5. Lascia **Per fasi** per misurare ogni passo separatamente.
 6. Tocca **Salva**. Il lavoro appare nella bacheca.
 
-> **Consiglio:** La volta dopo cliente e modello sono già nella lista. Nel dettaglio di un lavoro, **Duplica** ne crea uno uguale. Pezzi di modelli diversi nello stesso ordine (per esempio 13 spindle e 13 teste)? Tocca **Aggiungi un altro modello** prima di salvare.
+> **Consiglio:** La volta dopo cliente e modello sono già nella lista. Nel dettaglio di un lavoro, **Duplica** ne crea uno uguale. Pezzi di modelli diversi nello stesso ordine (per esempio 13 spindle e 13 teste)? Crea un lavoro per modello con lo stesso numero d'ordine; **PDF di tutto l'ordine** li stampa insieme.
 
 ## 4. Registra entrata
 

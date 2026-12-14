@@ -144,7 +144,7 @@ SECTIONS = [
             'Pon la **cantidad** de piezas con **+** y **−**.',
             'Deja **Por etapas** para medir cada paso por separado.',
             'Toca **Guardar**. El trabajo aparece en el tablero.',
-        ], 'La próxima vez el cliente y el modelo ya salen en la lista. En el detalle de un trabajo, **Duplicar** crea uno igual. ¿Piezas de distintos modelos en la misma orden (por ejemplo 13 spindles y 13 cabezales)? Toca **Agregar otro modelo** antes de guardar.'),
+        ], 'La próxima vez el cliente y el modelo ya salen en la lista. En el detalle de un trabajo, **Duplicar** crea uno igual. ¿Piezas de distintos modelos en la misma orden (por ejemplo 13 spindles y 13 cabezales)? Crea un trabajo por modelo con el mismo número de orden; **PDF de toda la orden** los imprime juntos.'),
         'en': ('Create a job', 'A job is what arrives at the shop: an order with one or more pieces.', [
             'On the board, tap **New job**.',
             'Type the **order number** and the **customer** (a new one goes in **New customer**).',
@@ -152,7 +152,7 @@ SECTIONS = [
             'Set the **quantity** with **+** and **−**.',
             'Keep **By stages** to time each step on its own.',
             'Tap **Save**. The job shows on the board.',
-        ], 'Next time the customer and model are already in the list. On a job page, **Duplicate** makes a copy. Pieces of different models in the same order (for example 13 spindles and 13 heads)? Tap **Add another model** before saving.'),
+        ], 'Next time the customer and model are already in the list. On a job page, **Duplicate** makes a copy. Pieces of different models in the same order (for example 13 spindles and 13 heads)? Create one job per model with the same work order; **PDF of the whole order** prints them together.'),
         'it': ('Crea un lavoro', "Un lavoro è ciò che arriva in officina: un ordine con uno o più pezzi.", [
             'Nella bacheca, tocca **Nuovo lavoro**.',
             "Scrivi il **numero d'ordine** e il **cliente** (se è nuovo, in **Nuovo cliente**).",
@@ -160,7 +160,7 @@ SECTIONS = [
             'Indica la **quantità** con **+** e **−**.',
             'Lascia **Per fasi** per misurare ogni passo separatamente.',
             'Tocca **Salva**. Il lavoro appare nella bacheca.',
-        ], 'La volta dopo cliente e modello sono già nella lista. Nel dettaglio di un lavoro, **Duplica** ne crea uno uguale. Pezzi di modelli diversi nello stesso ordine (per esempio 13 spindle e 13 teste)? Tocca **Aggiungi un altro modello** prima di salvare.'),
+        ], 'La volta dopo cliente e modello sono già nella lista. Nel dettaglio di un lavoro, **Duplica** ne crea uno uguale. Pezzi di modelli diversi nello stesso ordine (per esempio 13 spindle e 13 teste)? Crea un lavoro per modello con lo stesso numero d\'ordine; **PDF di tutto l\'ordine** li stampa insieme.'),
     }),
     ('entrada', '04-entrada', 1, {
         'es': ('Marcar entrada', 'Así empieza a contar el tiempo de una etapa.', [

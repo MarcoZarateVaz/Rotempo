@@ -7,7 +7,6 @@ import type { Job } from '../../domain/types'
 import { useFormat } from '../../ui/hooks'
 import { SampleIcon, SpinnerIcon } from '../../ui/icons'
 import { JobPdfButtons } from '../reports/JobPdfButtons'
-import { jobTitleOf } from '../../domain/jobGroups'
 
 interface Sample { job: Job; title: string }
 
@@ -27,8 +26,9 @@ export function PdfSamplesPage() {
         const types = await db.jobTypes.toArray()
         const models = await db.models.toArray()
         const samples = jobs.map((job) => {
-          const typeName = (id?: string) => { const type = types.find((x) => x.id === id); return type?.name || (type?.builtinKey ? t(`seed.jobTypes.${type.builtinKey}`) : '') }
-          const title = jobTitleOf(job, { jobType: typeName, model: (id) => models.find((m) => m.id === id)?.name ?? '' })
+          const type = types.find((x) => x.id === job.jobTypeId)
+          const typeName = type?.name || (type?.builtinKey ? t(`seed.jobTypes.${type.builtinKey}`) : '')
+          const title = [typeName, models.find((m) => m.id === job.modelId)?.name].filter(Boolean).join(' · ') + (job.quantity > 1 ? ` ×${job.quantity}` : '')
           return { job, title }
         })
         if (alive) setState({ db, samples })

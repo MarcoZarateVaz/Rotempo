@@ -1,7 +1,6 @@
 import type { RotempoDB } from '../../data/db'
 import { resolveFields } from '../../data/repositories/sheetRepo'
-import type { Job, Photo, Settings, TimeEntry, TorqueMeasurement } from '../../domain/types'
-import { groupOfRow, groupTitle, hasGroups, jobGroups, jobTitleOf, totalQuantity } from '../../domain/jobGroups'
+import type { Job, Photo, Settings, TimeEntry } from '../../domain/types'
 import { decimalHours } from '../../domain/time'
 import { effectiveMs, elapsedEffective, entryWork, waitingMs } from '../../domain/worktime'
 import { calendarDaysBetween, workingDaysBetween } from '../../domain/schedule'
@@ -64,6 +63,16 @@ async function toJpeg(blob: Blob, max = 1400): Promise<{ url: string; w: number;
  * customer's signature. Prints only what was captured; nothing is invented.
  */
 export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): Promise<Blob> {
+  const doc = await drawJobPdf(db, jobId, o)
+  return doc.output('blob')
+}
+
+type Doc = InstanceType<typeof import('jspdf').jsPDF>
+/** Where a job goes inside a work-order PDF: the shared document (the job starts on a new page; the order adds the footers). */
+interface Into { doc: Doc }
+
+/** Draws a job's report, alone or as one section of a work-order PDF (`into`). */
+async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: Into): Promise<Doc> {
   const [{ jsPDF }, { autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')])
   const { t, locale } = o
   const S = pdfSafe
@@ -96,9 +105,11 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
   const fmtDate = (ms?: number) => (ms ? new Date(ms).toLocaleDateString(locale, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }) : '-')
   const fmtTime = (ms?: number) => (ms ? new Date(ms).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }) : '-')
   const fmtDateTime = (ms?: number) => (ms ? `${fmtDate(ms)} ${fmtTime(ms)}` : '-')
-  const title = jobTitleOf(job, c, ' - ', 'x')
+  const title = `${c.jobType(job.jobTypeId)}${job.modelId ? ` - ${c.model(job.modelId)}` : ''}${job.quantity > 1 ? ` x${job.quantity}` : ''}`
 
-  const doc = new jsPDF({ unit: 'mm', format: 'a4' })
+  const doc = into?.doc ?? new jsPDF({ unit: 'mm', format: 'a4' })
+  if (into) doc.addPage()
+  const firstPage = doc.getNumberOfPages()
   const W = doc.internal.pageSize.getWidth()
   const H = doc.internal.pageSize.getHeight()
   const M = 14
@@ -280,12 +291,8 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
   heading(t('pdf.jobData'))
   const kv: Array<[string, string]> = [
     [t('jobs.orderNumber'), job.orderNumber ?? '-'], [t('jobs.customer'), c.customer(job.customerId) || '-'],
-    // One job, several models (1.28): each group on its own line, and the total of pieces.
-    ...(hasGroups(job)
-      ? [...jobGroups(job).map((g, i): [string, string] => [`${t('jobs.group', { n: i + 1 })}`, groupTitle(g, c, ' - ', 'x') + (g.quantity === 1 ? ' x1' : '')]),
-        [t('jobs.totalPieces'), String(totalQuantity(job))] as [string, string]]
-      : [[t('jobs.type'), c.jobType(job.jobTypeId)], [t('jobs.model'), c.model(job.modelId) || '-'], [t('jobs.quantity'), String(job.quantity)]] as Array<[string, string]>),
-    [t('jobs.timingMode'), t(`jobs.timing.${job.timingMode}`)],
+    [t('jobs.type'), c.jobType(job.jobTypeId)], [t('jobs.model'), c.model(job.modelId) || '-'],
+    [t('jobs.quantity'), String(job.quantity)], [t('jobs.timingMode'), t(`jobs.timing.${job.timingMode}`)],
     [t('jobs.receivedAt'), fmtDateTime(job.receivedAt)], [t('jobs.dueAt'), fmtDateTime(job.dueAt)],
     [t('excel.closedAt'), fmtDateTime(job.closedAt)], [t('jobs.status'), t(`status.${job.status}`)],
   ]
@@ -394,14 +401,16 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
 
   // ---------- Torque readings: torque wrench (heads, lb·ft) ----------
   // A job can mix pieces: each kind of reading gets its own table.
-  // `note`: the test conditions are said once, above the first torque table.
-  const wrenchTable = (torque: TorqueMeasurement[], title: string, note: boolean) => {
+  const wrenchRows = torque.filter((m) => rowMode(m) === 'wrench')
+  const machineRows = torque.filter((m) => rowMode(m) === 'machine')
+  if (wrenchRows.length) {
+    const torque = wrenchRows
     const u = t('torque.unitLbFt')
     // Heading, conditions and a short table stay together on one page.
-    const intro = note && job.torqueTestNote ? `${t('torque.conditions')}: ${job.torqueTestNote}` : ''
+    const intro = job.torqueTestNote ? `${t('torque.conditions')}: ${job.torqueTestNote}` : ''
     font('normal', 9)
     const lines = intro ? doc.splitTextToSize(S(intro), W - 2 * M) as string[] : []
-    heading(title, undefined, Math.min(torque.length, 10) * 7 + 18 + (lines.length ? lines.length * 4.4 + 1.5 : 0))
+    heading(t('torque.headsTitle'), undefined, Math.min(torque.length, 10) * 7 + 18 + (lines.length ? lines.length * 4.4 + 1.5 : 0))
     if (intro) {
       font('normal', 9)
       ensure(lines.length * 4.4 + 2)
@@ -422,7 +431,8 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
   }
 
   // ---------- Torque readings: spindle test machine (N·m) ----------
-  const machineTable = (torque: TorqueMeasurement[], title: string, note: boolean) => {
+  if (machineRows.length) {
+    const torque = machineRows
     // Same head and controller on every row (the usual case): said once above the table.
     const t0 = torque[0]!
     const same = torque.every((m) => (m.head ?? '') === (t0.head ?? '') && (m.controllerSn ?? '') === (t0.controllerSn ?? ''))
@@ -435,14 +445,14 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
     ).filter(Boolean).join(' / ')
     const intro = [
       limTxt && `${t('torque.limits')}: ${limTxt} ${t('torque.unit')}`,
-      note && job.torqueTestNote && `${t('torque.conditions')}: ${job.torqueTestNote}`, // said once, above the first table
+      !wrenchRows.length && job.torqueTestNote && `${t('torque.conditions')}: ${job.torqueTestNote}`, // said once, above the first table
       same && t0.head && `${t('torque.head')} ${t0.head}`,
       same && t0.controllerSn && `${t('torque.controllerSn')}: ${t0.controllerSn}`,
     ].filter(Boolean).join('  ·  ')
     font('normal', 9)
     const introLines = intro ? doc.splitTextToSize(S(intro), W - 2 * M) as string[] : []
     // Heading, intro and a short table stay together on one page.
-    heading(title, undefined, Math.min(torque.length, 10) * 7 + 18 + (introLines.length ? introLines.length * 4.4 + 1.5 : 0))
+    heading(t('torque.spindlesTitle'), undefined, Math.min(torque.length, 10) * 7 + 18 + (introLines.length ? introLines.length * 4.4 + 1.5 : 0))
     if (intro) {
       font('normal', 9)
       const lines = introLines
@@ -483,21 +493,6 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
       doc.text(S(legend), M, y)
       y += 5
     }
-  }
-
-  // Heads first, then spindles. A job with several groups (1.28) gets the tables of each group in turn,
-  // named after the group ("Spindles · test machine (N·m) - Spindle - DS-2 x13").
-  {
-    const groups = jobGroups(job)
-    let first = true
-    const print = (rows: TorqueMeasurement[], suffix: string) => {
-      const w = rows.filter((m) => rowMode(m) === 'wrench')
-      const mm = rows.filter((m) => rowMode(m) === 'machine')
-      if (w.length) { wrenchTable(w, t('torque.headsTitle') + suffix, first); first = false }
-      if (mm.length) { machineTable(mm, t('torque.spindlesTitle') + suffix, first); first = false }
-    }
-    if (groups.length > 1) for (const g of groups) print(torque.filter((m) => groupOfRow(m, groups) === g.id), ` - ${groupTitle(g, c, ' - ', 'x')}`)
-    else print(torque, '')
   }
 
   if (parts.length) {
@@ -623,9 +618,9 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
 
   // ---------- Slim header on later pages, footer on every page ----------
   const pages = doc.getNumberOfPages()
-  for (let i = 1; i <= pages; i++) {
+  for (let i = firstPage; i <= pages; i++) {
     doc.setPage(i)
-    if (i > 1) {
+    if (i > firstPage) {
       fill(INK)
       doc.rect(0, 0, W, 12, 'F')
       fill(YELLOW)
@@ -635,12 +630,86 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
       font('normal', 8, [200, 206, 212])
       if (job.orderNumber) doc.text(S(job.orderNumber), W - M, 7.8, { align: 'right' })
     }
+    if (into) continue // the work-order PDF adds one footer with the pages of the whole order
     draw(LINE)
     doc.setLineWidth(0.3).line(M, H - 11, W - M, H - 11)
     font('bold', 7.5, STEEL)
     doc.text('Rotempo', M, H - 7)
     font('normal', 7.5, MUTED)
     doc.text(S(`${job.orderNumber ?? title}  -  ${fmtDate(now)}`), W / 2, H - 7, { align: 'center' })
+    doc.text(S(t('pdf.page', { n: i, total: pages })), W - M, H - 7, { align: 'right' })
+  }
+  return doc
+}
+
+/**
+ * One PDF for a whole work order (1.33): a cover with every job of the order (type, model, pieces,
+ * status, man-hours), then each job's full report, one after the other, each starting on its own page
+ * with its own header, tables and averages. Jobs stay separate in the app, so the averages stay right.
+ */
+export async function buildOrderPdf(db: RotempoDB, jobIds: string[], o: PdfOptions): Promise<Blob> {
+  const [{ jsPDF }, { autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')])
+  const { t, locale } = o
+  const S = pdfSafe
+  const now = Date.now()
+  const jobs = (await db.jobs.bulkGet(jobIds)).filter((j): j is Job => !!j && !j.deletedAt).sort((a, b) => a.receivedAt - b.receivedAt || a.createdAt - b.createdAt)
+  if (!jobs.length) throw new Error('job not found')
+  const all = await loadReportData(db)
+  const c = makeCtx(all, t, true, now)
+  const health = jobHealth({ ...all, schedule: o.settings.workSchedule }, jobs, now)
+  const order = jobs[0]!.orderNumber ?? ''
+  const nf = (n: number, d = 2) => new Intl.NumberFormat(locale, { maximumFractionDigits: d }).format(n)
+  const fmtDate = (ms?: number) => (ms ? new Date(ms).toLocaleDateString(locale, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }) : '-')
+
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' })
+  const W = doc.internal.pageSize.getWidth()
+  const H = doc.internal.pageSize.getHeight()
+  const M = 14
+  const font = (style: 'normal' | 'bold', size: number, col: RGB = INK) => { doc.setFont('helvetica', style).setFontSize(size); doc.setTextColor(col[0], col[1], col[2]) }
+  // Cover: the order and its jobs.
+  doc.setFillColor(INK[0], INK[1], INK[2]); doc.rect(0, 0, W, 40, 'F')
+  doc.setFillColor(YELLOW[0], YELLOW[1], YELLOW[2]); doc.rect(0, 40, W, 1.2, 'F')
+  font('bold', 8, YELLOW); doc.text(S(t('pdf.orderKicker')), M, 13)
+  font('bold', 18, WHITE); doc.text(S(order ? `${t('jobs.orderNumber')}: ${order}` : t('pdf.orderKicker')), M, 23)
+  font('normal', 10, [200, 206, 212])
+  const customers = [...new Set(jobs.map((j) => c.customer(j.customerId)).filter(Boolean))].join(', ')
+  doc.text(S([customers, t('pdf.orderJobs', { count: jobs.length })].filter(Boolean).join('  -  ')), M, 31)
+  font('normal', 7.5, [170, 178, 186])
+  if (o.settings.reportCompanyName) doc.text(S(o.settings.reportCompanyName), W - M, 24, { align: 'right' })
+  doc.text(S(`${t('pdf.generated')}: ${fmtDate(now)}`), W - M, 31, { align: 'right' })
+  const pieces = jobs.reduce((a, j) => a + j.quantity, 0)
+  const hours = health.reduce((a, h) => a + h.manHours, 0)
+  autoTable(doc, {
+    startY: 52, margin: { left: M, right: M },
+    head: [[t('jobs.type'), t('jobs.model'), t('jobs.quantity'), t('jobs.status'), t('jobs.receivedAt'), t('jobs.manHours')].map(S)],
+    body: [
+      ...jobs.map((j, i) => [c.jobType(j.jobTypeId), c.model(j.modelId) || '-', String(j.quantity), t(`status.${j.status}`), fmtDate(j.receivedAt), `${nf(decimalHours(health[i]?.manHours ?? 0))} h`].map(S)),
+      [S(t('pdf.orderTotal')), '', String(pieces), '', '', `${nf(decimalHours(hours))} h`],
+    ],
+    theme: 'plain',
+    styles: { fontSize: 9, cellPadding: 2.4, textColor: INK, lineColor: LINE },
+    headStyles: { fillColor: INK, textColor: WHITE, fontStyle: 'bold', fontSize: 8.5 },
+    alternateRowStyles: { fillColor: SOFT },
+    columnStyles: { 2: { halign: 'right' }, 5: { halign: 'right' } },
+    didParseCell: (d: { section: string; row: { index: number }; column: { index: number }; cell: { styles: { fontStyle: string; halign: string } } }) => {
+      if (d.section === 'body' && d.row.index === jobs.length) d.cell.styles.fontStyle = 'bold'
+      if (d.section === 'head' && (d.column.index === 2 || d.column.index === 5)) d.cell.styles.halign = 'right'
+    },
+  })
+  const after = ((doc as unknown as { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? 60) + 8
+  font('normal', 8.5, MUTED)
+  doc.text(doc.splitTextToSize(S(t('pdf.orderHelp')), W - 2 * M) as string[], M, after)
+
+  for (const j of jobs) await drawJobPdf(db, j.id, o, { doc })
+
+  // One footer for the whole order.
+  const pages = doc.getNumberOfPages()
+  for (let i = 1; i <= pages; i++) {
+    doc.setPage(i)
+    doc.setDrawColor(LINE[0], LINE[1], LINE[2]); doc.setLineWidth(0.3).line(M, H - 11, W - M, H - 11)
+    font('bold', 7.5, STEEL); doc.text('Rotempo', M, H - 7)
+    font('normal', 7.5, MUTED)
+    doc.text(S(`${order}  -  ${fmtDate(now)}`), W / 2, H - 7, { align: 'center' })
     doc.text(S(t('pdf.page', { n: i, total: pages })), W - M, H - 7, { align: 'right' })
   }
   return doc.output('blob')

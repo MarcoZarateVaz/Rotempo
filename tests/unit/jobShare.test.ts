@@ -11,9 +11,7 @@ describe('sharing one job with another device', () => {
     const a = await freshDb()
     await loadDemoData(a)
     const job = (await a.jobs.toArray()).find((j) => j.status === 'in_progress')!
-    const head = (await a.jobTypes.toArray()).find((x) => x.builtinKey === 'head')!
-    await a.jobs.update(job.id, { extraGroups: [{ id: 'g2', jobTypeId: head.id, quantity: 13 }] })
-    await createTorqueRepo(a).add(job.id, { mode: 'machine', spindle: '2717', mean: 0.39, groupId: 'g2' })
+    await createTorqueRepo(a).add(job.id, { mode: 'machine', spindle: '2717', mean: 0.39 })
     await a.photos.add({ id: 'p1', createdAt: 1, updatedAt: 1, jobId: job.id, blob: new Blob([new Uint8Array([1, 2, 3])], { type: 'image/jpeg' }), thumb: new Blob([new Uint8Array([4])]), width: 1, height: 1, tags: [], shapes: [], caption: 'demo' })
     // A session still open on device A.
     await a.timeEntries.add({ id: 'open1', createdAt: 1, updatedAt: 1, jobId: job.id, kind: 'work', startAt: Date.now() - 60_000, source: 'live', personId: (await a.people.toArray())[0]!.id })
@@ -28,7 +26,6 @@ describe('sharing one job with another device', () => {
     // Types are this device's own (matched by built-in key), not copies.
     expect((await b.jobTypes.get(copy.jobTypeId))?.builtinKey).toBe((await a.jobTypes.get(job.jobTypeId))?.builtinKey)
     expect(await b.jobTypes.count()).toBe(await a.jobTypes.count())
-    expect(copy.extraGroups).toEqual([{ id: 'g2', jobTypeId: (await b.jobTypes.toArray()).find((x) => x.builtinKey === 'head')!.id, quantity: 13 }])
     for (const t of ['jobStages', 'timeEntries', 'jobItems', 'torqueMeasurements', 'photos', 'parts']) expect(await count(b, res.jobId, t), t).toBe(await count(a, job.id, t))
     // Stage links follow the new ids; the open session is closed; people come in inactive.
     const stages = new Set((await b.jobStages.where('jobId').equals(res.jobId).toArray()).map((s) => s.id))
@@ -38,7 +35,7 @@ describe('sharing one job with another device', () => {
     expect(res.closedSessions).toBe(1)
     expect(res.newPeople.length).toBeGreaterThan(0)
     expect((await b.people.toArray()).every((p) => !p.active)).toBe(true)
-    expect((await b.torqueMeasurements.where('jobId').equals(res.jobId).first())?.groupId).toBe('g2')
+    expect((await b.torqueMeasurements.where('jobId').equals(res.jobId).first())?.spindle).toBe('2717')
     const photo = (await b.photos.where('jobId').equals(res.jobId).first())!
     expect(photo.caption).toBe('demo')
     expect(new Uint8Array(await photo.blob.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]))

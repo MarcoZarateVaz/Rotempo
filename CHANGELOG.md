@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.33.0] - 2026-12-14 · Un trabajo por modelo y PDF de toda la orden
+
+- **Se quitó "Varios modelos en un mismo trabajo"** (1.28): mezclaba los modelos y así no se podían sacar bien los promedios por tipo y modelo. Para una orden con piezas distintas (por ejemplo 13 spindles y 13 cabezales) se crea **un trabajo por modelo con el mismo número de orden**.
+- **Los trabajos que ya tenían varios modelos se dividen solos** al abrir la app: el primer modelo se queda en el trabajo (con sus sesiones, fotos y mediciones) y cada otro modelo pasa a un trabajo nuevo con la misma orden, cliente, fechas y estado, llevándose sus mediciones de torque. No se borra nada. Lo mismo pasa al importar un trabajo compartido desde 1.28 a 1.32.
+- **PDF de toda la orden:** en el detalle de un trabajo, si hay otros con el mismo número de orden, aparece **PDF de toda la orden (N trabajos)** con **Descargar PDF** y **Compartir**. Arma un solo PDF con una portada (los trabajos de la orden con tipo, modelo, cantidad, estado y horas-hombre, y el total de piezas) y después el reporte completo de cada trabajo, cada uno con sus tablas y su comparación con el promedio.
+- Manual de usuario y guía actualizados.
+
 ## [1.32.0] - 2026-12-14 · El botón regresa a Trabajos
 
 - El botón del detalle del trabajo ahora se llama **Guardar y volver a trabajos** y te regresa a la **lista de Trabajos** (antes iba al tablero de punch). Sigue guardando lo que estabas escribiendo antes de salir.

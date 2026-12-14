@@ -1,6 +1,6 @@
 # Rotempo step-by-step guide
 
-_For anyone opening the app for the first time. Every step has an animation recorded from the real app with demo data._ · Guide for version 1.32.0
+_For anyone opening the app for the first time. Every step has an animation recorded from the real app with demo data._ · Guide for version 1.33.0
 
 **Rotempo** measures how long each rebuild of heads, spindles and chucks takes. The area lead uses it on a phone or tablet: they **punch in** and **punch out** each person on each **stage** of the job (disassembly, cleaning, inspection…), take photos, write down torque measurements and get a **PDF** of the job.
 
@@ -83,7 +83,7 @@ A job is what arrives at the shop: an order with one or more pieces.
 5. Keep **By stages** to time each step on its own.
 6. Tap **Save**. The job shows on the board.
 
-> **Tip:** Next time the customer and model are already in the list. On a job page, **Duplicate** makes a copy. Pieces of different models in the same order (for example 13 spindles and 13 heads)? Tap **Add another model** before saving.
+> **Tip:** Next time the customer and model are already in the list. On a job page, **Duplicate** makes a copy. Pieces of different models in the same order (for example 13 spindles and 13 heads)? Create one job per model with the same work order; **PDF of the whole order** prints them together.
 
 ## 4. Punch in
 

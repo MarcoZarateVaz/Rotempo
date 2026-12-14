@@ -1,6 +1,6 @@
 # Guía paso a paso de Rotempo
 
-_Para quien abre la app por primera vez. Cada paso trae una animación grabada de la app real con datos de prueba._ · Guía para la versión 1.32.0
+_Para quien abre la app por primera vez. Cada paso trae una animación grabada de la app real con datos de prueba._ · Guía para la versión 1.33.0
 
 **Rotempo** mide cuánto tarda cada reconstrucción de cabezales, spindles y chucks. El jefe de área la usa en un teléfono o tablet: marca la **entrada** y la **salida** de cada persona en cada **etapa** del trabajo (desarmado, limpieza, inspección…), toma fotos, anota mediciones de torque y saca un **PDF** del trabajo.
 
@@ -83,7 +83,7 @@ Un trabajo es lo que llega al taller: una orden con una o varias piezas.
 5. Deja **Por etapas** para medir cada paso por separado.
 6. Toca **Guardar**. El trabajo aparece en el tablero.
 
-> **Consejo:** La próxima vez el cliente y el modelo ya salen en la lista. En el detalle de un trabajo, **Duplicar** crea uno igual. ¿Piezas de distintos modelos en la misma orden (por ejemplo 13 spindles y 13 cabezales)? Toca **Agregar otro modelo** antes de guardar.
+> **Consejo:** La próxima vez el cliente y el modelo ya salen en la lista. En el detalle de un trabajo, **Duplicar** crea uno igual. ¿Piezas de distintos modelos en la misma orden (por ejemplo 13 spindles y 13 cabezales)? Crea un trabajo por modelo con el mismo número de orden; **PDF de toda la orden** los imprime juntos.
 
 ## 4. Marcar entrada
 

@@ -11,6 +11,7 @@ import { Button } from '../../ui/Button'
 import { DEFAULT_PDF_LANGUAGE, buildJobPdfFile, downloadFile } from './exportJobPdf'
 import { usePdfShare } from './usePdfShare'
 import { QrLabel } from './QrLabel'
+import { OrderPdfButtons } from './OrderPdfButtons'
 
 /** Per-order PDF report (in any of the 3 languages) and printable QR labels for its pieces. */
 export function JobReportPage() {
@@ -59,6 +60,7 @@ export function JobReportPage() {
           <Button variant={share.ready ? 'primary' : 'secondary'} big icon={share.busy ? SpinnerIcon : ShareIcon} disabled={busy}
             onClick={() => share.run(() => buildJobPdfFile(id, opts))}>{share.busy ? t('pdf.generating') : share.ready ? t('pdf.shareNow') : t('pdf.share')}</Button>
         </div>
+        <OrderPdfButtons job={job} lang={lang} includePhotos={photos} />
         <p className="text-xs text-muted">{t('pdf.shareHelp')}</p>
         {(error || share.failed) && <p role="alert" className="text-alert">{error || t('pdf.error')}</p>}
       </section>

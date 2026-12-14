@@ -255,13 +255,6 @@
     "model": "Modello",
     "newModel": "Nuovo modello",
     "newModelHint": "Scrivi per aggiungerlo",
-    "otherGroups": "Altri modelli in questo lavoro",
-    "otherGroupsHelp": "Per un lavoro con pezzi diversi, per esempio 13 spindle e 13 teste. Ogni modello ha la sua quantità e le sue misure; tutto esce in un solo PDF. Le fasi e le statistiche seguono il primo modello.",
-    "addGroup": "Aggiungi un altro modello",
-    "removeGroup": "Togli",
-    "group": "Modello {{n}}",
-    "groupShort": "Modello del lavoro",
-    "totalPieces": "Totale pezzi",
     "quantity": "Quantità",
     "timingMode": "Modalità di misura",
     "timing": {
@@ -842,7 +835,14 @@
     "signature": "Firma del cliente",
     "share": "Condividi",
     "shareNow": "Condividi ora",
-    "shareHelp": "Sul telefono apre il menu di condivisione (WhatsApp, e-mail…). Dove non si può condividere, il PDF viene scaricato."
+    "shareHelp": "Sul telefono apre il menu di condivisione (WhatsApp, e-mail…). Dove non si può condividere, il PDF viene scaricato.",
+    "orderPdf_one": "PDF di tutto l'ordine ({{count}} lavoro)",
+    "orderPdf_other": "PDF di tutto l'ordine ({{count}} lavori)",
+    "orderKicker": "ORDINE DI LAVORO",
+    "orderJobs_one": "{{count}} lavoro",
+    "orderJobs_other": "{{count}} lavori",
+    "orderTotal": "Totale",
+    "orderHelp": "Ogni lavoro segue nelle pagine successive con il suo report: fasi, tempi, foto, misure e il confronto con la media del suo tipo e modello."
   },
   "qr": {
     "title": "Etichetta QR",
@@ -1131,8 +1131,7 @@
       "sheetName": "Spindle",
       "helpSheet": "Come compilarlo",
       "templateHelp": "Modello di Rotempo per importare spindle misurati sulla macchina di prova.|Una riga per spindle, nel foglio Spindle. Non cambiare i titoli della prima riga.|SN: l'SN dello spindle.|Min, Mean, Max, Oscil, Dev: i valori in N·m come li mostra la macchina (punto o virgola decimale).|OK: lascialo vuoto se la lettura è corretta; scrivi NO per stamparla con una X rossa.|Nota: facoltativa.|Le righe senza valori si saltano. Nell'app: lavoro > Misure di coppia > Misura spindle > Importa da Excel."
-    },
-    "helpGroups": "Un pulsante per ogni modello di questo lavoro. Ogni modello ha la sua tabella, qui e nel PDF."
+    }
   },
   "guide": {
     "title": "Guida passo passo",

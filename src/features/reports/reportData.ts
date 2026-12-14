@@ -5,7 +5,6 @@ import { effectiveMs, sumEffective, waitingMs } from '../../domain/worktime'
 import { describe, perPieceTotals } from '../../domain/stats'
 import { BUILTIN_FIELDS, average } from '../../domain/sheets'
 import { TORQUE_VALUE_KEYS, limitsOf, rowMode } from '../../domain/torque'
-import { groupOfRow, groupTitle, jobGroups, totalQuantity } from '../../domain/jobGroups'
 
 export interface ReportFilter { from?: number; to?: number }
 
@@ -85,7 +84,7 @@ export function buildWorkbookTables(data: ReportData, c: ReportCtx): Record<stri
 
   const jobHead = [
     ...(c.company ? [t('jobs.orderNumber'), t('jobs.customer')] : []),
-    t('jobs.type'), t('jobs.model'), t('jobs.quantity'), t('jobs.otherGroups'), t('jobs.status'), t('jobs.receivedAt'), t('jobs.dueAt'), t('excel.closedAt'),
+    t('jobs.type'), t('jobs.model'), t('jobs.quantity'), t('jobs.status'), t('jobs.receivedAt'), t('jobs.dueAt'), t('excel.closedAt'),
     t('excel.workH'), t('excel.waitH'), t('excel.perPieceH'), t('jobs.isRework'), t('jobs.notes'),
   ]
   out[t('excel.sheetJobs')] = [jobHead, ...data.jobs.map((j) => {
@@ -94,9 +93,8 @@ export function buildWorkbookTables(data: ReportData, c: ReportCtx): Record<stri
     const wait = es.filter((e) => e.kind === 'pause' && !nonWorking.has(e.pauseReasonId ?? '')).reduce((a, e) => a + waitingMs(e, c.now, data.schedule), 0)
     return [
       ...(c.company ? [j.orderNumber ?? '', c.customer(j.customerId)] : []),
-      c.jobType(j.jobTypeId), c.model(j.modelId), j.quantity, jobGroups(j).slice(1).map((g) => groupTitle(g, c)).join(' + '),
-      t(`status.${j.status}`), d(j.receivedAt), d(j.dueAt), d(j.closedAt),
-      h(work), h(wait), h(work / Math.max(1, totalQuantity(j))), j.isRework ? t('common.yes') : '', j.notes ?? '',
+      c.jobType(j.jobTypeId), c.model(j.modelId), j.quantity, t(`status.${j.status}`), d(j.receivedAt), d(j.dueAt), d(j.closedAt),
+      h(work), h(wait), h(work / Math.max(1, j.quantity)), j.isRework ? t('common.yes') : '', j.notes ?? '',
     ]
   })]
 
@@ -153,19 +151,17 @@ export function buildWorkbookTables(data: ReportData, c: ReportCtx): Record<stri
   if (data.torque.length) {
     const rowNo = new Map<string, number>()
     out[t('excel.sheetTorque')] = [
-      [t('excel.job'), t('torque.conditions'), t('torque.modeLabel'), t('jobs.groupShort'), '#', t('torque.piece'), t('torque.head'), t('torque.controllerSn'),
+      [t('excel.job'), t('torque.conditions'), t('torque.modeLabel'), '#', t('torque.piece'), t('torque.head'), t('torque.controllerSn'),
         ...TORQUE_VALUE_KEYS.map((k) => `${t(`torque.${k}`)} (${t('torque.unit')})`),
         `${t('torque.value')} (${t('torque.unitLbFt')})`, `${t('torque.target')} (${t('torque.unitLbFt')})`,
         `${t('torque.limit')} (${t('torque.unit')})`, `${t('torque.devLimit')} (${t('torque.unit')})`, t('torque.ok'), t('torque.note')],
       ...data.torque.map((m) => {
         const job = jobById.get(m.jobId)
         const mode = rowMode(m)
-        const groups = job ? jobGroups(job) : []
-        const g = groups.find((x) => x.id === groupOfRow(m, groups))
-        const key = `${m.jobId}|${g?.id ?? ''}|${mode}` // numbered per job, group and table, as in the PDF
+        const key = `${m.jobId}|${mode}` // numbered per job and per table, as in the PDF
         const n = (rowNo.get(key) ?? 0) + 1
         rowNo.set(key, n)
-        return [ref(job), job?.torqueTestNote ?? '', t(`torque.mode.${mode}`), g && groups.length > 1 ? groupTitle(g, c) : '', n, m.spindle, m.head ?? '', m.controllerSn ?? '', ...TORQUE_VALUE_KEYS.map((k) => m[k] ?? null), m.value ?? null, m.target ?? null,
+        return [ref(job), job?.torqueTestNote ?? '', t(`torque.mode.${mode}`), n, m.spindle, m.head ?? '', m.controllerSn ?? '', ...TORQUE_VALUE_KEYS.map((k) => m[k] ?? null), m.value ?? null, m.target ?? null,
           ...(mode === 'machine' ? (() => { const l = limitsOf(m); return [l.limit ?? null, l.dev ?? null] })() : [null, null]),
           m.ok === false ? t('common.no') : t('common.yes'),
           m.note ?? '']
