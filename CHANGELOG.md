@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.39.0] - 2026-12-15 · Llenado de grasa en los trabajos abiertos
+
+- En la 1.38 la etapa **Llenado de grasa** solo salía en trabajos de spindle **nuevos**, así que no se veía en los que ya estaban en el tablero. Ahora, al actualizar, **los trabajos de spindle abiertos** (recibidos, en proceso o esperando partes) también la reciben, como etapa **pendiente** justo después de **Armado**. Si en alguno ya no aplica, se puede **saltar**.
+- Esto pasa **una sola vez** por dispositivo: si después quitas la etapa de un trabajo, no vuelve. Los trabajos en prueba, terminados o enviados no cambian.
+- Los tipos de trabajo creados a mano cuyo nombre dice **Spindle** también la traen activada.
+- Manual de usuario actualizado.
+
 ## [1.38.0] - 2026-12-15 · Etapa Llenado de grasa
 
 - Nueva etapa **Llenado de grasa**, aparte de **Armado**, para medir cuánto tiempo toma llenar de grasa. Los trabajos de **spindle** nuevos la traen justo después de Armado. Funciona igual que cualquier etapa (entrada, salida, terminar, saltar, fotos) y su tiempo sale en el PDF, en **Promedios** y en **Salud del taller**.

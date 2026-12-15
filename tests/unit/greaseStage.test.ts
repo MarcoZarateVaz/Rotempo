@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { freshDb } from './helpers'
 import { ensureSeeded } from '../../src/data/seed'
-import { addGreaseStage } from '../../src/data/greaseStage'
+import { addGreaseStage, addGreaseStageToOpenJobs } from '../../src/data/greaseStage'
 import { createJobRepo } from '../../src/data/repositories/jobRepo'
 import { newId, now } from '../../src/data/ids'
 import type { RotempoDB } from '../../src/data/db'
@@ -57,5 +57,38 @@ describe('grease filling stage (1.38)', () => {
     await db.stageTemplates.update(g.id, { deletedAt: now() })
     await ensureSeeded(db)
     expect((await db.stageTemplates.toArray()).filter((s) => s.builtinKey === 'greaseFill')).toHaveLength(1)
+  })
+
+  it('1.39: open spindle jobs from before get the stage once, right after assembly', async () => {
+    const db = await freshDb()
+    const grease = (await db.stageTemplates.toArray()).find((s) => s.builtinKey === 'greaseFill')!
+    // Jobs made before 1.38: no grease stage.
+    const strip = async (jobId: string) => {
+      const list = (await db.jobStages.where('jobId').equals(jobId).sortBy('order'))
+      for (const s of list) if (s.stageTemplateId === grease.id) await db.jobStages.delete(s.id)
+      for (const [i, s] of list.filter((x) => x.stageTemplateId !== grease.id).entries()) await db.jobStages.update(s.id, { order: i })
+    }
+    const open = await newJob(db, 'spindle')
+    const shipped = await newJob(db, 'spindle')
+    const head = await newJob(db, 'head')
+    for (const j of [open, shipped]) await strip(j.id)
+    await db.jobs.update(shipped.id, { status: 'shipped' })
+    const assembly = (await db.jobStages.where('jobId').equals(open.id).toArray()).find((s) => s.order === 4)!
+    await db.jobStages.update(assembly.id, { status: 'done' })
+    // A spindle type made by hand.
+    const t = now()
+    const custom = { id: newId(), createdAt: t, updatedAt: t, name: 'Spindle HSK', active: true, order: 9 }
+    await db.jobTypes.add(custom)
+    await db.settings.update('app', { greaseStageOpenJobs: undefined })
+
+    expect(await addGreaseStageToOpenJobs(db)).toBe(1)
+    expect(await addGreaseStageToOpenJobs(db)).toBe(0)
+    expect(await keysOf(db, open.id)).toEqual(['disassembly', 'cleaning', 'inspection', 'partsCheck', 'assembly', 'greaseFill', 'calibration', 'laserMarking', 'finalTest'])
+    const added = (await db.jobStages.where('jobId').equals(open.id).toArray()).find((s) => s.stageTemplateId === grease.id)!
+    expect(added.status).toBe('pending')
+    expect(await keysOf(db, shipped.id)).not.toContain('greaseFill')
+    expect(await keysOf(db, head.id)).not.toContain('greaseFill')
+    const c = await createJobRepo(db).create({ jobTypeId: custom.id, quantity: 1, timingMode: 'stages', status: 'received', isRework: false, excludeFromStats: false, receivedAt: Date.now() })
+    expect(await keysOf(db, c.id)).toEqual(['disassembly', 'cleaning', 'inspection', 'partsCheck', 'assembly', 'greaseFill', 'calibration', 'laserMarking', 'finalTest'])
   })
 })
