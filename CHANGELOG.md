@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.38.0] - 2026-12-15 · Etapa Llenado de grasa
+
+- Nueva etapa **Llenado de grasa**, aparte de **Armado**, para medir cuánto tiempo toma llenar de grasa. Los trabajos de **spindle** nuevos la traen justo después de Armado. Funciona igual que cualquier etapa (entrada, salida, terminar, saltar, fotos) y su tiempo sale en el PDF, en **Promedios** y en **Salud del taller**.
+- Los **cabezales** y **chucks** no la traen; si también se les pone grasa, se activa en **Catálogos > Etapas por tipo/modelo**.
+- Los trabajos que ya existían se quedan con sus etapas (no se les agrega). Si la etapa se borra del catálogo, no vuelve a aparecer.
+- Manual de usuario actualizado.
+
 ## [1.37.0] - 2026-12-15 · Torque plegable y apartado de grasa
 
 - **Mediciones de torque** ahora se **abre y se cierra** como **Etapas** y **Sesiones**: empieza cerrada y el dispositivo recuerda cómo la dejaste. Cerrada muestra un resumen, por ejemplo **30 spindles · 4 cabezales** o **Sin mediciones**.

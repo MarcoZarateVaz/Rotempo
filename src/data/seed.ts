@@ -1,6 +1,7 @@
 import type { RotempoDB } from './db'
 import type { CatalogItem, PauseCategory, Settings } from '../domain/types'
 import { newId, now } from './ids'
+import { addGreaseStage } from './greaseStage'
 
 export const BUILTIN_JOB_TYPES = ['head', 'spindle', 'chuck'] as const
 export const BUILTIN_STAGES = [
@@ -50,4 +51,6 @@ export async function ensureSeeded(db: RotempoDB): Promise<void> {
     if ((await db.pauseReasons.count()) === 0)
       await db.pauseReasons.bulkAdd(BUILTIN_PAUSE_REASONS.map(([k, category], i) => ({ ...catalogItem(k, i), category })))
   })
+  // Stages added in later versions, once per device.
+  await addGreaseStage(db)
 }
