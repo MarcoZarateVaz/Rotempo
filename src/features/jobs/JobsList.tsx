@@ -91,15 +91,23 @@ export function JobsList() {
       <ul className="space-y-2">
         {rows.map(({ job, work }) => (
           <li key={job.id}>
-            <Link to={`/admin/jobs/${job.id}`} className="card flex flex-wrap items-center gap-3 hover:border-steel">
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold">{names.jobTitle(job)}</p>
-                <p className="truncate text-sm text-muted">
-                  {[f.date(job.receivedAt), job.orderNumber, names.customer(job.customerId), job.isRework ? t('jobs.reworkTag') : ''].filter(Boolean).join(' · ')}
+            {/* Customer and work order come first: the same models show up in many jobs, so those two tell
+                them apart. Nothing is cut off; long names wrap onto the next line on a phone. */}
+            <Link to={`/admin/jobs/${job.id}`} className="card block hover:border-steel" data-testid="job-card">
+              <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+                <p className={`min-w-0 break-words text-lg font-bold leading-snug ${job.customerId ? '' : 'text-muted'}`} data-testid="job-card-customer">
+                  {names.customer(job.customerId) || t('jobs.noCustomer')}
                 </p>
+                <StatusBadge job={job} />
               </div>
-              <span className="tabular-nums">{formatHours(work, f.locale)}</span>
-              <StatusBadge job={job} />
+              <p className="mt-0.5 break-words font-semibold" data-testid="job-card-order">
+                {job.orderNumber ? t('jobs.orderTag', { order: job.orderNumber }) : <span className="font-normal text-muted">{t('jobs.noOrder')}</span>}
+              </p>
+              <p className="mt-1 break-words"><span data-testid="job-card-title">{names.jobTitle(job)}</span>{job.isRework ? ` · ${t('jobs.reworkTag')}` : ''}</p>
+              <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 text-sm text-muted">
+                <span>{Number.isFinite(job.receivedAt) ? f.date(job.receivedAt) : ''}</span>
+                <span className="text-base font-semibold tabular-nums text-text">{formatHours(work, f.locale)}</span>
+              </div>
             </Link>
           </li>
         ))}
