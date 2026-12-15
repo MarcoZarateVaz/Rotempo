@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { completeSetup } from './helpers.ts'
+import { completeSetup, openSection } from './helpers.ts'
 
 test('spindle torque readings: add with next number, edit, delete, PDF', async ({ page }) => {
   test.setTimeout(60_000)
@@ -8,6 +8,7 @@ test('spindle torque readings: add with next number, edit, delete, PDF', async (
   await page.getByRole('link', { name: /ORD-DEMO-100/ }).click()
 
   const panel = page.locator('section', { has: page.getByRole('heading', { name: 'Mediciones de torque' }) })
+  await openSection(page, 'Mediciones de torque')
   // Nothing to type until a kind is chosen: the two buttons say what each one measures.
   await expect(panel.getByLabel('SN', { exact: true })).toHaveCount(0)
   await panel.getByRole('button', { name: /Medir spindles/ }).click()
@@ -73,6 +74,7 @@ test('head torque with the torque wrench: one lb·ft value per head and a target
   await page.goto('./#/admin/jobs')
   await page.getByRole('link', { name: /ORD-DEMO-100/ }).click()
   const panel = page.locator('section', { has: page.getByRole('heading', { name: 'Mediciones de torque' }) })
+  await openSection(page, 'Mediciones de torque')
   await panel.getByRole('button', { name: /Medir cabezales/ }).click()
   await expect(panel.getByText('Nueva lectura de cabezal')).toBeVisible()
   await expect(panel.getByLabel('Min', { exact: true })).toHaveCount(0)
@@ -115,6 +117,7 @@ test('the quick head torques are changed in Settings', async ({ page }) => {
   await page.goto('./#/admin/jobs')
   await page.getByRole('link', { name: /ORD-DEMO-100/ }).click()
   const panel = page.locator('section', { has: page.getByRole('heading', { name: 'Mediciones de torque' }) })
+  await openSection(page, 'Mediciones de torque')
   await panel.getByRole('button', { name: /Medir cabezales/ }).click()
   await expect(panel.getByRole('button', { name: '20', exact: true })).toBeVisible()
   await expect(panel.getByRole('button', { name: '25', exact: true })).toHaveCount(0)
@@ -129,6 +132,7 @@ test('a job that mixes heads and spindles keeps two tables and prints both', asy
   await page.goto('./#/admin/jobs')
   await page.getByRole('link', { name: /ORD-DEMO-100/ }).click()
   const panel = page.locator('section', { has: page.getByRole('heading', { name: 'Mediciones de torque' }) })
+  await openSection(page, 'Mediciones de torque')
   await panel.getByRole('button', { name: /Medir cabezales/ }).click()
   // Head first (torque wrench), then a spindle (test machine) in the same job.
   await panel.getByLabel('Cabezal / pieza').fill('H-01')
@@ -162,6 +166,7 @@ test('the machine limits are shown for reference and changed in Settings', async
   await page.goto('./#/admin/jobs')
   await page.getByRole('link', { name: /ORD-DEMO-101/ }).click()
   const panel = page.locator('section', { has: page.getByRole('heading', { name: 'Mediciones de torque' }) })
+  await openSection(page, 'Mediciones de torque')
   await panel.getByRole('button', { name: /Medir spindles/ }).click()
   await expect(panel.getByText('Límites de la máquina: Torque limit 0.550 · Dev limit 0.070 N·m')).toBeVisible()
   await panel.getByLabel('SN', { exact: true }).fill('2706')
@@ -207,6 +212,7 @@ test('each row is correct by default; a row can be marked not correct', async ({
   await page.goto('./#/admin/jobs')
   await page.getByRole('link', { name: /ORD-DEMO-100/ }).click()
   const panel = page.locator('section', { has: page.getByRole('heading', { name: 'Mediciones de torque' }) })
+  await openSection(page, 'Mediciones de torque')
   await panel.getByRole('button', { name: /Medir cabezales/ }).click()
   await expect(panel.getByRole('checkbox', { name: /Correcto/ })).toBeChecked()
   await panel.getByLabel('Cabezal / pieza').fill('H-01')

@@ -12,6 +12,7 @@ import { AlertIcon, CheckIcon, GaugeIcon, PlusIcon, XIcon } from '../../ui/icons
 import { useFormat } from '../../ui/hooks'
 import { useSettings } from '../../stores/settingsStore'
 import { SpindleImport } from './SpindleImport'
+import { Collapsible } from '../../ui/Collapsible'
 import type { ImportedSpindle } from '../../domain/torqueImport'
 
 type Draft = { spindle: string; head: '' | TorqueHead; controllerSn: string; note: string; target: string; ok: boolean } & Record<TorqueAnyKey, string>
@@ -224,105 +225,111 @@ export function TorquePanel({ job }: { job: Job }) {
   )
 
   return (
-    <section className="card space-y-3" aria-label={t('torque.title')}>
-      <h2 className="flex items-center gap-2 font-semibold"><GaugeIcon size={18} className="text-muted" />{t('torque.title')}</h2>
-      <p className="text-sm text-muted">{t('torque.helpButtons')}</p>
-      {!readOnly && <div className="flex flex-wrap gap-2">{kindButton('machine')}{kindButton('wrench')}</div>}
+    // Opens and closes like Stages and Sessions (1.37): starts closed, remembered on this device.
+    <Collapsible id="job.torque" title={<span className="flex items-center gap-2"><GaugeIcon size={18} className="text-muted" />{t('torque.title')}</span>}
+      summary={rows.length ? [
+        machineRows.length > 0 && t('torque.count', { count: machineRows.length }),
+        wrenchRows.length > 0 && t('torque.countHeads', { count: wrenchRows.length }),
+      ].filter(Boolean).join(' · ') : t('torque.none')}>
+      <div className="space-y-3">
+        <p className="text-sm text-muted">{t('torque.helpButtons')}</p>
+        {!readOnly && <div className="flex flex-wrap gap-2">{kindButton('machine')}{kindButton('wrench')}</div>}
 
-      {!readOnly && formOpen && (
-        <form className="space-y-2 rounded-lg border border-border p-3" onSubmit={(e) => { e.preventDefault(); void submit() }}>
-          <div className="flex items-start gap-2">
-            <div className="mr-auto min-w-0">
-              <p className="font-semibold">
-                {editing
-                  ? t('torque.editing', { n: ofMode(mode).findIndex((r) => r.id === editing.id) + 1 }) + ' · ' + (wrench ? t('torque.headsTitle') : t('torque.spindlesTitle'))
-                  : wrench ? t('torque.newHead') : t('torque.newSpindle')}
-              </p>
-              {!editing && (
-                <ol className="mt-1 list-decimal space-y-0.5 pl-5 text-sm text-muted">
-                  {(wrench ? t('torque.stepsHeads') : t('torque.stepsSpindles')).split('|').map((step) => <li key={step}>{step}</li>)}
-                </ol>
-              )}
-            </div>
-            <Button type="button" className="shrink-0" onClick={closeForm}>{editing ? t('common.cancel') : t('torque.done')}</Button>
-          </div>
-          {!wrench && !editing && <SpindleImport existing={ofMode('machine').map((r) => r.spindle)} onImport={importRows} />}
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <label className="text-sm"><span className="text-muted">{pieceLabel}</span>
-              <input ref={spindleInput} className="input mt-1 w-full font-mono" list={`torque-serials-${job.id}`} value={draft.spindle} onChange={(e) => set('spindle', e.target.value)} />
-            </label>
-            {wrench && (
-              <div className="col-span-2 text-sm">
-                <label htmlFor={`torque-target-${job.id}`} className="text-muted">{t('torque.target')} ({unit})</label>
-                <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                  {presets.map((p) => (
-                    <Button key={p} type="button" aria-pressed={parseReading(draft.target) === p} className={parseReading(draft.target) === p ? 'border-accent !bg-accent/15 font-semibold' : ''}
-                      onClick={() => set('target', String(p))}>{f.number(p)}</Button>
-                  ))}
-                  <input id={`torque-target-${job.id}`} className="input w-24 font-mono tabular-nums" inputMode="decimal" autoComplete="off" placeholder={t('torque.otherTarget')}
-                    value={draft.target} onChange={(e) => set('target', e.target.value.replace(/[^0-9.,-]/g, ''))} />
-                </div>
+        {!readOnly && formOpen && (
+          <form className="space-y-2 rounded-lg border border-border p-3" onSubmit={(e) => { e.preventDefault(); void submit() }}>
+            <div className="flex items-start gap-2">
+              <div className="mr-auto min-w-0">
+                <p className="font-semibold">
+                  {editing
+                    ? t('torque.editing', { n: ofMode(mode).findIndex((r) => r.id === editing.id) + 1 }) + ' · ' + (wrench ? t('torque.headsTitle') : t('torque.spindlesTitle'))
+                    : wrench ? t('torque.newHead') : t('torque.newSpindle')}
+                </p>
+                {!editing && (
+                  <ol className="mt-1 list-decimal space-y-0.5 pl-5 text-sm text-muted">
+                    {(wrench ? t('torque.stepsHeads') : t('torque.stepsSpindles')).split('|').map((step) => <li key={step}>{step}</li>)}
+                  </ol>
+                )}
               </div>
-            )}
-            {wrench && (
-              <label className="text-sm"><span className="text-muted">{t('torque.value')} ({unit})</span>
-                <input ref={firstValue} className="input mt-1 w-full font-mono tabular-nums" inputMode="decimal" autoComplete="off"
-                  placeholder={draft.target} value={draft.value} onChange={(e) => set('value', e.target.value.replace(/[^0-9.,-]/g, ''))} />
+              <Button type="button" className="shrink-0" onClick={closeForm}>{editing ? t('common.cancel') : t('torque.done')}</Button>
+            </div>
+            {!wrench && !editing && <SpindleImport existing={ofMode('machine').map((r) => r.spindle)} onImport={importRows} />}
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <label className="text-sm"><span className="text-muted">{pieceLabel}</span>
+                <input ref={spindleInput} className="input mt-1 w-full font-mono" list={`torque-serials-${job.id}`} value={draft.spindle} onChange={(e) => set('spindle', e.target.value)} />
               </label>
-            )}
-            {!wrench && <>
-            {/* No head picker (1.21) and no separate SN field (1.27): the first field is the spindle's SN.
-                Rows saved before with a controller SN keep it; editing one still shows it so it can be cleared. */}
-            {editing?.controllerSn && (
-              <label className="col-span-1 text-sm sm:col-span-3"><span className="text-muted">{t('torque.controllerSn')}</span>
-                <input className="input mt-1 w-full font-mono" value={draft.controllerSn} maxLength={40} onChange={(e) => set('controllerSn', e.target.value)} />
-              </label>
-            )}
-            </>}
-          </div>
-          {!wrench && <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-            {TORQUE_VALUE_KEYS.map((k, i) => (
-              <label key={k} className="text-sm"><span className="text-muted">{t(`torque.${k}`)}</span>
-                <input ref={i === 0 ? firstValue : undefined} className="input mt-1 w-full font-mono tabular-nums" inputMode="decimal" autoComplete="off" placeholder="0.000"
-                  value={draft[k]} onChange={(e) => set(k, e.target.value.replace(/[^0-9.,-]/g, ''))} />
-              </label>
-            ))}
-          </div>}
-          <label className="flex min-h-11 items-center gap-2 text-sm font-semibold">
-            <input type="checkbox" className="size-5 accent-[var(--ok-green)]" checked={draft.ok} onChange={(e) => set('ok', e.target.checked)} />
-            {t('torque.ok')}
-            <span className="font-normal text-muted">· {t('torque.okHint')}</span>
+              {wrench && (
+                <div className="col-span-2 text-sm">
+                  <label htmlFor={`torque-target-${job.id}`} className="text-muted">{t('torque.target')} ({unit})</label>
+                  <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                    {presets.map((p) => (
+                      <Button key={p} type="button" aria-pressed={parseReading(draft.target) === p} className={parseReading(draft.target) === p ? 'border-accent !bg-accent/15 font-semibold' : ''}
+                        onClick={() => set('target', String(p))}>{f.number(p)}</Button>
+                    ))}
+                    <input id={`torque-target-${job.id}`} className="input w-24 font-mono tabular-nums" inputMode="decimal" autoComplete="off" placeholder={t('torque.otherTarget')}
+                      value={draft.target} onChange={(e) => set('target', e.target.value.replace(/[^0-9.,-]/g, ''))} />
+                  </div>
+                </div>
+              )}
+              {wrench && (
+                <label className="text-sm"><span className="text-muted">{t('torque.value')} ({unit})</span>
+                  <input ref={firstValue} className="input mt-1 w-full font-mono tabular-nums" inputMode="decimal" autoComplete="off"
+                    placeholder={draft.target} value={draft.value} onChange={(e) => set('value', e.target.value.replace(/[^0-9.,-]/g, ''))} />
+                </label>
+              )}
+              {!wrench && <>
+              {/* No head picker (1.21) and no separate SN field (1.27): the first field is the spindle's SN.
+                  Rows saved before with a controller SN keep it; editing one still shows it so it can be cleared. */}
+              {editing?.controllerSn && (
+                <label className="col-span-1 text-sm sm:col-span-3"><span className="text-muted">{t('torque.controllerSn')}</span>
+                  <input className="input mt-1 w-full font-mono" value={draft.controllerSn} maxLength={40} onChange={(e) => set('controllerSn', e.target.value)} />
+                </label>
+              )}
+              </>}
+            </div>
+            {!wrench && <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+              {TORQUE_VALUE_KEYS.map((k, i) => (
+                <label key={k} className="text-sm"><span className="text-muted">{t(`torque.${k}`)}</span>
+                  <input ref={i === 0 ? firstValue : undefined} className="input mt-1 w-full font-mono tabular-nums" inputMode="decimal" autoComplete="off" placeholder="0.000"
+                    value={draft[k]} onChange={(e) => set(k, e.target.value.replace(/[^0-9.,-]/g, ''))} />
+                </label>
+              ))}
+            </div>}
+            <label className="flex min-h-11 items-center gap-2 text-sm font-semibold">
+              <input type="checkbox" className="size-5 accent-[var(--ok-green)]" checked={draft.ok} onChange={(e) => set('ok', e.target.checked)} />
+              {t('torque.ok')}
+              <span className="font-normal text-muted">· {t('torque.okHint')}</span>
+            </label>
+            <label className="block text-sm"><span className="text-muted">{t('torque.note')}</span>
+              <input className="input mt-1 w-full" value={draft.note} maxLength={300} onChange={(e) => set('note', e.target.value)} />
+            </label>
+            <datalist id={`torque-serials-${job.id}`}>{serials?.map((s) => <option key={s} value={s} />)}</datalist>
+            {warnings.length > 0 && <p className="flex items-center gap-1 text-sm text-warn" role="status"><AlertIcon size={15} />{warnings.map((k) => t(`torque.warn.${k}`)).join(' · ')}</p>}
+            {!wrench && limitText(draftLimits) && <p className="text-xs text-muted">{t('torque.limits')}: {limitText(draftLimits)} {t('torque.unit')}</p>}
+            {error && <p className="text-sm text-alert" role="alert">{t(`torque.error.${error}`)}</p>}
+            <div className="flex flex-wrap items-center gap-2">
+              <Button type="submit" variant="primary" mutates disabled={saving} icon={editing ? undefined : PlusIcon}>{editing ? t('torque.save') : t('torque.add')}</Button>
+              <span className="text-xs text-muted">{t('torque.decimalHint')}</span>
+            </div>
+          </form>
+        )}
+
+        {wrenchRows.length > 0 && table('wrench', wrenchRows)}
+        {machineRows.length > 0 && table('machine', machineRows)}
+
+        {(rows.length > 0 || formOpen || !!job.torqueTestNote) && (
+          <label className="block text-sm">
+            <span className="text-muted">{t('torque.conditions')}</span>
+            <input className="input mt-1 w-full" key={job.torqueTestNote ?? ''} defaultValue={job.torqueTestNote ?? ''} placeholder={t('torque.conditionsHint')} maxLength={200} disabled={readOnly}
+              onBlur={(e) => { const v = e.target.value.trim() || undefined; if (v !== job.torqueTestNote) void repos.jobs.update(job.id, { torqueTestNote: v }) }} />
           </label>
-          <label className="block text-sm"><span className="text-muted">{t('torque.note')}</span>
-            <input className="input mt-1 w-full" value={draft.note} maxLength={300} onChange={(e) => set('note', e.target.value)} />
-          </label>
-          <datalist id={`torque-serials-${job.id}`}>{serials?.map((s) => <option key={s} value={s} />)}</datalist>
-          {warnings.length > 0 && <p className="flex items-center gap-1 text-sm text-warn" role="status"><AlertIcon size={15} />{warnings.map((k) => t(`torque.warn.${k}`)).join(' · ')}</p>}
-          {!wrench && limitText(draftLimits) && <p className="text-xs text-muted">{t('torque.limits')}: {limitText(draftLimits)} {t('torque.unit')}</p>}
-          {error && <p className="text-sm text-alert" role="alert">{t(`torque.error.${error}`)}</p>}
-          <div className="flex flex-wrap items-center gap-2">
-            <Button type="submit" variant="primary" mutates disabled={saving} icon={editing ? undefined : PlusIcon}>{editing ? t('torque.save') : t('torque.add')}</Button>
-            <span className="text-xs text-muted">{t('torque.decimalHint')}</span>
-          </div>
-        </form>
-      )}
+        )}
 
-      {wrenchRows.length > 0 && table('wrench', wrenchRows)}
-      {machineRows.length > 0 && table('machine', machineRows)}
-
-      {(rows.length > 0 || formOpen || !!job.torqueTestNote) && (
-        <label className="block text-sm">
-          <span className="text-muted">{t('torque.conditions')}</span>
-          <input className="input mt-1 w-full" key={job.torqueTestNote ?? ''} defaultValue={job.torqueTestNote ?? ''} placeholder={t('torque.conditionsHint')} maxLength={200} disabled={readOnly}
-            onBlur={(e) => { const v = e.target.value.trim() || undefined; if (v !== job.torqueTestNote) void repos.jobs.update(job.id, { torqueTestNote: v }) }} />
-        </label>
-      )}
-
-      <ConfirmDialog open={!!del} danger title={t('torque.deleteTitle')} message={t('torque.deleteMessage', { spindle: del?.spindle || '—' })} confirmLabel={t('common.delete')}
-        onCancel={() => setDel(null)} onConfirm={async () => {
-          if (del) { await repos.torque.remove(del.id); if (editing?.id === del.id) closeForm() }
-          setDel(null)
-        }} />
-    </section>
+        <ConfirmDialog open={!!del} danger title={t('torque.deleteTitle')} message={t('torque.deleteMessage', { spindle: del?.spindle || '—' })} confirmLabel={t('common.delete')}
+          onCancel={() => setDel(null)} onConfirm={async () => {
+            if (del) { await repos.torque.remove(del.id); if (editing?.id === del.id) closeForm() }
+            setDel(null)
+          }} />
+      </div>
+    </Collapsible>
   )
 }

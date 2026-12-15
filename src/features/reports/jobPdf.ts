@@ -516,6 +516,19 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
     }
   }
 
+  // ---------- Grease (1.37): only when the question was answered ----------
+  if (job.greaseFilled !== undefined) {
+    heading(t('grease.title'), undefined, 8)
+    ensure(8)
+    font('normal', 8.5, MUTED)
+    doc.text(S(t('grease.pdfQuestion')), M, y)
+    font('bold', 9.5)
+    doc.text(S(job.greaseFilled ? t('grease.pdfYes') : t('grease.pdfNo')), W - M, y, { align: 'right' })
+    draw(LINE)
+    doc.setLineWidth(0.2).line(M, y + 2.2, W - M, y + 2.2)
+    y += 7
+  }
+
   if (parts.length) {
     heading(t('parts.title'))
     table([t('parts.number'), t('parts.description'), t('parts.quantity'), t('parts.delivery')], parts.map((p) => [p.partNumber, p.description ?? '', p.quantity, p.deliveredCorrect ? t('parts.correct') : `${t('parts.wrong')}${p.errorReason ? `: ${p.errorReason}` : ''}`]),

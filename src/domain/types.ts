@@ -130,6 +130,11 @@ export interface Job extends BaseEntity {
   /** Last test torque used on this job, lb·ft (wrench mode); the next row starts with it. */
   torqueTarget?: number
   /**
+   * Whether the pieces were filled with grease (true) or shipped empty (false). Unset = not answered,
+   * and then the PDF leaves it out (1.37).
+   */
+  greaseFilled?: boolean
+  /**
    * Only in data from 1.28-1.32, when one job could hold several models (taken out in 1.33 because it mixed
    * the averages). Such a job is split into one job per model when the app opens (data/legacyGroups.ts).
    */

@@ -1129,7 +1129,23 @@
       "sheetName": "Spindle",
       "helpSheet": "Come compilarlo",
       "templateHelp": "Modello di Rotempo per importare spindle misurati sulla macchina di prova.|Una riga per spindle, nel foglio Spindle. Non cambiare i titoli della prima riga.|SN: l'SN dello spindle.|Min, Mean, Max, Oscil, Dev: i valori in N·m come li mostra la macchina (punto o virgola decimale).|OK: lascialo vuoto se la lettura è corretta; scrivi NO per stamparla con una X rossa.|Nota: facoltativa.|Le righe senza valori si saltano. Nell'app: lavoro > Misure di coppia > Misura spindle > Importa da Excel."
-    }
+    },
+    "none": "Nessuna misura",
+    "countHeads_one": "{{count}} testa",
+    "countHeads_other": "{{count}} teste"
+  },
+  "grease": {
+    "title": "Grasso",
+    "question": "Sono stati riempiti di grasso o spediti vuoti?",
+    "yes": "Sì, riempiti di grasso",
+    "no": "No, spediti vuoti",
+    "unanswered": "Senza risposta: non compare nel PDF.",
+    "answered": "Compare nel PDF.",
+    "clear": "Togli risposta",
+    "pdfQuestion": "Riempiti di grasso?",
+    "pdfYes": "Sì, riempiti di grasso",
+    "pdfNo": "No, spediti vuoti (senza grasso)",
+    "excel": "Riempiti di grasso"
   },
   "guide": {
     "title": "Guida passo passo",

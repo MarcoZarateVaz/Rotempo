@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.37.0] - 2026-12-15 · Torque plegable y apartado de grasa
+
+- **Mediciones de torque** ahora se **abre y se cierra** como **Etapas** y **Sesiones**: empieza cerrada y el dispositivo recuerda cómo la dejaste. Cerrada muestra un resumen, por ejemplo **30 spindles · 4 cabezales** o **Sin mediciones**.
+- Nuevo apartado **Grasa** en el detalle del trabajo, debajo del torque: **¿Se llenaron de grasa o se enviaron vacíos?** con dos botones, **Sí, llenos de grasa** y **No, enviados vacíos**. Tocar otra vez el botón elegido, o **Quitar respuesta**, lo deja sin contestar.
+- En el **PDF del trabajo** sale un apartado **Grasa** con **Sí, se llenaron de grasa** o **No, se enviaron vacíos (sin grasa)**, solo si está contestado. Si no está contestado no aparece nada.
+- El Excel tiene una columna **Llenos de grasa** (Sí / No / vacío) en la hoja de trabajos. La respuesta viaja en el respaldo y al compartir el trabajo (.rtjob).
+- Manual de usuario actualizado.
+
 ## [1.36.0] - 2026-12-15 · Tiempos en horas y minutos
 
 - **Los tiempos ya no salen en fracciones de hora** (por ejemplo 1.95 h): ahora salen en **horas y minutos**, como **1 h 57 min**, con el mismo formato que la app ya usaba en otros lugares. Aplica en el **PDF del trabajo** (cuadros de arriba, etapas, equipo, registro de tiempos, esperas), en el **PDF de toda la orden**, en **Inicio**, **Salud del taller**, la **Hoja de horas** y el total por día de las sesiones.
