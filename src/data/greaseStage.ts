@@ -24,7 +24,7 @@ export async function addGreaseStage(db: RotempoDB): Promise<boolean> {
     // What each type (and each model with its own list) uses today, before the new stage exists.
     const groups: Array<{ jobTypeId: string; modelId?: string; spindle: boolean; rows: Array<{ id: string; active: boolean }>; old: StageConfig[] }> = []
     for (const type of types) {
-      const spindle = type.builtinKey === 'spindle'
+      const spindle = isSpindleType(type)
       const mine = configs.filter((c) => c.jobTypeId === type.id)
       const models = [...new Set(mine.map((c) => c.modelId ?? ''))]
       if (!models.includes('')) {
@@ -61,5 +61,58 @@ export async function addGreaseStage(db: RotempoDB): Promise<boolean> {
       })))
     }
     return true
+  })
+}
+
+/** A spindle type: the built-in one, or one the user created and named "Spindle…". */
+export const isSpindleType = (type: { builtinKey?: string; name?: string }) =>
+  type.builtinKey === 'spindle' || (!type.builtinKey && /spindle/i.test(type.name ?? ''))
+
+/**
+ * 1.39: 1.38 only gave the stage to new jobs, so the spindle jobs already on the board didn't have it.
+ * Once per device, every open spindle job (not in testing, done or shipped) gets "Grease filling" as a pending
+ * stage right after Assembly; it can be skipped like any stage. Spindle types the user created by hand get it
+ * switched on in their stage list too. Nothing happens if the user deleted the stage from the catalog.
+ */
+export async function addGreaseStageToOpenJobs(db: RotempoDB): Promise<number> {
+  return db.transaction('rw', [db.settings, db.jobTypes, db.stageTemplates, db.stageConfigs, db.jobs, db.jobStages], async () => {
+    const settings = await db.settings.get('app')
+    if (!settings || settings.greaseStageOpenJobs) return 0
+    const t = now()
+    const templates = live(await db.stageTemplates.toArray())
+    const grease = templates.find((s) => s.builtinKey === GREASE_STAGE)
+    const assembly = templates.find((s) => s.builtinKey === 'assembly')
+    let added = 0
+    if (grease) {
+      const spindleTypes = live(await db.jobTypes.toArray()).filter(isSpindleType)
+      // Hand-made spindle types got the stage switched off in 1.38: switch it on, after Assembly.
+      for (const type of spindleTypes.filter((x) => !x.builtinKey)) {
+        const mine = live(await db.stageConfigs.where('jobTypeId').equals(type.id).toArray())
+        for (const m of new Set(mine.map((c) => c.modelId ?? ''))) {
+          const list = mine.filter((c) => (c.modelId ?? '') === m).sort((a, b) => a.order - b.order)
+          const g = list.find((c) => c.stageTemplateId === grease.id)
+          if (g?.active) continue
+          const rest = list.filter((c) => c !== g)
+          const at = rest.findIndex((c) => c.stageTemplateId === assembly?.id)
+          const row: StageConfig = g ? { ...g, active: true } : { id: newId(), createdAt: t, updatedAt: t, jobTypeId: type.id, modelId: m || undefined, stageTemplateId: grease.id, order: 0, active: true }
+          rest.splice(at >= 0 ? at + 1 : rest.filter((c) => c.active).length, 0, row)
+          for (const [i, c] of rest.entries()) await db.stageConfigs.put({ ...c, order: i, updatedAt: t })
+        }
+      }
+      const ids = new Set(spindleTypes.map((x) => x.id))
+      const jobs = live(await db.jobs.toArray()).filter((j) => ids.has(j.jobTypeId) && j.timingMode === 'stages' && ['received', 'in_progress', 'waiting_parts'].includes(j.status))
+      for (const job of jobs) {
+        const list = live(await db.jobStages.where('jobId').equals(job.id).toArray()).sort((a, b) => a.order - b.order)
+        if (!list.length || list.some((s) => s.stageTemplateId === grease.id)) continue
+        const at = list.findIndex((s) => s.stageTemplateId === assembly?.id)
+        const pos = at >= 0 ? at + 1 : list.length
+        for (const s of list.slice(pos)) await db.jobStages.put({ ...s, order: s.order + 1, updatedAt: t })
+        const prev = list[pos - 1]
+        await db.jobStages.add({ id: newId(), createdAt: t, updatedAt: t, jobId: job.id, stageTemplateId: grease.id, order: prev ? prev.order + 1 : 0, status: 'pending', excludeFromStats: false })
+        added++
+      }
+    }
+    await db.settings.put({ ...settings, greaseStageOpenJobs: true, updatedAt: t })
+    return added
   })
 }

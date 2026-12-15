@@ -64,6 +64,8 @@ export interface Settings {
   /** Spindle test-machine limits, N·m. undefined = machine defaults (0.550 / 0.070), null = off. */
   torqueLimit?: number | null
   torqueDevLimit?: number | null
+  /** 1.39: the grease filling stage was added to the jobs that were open (done once per device). */
+  greaseStageOpenJobs?: boolean
   updatedAt: number
 }
 
