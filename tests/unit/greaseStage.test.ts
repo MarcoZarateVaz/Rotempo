@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest'
+import { freshDb } from './helpers'
+import { ensureSeeded } from '../../src/data/seed'
+import { addGreaseStage } from '../../src/data/greaseStage'
+import { createJobRepo } from '../../src/data/repositories/jobRepo'
+import { newId, now } from '../../src/data/ids'
+import type { RotempoDB } from '../../src/data/db'
+
+const keysOf = async (db: RotempoDB, jobId: string) => {
+  const tpl = new Map((await db.stageTemplates.toArray()).map((s) => [s.id, s.builtinKey]))
+  return (await db.jobStages.where('jobId').equals(jobId).sortBy('order')).map((s) => tpl.get(s.stageTemplateId))
+}
+const newJob = async (db: RotempoDB, type: string) => {
+  const t = (await db.jobTypes.toArray()).find((x) => x.builtinKey === type)!
+  return createJobRepo(db).create({ jobTypeId: t.id, quantity: 1, timingMode: 'stages', status: 'received', isRework: false, excludeFromStats: false, receivedAt: Date.now() })
+}
+
+describe('grease filling stage (1.38)', () => {
+  it('new spindle jobs get it right after assembly; heads and chucks do not', async () => {
+    const db = await freshDb()
+    await ensureSeeded(db)
+    const sp = await newJob(db, 'spindle')
+    expect(await keysOf(db, sp.id)).toEqual(['disassembly', 'cleaning', 'inspection', 'partsCheck', 'assembly', 'greaseFill', 'calibration', 'laserMarking', 'finalTest'])
+    const head = await newJob(db, 'head')
+    expect(await keysOf(db, head.id)).not.toContain('greaseFill')
+    expect(await keysOf(db, head.id)).toHaveLength(8)
+  })
+
+  it('an existing device gets it once, keeps its own stage lists, and existing jobs keep their stages', async () => {
+    const db = await freshDb()
+    await ensureSeeded(db)
+    // Simulate a device from before 1.38: no grease template, no lists.
+    const g = (await db.stageTemplates.toArray()).find((s) => s.builtinKey === 'greaseFill')!
+    await db.stageTemplates.delete(g.id)
+    await db.stageConfigs.clear()
+    const old = await newJob(db, 'spindle')
+    // A spindle model with its own list (no calibration).
+    const type = (await db.jobTypes.toArray()).find((x) => x.builtinKey === 'spindle')!
+    const tpls = (await db.stageTemplates.orderBy('order').toArray()).filter((s) => s.builtinKey !== 'calibration')
+    const t = now()
+    await db.stageConfigs.bulkAdd(tpls.map((s, i) => ({ id: newId(), createdAt: t, updatedAt: t, jobTypeId: type.id, modelId: 'm1', stageTemplateId: s.id, order: i, active: true })))
+
+    expect(await addGreaseStage(db)).toBe(true)
+    expect(await addGreaseStage(db)).toBe(false)
+    expect(await keysOf(db, old.id)).not.toContain('greaseFill')
+    const sp = await newJob(db, 'spindle')
+    expect(await keysOf(db, sp.id)).toEqual(['disassembly', 'cleaning', 'inspection', 'partsCheck', 'assembly', 'greaseFill', 'calibration', 'laserMarking', 'finalTest'])
+    const m = await createJobRepo(db).create({ jobTypeId: type.id, modelId: 'm1', quantity: 1, timingMode: 'stages', status: 'received', isRework: false, excludeFromStats: false, receivedAt: Date.now() })
+    expect(await keysOf(db, m.id)).toEqual(['disassembly', 'cleaning', 'inspection', 'partsCheck', 'assembly', 'greaseFill', 'laserMarking', 'finalTest'])
+    expect(await keysOf(db, (await newJob(db, 'chuck')).id)).not.toContain('greaseFill')
+  })
+
+  it('is not brought back after the user deletes it', async () => {
+    const db = await freshDb()
+    await ensureSeeded(db)
+    const g = (await db.stageTemplates.toArray()).find((s) => s.builtinKey === 'greaseFill')!
+    await db.stageTemplates.update(g.id, { deletedAt: now() })
+    await ensureSeeded(db)
+    expect((await db.stageTemplates.toArray()).filter((s) => s.builtinKey === 'greaseFill')).toHaveLength(1)
+  })
+})

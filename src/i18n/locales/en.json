@@ -76,6 +76,7 @@
       "inspection": "Inspection",
       "partsCheck": "Stock parts check",
       "assembly": "Assembly",
+      "greaseFill": "Grease filling",
       "calibration": "Calibration",
       "laserMarking": "Laser marking",
       "finalTest": "Final test"

@@ -22,7 +22,7 @@ describe('database seed', () => {
     expect(s.workSchedule.workDays).toEqual([1, 2, 3, 4, 5])
     const catalog = createCatalogRepo(db)
     expect((await catalog.jobTypes()).map((j) => j.builtinKey)).toEqual(['head', 'spindle', 'chuck'])
-    expect((await catalog.stageTemplates()).map((j) => j.builtinKey)).toEqual([...BUILTIN_STAGES])
+    expect((await catalog.stageTemplates()).map((j) => j.builtinKey)).toEqual(['disassembly', 'cleaning', 'inspection', 'partsCheck', 'assembly', 'greaseFill', ...BUILTIN_STAGES.slice(5)])
     const meal = (await catalog.pauseReasons()).find((p) => p.builtinKey === 'meal')
     expect(meal?.category).toBe('nonWorking')
   })
