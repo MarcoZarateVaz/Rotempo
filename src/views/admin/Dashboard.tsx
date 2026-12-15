@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
 import { repos } from '../../data/repositories'
-import { addDays, decimalHours, startOfWeek } from '../../domain/time'
+import { addDays, formatHours, startOfWeek } from '../../domain/time'
 import { buildTimesheet } from '../../domain/timesheet'
 import { useFormat, useNow } from '../../ui/hooks'
 import { useNames } from '../../ui/useNames'
@@ -72,7 +72,7 @@ export function Dashboard() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {gauge(t('dashboard.active'), String(working.length), working.length ? 'ok' : 'neutral', UsersIcon)}
         {gauge(t('dashboard.openJobs'), String(open.length), 'neutral', JobsIcon)}
-        {gauge(t('dashboard.weekHours'), `${f.number(decimalHours(weekWork), 1)} h`, 'neutral', ClockIcon)}
+        {gauge(t('dashboard.weekHours'), formatHours(weekWork, f.locale), 'neutral', ClockIcon)}
         {gauge(t('dashboard.overdue'), String(overdue.length), overdue.length ? 'alert' : 'ok', overdue.length ? AlertIcon : CheckIcon)}
       </div>
       {(working.length > 0 || waiting > 0) && (
@@ -103,7 +103,7 @@ export function Dashboard() {
           ))}
         </ul>
       </section>
-      <p className="text-sm text-muted">{t('dashboard.weekWait', { hours: f.number(decimalHours(weekWait), 1) })}</p>
+      <p className="text-sm text-muted">{t('dashboard.weekWait', { hours: formatHours(weekWait, f.locale) })}</p>
       <DashboardInsights />
     </div>
   )

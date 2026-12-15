@@ -43,6 +43,7 @@ export function SessionDialog({ open, jobId, entry, stageId: presetStage, onClos
   const [end, setEnd] = useState('')
   const [day, setDay] = useState(today())
   const [hours, setHours] = useState('')
+  const [minutes, setMinutes] = useState('')
   const [overtime, setOvertime] = useState(false)
   const [note, setNote] = useState('')
   const [error, setError] = useState('')
@@ -89,7 +90,8 @@ export function SessionDialog({ open, jobId, entry, stageId: presetStage, onClos
     let e: number | undefined
     let forceOvertime = false
     if (mode === 'duration') {
-      const ms = Math.round(Number(hours.replace(',', '.')) * MS_HOUR)
+      const num = (v: string) => (v.trim() ? Number(v.replace(',', '.')) : 0)
+      const ms = Math.round(num(hours) * MS_HOUR + num(minutes) * MS_MIN)
       const d0 = fromLocalInput(`${day}T00:00`)
       if (!ms || ms < MS_MIN || Number.isNaN(d0)) return setError(t('sessions.invalid'))
       // Start at the shift start of that day (or the next work day) and follow the schedule.
@@ -205,9 +207,15 @@ export function SessionDialog({ open, jobId, entry, stageId: presetStage, onClos
               <input type="date" className="input mt-1" value={day} onChange={(e) => setDay(e.target.value)} />
             <WeekdayHint value={day} />
             </label>
-            <label className="label">{t('sessions.duration')}
-              <input inputMode="decimal" className="input mt-1" placeholder="2.5" value={hours} onChange={(e) => setHours(e.target.value)} />
-            </label>
+            <fieldset className="label">
+              <legend>{t('sessions.duration')}</legend>
+              <div className="mt-1 flex items-center gap-2">
+                <input inputMode="numeric" className="input w-20" placeholder="2" aria-label={t('sessions.durationHours')} value={hours} onChange={(e) => setHours(e.target.value)} />
+                <span className="text-sm text-muted">h</span>
+                <input inputMode="numeric" className="input w-20" placeholder="30" aria-label={t('sessions.durationMinutes')} value={minutes} onChange={(e) => setMinutes(e.target.value)} />
+                <span className="text-sm text-muted">min</span>
+              </div>
+            </fieldset>
             <p className="text-sm text-muted sm:col-span-2">{t('sessions.durationHelp')}</p>
           </div>
         )}

@@ -74,7 +74,7 @@ test('punches people in and out per stage, puts a job on hold, finishes a stage,
   await dlg.getByRole('button', { name: 'Guardar' }).click()
   await job.getByRole('link').first().click()
   await openSection(page, /^Sesiones/)
-  await expect(page.getByText('4.5 h trabajadas')).toBeVisible()
+  await expect(page.getByText('4 h 30 min trabajadas')).toBeVisible()
 })
 
 test('punches in at a forgotten time and creates a job with order and customer in personal mode', async ({ page }) => {

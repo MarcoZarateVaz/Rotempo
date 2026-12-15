@@ -6,7 +6,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
 import { repos } from '../../data/repositories'
 import type { TimeEntry } from '../../domain/types'
-import { dayKey, formatHours, decimalHours } from '../../domain/time'
+import { dayKey, formatHours } from '../../domain/time'
 import { effectiveMs, elapsedEffective, sumWork, waitingMs } from '../../domain/worktime'
 import { calendarDaysBetween, workingDaysBetween } from '../../domain/schedule'
 import { estimate } from '../../domain/stats'
@@ -241,7 +241,7 @@ export function JobDetail() {
         {!entries.length && <p className="text-muted">{t('sessions.none')}</p>}
         {[...byDay.entries()].map(([day, list]) => (
           <div key={day} className="mt-3">
-            <p className="text-sm font-semibold">{f.weekday(list[0]!.startAt)} · {t('sessions.dayTotal', { hours: f.number(decimalHours(list.filter(isWork).reduce((a, e) => a + effectiveMs(e, now, schedule), 0))) })}</p>
+            <p className="text-sm font-semibold">{f.weekday(list[0]!.startAt)} · {t('sessions.dayTotal', { hours: formatHours(list.filter(isWork).reduce((a, e) => a + effectiveMs(e, now, schedule), 0), f.locale) })}</p>
             <ul className="mt-1 divide-y divide-border rounded-lg border border-border">
               {list.map((e) => (
                 <li key={e.id} className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm">

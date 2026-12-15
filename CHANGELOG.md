@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.36.0] - 2026-12-15 · Tiempos en horas y minutos
+
+- **Los tiempos ya no salen en fracciones de hora** (por ejemplo 1.95 h): ahora salen en **horas y minutos**, como **1 h 57 min**, con el mismo formato que la app ya usaba en otros lugares. Aplica en el **PDF del trabajo** (cuadros de arriba, etapas, equipo, registro de tiempos, esperas), en el **PDF de toda la orden**, en **Inicio**, **Salud del taller**, la **Hoja de horas** y el total por día de las sesiones.
+- **El PDF ya no compara contra el promedio:** se quitó el cuadro **Contra el promedio**, el "Promedio:" debajo de **Por pieza** y la raya amarilla del promedio en las barras de etapas. La pantalla **Salud del taller** de la app sigue mostrando la comparación.
+- Al **agregar una sesión por duración** ahora se escriben **horas** y **minutos** en dos campos (antes era un solo número con decimales, como 2.5).
+- El **Excel** sigue con horas en decimal para que se puedan sumar con fórmulas.
+- Manual de usuario actualizado.
+
 ## [1.34.0] - 2026-12-15 · Tiempo por día en el PDF
 
 - En el PDF del trabajo, el **Registro de tiempos** ahora trae **una tabla aparte para cada persona** (nombre, puesto y su total de horas), con **una fila por día**. Si alguien entró el lunes a las 8:00 y salió el miércoles a las 11:00 con un solo punch in y un solo punch out, salen tres filas: lunes de 8:00 a 4:00 p.m., martes de 7:00 a 4:00 p.m. y miércoles de 7:00 a 11:00 (con el horario de **Ajustes > Horario laboral**).
