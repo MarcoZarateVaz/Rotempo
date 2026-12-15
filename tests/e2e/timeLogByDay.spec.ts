@@ -36,4 +36,5 @@ test('a session over three days prints as three rows in the job PDF', async ({ p
   // The time log text (jsPDF writes it uncompressed): Monday 8–16, Tuesday 7–16, Wednesday 7–11.
   const text = bytes.toString('latin1')
   expect(text).toContain('4 registros')
+  expect(text).toContain('Total')
 })
