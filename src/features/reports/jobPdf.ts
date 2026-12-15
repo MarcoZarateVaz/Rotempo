@@ -1,8 +1,8 @@
 import type { RotempoDB } from '../../data/db'
 import { resolveFields } from '../../data/repositories/sheetRepo'
-import type { Job, Photo, Settings, TimeEntry } from '../../domain/types'
+import type { Job, Photo, Settings } from '../../domain/types'
 import { decimalHours } from '../../domain/time'
-import { effectiveMs, elapsedEffective, entryWork, waitingMs } from '../../domain/worktime'
+import { elapsedEffective, entryWork, splitEntryByDay, waitingMs } from '../../domain/worktime'
 import { calendarDaysBetween, workingDaysBetween } from '../../domain/schedule'
 import { jobHealth } from '../../domain/health'
 import { average, fieldValue } from '../../domain/sheets'
@@ -362,13 +362,37 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
   }
 
   // ---------- Time log ----------
+  // One table per person, one row per day: a session that runs over several
+  // days is shown as one piece per day (see splitEntryByDay).
   if (work.length) {
-    heading(t('pdf.timeLog'), t('pdf.timeLogCount', { count: work.length }))
-    table([t('pdf.date'), t('sessions.person'), t('sessions.stage'), t('pdf.in'), t('pdf.out'), t('pdf.hours'), ''],
-      work.map((e: TimeEntry) => [
-        fmtDate(e.startAt), person(e.personId)?.name ?? '-', c.stage(stages.find((s) => s.id === e.jobStageId)?.stageTemplateId) || '-',
-        fmtTime(e.startAt), e.endAt ? fmtTime(e.endAt) : t('pdf.open'), hrs(effectiveMs(e, now, ws)), e.overtime ? t('punch.overtimeTag') : '',
-      ]), { columnStyles: { 5: { halign: 'right', fontStyle: 'bold' }, 6: { textColor: [138, 93, 0], fontStyle: 'bold' } } })
+    const rows = work.flatMap((e) => splitEntryByDay(e, now, ws).map((seg) => ({ e, seg })))
+    const byPerson = crewIds
+      .map((pid) => ({ pid, rows: rows.filter((r) => (r.e.personId ?? '') === pid).sort((x, y) => x.seg.from - y.seg.from) }))
+      .sort((a, b) => (person(a.pid)?.name ?? '').localeCompare(person(b.pid)?.name ?? ''))
+    heading(t('pdf.timeLog'), t('pdf.timeLogCount', { count: rows.length }))
+    for (const { pid, rows: mine } of byPerson) {
+      const p = person(pid)
+      const total = mine.reduce((a, r) => a + r.seg.ms, 0)
+      ensure(24)
+      font('bold', 10)
+      doc.text(S(p?.name ?? '-'), M, y)
+      const nameW = doc.getTextWidth(S(p?.name ?? '-'))
+      if (p) { font('normal', 8, MUTED); doc.text(S(t(`people.roles.${p.role}`)), M + nameW + 3, y) }
+      font('bold', 10)
+      doc.text(S(hrs(total)), W - M, y, { align: 'right' })
+      y += 2.5
+      table([t('pdf.date'), t('sessions.stage'), t('pdf.in'), t('pdf.out'), t('pdf.hours'), ''],
+        mine.map(({ e, seg }) => [
+          fmtDate(seg.from), c.stage(stages.find((s) => s.id === e.jobStageId)?.stageTemplateId) || '-',
+          fmtTime(seg.from), seg.last && !e.endAt ? t('pdf.open') : fmtTime(seg.to), hrs(seg.ms), e.overtime ? t('punch.overtimeTag') : '',
+        ]), {
+          columnStyles: { 0: { cellWidth: 44 }, 1: { cellWidth: 44 }, 2: { cellWidth: 28 }, 3: { cellWidth: 28 }, 4: { cellWidth: 20, halign: 'right', fontStyle: 'bold' }, 5: { textColor: [138, 93, 0], fontStyle: 'bold' } },
+          didParseCell: (d: { section: string; column: { index: number }; cell: { styles: { halign: string } } }) => { if (d.section === 'head' && d.column.index === 4) d.cell.styles.halign = 'right' },
+          foot: [['', '', '', S(t('pdf.orderTotal')), S(hrs(total)), '']],
+          footStyles: { fillColor: WHITE, textColor: INK, fontStyle: 'bold', halign: 'right', lineWidth: { top: 0.3 }, lineColor: LINE },
+          showFoot: 'lastPage',
+        })
+    }
   }
 
   // ---------- Waits ----------

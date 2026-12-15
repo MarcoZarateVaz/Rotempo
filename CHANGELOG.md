@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.34.0] - 2026-12-15 · Tiempo por día en el PDF
+
+- En el PDF del trabajo, el **Registro de tiempos** ahora trae **una tabla aparte para cada persona** (nombre, puesto y su total de horas), con **una fila por día**. Si alguien entró el lunes a las 8:00 y salió el miércoles a las 11:00 con un solo punch in y un solo punch out, salen tres filas: lunes de 8:00 a 4:00 p.m., martes de 7:00 a 4:00 p.m. y miércoles de 7:00 a 11:00 (con el horario de **Ajustes > Horario laboral**).
+- El primer día empieza a la hora real de entrada y el último termina a la hora real de salida; los días de en medio siguen el turno. Las horas de cada fila descuentan la comida, igual que antes.
+- Los fines de semana y feriados no salen (no cuentan horas). Una sesión marcada como **tiempo extra** se corta a medianoche, porque ahí sí cuenta el tiempo fuera del turno.
+- Las personas van en orden alfabético y sus filas por fecha. Las sesiones guardadas no cambian: es solo cómo se imprimen. Los totales por persona y por etapa son los mismos.
+- Manual de usuario actualizado.
+
 ## [1.33.0] - 2026-12-14 · Un trabajo por modelo y PDF de toda la orden
 
 - **Se quitó "Varios modelos en un mismo trabajo"** (1.28): mezclaba los modelos y así no se podían sacar bien los promedios por tipo y modelo. Para una orden con piezas distintas (por ejemplo 13 spindles y 13 cabezales) se crea **un trabajo por modelo con el mismo número de orden**.
