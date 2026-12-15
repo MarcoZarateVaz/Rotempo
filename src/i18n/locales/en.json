@@ -1129,7 +1129,23 @@
       "sheetName": "Spindles",
       "helpSheet": "How to fill it in",
       "templateHelp": "Rotempo template to import spindles measured on the test machine.|One row per spindle, in the Spindles sheet. Don't change the titles in the first row.|SN: the spindle's SN.|Min, Mean, Max, Oscil, Dev: the values in N·m as the machine shows them (dot or comma decimal).|OK: leave it empty if the reading is correct; type NO to print it with a red X.|Note: optional.|Rows without values are skipped. In the app: job > Torque measurements > Measure spindles > Import from Excel."
-    }
+    },
+    "none": "No measurements",
+    "countHeads_one": "{{count}} head",
+    "countHeads_other": "{{count}} heads"
+  },
+  "grease": {
+    "title": "Grease",
+    "question": "Were they filled with grease or shipped empty?",
+    "yes": "Yes, filled with grease",
+    "no": "No, shipped empty",
+    "unanswered": "Not answered: left out of the PDF.",
+    "answered": "Shown in the PDF.",
+    "clear": "Clear answer",
+    "pdfQuestion": "Filled with grease?",
+    "pdfYes": "Yes, filled with grease",
+    "pdfNo": "No, shipped empty (no grease)",
+    "excel": "Filled with grease"
   },
   "guide": {
     "title": "Step-by-step guide",

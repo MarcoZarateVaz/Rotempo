@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import * as XLSX from 'xlsx'
-import { completeSetup } from './helpers.ts'
+import { completeSetup, openSection } from './helpers.ts'
 
 test('spindle readings are imported from an Excel file, and the template downloads', async ({ page }) => {
   test.setTimeout(60_000)
@@ -8,6 +8,7 @@ test('spindle readings are imported from an Excel file, and the template downloa
   await page.goto('./#/admin/jobs')
   await page.getByRole('link', { name: /ORD-DEMO-100/ }).click()
   const panel = page.locator('section', { has: page.getByRole('heading', { name: 'Mediciones de torque' }) })
+  await openSection(page, 'Mediciones de torque')
   await panel.getByRole('button', { name: /Medir spindles/ }).click()
   // One typed row first: its SN is already in the table.
   await panel.getByLabel('SN', { exact: true }).fill('2717')
