@@ -88,7 +88,7 @@ export function JobForm({ back }: { back?: string } = {}) {
     }
     const data: Omit<Job, 'id' | 'createdAt' | 'updatedAt'> = {
       jobTypeId: form.jobTypeId, modelId, quantity: form.quantity, timingMode: form.timingMode, status: form.status,
-      notes: form.notes || undefined, receivedAt: fromLocalInput(form.receivedAt), dueAt: form.dueAt ? fromLocalInput(form.dueAt) : undefined,
+      notes: form.notes || undefined, receivedAt: [fromLocalInput(form.receivedAt), existing?.receivedAt, t0].find((x): x is number => Number.isFinite(x))!, dueAt: form.dueAt ? fromLocalInput(form.dueAt) : undefined,
       isRework: form.isRework, excludeFromStats: form.excludeFromStats,
       // Order and customer are kept in both modes; serial numbers only in company mode.
       customerId, orderNumber: form.orderNumber.trim() || undefined,
@@ -148,7 +148,7 @@ export function JobForm({ back }: { back?: string } = {}) {
           </div>
         </fieldset>
         <label className="label">{t('jobs.receivedAt')}
-          <input type="datetime-local" className="input mt-1" value={form.receivedAt} onChange={(e) => set('receivedAt', e.target.value)} />
+          <input type="datetime-local" required className="input mt-1" value={form.receivedAt} onChange={(e) => set('receivedAt', e.target.value)} />
             <WeekdayHint value={form.receivedAt} />
         </label>
         <label className="label">{t('jobs.dueAt')}

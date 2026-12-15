@@ -9,8 +9,8 @@ test('deleting a job asks for the PIN, the trash restores it and deletes it fore
   const cards = page.locator('main li a[href*="/admin/jobs/"]').filter({ hasNot: page.locator('[href$="/new"], [href$="/trash"]') })
   const first = cards.first()
   // Wait for the names (type · model) to load: until then a card can read just "—".
-  await expect(first.locator('p').first()).toHaveText(/\w/)
-  const title = (await first.locator('p').first().textContent())!.trim()
+  await expect(first.getByTestId('job-card-title')).toHaveText(/\w/)
+  const title = (await first.getByTestId('job-card-title').textContent())!.trim()
   const before = await cards.count()
   await first.click()
   await expect(page).toHaveURL(/#\/admin\/jobs\/[0-9a-f-]+$/)

@@ -8,6 +8,13 @@
 - El **Excel** sigue con horas en decimal para que se puedan sumar con fórmulas.
 - Manual de usuario actualizado.
 
+## [1.35.0] - 2026-12-15 · Cliente y orden en la lista de Trabajos
+
+- En **Trabajos**, cada tarjeta muestra primero el **cliente** (en grande) y el **número de orden**, para distinguir trabajos con las mismas piezas. Debajo van tipo y modelo, la fecha de llegada y las horas; el estado queda junto al cliente. Si falta alguno dice **Sin cliente** o **Sin número de orden**.
+- Ya **no se corta nada con "…"** en el teléfono: los nombres largos pasan a la siguiente línea.
+- Se corrigió **"Invalid Date"**: pasaba cuando se borraba la **fecha de llegada** al guardar un trabajo. Ahora esa fecha es obligatoria, y los trabajos que ya estaban así se arreglan solos al abrir la app (toman la hora de su primera sesión o, si no tienen, la hora en que se crearon). También al importar un trabajo.
+- Manual de usuario actualizado.
+
 ## [1.34.0] - 2026-12-15 · Tiempo por día en el PDF
 
 - En el PDF del trabajo, el **Registro de tiempos** ahora trae **una tabla aparte para cada persona** (nombre, puesto y su total de horas), con **una fila por día**. Si alguien entró el lunes a las 8:00 y salió el miércoles a las 11:00 con un solo punch in y un solo punch out, salen tres filas: lunes de 8:00 a 4:00 p.m., martes de 7:00 a 4:00 p.m. y miércoles de 7:00 a 11:00 (con el horario de **Ajustes > Horario laboral**).
