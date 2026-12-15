@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
-import { addDays, dayKey, decimalHours, startOfWeek, formatHours } from '../../domain/time'
+import { addDays, dayKey, startOfWeek, formatHours } from '../../domain/time'
 import { buildTimesheet } from '../../domain/timesheet'
 import { useSettings } from '../../stores/settingsStore'
 import { useFormat, useNow } from '../../ui/hooks'
@@ -39,7 +39,7 @@ export function TimesheetPage() {
   const person = (id?: string) => data.people.find((p) => p.id === id)?.name ?? ''
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i))
   const sum = (k: 'workMs' | 'extraMs' | 'waitMs', list = rows) => list.reduce((a, r) => a + r[k], 0)
-  const hrs = (ms: number) => (ms ? f.number(decimalHours(ms)) : '')
+  const hrs = (ms: number) => (ms ? formatHours(ms, f.locale) : '')
 
   return (
     <div className="space-y-4">
@@ -57,9 +57,9 @@ export function TimesheetPage() {
         </select>
       </label>
       <div className="grid grid-cols-3 gap-3">
-        <div className="card"><p className="text-xs uppercase text-muted">{t('timesheet.weekWork')}</p><p className="text-2xl font-bold tabular-nums">{f.number(decimalHours(sum('workMs')))} h</p><p className="text-sm text-muted">{formatHours(sum('workMs'), f.locale)}</p></div>
-        <div className="card"><p className="text-xs uppercase text-muted">{t('timesheet.weekExtra')}</p><p className="text-2xl font-bold tabular-nums">{f.number(decimalHours(sum('extraMs')))} h</p></div>
-        <div className="card"><p className="text-xs uppercase text-muted">{t('timesheet.weekWait')}</p><p className="text-2xl font-bold tabular-nums">{f.number(decimalHours(sum('waitMs')))} h</p></div>
+        <div className="card"><p className="text-xs uppercase text-muted">{t('timesheet.weekWork')}</p><p className="text-2xl font-bold tabular-nums">{formatHours(sum('workMs'), f.locale)}</p></div>
+        <div className="card"><p className="text-xs uppercase text-muted">{t('timesheet.weekExtra')}</p><p className="text-2xl font-bold tabular-nums">{formatHours(sum('extraMs'), f.locale)}</p></div>
+        <div className="card"><p className="text-xs uppercase text-muted">{t('timesheet.weekWait')}</p><p className="text-2xl font-bold tabular-nums">{formatHours(sum('waitMs'), f.locale)}</p></div>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[44rem] border-collapse text-sm">
@@ -96,7 +96,7 @@ export function TimesheetPage() {
                 <tr key={`${key}-total`} className="border-b-2 border-border bg-surface-2">
                   <td className="py-2 pr-2 font-medium">{list.length ? '' : f.weekday(d)}</td>
                   <td className="py-2 pr-2 text-muted" colSpan={3}>{list.length ? t('timesheet.dayTotal') : t('timesheet.noHours')}</td>
-                  <td className="py-2 pr-2 text-right font-bold tabular-nums">{f.number(decimalHours(sum('workMs', list)))}</td>
+                  <td className="py-2 pr-2 text-right font-bold tabular-nums">{hrs(sum('workMs', list))}</td>
                   <td className="py-2 pr-2 text-right tabular-nums text-warn">{hrs(sum('extraMs', list))}</td>
                   <td className="py-2 text-right tabular-nums text-muted">{hrs(sum('waitMs', list))}</td>
                 </tr>,

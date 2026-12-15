@@ -1,7 +1,7 @@
 import type { RotempoDB } from '../../data/db'
 import { resolveFields } from '../../data/repositories/sheetRepo'
 import type { Job, Photo, Settings } from '../../domain/types'
-import { decimalHours } from '../../domain/time'
+import { formatHours } from '../../domain/time'
 import { elapsedEffective, entryWork, splitEntryByDay, waitingMs } from '../../domain/worktime'
 import { calendarDaysBetween, workingDaysBetween } from '../../domain/schedule'
 import { jobHealth } from '../../domain/health'
@@ -58,7 +58,7 @@ async function toJpeg(blob: Blob, max = 1400): Promise<{ url: string; w: number;
 
 /**
  * Builds the job report PDF entirely in the browser (jsPDF + autotable, loaded on
- * demand): header, key figures, job data, stages against the model's average, crew,
+ * demand): header, key figures, job data, stages, crew,
  * time log, waits, piece sheets, parts, checklists, notes, photos by stage and the
  * customer's signature. Prints only what was captured; nothing is invented.
  */
@@ -101,7 +101,7 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
   const person = (id?: string) => all.people.find((p) => p.id === id)
 
   const nf = (n: number, d = 1) => new Intl.NumberFormat(locale, { maximumFractionDigits: d }).format(n)
-  const hrs = (ms: number) => `${nf(decimalHours(ms), 2)} h`
+  const hrs = (ms: number) => formatHours(ms, locale)
   const fmtDate = (ms?: number) => (ms ? new Date(ms).toLocaleDateString(locale, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }) : '-')
   const fmtTime = (ms?: number) => (ms ? new Date(ms).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }) : '-')
   const fmtDateTime = (ms?: number) => (ms ? `${fmtDate(ms)} ${fmtTime(ms)}` : '-')
@@ -262,11 +262,9 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
   const first = entries.length ? Math.min(...entries.map((e) => e.startAt)) : undefined
   const last = entries.length ? Math.max(...entries.map((e) => e.endAt ?? now)) : undefined
   const crewIds = [...new Set(work.map((e) => e.personId ?? ''))]
-  const dev = health?.dev
   const tiles: Array<[string, string, string?, RGB?]> = [
     [t('jobs.manHours'), hrs(manHours)],
-    [t('pdf.perPiece'), hrs(health?.perPiece ?? 0), health?.reference ? `${t('pdf.vsAverage')} ${hrs(health.reference)}` : undefined],
-    [t('pdf.deviation'), dev !== undefined ? `${dev > 0 ? '+' : ''}${Math.round(dev * 100)} %` : '-', dev !== undefined ? (dev > 0.1 ? t('pdf.slower') : dev < -0.1 ? t('pdf.faster') : t('pdf.onAverage')) : t('pdf.noReference'), dev === undefined ? undefined : dev > 0.25 ? ALERT : dev < -0.1 ? OK : undefined],
+    [t('pdf.perPiece'), hrs(health?.perPiece ?? 0)],
     [t('jobs.elapsed'), hrs(elapsedEffective(work, now, ws))],
     [t('jobs.waitHours'), hrs(waitMs)],
     [t('jobs.extraHours'), hrs(extraMs)],
@@ -313,12 +311,12 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
     y += 7
   }
 
-  // ---------- Stages: man-hours per piece against the reference ----------
+  // ---------- Stages: man-hours per stage ----------
   // Skipped stages were not done on this job: they stay out of the report.
   const shownHealth = health?.stages.filter((s) => s.status !== 'skipped') ?? []
   if (shownHealth.length && health) {
-    heading(t('admin.stages'), health.reference !== undefined || shownHealth.some((s) => s.avg) ? t('pdf.stagesLegend') : undefined)
-    const max = Math.max(1, ...shownHealth.map((s) => Math.max(s.real, s.avg ?? 0))) * 1.12
+    heading(t('admin.stages'))
+    const max = Math.max(1, ...shownHealth.map((s) => s.real)) * 1.12
     const barX = M + 70
     const barW = W - M - 44 - barX
     for (const [i, s] of shownHealth.entries()) {
@@ -338,7 +336,6 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
       fill(SOFT)
       doc.roundedRect(barX, y - 3, barW, 4.2, 1.2, 1.2, 'F')
       if (s.real > 0) { fill(isDone ? STEEL : OK); doc.roundedRect(barX, y - 3, Math.max(1.2, (s.real / max) * barW), 4.2, 1.2, 1.2, 'F') }
-      if (s.avg) { fill(YELLOW); doc.rect(barX + (s.avg / max) * barW - 0.5, y - 4.4, 1, 7, 'F') }
       font('bold', 8.5)
       doc.text(S(s.real ? hrs(s.real) : '-'), W - M - 22, y, { align: 'right' })
       font('normal', 7, MUTED)
@@ -682,7 +679,6 @@ export async function buildOrderPdf(db: RotempoDB, jobIds: string[], o: PdfOptio
   const c = makeCtx(all, t, true, now)
   const health = jobHealth({ ...all, schedule: o.settings.workSchedule }, jobs, now)
   const order = jobs[0]!.orderNumber ?? ''
-  const nf = (n: number, d = 2) => new Intl.NumberFormat(locale, { maximumFractionDigits: d }).format(n)
   const fmtDate = (ms?: number) => (ms ? new Date(ms).toLocaleDateString(locale, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }) : '-')
 
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
@@ -707,8 +703,8 @@ export async function buildOrderPdf(db: RotempoDB, jobIds: string[], o: PdfOptio
     startY: 52, margin: { left: M, right: M },
     head: [[t('jobs.type'), t('jobs.model'), t('jobs.quantity'), t('jobs.status'), t('jobs.receivedAt'), t('jobs.manHours')].map(S)],
     body: [
-      ...jobs.map((j, i) => [c.jobType(j.jobTypeId), c.model(j.modelId) || '-', String(j.quantity), t(`status.${j.status}`), fmtDate(j.receivedAt), `${nf(decimalHours(health[i]?.manHours ?? 0))} h`].map(S)),
-      [S(t('pdf.orderTotal')), '', String(pieces), '', '', `${nf(decimalHours(hours))} h`],
+      ...jobs.map((j, i) => [c.jobType(j.jobTypeId), c.model(j.modelId) || '-', String(j.quantity), t(`status.${j.status}`), fmtDate(j.receivedAt), formatHours(health[i]?.manHours ?? 0, locale)].map(S)),
+      [S(t('pdf.orderTotal')), '', String(pieces), '', '', formatHours(hours, locale)],
     ],
     theme: 'plain',
     styles: { fontSize: 9, cellPadding: 2.4, textColor: INK, lineColor: LINE },

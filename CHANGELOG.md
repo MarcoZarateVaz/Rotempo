@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.36.0] - 2026-12-15 · Tiempos en horas y minutos
+
+- **Los tiempos ya no salen en fracciones de hora** (por ejemplo 1.95 h): ahora salen en **horas y minutos**, como **1 h 57 min**, con el mismo formato que la app ya usaba en otros lugares. Aplica en el **PDF del trabajo** (cuadros de arriba, etapas, equipo, registro de tiempos, esperas), en el **PDF de toda la orden**, en **Inicio**, **Salud del taller**, la **Hoja de horas** y el total por día de las sesiones.
+- **El PDF ya no compara contra el promedio:** se quitó el cuadro **Contra el promedio**, el "Promedio:" debajo de **Por pieza** y la raya amarilla del promedio en las barras de etapas. La pantalla **Salud del taller** de la app sigue mostrando la comparación.
+- Al **agregar una sesión por duración** ahora se escriben **horas** y **minutos** en dos campos (antes era un solo número con decimales, como 2.5).
+- El **Excel** sigue con horas en decimal para que se puedan sumar con fórmulas.
+- Manual de usuario actualizado.
+
 ## [1.35.0] - 2026-12-15 · Cliente y orden en la lista de Trabajos
 
 - En **Trabajos**, cada tarjeta muestra primero el **cliente** (en grande) y el **número de orden**, para distinguir trabajos con las mismas piezas. Debajo van tipo y modelo, la fecha de llegada y las horas; el estado queda junto al cliente. Si falta alguno dice **Sin cliente** o **Sin número de orden**.

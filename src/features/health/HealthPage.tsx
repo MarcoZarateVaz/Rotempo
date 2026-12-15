@@ -5,7 +5,7 @@ import { Link } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
 import { jobHealth, pct, type HealthStatus, type JobHealth } from '../../domain/health'
-import { addDays, decimalHours, formatHours, MS_DAY, startOfWeek } from '../../domain/time'
+import { addDays, decimalHours, formatHours, MS_DAY, MS_MIN, startOfWeek } from '../../domain/time'
 import { buildTimesheet } from '../../domain/timesheet'
 import { waitingMs } from '../../domain/worktime'
 import { useSettings } from '../../stores/settingsStore'
@@ -94,12 +94,18 @@ export function HealthPage() {
   const otMs = rows.reduce((a, r) => a + r.overtimeMs, 0)
   const totalMH = rows.reduce((a, r) => a + r.manHours, 0)
 
+  // Big KPI hours: "12 h 05 min" with small units so it fits the tile on a phone.
+  const small = (u: string) => <small className="mx-1 font-sans text-sm text-muted">{u}</small>
+  const hm = (ms: number) => {
+    const m = Math.round(ms / MS_MIN)
+    return m >= 60 ? <>{f.number(Math.floor(m / 60))}{small('h')}{String(m % 60).padStart(2, '0')}{small('min')}</> : <>{m}{small('min')}</>
+  }
   const stats: Array<[string, ReactNode, string, ReactNode, string?]> = [
     [t('health.kpi.open'), open.length, '', t('health.kpi.openSub', { wait: open.filter((r) => r.status === 'wait').length, late: open.filter((r) => r.status === 'late').length })],
-    [t('health.kpi.week'), f.number(decimalHours(weekMs), 1), 'h', t('health.kpi.weekSub', { hours: f.number(decimalHours(lastWeekMs), 1) })],
+    [t('health.kpi.week'), hm(weekMs), '', t('health.kpi.weekSub', { hours: formatHours(lastWeekMs, f.locale) })],
     [t('health.kpi.onTime'), withDue.length ? Math.round((100 * onTime) / withDue.length) : '—', withDue.length ? '%' : '', t('health.kpi.onTimeSub', { count: withDue.length })],
-    [t('health.kpi.wait'), f.number(decimalHours(waitTotal), 1), 'h', topWait && waitTotal ? t('health.kpi.waitSub', { reason: names.reason(topWait[0]), pct: Math.round((100 * topWait[1]) / waitTotal) }) : '—'],
-    [t('health.kpi.overtime'), f.number(decimalHours(otMs), 1), 'h', t('health.kpi.overtimeSub', { count: new Set(otEntries.map((e) => e.personId)).size })],
+    [t('health.kpi.wait'), hm(waitTotal), '', topWait && waitTotal ? t('health.kpi.waitSub', { reason: names.reason(topWait[0]), pct: Math.round((100 * topWait[1]) / waitTotal) }) : '—'],
+    [t('health.kpi.overtime'), hm(otMs), '', t('health.kpi.overtimeSub', { count: new Set(otEntries.map((e) => e.personId)).size })],
   ]
 
   const watch = rows.filter((r) => r.status === 'late' || r.status === 'wait' || (r.dev ?? 0) > 0.35)
@@ -168,11 +174,11 @@ export function HealthPage() {
                     <td className="py-2 pr-2"><span className="inline-flex items-center gap-2">{dot(groupOf(r))}{title(r)}</span></td>
                     <td className="py-2 pr-2"><StatusChip s={r.status} /></td>
                     <td className="py-2 pr-2 text-right font-mono">{r.job.quantity}</td>
-                    <td className="py-2 pr-2 text-right font-mono">{f.number(decimalHours(r.manHours), 1)}</td>
-                    <td className="py-2 pr-2 text-right font-mono">{f.number(decimalHours(r.perPiece), 1)}</td>
-                    <td className="py-2 pr-2 text-right font-mono">{r.reference ? f.number(decimalHours(r.reference), 1) : '—'}</td>
+                    <td className="py-2 pr-2 text-right font-mono">{formatHours(r.manHours, f.locale)}</td>
+                    <td className="py-2 pr-2 text-right font-mono">{formatHours(r.perPiece, f.locale)}</td>
+                    <td className="py-2 pr-2 text-right font-mono">{r.reference ? formatHours(r.reference, f.locale) : '—'}</td>
                     <td className="py-2 pr-2 text-right font-mono">{r.dev !== undefined ? pct(r.dev) : '—'}</td>
-                    <td className="py-2 text-right font-mono">{r.waitMs ? f.number(decimalHours(r.waitMs), 1) : '—'}</td>
+                    <td className="py-2 text-right font-mono">{r.waitMs ? formatHours(r.waitMs, f.locale) : '—'}</td>
                   </tr>
                 ))}
               </tbody>

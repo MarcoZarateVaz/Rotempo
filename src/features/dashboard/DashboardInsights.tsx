@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
-import { decimalHours, formatHours } from '../../domain/time'
+import { formatHours, MS_MIN } from '../../domain/time'
 import { perPieceTotals, describe } from '../../domain/stats'
 import { delayCauses, frequentFailures, warehouseErrors, weeklyWork } from '../../domain/insights'
 import { useFormat, useNow } from '../../ui/hooks'
@@ -26,7 +26,7 @@ export function DashboardInsights() {
     sheets: (await db.itemSheets.toArray()).filter((s) => s.phase === 'arrival'),
   }), [])
   if (!data || !names.ready) return null
-  const hours = (ms: number) => `${f.number(decimalHours(ms), 1)} h`
+  const hours = (ms: number) => formatHours(ms, f.locale)
   const weeks = weeklyWork(data.entries, now, 8, schedule).map((b) => ({ key: b.key, label: t('insights.weekOf', { date: f.date(Number(b.key)) }), value: b.value }))
   const nonWorking = new Set(data.reasons.filter((r) => r.category === 'nonWorking').map((r) => r.id))
   const delays = delayCauses(data.entries, now, (id) => nonWorking.has(id), now - 90 * 864e5, schedule).map((b) => ({ ...b, label: names.reason(b.key) }))
@@ -46,7 +46,7 @@ export function DashboardInsights() {
         {company && (
           <div className="space-y-3">
             <BarList title={t('insights.warehouse', { wrong: wh.wrong, total: wh.total })} rows={wh.reasons.map((b) => ({ ...b, label: b.key }))} format={(v) => f.number(v)} empty={t('insights.noWarehouseErrors')} />
-            {wh.waitMinutes > 0 && <p className="text-sm text-muted">{t('insights.partsWait', { hours: f.number(wh.waitMinutes / 60, 1) })}</p>}
+            {wh.waitMinutes > 0 && <p className="text-sm text-muted">{t('insights.partsWait', { hours: formatHours(wh.waitMinutes * MS_MIN, f.locale) })}</p>}
           </div>
         )}
         {company && <BarList title={t('insights.failures')} rows={failures} format={(v) => f.number(v)} empty={t('insights.empty')} />}
