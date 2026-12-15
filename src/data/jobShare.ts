@@ -3,6 +3,7 @@ import { newId } from './ids'
 import { audit } from './audit'
 import { decodeValue, encodeValue, gunzip, gzip } from './backup'
 import { splitLegacyGroups } from './legacyGroups'
+import { repairJobDates } from './repairJobDates'
 import type { Job, Person } from '../domain/types'
 
 /**
@@ -162,6 +163,7 @@ export async function importJobShare(db: RotempoDB, payload: JobSharePayload): P
   })
   // A job shared from 1.28-1.32 with several models becomes one job per model here too.
   await splitLegacyGroups(db)
+  await repairJobDates(db)
   return result
 }
 
