@@ -166,3 +166,54 @@ export function elapsedEffective(entries: TimeEntry[], now: number, s?: WorkSche
   for (const [a, b] of union(live.filter((e) => e.overtime).map((e) => [e.startAt, end(e, now)]))) total += splitBySchedule(a, b, s).outside
   return total
 }
+
+export interface DaySegment {
+  /** Shown start and end of this day's piece (end is `now` for an open session's last day). */
+  from: number
+  to: number
+  /** Countable time of the piece (same rules as entryWork). */
+  ms: number
+  /** True on the piece that holds the real punch out (or the open end). */
+  last: boolean
+}
+
+/**
+ * Splits one session into one piece per calendar day, for reports. A session
+ * punched in on Monday 8:00 and out on Wednesday 11:00 gives Monday 8:00–16:00,
+ * Tuesday 7:00–16:00 and Wednesday 7:00–11:00: the first piece keeps the real
+ * punch in, the last one the real punch out, and the days in between follow the
+ * shift. Overtime sessions are cut at midnight instead, since their time outside
+ * the shift counts. Days with nothing to count (weekends, holidays) are left out,
+ * unless the whole session counts nothing, which then stays as one piece.
+ * Stored punches are not touched.
+ */
+export function splitEntryByDay(e: Pick<TimeEntry, 'startAt' | 'endAt' | 'overtime' | 'deletedAt'>, now: number, s?: WorkSchedule): DaySegment[] {
+  const fin = end(e, now)
+  const whole = (): DaySegment[] => [{ from: e.startAt, to: fin, ms: effectiveMs(e, now, s), last: true }]
+  if (e.deletedAt || !s || startOfDay(e.startAt) === startOfDay(fin)) return whole()
+  const out: DaySegment[] = []
+  for (let d = startOfDay(e.startAt); d < fin; d = addDays(d, 1)) {
+    const next = addDays(d, 1)
+    const first = d === startOfDay(e.startAt)
+    const lastDay = next > fin
+    let a: number
+    let b: number
+    if (e.overtime) {
+      a = Math.max(e.startAt, d)
+      b = Math.min(fin, next)
+    } else {
+      const st = d + hm(s.start) * MS_MIN
+      const en = d + hm(s.end) * MS_MIN
+      a = first ? e.startAt : st
+      b = lastDay ? fin : en
+      if (Number.isNaN(a) || Number.isNaN(b)) continue
+    }
+    if (b <= a) continue
+    const sp = splitBySchedule(a, b, s)
+    const ms = sp.inside + (e.overtime ? sp.outside : 0)
+    if (ms > 0) out.push({ from: a, to: b, ms, last: false })
+  }
+  if (!out.length) return whole()
+  out[out.length - 1]!.last = true
+  return out
+}

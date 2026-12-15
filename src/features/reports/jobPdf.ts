@@ -1,8 +1,8 @@
 import type { RotempoDB } from '../../data/db'
 import { resolveFields } from '../../data/repositories/sheetRepo'
-import type { Job, Photo, Settings, TimeEntry } from '../../domain/types'
-import { decimalHours } from '../../domain/time'
-import { effectiveMs, elapsedEffective, entryWork, waitingMs } from '../../domain/worktime'
+import type { Job, Photo, Settings } from '../../domain/types'
+import { decimalHours, startOfDay } from '../../domain/time'
+import { elapsedEffective, entryWork, splitEntryByDay, waitingMs } from '../../domain/worktime'
 import { calendarDaysBetween, workingDaysBetween } from '../../domain/schedule'
 import { jobHealth } from '../../domain/health'
 import { average, fieldValue } from '../../domain/sheets'
@@ -362,12 +362,17 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
   }
 
   // ---------- Time log ----------
+  // One row per person per day: a session that runs over several days is shown
+  // as one piece per day (see splitEntryByDay), sorted by day.
   if (work.length) {
-    heading(t('pdf.timeLog'), t('pdf.timeLogCount', { count: work.length }))
+    const rows = work
+      .flatMap((e) => splitEntryByDay(e, now, ws).map((seg) => ({ e, seg })))
+      .sort((x, y) => startOfDay(x.seg.from) - startOfDay(y.seg.from) || (person(x.e.personId)?.name ?? '').localeCompare(person(y.e.personId)?.name ?? '') || x.seg.from - y.seg.from)
+    heading(t('pdf.timeLog'), t('pdf.timeLogCount', { count: rows.length }))
     table([t('pdf.date'), t('sessions.person'), t('sessions.stage'), t('pdf.in'), t('pdf.out'), t('pdf.hours'), ''],
-      work.map((e: TimeEntry) => [
-        fmtDate(e.startAt), person(e.personId)?.name ?? '-', c.stage(stages.find((s) => s.id === e.jobStageId)?.stageTemplateId) || '-',
-        fmtTime(e.startAt), e.endAt ? fmtTime(e.endAt) : t('pdf.open'), hrs(effectiveMs(e, now, ws)), e.overtime ? t('punch.overtimeTag') : '',
+      rows.map(({ e, seg }) => [
+        fmtDate(seg.from), person(e.personId)?.name ?? '-', c.stage(stages.find((s) => s.id === e.jobStageId)?.stageTemplateId) || '-',
+        fmtTime(seg.from), seg.last && !e.endAt ? t('pdf.open') : fmtTime(seg.to), hrs(seg.ms), e.overtime ? t('punch.overtimeTag') : '',
       ]), { columnStyles: { 5: { halign: 'right', fontStyle: 'bold' }, 6: { textColor: [138, 93, 0], fontStyle: 'bold' } } })
   }
 
