@@ -102,7 +102,7 @@ export function JobForm({ back }: { back?: string } = {}) {
       // Order and customer are kept in both modes; serial numbers only in company mode.
       customerId, orderNumber: form.orderNumber.trim() || undefined,
     }
-    const cleanItems = company ? items.filter((i) => i.serialNumber?.trim() || i.position?.trim()) : []
+    const cleanItems = company ? items.filter((i) => i.serialNumber?.trim() || i.position?.trim() || i.arrivalSet !== undefined || i.arrivalReal !== undefined) : []
     if (existing) {
       await repos.jobs.update(existing.id, data)
       if (company) await repos.jobs.saveItems(existing.id, cleanItems.map((i) => ({ ...i, jobId: existing.id })))

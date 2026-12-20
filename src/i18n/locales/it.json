@@ -1243,5 +1243,12 @@
   "shop": {
     "summary": "Riepilogo",
     "health": "Salute"
+  },
+  "arrival": {
+    "title": "Come sono arrivati",
+    "help": "Per ogni testa, prima della riparazione: la coppia a cui era regolata (set) e quella che dà davvero, in lb·ft. Si salva uscendo da ogni casella ed esce nel PDF.",
+    "set": "Set all'arrivo (lb·ft)",
+    "real": "Reale all'arrivo (lb·ft)",
+    "piece": "Pezzo"
   }
 }

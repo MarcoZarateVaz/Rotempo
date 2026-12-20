@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.40.0-beta.8] - 2026-12-20 · Beta: cómo llegaron los cabezales
+
+Solo en la beta.
+
+- En los trabajos de **cabezales** hay una tabla nueva, **Cómo llegaron**: una fila por pieza con su **número de serie**, el **torque en que venía ajustado (set)** y el **torque que realmente da**, en lb·ft, antes de reparar. Se guarda al salir de cada casilla. Los números de serie que escribas al crear el trabajo ya aparecen ahí.
+- El PDF lleva esa tabla antes de las mediciones de torque, solo si se anotó algún torque.
+
 ## [1.40.0-beta.7] - 2026-12-20 · Beta: Grippers y piezas solo con número de serie
 
 Solo en la beta.

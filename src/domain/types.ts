@@ -156,7 +156,11 @@ export interface Job extends BaseEntity {
 export interface JobItem extends BaseEntity {
   jobId: string
   serialNumber?: string
+  /** No longer asked since 1.40 (Joker doesn't use it); old values stay stored. */
   position?: string
+  /** Heads, "How they arrived" (1.40): torque it came set at, and torque it really gives, lb·ft, before the repair. */
+  arrivalSet?: number
+  arrivalReal?: number
 }
 
 export interface Customer extends BaseEntity {

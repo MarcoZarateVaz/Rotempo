@@ -1243,5 +1243,12 @@
   "shop": {
     "summary": "Resumen",
     "health": "Salud"
+  },
+  "arrival": {
+    "title": "Cómo llegaron",
+    "help": "Por cada cabezal, antes de reparar: el torque en que venía ajustado (set) y el que realmente da, en lb·ft. Se guarda al salir de cada casilla y sale en el PDF.",
+    "set": "Set al llegar (lb·ft)",
+    "real": "Real al llegar (lb·ft)",
+    "piece": "Pieza"
   }
 }

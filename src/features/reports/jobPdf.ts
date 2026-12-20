@@ -86,7 +86,7 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
   const entries = all.entries.filter((e) => e.jobId === jobId)
   const work = entries.filter((e) => e.kind === 'work')
   const pauses = entries.filter((e) => e.kind === 'pause')
-  const items = all.items.filter((i) => i.jobId === jobId)
+  const items = all.items.filter((i) => i.jobId === jobId).sort((a, b) => a.createdAt - b.createdAt)
   const sheets = all.sheets.filter((s) => s.jobId === jobId)
   const parts = all.parts.filter((p) => p.jobId === jobId)
   const torque = all.torque.filter((m) => m.jobId === jobId)
@@ -422,6 +422,14 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
 
   // ---------- Torque readings: torque wrench (heads, lb·ft) ----------
   // A job can mix pieces: each kind of reading gets its own table.
+  // ---------- How the heads arrived (1.40): per serial, torque set on arrival and torque it really gave ----------
+  const arrived = items.filter((i) => i.arrivalSet !== undefined || i.arrivalReal !== undefined)
+  if (arrived.length) {
+    heading(t('arrival.title'), undefined, Math.min(items.length, 10) * 7 + 18)
+    table([t('arrival.piece'), t('jobs.serial'), t('arrival.set'), t('arrival.real')],
+      items.map((it, i) => [String(i + 1), it.serialNumber || '-', it.arrivalSet === undefined ? '-' : nf(it.arrivalSet, 2), it.arrivalReal === undefined ? '-' : nf(it.arrivalReal, 2)]),
+      { columnStyles: { 2: { halign: 'right' }, 3: { halign: 'right', fontStyle: 'bold' } } })
+  }
   const wrenchRows = torque.filter((m) => rowMode(m) === 'wrench')
   const machineRows = torque.filter((m) => rowMode(m) === 'machine')
   if (wrenchRows.length) {

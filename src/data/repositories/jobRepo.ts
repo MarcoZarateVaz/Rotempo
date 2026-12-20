@@ -34,7 +34,8 @@ export const createJobRepo = (db: RotempoDB) => ({
           id: newId(), createdAt: t, updatedAt: t, jobId: job.id, stageTemplateId: tpl.id, order: i, status: 'pending', excludeFromStats: false,
         })))
       }
-      if (items.length) await db.jobItems.bulkAdd(items.map((it) => ({ ...it, id: newId(), createdAt: t, updatedAt: t, jobId: job.id })))
+      // createdAt +i keeps the pieces in the order they were typed (they are listed by createdAt).
+      if (items.length) await db.jobItems.bulkAdd(items.map((it, i) => ({ ...it, id: newId(), createdAt: t + i, updatedAt: t, jobId: job.id })))
       await audit(db, 'job', job.id, 'create', undefined, job)
     })
     return job
@@ -117,7 +118,7 @@ export const createJobRepo = (db: RotempoDB) => ({
   get: (id: string) => db.jobs.get(id),
   list: async () => live(await db.jobs.orderBy('updatedAt').reverse().toArray()),
   stages: async (jobId: string) => live(await db.jobStages.where('jobId').equals(jobId).sortBy('order')),
-  items: async (jobId: string) => live(await db.jobItems.where('jobId').equals(jobId).toArray()),
+  items: async (jobId: string) => live(await db.jobItems.where('jobId').equals(jobId).toArray()).sort((a, b) => a.createdAt - b.createdAt),
   entries: async (jobId: string) => live(await db.timeEntries.where('jobId').equals(jobId).sortBy('startAt')),
 
   async updateStage(id: string, patch: Partial<JobStage>) {

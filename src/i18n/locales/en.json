@@ -1243,5 +1243,12 @@
   "shop": {
     "summary": "Summary",
     "health": "Health"
+  },
+  "arrival": {
+    "title": "How they arrived",
+    "help": "For each head, before the repair: the torque it came set at and the torque it really gives, in lb·ft. Saved when you leave each box; printed in the PDF.",
+    "set": "Set on arrival (lb·ft)",
+    "real": "Real on arrival (lb·ft)",
+    "piece": "Piece"
   }
 }
