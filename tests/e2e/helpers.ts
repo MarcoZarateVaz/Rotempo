@@ -20,12 +20,11 @@ export async function completeSetup(page: Page, opts: { demo?: boolean; tech?: s
   } else {
     await page.getByRole('button', { name: /Soy líder de área/ }).click()
   }
+  // typePin checks every digit landed (under load a key can be lost and the step never advances).
   await expect(page.getByRole('heading', { name: 'Crea tu PIN' })).toBeVisible()
-  await page.keyboard.type(PIN)
-  await page.keyboard.press('Enter')
+  await typePin(page, PIN)
   await expect(page.getByRole('heading', { name: 'Confirma tu PIN' })).toBeVisible()
-  await page.keyboard.type(PIN)
-  await page.keyboard.press('Enter')
+  await typePin(page, PIN)
   await page.getByRole('button', { name: 'Empezar' }).click()
   await expect(page.getByRole('heading', { name: opts.tech ? 'Mi tiempo' : 'Tablero de punch' })).toBeAttached()
   if (opts.demo) await loadDemo(page)

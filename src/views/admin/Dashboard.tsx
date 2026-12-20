@@ -14,6 +14,7 @@ import type { ComponentType, SVGProps } from 'react'
 import { AlarmIcon, AlertIcon, CheckIcon, ClockIcon, JobsIcon, ArrowIcon, UsersIcon } from '../../ui/icons'
 import { dueState } from '../../domain/insights'
 import { DashboardInsights } from '../../features/dashboard/DashboardInsights'
+import { ShopTabs } from '../../features/shop/ShopTabs'
 
 /** Control-panel overview: people on the floor, open jobs, week hours, alerts. */
 export function Dashboard() {
@@ -58,7 +59,8 @@ export function Dashboard() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold tracking-tight">{t('nav.dashboard')}</h1>
+      <ShopTabs />
+      <h1 className="text-2xl font-bold tracking-tight">{t('shop.summary')}</h1>
       {due && (
         <Link to="/admin/settings" role="alert" className="notice notice-warn card-link items-center">
           <AlertIcon className="shrink-0 text-warn" /> {settings.lastBackupAt ? t('backup.reminderDue', { date: f.date(settings.lastBackupAt) }) : t('backup.reminderNever')}

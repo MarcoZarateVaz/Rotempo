@@ -9,20 +9,8 @@ import { useBlobUrl } from '../../ui/useBlobUrl'
 import { buildWorkbookTables, exportXlsx, loadReportData, makeCtx } from './reportData'
 import { WeekdayHint } from '../../ui/WeekdayHint'
 
-/** Excel export and report header settings (each job keeps its own change history). */
-export function ReportsPage() {
-  const { t } = useTranslation()
-  return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold">{t('nav.reports')}</h1>
-      <ExcelExport />
-      <p className="text-sm text-muted">{t('reports.pdfHint')}</p>
-      <ReportHeader />
-    </div>
-  )
-}
-
-function ExcelExport() {
+/** Excel export and report header settings, shown in Settings since 1.40 (each job keeps its own change history). */
+export function ExcelExport() {
   const { t } = useTranslation()
   const company = useSettings((s) => s.settings.dataMode === 'company')
   const [from, setFrom] = useState('')
@@ -53,7 +41,7 @@ function ExcelExport() {
   )
 }
 
-function ReportHeader() {
+export function ReportHeader() {
   const { t } = useTranslation()
   const { settings, update } = useSettings()
   const logo = useBlobUrl(settings.reportLogo)

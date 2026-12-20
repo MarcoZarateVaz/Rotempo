@@ -1236,5 +1236,9 @@
     "inFor": "Dentro desde {{time}}",
     "out": "Fuera",
     "pickStage": "Toca Entrada en la etapa en la que vas a trabajar."
+  },
+  "shop": {
+    "summary": "Resumen",
+    "health": "Salud"
   }
 }

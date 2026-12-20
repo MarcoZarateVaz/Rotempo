@@ -43,7 +43,8 @@ export const router = createHashRouter([
           { path: 'stats', lazy: page('StatsPage', () => import('../features/stats/StatsPage')) },
           { path: 'catalogs', lazy: page('CatalogsPage', () => import('../features/catalogs/CatalogsPage')) },
           { path: 'models/:id', lazy: page('ModelPage', () => import('../features/catalogs/ModelPage')) },
-          { path: 'reports', lazy: page('ReportsPage', () => import('../features/reports/ReportsPage')) },
+          // Excel and the PDF header live in Settings since 1.40.
+          { path: 'reports', element: <Navigate to="/admin/settings" replace /> },
           { path: 'settings', lazy: page('SettingsPage', () => import('../views/admin/SettingsPage')) },
           { path: 'settings/pdf-samples', lazy: page('PdfSamplesPage', () => import('../features/settings/PdfSamplesPage')) },
         ],

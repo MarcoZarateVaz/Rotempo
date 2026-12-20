@@ -1236,5 +1236,9 @@
     "inFor": "In since {{time}}",
     "out": "Out",
     "pickStage": "Tap In on the stage you are going to work on."
+  },
+  "shop": {
+    "summary": "Summary",
+    "health": "Health"
   }
 }

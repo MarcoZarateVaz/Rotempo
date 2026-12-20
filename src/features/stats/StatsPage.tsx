@@ -9,6 +9,7 @@ import { formatHours, MS_DAY } from '../../domain/time'
 import { useSettings } from '../../stores/settingsStore'
 import { useFormat } from '../../ui/hooks'
 import { useNames } from '../../ui/useNames'
+import { ShopTabs } from '../shop/ShopTabs'
 import { QuantityInput } from '../../ui/QuantityInput'
 
 const PERIODS = [0, 30, 90, 180, 365] as const
@@ -80,6 +81,7 @@ export function StatsPage() {
 
   return (
     <div className="space-y-4">
+      <ShopTabs />
       <h1 className="text-2xl font-bold">{t('stats.title')}</h1>
       <div className="card grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <label className="label">{t('jobs.type')}

@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.40.0-beta.5] - 2026-12-20 · Beta: Administración en 6 secciones
+
+Solo en la beta.
+
+- El menú de Administración pasa de 9 secciones a 6: **Salud del taller**, **Trabajos**, **Hoja de horas**, **Personal**, **Catálogos** y **Ajustes**.
+- **Salud del taller** junta lo que antes eran tres pantallas, en pestañas: **Resumen** (el antiguo "Tablero" de Administración), **Salud** y **Promedios**. Ya no hay dos cosas que se llamen "Tablero".
+- **Reportes** se quita del menú: la descarga de **Excel** y el **encabezado del PDF** están ahora en **Ajustes** (solo en el teléfono del líder). Los enlaces viejos llevan a Ajustes.
+
 ## [1.40.0-beta.4] - 2026-12-20 · Beta: pantallas más cortas
 
 Solo en la beta.

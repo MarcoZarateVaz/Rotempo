@@ -13,10 +13,13 @@ import { TorqueLimitsPanel, TorqueSettingsPanel } from '../../features/settings/
 import { LanguageSwitcher } from '../../ui/LanguageSwitcher'
 import { GuideLink } from '../../ui/GuideLink'
 import { DevicePanel } from '../../features/device/DevicePanel'
+import { ExcelExport, ReportHeader } from '../../features/reports/ReportsPage'
+import { useDevice } from '../../ui/useDevice'
 
 export function SettingsPage() {
   const { t } = useTranslation()
   const locale = useLocale()
+  const { tech } = useDevice()
   const [info, setInfo] = useState<StorageInfo | null>(null)
   const refresh = useCallback(() => void getStorageInfo().then(setInfo), [])
   useEffect(refresh, [refresh])
@@ -50,6 +53,8 @@ export function SettingsPage() {
         <BackupPanel />
         <WorkPanel />
         <DataPanel />
+        {!tech && <ExcelExport />}
+        {!tech && <ReportHeader />}
         <PhotoSettingsPanel />
         <TorqueSettingsPanel />
         <TorqueLimitsPanel />

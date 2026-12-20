@@ -5,22 +5,22 @@ import { useLock } from '../../stores/lockStore'
 import { useSettings } from '../../stores/settingsStore'
 import { LockScreen } from '../../features/lock/LockScreen'
 import { PageTransition } from '../../app/PageTransition'
-import { ChartIcon, ClockIcon, DashboardIcon, EyeIcon, FileIcon, FolderIcon, HealthIcon, JobsIcon, SettingsIcon, UsersIcon } from '../../ui/icons'
+import { ClockIcon, EyeIcon, FolderIcon, HealthIcon, JobsIcon, SettingsIcon, UsersIcon } from '../../ui/icons'
 
 // A technician's phone (1.40) shows only what a technician uses: their jobs, their hours and Settings.
 const TECH_LINKS = new Set(['jobs', 'timesheet', 'settings'])
 
+// 1.40 (S8): six sections. "Shop health" holds the summary, health and averages as tabs (ShopTabs);
+// Excel and the PDF header moved from Reports to Settings.
 const LINKS = [
-  ['/admin', 'dashboard', DashboardIcon],
-  ['/admin/health', 'health', HealthIcon],
+  ['/admin', 'health', HealthIcon],
   ['/admin/jobs', 'jobs', JobsIcon],
   ['/admin/timesheet', 'timesheet', ClockIcon],
   ['/admin/people', 'people', UsersIcon],
-  ['/admin/stats', 'stats', ChartIcon],
   ['/admin/catalogs', 'catalogs', FolderIcon],
-  ['/admin/reports', 'reports', FileIcon],
   ['/admin/settings', 'settings', SettingsIcon],
 ] as const
+const SHOP = new Set(['', 'health', 'stats'])
 
 /**
  * Industrial control-panel shell for the admin side: a rail of sections on wide
@@ -51,14 +51,14 @@ export function AdminLayout() {
         <ul className="flex gap-1 overflow-x-auto px-3 py-2 [scrollbar-width:none] lg:sticky lg:top-20 lg:flex-col lg:overflow-visible lg:p-0">
           {LINKS.filter(([, key]) => !tech || TECH_LINKS.has(key)).map(([to, key, Icon]) => (
             <li key={to} className="shrink-0">
-              <NavLink to={to} end={to === '/admin'} className={link}>
-                {({ isActive }) => (
+              <NavLink to={to} end={to === '/admin'} className={(a) => link({ isActive: a.isActive || (to === '/admin' && SHOP.has(path.split('/')[2] ?? '')) })}>
+                {({ isActive: own }) => { const isActive = own || (to === '/admin' && SHOP.has(path.split('/')[2] ?? '')); return (
                   <>
                     <span aria-hidden className={`absolute bottom-[-9px] left-3 right-3 h-[3px] rounded-t bg-accent lg:top-2 lg:bottom-2 lg:left-[-0.75rem] lg:right-auto lg:h-auto lg:w-1 lg:rounded-r lg:rounded-t-none ${isActive ? 'opacity-100' : 'opacity-0'}`} />
                     <Icon size={18} className={isActive ? 'text-text' : 'text-muted group-hover:text-text'} />
                     {t(`nav.${key}`)}
                   </>
-                )}
+                ) }}
               </NavLink>
             </li>
           ))}

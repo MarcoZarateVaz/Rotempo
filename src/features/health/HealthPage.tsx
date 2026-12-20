@@ -13,6 +13,7 @@ import { useFormat, useNow } from '../../ui/hooks'
 import { useNames } from '../../ui/useNames'
 import { Button } from '../../ui/Button'
 import { AlertIcon, ArrowIcon, CheckIcon, CogIcon, HealthIcon, HourglassIcon, TableIcon, XIcon } from '../../ui/icons'
+import { ShopTabs } from '../shop/ShopTabs'
 import { Beeswarm, type SwarmGroup, type SwarmView } from './Beeswarm'
 
 const PERIODS = [30, 90, 180, 365, 0] as const
@@ -117,6 +118,7 @@ export function HealthPage() {
 
   return (
     <div className="space-y-0">
+      <div className="mb-4"><ShopTabs /></div>
       <header className="rise flex flex-wrap items-baseline justify-between gap-3" style={rise(0)}>
         <div>
           <h1 className="flex items-center gap-2.5 font-serif text-3xl font-semibold leading-tight tracking-tight">

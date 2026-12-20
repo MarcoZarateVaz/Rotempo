@@ -10,6 +10,11 @@ test('checklist, parts, PDF report, Excel, history and insights', async ({ page 
   await expect(page.getByText('1 trabajo vence en los próximos 2 días')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Tendencias' })).toBeVisible()
   await expect(page.getByText('Errores de almacén: 1 de 4 refacciones')).toBeVisible()
+  // Six sections (1.40); summary, health and averages are tabs of "Salud del taller".
+  await expect(page.getByRole('navigation', { name: 'Administración' }).getByRole('link')).toHaveCount(6)
+  await page.getByRole('navigation', { name: 'Salud del taller' }).getByRole('link', { name: 'Promedios' }).click()
+  await expect(page).toHaveURL(/#\/admin\/stats$/)
+  await expect(page.getByRole('navigation', { name: 'Administración' }).getByRole('link', { name: 'Salud del taller' })).toHaveClass(/ring-1/)
 
   await page.goto('./#/admin/jobs')
   await page.getByRole('link', { name: /ORD-DEMO-100/ }).click()
@@ -61,7 +66,9 @@ test('checklist, parts, PDF report, Excel, history and insights', async ({ page 
   expect(sharedFile).toMatch(/^.*ORD-DEMO-100-en\.pdf\|application\/pdf\|\d{4,}/)
 
   // Excel (the change history lives on each job's page)
+  // Excel lives in Settings since 1.40; the old address still leads there.
   await page.goto('./#/admin/reports')
+  await expect(page).toHaveURL(/#\/admin\/settings$/)
   const [xlsx] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Descargar Excel/ }).click()])
   expect(xlsx.suggestedFilename()).toMatch(/\.xlsx$/)
   expect(readFileSync((await xlsx.path())!).subarray(0, 2).toString()).toBe('PK')
