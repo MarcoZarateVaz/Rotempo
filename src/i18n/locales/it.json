@@ -1246,9 +1246,11 @@
   },
   "arrival": {
     "title": "Come sono arrivati",
-    "help": "Per ogni testa, prima della riparazione: la coppia a cui era regolata (set) e quella che dà davvero, in lb·ft. Si salva uscendo da ogni casella ed esce nel PDF.",
+    "help": "Per ogni testa, prima della riparazione: la coppia a cui era regolata (set) e quella che dà davvero (lb·ft), il colore della molla 1 e quante linee ha la molla 2. Si salva uscendo da ogni casella ed esce nel PDF.",
     "set": "Set all'arrivo (lb·ft)",
     "real": "Reale all'arrivo (lb·ft)",
-    "piece": "Pezzo"
+    "piece": "Pezzo",
+    "spring1": "Colore della molla 1",
+    "spring2": "Linee della molla 2"
   }
 }

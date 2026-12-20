@@ -20,7 +20,7 @@ const parse = (v: string) => {
 
 /**
  * "How they arrived" (1.40, Joker): for each head, by serial number, the torque it came set at and the torque it
- * really gives, before the repair (lb·ft). Stored on the job's pieces (JobItem), one row per piece.
+ * really gives, before the repair (lb·ft), plus the colour of spring 1 and how many lines spring 2 has. Stored on the job's pieces (JobItem), one row per piece.
  */
 export function ArrivalPanel({ job }: { job: Job }) {
   const { t } = useTranslation()
@@ -32,18 +32,18 @@ export function ArrivalPanel({ job }: { job: Job }) {
   if (!data || !isHeadType(data.type)) return null
   const rows = Math.max(job.quantity, data.items.length)
   // Saves run one after another, so two boxes left in a row never overwrite each other.
-  const save = (i: number, patch: Partial<Pick<JobItem, 'serialNumber' | 'arrivalSet' | 'arrivalReal'>>) => {
+  const save = (i: number, patch: Partial<Pick<JobItem, 'serialNumber' | 'arrivalSet' | 'arrivalReal' | 'spring1Color' | 'spring2Lines'>>) => {
     queue = queue.then(() => write(i, patch)).catch((e) => console.error(e))
     return queue
   }
-  const write = async (i: number, patch: Partial<Pick<JobItem, 'serialNumber' | 'arrivalSet' | 'arrivalReal'>>) => {
+  const write = async (i: number, patch: Partial<Pick<JobItem, 'serialNumber' | 'arrivalSet' | 'arrivalReal' | 'spring1Color' | 'spring2Lines'>>) => {
     const t0 = now()
     // Read the pieces again: a row typed a moment ago may not be in `data` yet.
     const items = (await db.jobItems.where('jobId').equals(job.id).toArray()).filter((x) => !x.deletedAt).sort((a, b) => a.createdAt - b.createdAt)
     const cur = items[i]
     if (cur) {
       const next = { ...cur, ...patch, updatedAt: t0 }
-      if (JSON.stringify([cur.serialNumber, cur.arrivalSet, cur.arrivalReal]) === JSON.stringify([next.serialNumber, next.arrivalSet, next.arrivalReal])) return
+      if ((Object.keys(patch) as (keyof typeof patch)[]).every((k) => cur[k] === next[k])) return
       await db.jobItems.update(cur.id, { ...patch, updatedAt: t0 })
       await audit(db, 'jobItem', cur.id, 'update', cur, next)
     } else {
@@ -76,6 +76,16 @@ export function ArrivalPanel({ job }: { job: Job }) {
               onBlur={(e) => void save(i, { arrivalSet: parse(e.target.value) })} />,
             <input key={`r${i}`} className="input" inputMode="decimal" aria-label={`${t('arrival.real')} ${i + 1}`} defaultValue={num(it?.arrivalReal)}
               onBlur={(e) => void save(i, { arrivalReal: parse(e.target.value) })} />,
+            // Second line of the piece: the springs as they arrived.
+            <span key={`n2${i}`} />,
+            <label key={`c${i}`} className="mb-2 block"><span className="text-xs text-muted">{t('arrival.spring1')}</span>
+              <input className="input mt-1" aria-label={`${t('arrival.spring1')} ${i + 1}`} defaultValue={it?.spring1Color ?? ''}
+                onBlur={(e) => void save(i, { spring1Color: e.target.value.trim() || undefined })} />
+            </label>,
+            <label key={`l${i}`} className="col-span-2 mb-2 block"><span className="text-xs text-muted">{t('arrival.spring2')}</span>
+              <input className="input mt-1" inputMode="numeric" aria-label={`${t('arrival.spring2')} ${i + 1}`} defaultValue={it?.spring2Lines ?? ''}
+                onBlur={(e) => { const n = parse(e.target.value); void save(i, { spring2Lines: n === undefined ? undefined : Math.max(0, Math.round(n)) }) }} />
+            </label>,
           ]
         })}
       </div>

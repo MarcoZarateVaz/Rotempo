@@ -423,12 +423,13 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
   // ---------- Torque readings: torque wrench (heads, lb·ft) ----------
   // A job can mix pieces: each kind of reading gets its own table.
   // ---------- How the heads arrived (1.40): per serial, torque set on arrival and torque it really gave ----------
-  const arrived = items.filter((i) => i.arrivalSet !== undefined || i.arrivalReal !== undefined)
+  const arrived = items.filter((i) => i.arrivalSet !== undefined || i.arrivalReal !== undefined || !!i.spring1Color || i.spring2Lines !== undefined)
   if (arrived.length) {
     heading(t('arrival.title'), undefined, Math.min(items.length, 10) * 7 + 18)
-    table([t('arrival.piece'), t('jobs.serial'), t('arrival.set'), t('arrival.real')],
-      items.map((it, i) => [String(i + 1), it.serialNumber || '-', it.arrivalSet === undefined ? '-' : nf(it.arrivalSet, 2), it.arrivalReal === undefined ? '-' : nf(it.arrivalReal, 2)]),
-      { columnStyles: { 2: { halign: 'right' }, 3: { halign: 'right', fontStyle: 'bold' } } })
+    table([t('arrival.piece'), t('jobs.serial'), t('arrival.set'), t('arrival.real'), t('arrival.spring1'), t('arrival.spring2')],
+      items.map((it, i) => [String(i + 1), it.serialNumber || '-', it.arrivalSet === undefined ? '-' : nf(it.arrivalSet, 2), it.arrivalReal === undefined ? '-' : nf(it.arrivalReal, 2),
+        it.spring1Color || '-', it.spring2Lines === undefined ? '-' : String(it.spring2Lines)]),
+      { columnStyles: { 2: { halign: 'right' }, 3: { halign: 'right', fontStyle: 'bold' }, 5: { halign: 'right' } } })
   }
   const wrenchRows = torque.filter((m) => rowMode(m) === 'wrench')
   const machineRows = torque.filter((m) => rowMode(m) === 'machine')

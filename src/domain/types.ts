@@ -161,6 +161,9 @@ export interface JobItem extends BaseEntity {
   /** Heads, "How they arrived" (1.40): torque it came set at, and torque it really gives, lb·ft, before the repair. */
   arrivalSet?: number
   arrivalReal?: number
+  /** Heads, "How they arrived": colour of spring 1 (free text) and number of lines on spring 2. */
+  spring1Color?: string
+  spring2Lines?: number
 }
 
 export interface Customer extends BaseEntity {

@@ -1246,9 +1246,11 @@
   },
   "arrival": {
     "title": "How they arrived",
-    "help": "For each head, before the repair: the torque it came set at and the torque it really gives, in lb·ft. Saved when you leave each box; printed in the PDF.",
+    "help": "For each head, before the repair: the torque it came set at and the torque it really gives (lb·ft), the colour of spring 1 and how many lines spring 2 has. Saved when you leave each box; printed in the PDF.",
     "set": "Set on arrival (lb·ft)",
     "real": "Real on arrival (lb·ft)",
-    "piece": "Piece"
+    "piece": "Piece",
+    "spring1": "Spring 1 colour",
+    "spring2": "Spring 2 lines"
   }
 }

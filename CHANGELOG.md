@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.40.0-beta.9] - 2026-12-20 · Beta: resortes en cómo llegaron
+
+### Agregado
+- "Cómo llegaron" (cabezales): por cada pieza, también el **color del resorte 1** (texto libre) y **cuántas líneas tiene el resorte 2** (número entero). Van en una segunda línea bajo la serie, el set y el real, y salen como dos columnas más en la tabla del PDF.
+
+### Corregido
+- Una casilla de "Cómo llegaron" ya no deja de guardarse cuando las otras de la misma pieza no cambiaron.
+
 ## [1.40.0-beta.8] - 2026-12-20 · Beta: cómo llegaron los cabezales
 
 Solo en la beta.

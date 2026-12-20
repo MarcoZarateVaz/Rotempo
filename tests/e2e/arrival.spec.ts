@@ -23,12 +23,16 @@ test('heads: "Cómo llegaron" keeps set and real torque per serial and prints th
   await expect(panel.getByLabel('Número de serie 2')).toHaveValue('SN-222')
   await panel.getByLabel('Set al llegar (lb·ft) 1').fill('16')
   await panel.getByLabel('Real al llegar (lb·ft) 1').fill('12,5')
+  await panel.getByLabel('Color del resorte 1 1').fill('Azul')
+  await panel.getByLabel('Líneas del resorte 2 1').fill('3')
   await panel.getByLabel('Número de serie 1').click()
   await page.waitForTimeout(500) // the last box saves when it is left
   await page.reload()
   await unlockIfNeeded(page)
   await expect(panel.getByLabel('Real al llegar (lb·ft) 1')).toHaveValue(/^12[.,]5$/)
   await expect(panel.getByLabel('Set al llegar (lb·ft) 1')).toHaveValue('16')
+  await expect(panel.getByLabel('Color del resorte 1 1')).toHaveValue('Azul')
+  await expect(panel.getByLabel('Líneas del resorte 2 1')).toHaveValue('3')
 
   await page.getByRole('link', { name: /^Más opciones del PDF/ }).click()
   await page.getByLabel('Idioma del reporte').selectOption('es')
@@ -38,6 +42,7 @@ test('heads: "Cómo llegaron" keeps set and real torque per serial and prints th
   const text = (await readFile((await (await download).path())!)).toString('latin1')
   expect(text).toContain('C\xf3mo llegaron')
   expect(text).toContain('SN-111')
+  expect(text).toContain('Azul')
 })
 
 test('spindle jobs have no "Cómo llegaron" table', async ({ page }) => {
