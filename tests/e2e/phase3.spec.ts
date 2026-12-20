@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
-import { completeSetup, PIN, typePin } from './helpers.ts'
+import { completeSetup } from './helpers.ts'
 
-test('checklist, parts, signature, PDF report, QR labels, Excel, history and insights', async ({ page }) => {
+test('checklist, parts, PDF report, Excel, history and insights', async ({ page }) => {
   test.setTimeout(90_000)
   await completeSetup(page, { demo: true })
 
@@ -28,22 +28,8 @@ test('checklist, parts, signature, PDF report, QR labels, Excel, history and ins
   await page.getByRole('button', { name: 'Agregar refacción' }).click()
   await expect(page.getByText('Incorrecta: Cantidad incompleta (demo)')).toBeVisible()
 
-  // Signature
-  await page.getByLabel('Nombre de quien aprueba').fill('Persona Demo')
-  const pad = page.getByRole('img', { name: 'Firma aquí' })
-  await pad.scrollIntoViewIfNeeded()
-  const box = (await pad.boundingBox())!
-  await page.mouse.move(box.x + 20, box.y + 40)
-  await page.mouse.down()
-  await page.mouse.move(box.x + 120, box.y + 90, { steps: 8 })
-  await page.mouse.move(box.x + 200, box.y + 30, { steps: 8 })
-  await page.mouse.up()
-  await page.getByRole('button', { name: 'Aprobar y firmar' }).click()
-  await expect(page.getByTestId('approval-signed')).toContainText('Persona Demo')
-
-  // PDF in Italian + QR labels
+  // PDF in Italian
   await page.getByRole('link', { name: /^Más opciones del PDF/ }).click()
-  await expect(page.getByAltText('QR')).toHaveCount(1)
   await page.getByLabel('Idioma del reporte').selectOption('it')
   const [pdf] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Descargar PDF/ }).click()])
   expect(pdf.suggestedFilename()).toMatch(/ORD-DEMO-100-it\.pdf$/)
@@ -77,16 +63,4 @@ test('checklist, parts, signature, PDF report, QR labels, Excel, history and ins
   expect(xlsx.suggestedFilename()).toMatch(/\.xlsx$/)
   expect(readFileSync((await xlsx.path())!).subarray(0, 2).toString()).toBe('PK')
   await expect(page.getByRole('heading', { name: 'Historial global de cambios' })).toHaveCount(0)
-})
-
-test('leaving presentation mode asks for the PIN', async ({ page }) => {
-  await completeSetup(page)
-  await page.goto('./#/admin/settings')
-  const toggle = page.getByRole('checkbox', { name: /Modo presentación/ })
-  await toggle.click()
-  await expect(page.getByRole('status').filter({ hasText: /presentación/i })).toBeVisible()
-  await toggle.click()
-  await expect(page.getByRole('dialog', { name: 'PIN para salir del modo presentación' })).toBeVisible()
-  await typePin(page, PIN)
-  await expect(toggle).not.toBeChecked()
 })

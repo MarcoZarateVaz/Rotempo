@@ -275,7 +275,6 @@ export function JobDetail() {
                 <span className="text-muted">{i + 1}.</span>
                 <span className="font-medium">{it.serialNumber || '—'}</span>
                 {it.position && <span className="text-muted">{t('jobs.position')}: {it.position}</span>}
-                <Link className="ml-auto text-sm underline" to={`/admin/items/${it.id}`}>{t('sheets.open')}</Link>
               </li>
             ))}
           </ul>

@@ -26,11 +26,12 @@ test('creates a job from the board without going to Admin, and duplicates it', a
   await expect(page.getByText(/OT-TABLERO-2/).first()).toBeVisible()
 })
 
-test('shows the estimate, the backup reminder and who has been punched in since yesterday', async ({ page }) => {
+test('shows the backup reminder and who has been punched in since yesterday, without an estimate bar', async ({ page }) => {
   await completeSetup(page, { demo: true })
   await page.goto('./#/work')
   const job = page.getByRole('listitem').filter({ hasText: 'ORD-DEMO-100' })
-  await expect(job.getByText(/de ~.* estimadas/)).toBeVisible()
+  // The estimate bar was dropped from the board (2026-12): it did not change what the lead does.
+  await expect(job.getByText(/de ~.* estimadas/)).toHaveCount(0)
   await expect(page.getByRole('status').filter({ hasText: /respaldo/ })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Hacer respaldo' })).toBeVisible()
 

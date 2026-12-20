@@ -4,42 +4,12 @@ import { completeSetup } from './helpers.ts'
 // 1×1 PNG
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
 
-test('fills arrival/departure sheet, compares, asks reasons, adds laser mark and annotated photo', async ({ page }) => {
+test('job photos: take, retake, comment, mark up and pick several from the gallery', async ({ page }) => {
   test.setTimeout(60_000)
   await completeSetup(page, { demo: true })
   await page.goto('./#/admin/jobs')
   await page.getByRole('link', { name: /ORD-DEMO-100/ }).click()
-  await page.getByRole('link', { name: 'Abrir ficha' }).click()
-  await expect(page.getByRole('heading', { name: 'DEMO-001', exact: true })).toBeVisible()
-  // Previous setup for same customer+model and serial history.
-  await expect(page.getByText(/Configuración anterior del mismo cliente y modelo/)).toBeVisible()
-  await expect(page.getByText(/Historial del número de serie DEMO-001/)).toBeVisible()
-
-  await page.getByLabel('Torque ajustado o posición de ajuste · Al llegar').fill('pos 3')
-  await page.getByLabel('Torque medido · Al llegar · Lectura').fill('10')
-  await page.getByLabel('Torque medido · Al llegar · Lectura').press('Enter')
-  await page.getByLabel('Torque medido · Al llegar · Lectura').fill('12')
-  await page.getByLabel('Torque medido · Al llegar · Lectura').press('Enter')
-  await expect(page.getByText('Promedio: 11 lbf·in')).toBeVisible()
-  await page.getByRole('button', { name: /Copiar ajustes de llegada/ }).click()
-  await expect(page.getByLabel('Torque ajustado o posición de ajuste · Al salir')).toHaveValue('pos 3')
-  await expect(page.getByText('Promedio: 11 lbf·in')).toHaveCount(1) // measured torque not copied
-  await page.getByLabel('Torque ajustado o posición de ajuste · Al salir').fill('pos 4')
-  await expect(page.getByText('Diferente a la llegada', { exact: true })).toBeVisible()
-  await expect(page.getByText('Falta el motivo de 1 diferencia.')).toBeVisible()
-  await page.getByLabel('Motivo del cambio · Torque ajustado o posición de ajuste').fill('Ajuste por prueba demo')
-  await expect(page.getByText(/Falta el motivo/)).toBeHidden()
-  await page.getByRole('button', { name: 'Guardar ficha' }).click()
-  await expect(page.getByRole('status').filter({ hasText: 'Guardado' })).toBeVisible()
-
-  await page.getByRole('button', { name: /Agregar marcado/ }).click()
-  await page.getByRole('dialog').getByLabel('Ubicación').fill('Cara frontal (demo)')
-  await page.getByRole('dialog').getByLabel('Marca correcta (verificada)').check()
-  await page.getByRole('dialog').getByLabel('Marca legible (verificada)').check()
-  await page.getByRole('dialog').getByRole('button', { name: 'Guardar' }).click()
-  await expect(page.getByText('Verificado', { exact: true })).toBeVisible()
-
-  const gallery = page.locator('section').filter({ has: page.getByRole('heading', { name: /^Fotos \(/ }) })
+  const gallery = page.locator('section').filter({ has: page.getByRole('heading', { name: /^Fotos generales del trabajo \(/ }) })
   // A photo just taken is shown first: retake it, then confirm it with a comment.
   await gallery.getByTestId('photo-camera-input').setInputFiles({ name: 'take1.png', mimeType: 'image/png', buffer: PNG })
   const preview = page.getByRole('dialog', { name: '¿Usar esta foto?' })
@@ -51,29 +21,29 @@ test('fills arrival/departure sheet, compares, asks reasons, adds laser mark and
   await expect(preview).toBeVisible()
   await preview.getByRole('textbox', { name: 'Comentario' }).fill('Tomada en la llegada (demo)')
   await preview.getByRole('button', { name: 'Confirmar' }).click()
-  await expect(gallery.getByRole('heading', { name: 'Fotos (1)' })).toBeVisible()
+  await expect(gallery.getByRole('heading', { name: 'Fotos generales del trabajo (1)' })).toBeVisible()
   await expect(gallery.locator('[data-commented]')).toBeVisible()
   await gallery.locator('ul button').first().click()
   await expect(page.getByRole('dialog', { name: 'Foto' }).getByText('Tomada en la llegada (demo)')).toBeVisible()
   await page.getByRole('dialog', { name: 'Foto' }).getByRole('button', { name: 'Borrar', exact: true }).click()
   await page.getByRole('dialog', { name: 'Borrar foto' }).getByRole('button', { name: 'Borrar' }).click()
-  await expect(gallery.getByRole('heading', { name: 'Fotos (0)' })).toBeVisible()
+  await expect(gallery.getByRole('heading', { name: 'Fotos generales del trabajo (0)' })).toBeVisible()
 
   // A file the browser cannot read is not lost silently: the preview stays open with a message.
   await gallery.getByTestId('photo-camera-input').setInputFiles({ name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from('not an image') })
   await preview.getByRole('button', { name: 'Confirmar' }).click()
   await expect(preview.getByRole('alert')).toHaveText(/No se pudo guardar la foto/)
   await preview.getByRole('button', { name: 'Cancelar' }).click()
-  await expect(gallery.getByRole('heading', { name: 'Fotos (0)' })).toBeVisible()
+  await expect(gallery.getByRole('heading', { name: 'Fotos generales del trabajo (0)' })).toBeVisible()
 
   // Cancel saves nothing; a gallery photo can be confirmed without a comment.
   await gallery.getByTestId('photo-gallery-input').setInputFiles({ name: 'skip.png', mimeType: 'image/png', buffer: PNG })
   await preview.getByRole('button', { name: 'Cancelar' }).click()
-  await expect(gallery.getByRole('heading', { name: 'Fotos (0)' })).toBeVisible()
+  await expect(gallery.getByRole('heading', { name: 'Fotos generales del trabajo (0)' })).toBeVisible()
   await gallery.getByTestId('photo-gallery-input').setInputFiles({ name: 'demo.png', mimeType: 'image/png', buffer: PNG })
   await expect(preview.getByRole('button', { name: 'Elegir otra' })).toBeVisible()
   await preview.getByRole('button', { name: 'Confirmar' }).click()
-  await expect(gallery.getByRole('heading', { name: 'Fotos (1)' })).toBeVisible()
+  await expect(gallery.getByRole('heading', { name: 'Fotos generales del trabajo (1)' })).toBeVisible()
   await expect(gallery.locator('[data-commented]')).toHaveCount(0)
   await gallery.locator('ul button').first().click()
   await page.getByRole('button', { name: 'Marcar en la foto' }).click()
@@ -112,6 +82,6 @@ test('fills arrival/departure sheet, compares, asks reasons, adds laser mark and
   await expect(page.getByRole('dialog', { name: '¿Usar estas 2 fotos?' })).toBeVisible()
   await page.getByRole('textbox', { name: 'Comentario de la foto 1 (opcional)' }).fill('Primera de galería (demo)')
   await page.getByRole('button', { name: 'Guardar 2 fotos' }).click()
-  await expect(gallery.getByRole('heading', { name: 'Fotos (3)' })).toBeVisible()
+  await expect(gallery.getByRole('heading', { name: 'Fotos generales del trabajo (3)' })).toBeVisible()
   await expect(gallery.locator('[data-commented]')).toHaveCount(2)
 })

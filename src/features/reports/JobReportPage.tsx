@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BackIcon, DownloadIcon, PrinterIcon, ShareIcon, SpinnerIcon } from '../../ui/icons'
+import { BackIcon, DownloadIcon, ShareIcon, SpinnerIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -10,10 +10,9 @@ import { useNames } from '../../ui/useNames'
 import { Button } from '../../ui/Button'
 import { DEFAULT_PDF_LANGUAGE, buildJobPdfFile, downloadFile } from './exportJobPdf'
 import { usePdfShare } from './usePdfShare'
-import { QrLabel } from './QrLabel'
 import { OrderPdfButtons } from './OrderPdfButtons'
 
-/** Per-order PDF report (in any of the 3 languages) and printable QR labels for its pieces. */
+/** Per-order PDF report, in any of the 3 languages, with or without photos. */
 export function JobReportPage() {
   const { t } = useTranslation()
   const { id = '' } = useParams()
@@ -25,9 +24,9 @@ export function JobReportPage() {
   const [error, setError] = useState('')
   const job0 = useLiveQuery(() => db.jobs.get(id), [id])
   const share = usePdfShare(job0 ? names.jobTitle(job0) : '')
-  const data = useLiveQuery(async () => ({ job: await db.jobs.get(id), items: (await db.jobItems.where('jobId').equals(id).toArray()).filter((i) => !i.deletedAt) }), [id])
+  const data = useLiveQuery(async () => ({ job: await db.jobs.get(id) }), [id])
   if (!data) return null
-  const { job, items } = data
+  const { job } = data
   if (!job) return <p>{t('jobs.notFound')}</p>
   const opts = { lang, includePhotos: photos, settings, title: names.jobTitle(job) }
   const download = async () => {
@@ -64,15 +63,6 @@ export function JobReportPage() {
         <p className="text-xs text-muted">{t('pdf.shareHelp')}</p>
         {(error || share.failed) && <p role="alert" className="text-alert">{error || t('pdf.error')}</p>}
       </section>
-      {items.length > 0 && (
-        <section className="card">
-          <h2 className="mb-2 font-semibold">{t('qr.labels')}</h2>
-          <div className="print-area grid gap-2 sm:grid-cols-2 print:grid-cols-2">
-            {items.map((it) => <QrLabel key={it.id} info={{ itemId: it.id, serial: it.serialNumber, order: job.orderNumber, title: names.jobTitle(job), position: it.position }} />)}
-          </div>
-          <Button className="mt-3" icon={PrinterIcon} onClick={() => window.print()}>{t('qr.printAll')}</Button>
-        </section>
-      )}
     </div>
   )
 }

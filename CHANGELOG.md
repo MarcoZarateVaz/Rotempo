@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.40.0-beta.1] - 2026-12-20 · Beta: fuera lo que no se usa
+
+Solo en la beta (https://marcozaratevaz.github.io/Rotempo/beta/).
+
+- Se quitan las **fichas técnicas** de llegada y salida y el **marcado láser** (y su configuración en cada modelo). La lista de piezas con número de serie se queda.
+- Se quitan las **etiquetas QR** y el botón **Escanear QR** del tablero.
+- Se quita la **aprobación final con firma**. El PDF ya no lleva el recuadro de firma vacío (los trabajos que sí se firmaron antes la siguen mostrando).
+- Se quita la barra **"X de ~Y estimadas"** de cada trabajo en el tablero. El estimado sigue en el detalle del trabajo y en Salud del taller.
+- Se quita el **modo presentación** de Ajustes.
+- Los datos guardados de estas funciones no se borran: si se regresa a la versión anterior, siguen ahí.
+
 ## [1.39.1] - 2026-12-20 · Copia beta para probar antes que el equipo
 
 - Nueva **copia de prueba** en **https://marcozaratevaz.github.io/Rotempo/beta/**. Ahí se publicarán los cambios grandes (un teléfono por técnico, pantallas más cortas) para probarlos **solo tú** antes de pasarlos a todo el equipo.

@@ -3,13 +3,13 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
 import { formatHours, MS_MIN } from '../../domain/time'
 import { perPieceTotals, describe } from '../../domain/stats'
-import { delayCauses, frequentFailures, warehouseErrors, weeklyWork } from '../../domain/insights'
+import { delayCauses, warehouseErrors, weeklyWork } from '../../domain/insights'
 import { useFormat, useNow } from '../../ui/hooks'
 import { useNames } from '../../ui/useNames'
 import { useSettings } from '../../stores/settingsStore'
 import { BarList } from '../../ui/BarList'
 
-/** Trends, average times, delay causes, warehouse errors and frequent failures. */
+/** Trends, average times, delay causes and warehouse errors. */
 export function DashboardInsights() {
   const { t } = useTranslation()
   const f = useFormat()
@@ -23,7 +23,6 @@ export function DashboardInsights() {
     reasons: await db.pauseReasons.toArray(),
     people: await db.people.toArray(),
     parts: await db.parts.toArray(),
-    sheets: (await db.itemSheets.toArray()).filter((s) => s.phase === 'arrival'),
   }), [])
   if (!data || !names.ready) return null
   const hours = (ms: number) => formatHours(ms, f.locale)
@@ -35,7 +34,6 @@ export function DashboardInsights() {
   for (const r of totals) (byType.get(r.job.jobTypeId) ?? byType.set(r.job.jobTypeId, []).get(r.job.jobTypeId)!).push(r.perPiece)
   const avg = [...byType].map(([id, v]) => ({ key: id, label: `${names.jobType(id)} (n=${v.length})`, value: describe(v)?.median ?? 0 })).sort((a, b) => b.value - a.value)
   const wh = warehouseErrors(data.parts)
-  const failures = frequentFailures(data.sheets).map((b) => ({ ...b, label: b.key }))
   return (
     <section aria-labelledby="ins-h" className="space-y-3">
       <h2 id="ins-h" className="text-lg font-semibold">{t('insights.title')}</h2>
@@ -49,7 +47,6 @@ export function DashboardInsights() {
             {wh.waitMinutes > 0 && <p className="text-sm text-muted">{t('insights.partsWait', { hours: formatHours(wh.waitMinutes * MS_MIN, f.locale) })}</p>}
           </div>
         )}
-        {company && <BarList title={t('insights.failures')} rows={failures} format={(v) => f.number(v)} empty={t('insights.empty')} />}
       </div>
     </section>
   )

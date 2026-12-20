@@ -37,7 +37,6 @@ export const router = createHashRouter([
           { path: 'jobs/:id', lazy: page('JobDetail', () => import('../features/jobs/JobDetail')) },
           { path: 'jobs/:id/edit', lazy: page('JobForm', () => import('../features/jobs/JobForm')) },
           { path: 'jobs/:id/report', lazy: page('JobReportPage', () => import('../features/reports/JobReportPage')) },
-          { path: 'items/:id', lazy: page('ItemPage', () => import('../features/sheets/ItemPage')) },
           { path: 'timesheet', lazy: page('TimesheetPage', () => import('../features/timesheet/TimesheetPage')) },
           { path: 'people', lazy: page('PeoplePage', () => import('../features/people/PeoplePage')) },
           { path: 'health', lazy: page('HealthPage', () => import('../features/health/HealthPage')) },

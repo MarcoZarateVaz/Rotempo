@@ -1,13 +1,12 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
 import { repos } from '../../data/repositories'
 import type { Job, JobStage, Person, TimeEntry } from '../../domain/types'
 import { startOfDay, formatHours } from '../../domain/time'
 import { effectiveMs } from '../../domain/worktime'
-import { estimate, type Estimate } from '../../domain/stats'
 import { useFormat, useNow, useWakeLock } from '../../ui/hooks'
 import { useNames } from '../../ui/useNames'
 import { useSettings } from '../../stores/settingsStore'
@@ -15,7 +14,7 @@ import { GuideLink } from '../../ui/GuideLink'
 import { Button, buttonBase, buttonSize, buttonVariants } from '../../ui/Button'
 import {
   AlertIcon, ArrowIcon, CameraIcon, CheckCircleIcon, CheckIcon, CollapseIcon, ExpandIcon, HourglassIcon, NextIcon, PauseIcon, PencilIcon, PlayIcon, PlusIcon,
-  PunchInIcon, PunchOutIcon, QrIcon, SwitchIcon, UndoIcon, UsersIcon,
+  PunchInIcon, PunchOutIcon, SwitchIcon, UndoIcon, UsersIcon,
 } from '../../ui/icons'
 import { Modal } from '../../ui/Modal'
 import { ConfirmDialog } from '../../ui/ConfirmDialog'
@@ -28,8 +27,6 @@ import { QuickAddPerson } from '../../features/people/QuickAddPerson'
 import { JobPdfButtons } from '../../features/reports/JobPdfButtons'
 import { StageActions } from '../../features/punch/StageActions'
 import { StageTimesDialog } from '../../features/punch/StageTimesDialog'
-import { QrScanDialog } from '../../features/reports/QrScanDialog'
-import { itemIdFromQr } from '../../features/reports/qrText'
 import { isComplete } from '../../data/punchService'
 import { backupDue } from '../../features/settings/BackupPanel'
 import { getStorageInfo, requestPersistence } from '../../domain/storage'
@@ -63,25 +60,6 @@ export function WorkView() {
   // Settings > "Keep the screen on on the punch board" (it was saved but never applied before 1.10.0).
   useWakeLock(useSettings((s) => s.settings.wakeLock))
   const [times, setTimes] = useState<{ jobId: string; stageId?: string; title: string } | null>(null)
-  const company = useSettings((s) => s.settings.dataMode === 'company')
-  const nav = useNavigate()
-  const [scan, setScan] = useState(false)
-  const [scanError, setScanError] = useState('')
-  const [found, setFound] = useState<string | null>(null)
-  // A scanned piece label: jump to its job's card on the board (or to the piece if the job is closed).
-  const onScan = useCallback(async (text: string) => {
-    setScan(false)
-    const id = itemIdFromQr(text)
-    const item = id ? await db.jobItems.get(id) : undefined
-    const job = item && !item.deletedAt ? await db.jobs.get(item.jobId) : undefined
-    if (!item || !job || job.deletedAt) return setScanError(t('qr.unknown'))
-    setScanError('')
-    const card = document.getElementById(`job-${job.id}`)
-    if (!card) return void nav(`/admin/items/${item.id}`)
-    card.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    setFound(job.id)
-    window.setTimeout(() => setFound((f) => (f === job.id ? null : f)), 4000)
-  }, [nav, t])
   const [punch, setPunch] = useState<{ personIds?: string[]; jobId?: string; stageId?: string } | null>(null)
   const [out, setOut] = useState<OutList | null>(null)
   const [manual, setManual] = useState(false)
@@ -105,17 +83,6 @@ export function WorkView() {
     }
   }, [])
   const undo = useLiveQuery(() => repos.punch.lastUndoable(), [data])
-  // Estimate of each open job from the history of its model (or type), like on the job page.
-  const estimates = useLiveQuery(async () => {
-    const jobs = await db.jobs.toArray()
-    const input = { jobs: jobs.filter((j) => !j.deletedAt), stages: [], entries: await db.timeEntries.toArray(), people: await repos.people.list(), schedule }
-    const out = new Map<string, Estimate>()
-    for (const j of input.jobs) {
-      if (j.status === 'done' || j.status === 'shipped') continue
-      out.set(j.id, estimate({ ...input, jobs: input.jobs.filter((x) => x.id !== j.id) }, j.jobTypeId, j.modelId, j.quantity))
-    }
-    return out
-  }, [schedule])
   if (!data) return null
 
   const from = startOfDay(now)
@@ -133,14 +100,12 @@ export function WorkView() {
           <h1 className="text-2xl font-bold tracking-tight">{t('work.title')}</h1>
           <p className="text-sm text-muted">{t('punch.subtitle')}</p>
         </div>
-        {company && <Button icon={QrIcon} onClick={() => setScan(true)}>{t('qr.scan')}</Button>}
         <Button mutates icon={PencilIcon} onClick={() => setManual(true)}>{t('punch.manual')}</Button>
         {undo && <Button mutates icon={UndoIcon} onClick={() => void repos.punch.undo()}>{t('timer.undo')}</Button>}
       </div>
 
 
       <DataGuard hasData={data.jobs.length > 0} />
-      {scanError && <p role="alert" className="notice notice-warn">{scanError}</p>}
 
       {/* One person at a time, picked from a list: their status and punch buttons. */}
       <section aria-labelledby="people-h" className="space-y-3">
@@ -173,7 +138,7 @@ export function WorkView() {
           {data.jobs.map((j) => {
             const open = data.open.filter((e) => e.jobId === j.id)
             return (
-              <JobCard key={j.id} highlight={found === j.id} est={estimates?.get(j.id)} job={j} stages={data.stages.get(j.id) ?? []} open={open} people={data.people} now={now}
+              <JobCard key={j.id} job={j} stages={data.stages.get(j.id) ?? []} open={open} people={data.people} now={now}
                 work={data.jobWork.filter((e) => e.jobId === j.id)}
                 onIn={() => setPunch({ jobId: j.id })}
                 onOut={() => setOut(outList(open.filter((e) => e.kind === 'work')))}
@@ -187,7 +152,6 @@ export function WorkView() {
       <PunchDialog open={!!punch} personIds={punch?.personIds} jobId={punch?.jobId} stageId={punch?.stageId} onClose={() => setPunch(null)} />
       <PunchOutDialog people={out} onClose={() => setOut(null)} />
       <SessionDialog open={manual} onClose={() => setManual(false)} />
-      <QrScanDialog open={scan} onClose={() => setScan(false)} onRead={onScan} />
       <StageTimesDialog open={!!times} jobId={times?.jobId ?? ''} stageId={times?.stageId} title={times?.title ?? ''} onClose={() => setTimes(null)} />
       <PauseDialog open={!!waitFor} onClose={() => setWaitFor(null)}
         onPause={(id, note) => { if (waitFor) void repos.punch.setWaiting(waitFor, id, note); setWaitFor(null) }} />
@@ -260,11 +224,7 @@ function PersonPanel({ people, person, onPick, openWork, jobs, stages, now, toda
   )
 }
 
-function JobCard({ highlight, est, job, stages, open, work, people, now, onIn, onOut, onWait, onFinish, onPhoto, onTimes }: {
-  /** Just found by scanning one of its piece labels. */
-  highlight?: boolean
-  /** Estimated man-hours from history, to compare with the hours so far. */
-  est?: Estimate
+function JobCard({ job, stages, open, work, people, now, onIn, onOut, onWait, onFinish, onPhoto, onTimes }: {
   job: Job; stages: JobStage[]; open: TimeEntry[]; work: TimeEntry[]; people: Person[]; now: number
   onIn: () => void; onOut: () => void
   onWait: () => void; onFinish: () => void; onPhoto: (stageId?: string) => void
@@ -293,7 +253,7 @@ function JobCard({ highlight, est, job, stages, open, work, people, now, onIn, o
   const shown = all ? stages : stages.filter(relevant)
   const hidden = stages.length - stages.filter(relevant).length
   return (
-    <li id={`job-${job.id}`} className={`flex scroll-mt-20 flex-col overflow-hidden rounded-xl border bg-surface-2 shadow-panel ${tone} ${highlight ? 'ring-4 ring-accent' : ''}`}>
+    <li id={`job-${job.id}`} className={`flex scroll-mt-20 flex-col overflow-hidden rounded-xl border bg-surface-2 shadow-panel ${tone}`}>
       {wait && (
         <p className="flex flex-wrap items-center gap-2 border-b border-accent/40 bg-accent/15 px-4 py-2 text-sm font-semibold text-warn">
           <HourglassIcon size={16} className="shrink-0" />
@@ -325,7 +285,6 @@ function JobCard({ highlight, est, job, stages, open, work, people, now, onIn, o
             <span className="text-muted"> · {t('punch.stagesDone', { n: done, total: stages.length })}</span>
           </p>
         )}
-        {est && est.source !== 'none' && <EstimateBar real={work.reduce((a, e) => a + effectiveMs(e, now, schedule), 0)} est={est} />}
         <p className="flex flex-wrap items-center gap-1.5 text-sm">
           <UsersIcon size={15} className="text-muted" />
           {crew.length ? crew.map((e) => {
@@ -456,28 +415,6 @@ function DataGuard({ hasData }: { hasData: boolean }) {
         {due && <Link to="/admin/settings" className={`${buttonBase} ${buttonSize(false)} ${buttonVariants.secondary}`}>{t('work.backupNow')}</Link>}
         {unsafe && <Button onClick={() => void requestPersistence().then((ok) => setPersisted(ok))}>{t('work.protectData')}</Button>}
       </span>
-    </div>
-  )
-}
-
-/** Man-hours so far against the estimate: green within the usual range, amber past it, red past the high end. */
-function EstimateBar({ real, est }: { real: number; est: Estimate }) {
-  const { t } = useTranslation()
-  const f = useFormat()
-  const over = real > est.high ? 'bg-alert' : real > est.estimate ? 'bg-accent' : 'bg-ok'
-  const pct = Math.min(100, (real / Math.max(est.high, 1)) * 100)
-  const mark = Math.min(100, (est.estimate / Math.max(est.high, 1)) * 100)
-  return (
-    <div className="space-y-1">
-      <p className="readout text-xs text-muted">
-        {t('punch.vsEstimate', { real: formatHours(real, f.locale), est: formatHours(est.estimate, f.locale) })}
-        {real > est.high && <span className="ml-1 font-sans font-semibold text-alert">· {t('punch.overEstimate')}</span>}
-      </p>
-      <div className="relative h-1.5 overflow-hidden rounded-full bg-surface-3" role="img"
-        aria-label={t('punch.vsEstimate', { real: formatHours(real, f.locale), est: formatHours(est.estimate, f.locale) })}>
-        <div className={`h-full rounded-full ${over}`} style={{ width: `${pct}%` }} />
-        <div aria-hidden className="absolute inset-y-0 w-px bg-text/60" style={{ left: `${mark}%` }} />
-      </div>
     </div>
   )
 }

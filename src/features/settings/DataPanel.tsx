@@ -33,10 +33,11 @@ export function DataPanel() {
           {company ? t('data.switchToPersonal') : t('data.switchToCompany')}
         </Button>
       </div>
-      <label className="flex min-h-11 items-center justify-between gap-3">
+      {/* Presentation mode was never used (2026-12): the switch only shows while it is on, to turn it off. */}
+      {settings.presentationMode && <label className="flex min-h-11 items-center justify-between gap-3">
         <span>{t('data.presentation')}<br /><span className="text-sm text-muted">{t('data.presentationHelp')}</span></span>
         <input type="checkbox" className="h-6 w-6" checked={settings.presentationMode} onChange={(e) => togglePresentation(e.target.checked)} />
-      </label>
+      </label>}
       <div className="rounded-lg border border-border p-3">
         <p className="font-medium">{t('samples.title')}</p>
         <p className="mt-1 text-sm text-muted">{t('samples.settingsHelp')}</p>

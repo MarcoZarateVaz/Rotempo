@@ -623,11 +623,11 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
     }
   }
 
-  // ---------- Customer approval ----------
-  heading(t('approval.title'), undefined, 38)
-  draw(LINE)
-  doc.setLineWidth(0.3).roundedRect(M, y - 3, W - 2 * M, 34, 2, 2, 'S')
+  // ---------- Customer approval (only jobs signed before 2026-12; nobody signs now) ----------
   if (approval) {
+    heading(t('approval.title'), undefined, 38)
+    draw(LINE)
+    doc.setLineWidth(0.3).roundedRect(M, y - 3, W - 2 * M, 34, 2, 2, 'S')
     font('normal', 8.5, MUTED)
     doc.text(S(t('approval.name')), M + 4, y + 2)
     font('bold', 10)
@@ -640,15 +640,8 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
     doc.line(W - M - 76, y + 24, W - M - 6, y + 24)
     font('normal', 7, MUTED)
     doc.text(S(t('pdf.signature')), W - M - 41, y + 28, { align: 'center' })
-  } else {
-    font('italic', 9.5, MUTED)
-    doc.text(S(t('pdf.notApproved')), M + 4, y + 4)
-    draw(STEEL)
-    doc.line(W - M - 76, y + 24, W - M - 6, y + 24)
-    font('normal', 7, MUTED)
-    doc.text(S(t('pdf.signature')), W - M - 41, y + 28, { align: 'center' })
+    y += 36
   }
-  y += 36
 
   // ---------- Slim header on later pages, footer on every page ----------
   const pages = doc.getNumberOfPages()

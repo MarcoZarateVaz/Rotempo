@@ -313,7 +313,7 @@
     "stagePhotosButton_one": "Fotos ({{count}})",
     "stagePhotosButton_other": "Fotos ({{count}})",
     "elapsed": "Duración",
-    "pdfMore": "Más opciones del PDF: otro idioma, sin fotos, etiquetas QR",
+    "pdfMore": "Más opciones del PDF: otro idioma, sin fotos",
     "markShipped": "Marcar como enviado",
     "reopen": "Reabrir trabajo",
     "duplicate": "Duplicar",
