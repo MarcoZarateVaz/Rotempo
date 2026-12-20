@@ -70,7 +70,7 @@
     "jobTypes": {
       "head": "Cabezal",
       "spindle": "Spindle",
-      "chuck": "Chuck"
+      "chuck": "Gripper"
     },
     "stages": {
       "disassembly": "Desarmado",
@@ -273,7 +273,7 @@
     "customer": "Cliente",
     "newCustomer": "Cliente nuevo",
     "orderNumber": "Número de orden",
-    "items": "Piezas (número de serie o posición)",
+    "items": "Números de serie de las piezas",
     "serial": "Número de serie",
     "position": "Posición",
     "notes": "Notas",

@@ -70,7 +70,7 @@
     "jobTypes": {
       "head": "Testa",
       "spindle": "Mandrino (spindle)",
-      "chuck": "Autocentrante (chuck)"
+      "chuck": "Gripper"
     },
     "stages": {
       "disassembly": "Smontaggio",
@@ -273,7 +273,7 @@
     "customer": "Cliente",
     "newCustomer": "Nuovo cliente",
     "orderNumber": "Numero d'ordine",
-    "items": "Pezzi (numero di serie o posizione)",
+    "items": "Numeri di serie dei pezzi",
     "serial": "Numero di serie",
     "position": "Posizione",
     "notes": "Note",

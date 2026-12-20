@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.40.0-beta.7] - 2026-12-20 · Beta: Grippers y piezas solo con número de serie
+
+Solo en la beta.
+
+- El tipo **Chuck** ahora se llama **Gripper** (en los tres idiomas). Si en tu teléfono le cambiaste el nombre a mano, se queda el tuyo.
+- La lista de piezas del trabajo queda solo con el **número de serie**: se quita la **posición**.
+
 ## [1.40.0-beta.6] - 2026-12-20 · Beta: fecha de llegada opcional, sin fecha de compromiso
 
 Solo en la beta.

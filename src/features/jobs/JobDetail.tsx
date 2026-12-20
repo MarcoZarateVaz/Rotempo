@@ -293,7 +293,6 @@ export function JobDetail() {
               <li key={it.id} className="flex flex-wrap items-center gap-3">
                 <span className="text-muted">{i + 1}.</span>
                 <span className="font-medium">{it.serialNumber || '—'}</span>
-                {it.position && <span className="text-muted">{t('jobs.position')}: {it.position}</span>}
               </li>
             ))}
           </ul>

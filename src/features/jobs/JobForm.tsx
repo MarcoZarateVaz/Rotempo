@@ -183,10 +183,9 @@ export function JobForm({ back }: { back?: string } = {}) {
               const it = items[i] ?? { id: newId(), createdAt: now(), updatedAt: now(), jobId: existing?.id ?? '' }
               const upd = (patch: Partial<JobItem>) => setItems((arr) => { const c = [...arr]; c[i] = { ...it, ...patch }; return c })
               return (
-                <div key={it.id} className="mt-2 grid grid-cols-[2rem_1fr_1fr] items-center gap-2">
+                <div key={it.id} className="mt-2 grid grid-cols-[2rem_1fr] items-center gap-2">
                   <span className="text-sm text-muted">{i + 1}</span>
                   <input className="input" placeholder={t('jobs.serial')} aria-label={`${t('jobs.serial')} ${i + 1}`} value={it.serialNumber ?? ''} onChange={(e) => upd({ serialNumber: e.target.value })} />
-                  <input className="input" placeholder={t('jobs.position')} aria-label={`${t('jobs.position')} ${i + 1}`} value={it.position ?? ''} onChange={(e) => upd({ position: e.target.value })} />
                 </div>
               )
             })}

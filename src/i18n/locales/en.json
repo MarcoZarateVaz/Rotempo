@@ -70,7 +70,7 @@
     "jobTypes": {
       "head": "Head",
       "spindle": "Spindle",
-      "chuck": "Chuck"
+      "chuck": "Gripper"
     },
     "stages": {
       "disassembly": "Disassembly",
@@ -273,7 +273,7 @@
     "customer": "Customer",
     "newCustomer": "New customer",
     "orderNumber": "Order number",
-    "items": "Pieces (serial number or position)",
+    "items": "Serial numbers of the pieces",
     "serial": "Serial number",
     "position": "Position",
     "notes": "Notes",
