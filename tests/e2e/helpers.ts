@@ -27,7 +27,7 @@ export async function completeSetup(page: Page, opts: { demo?: boolean; tech?: s
   await page.keyboard.type(PIN)
   await page.keyboard.press('Enter')
   await page.getByRole('button', { name: 'Empezar' }).click()
-  await expect(page.getByRole('heading', { name: 'Tablero de punch' })).toBeAttached()
+  await expect(page.getByRole('heading', { name: opts.tech ? 'Mi tiempo' : 'Tablero de punch' })).toBeAttached()
   if (opts.demo) await loadDemo(page)
 }
 

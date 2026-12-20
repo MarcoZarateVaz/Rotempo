@@ -100,8 +100,8 @@ export function WorkView() {
     <section className="mx-auto flex w-full max-w-5xl flex-col gap-5 p-4 sm:py-6">
       <div className="flex flex-wrap items-center gap-3">
         <div className="mr-auto">
-          <h1 className="text-2xl font-bold tracking-tight">{t('work.title')}</h1>
-          <p className="text-sm text-muted">{t('punch.subtitle')}</p>
+          <h1 className="text-2xl font-bold tracking-tight">{tech ? t('nav.myTime') : t('work.title')}</h1>
+          {!tech && <p className="text-sm text-muted">{t('punch.subtitle')}</p>}
         </div>
         <Button mutates icon={PencilIcon} onClick={() => setManual(true)}>{t('punch.manual')}</Button>
         {undo && <Button mutates icon={UndoIcon} onClick={() => void repos.punch.undo()}>{t('timer.undo')}</Button>}
@@ -112,8 +112,7 @@ export function WorkView() {
 
       {/* A technician's phone: only its owner, punched in one tap from each stage. */}
       {tech ? (
-        <section aria-labelledby="me-h" className="space-y-3">
-          <h2 id="me-h" className="eyebrow flex items-center gap-2"><UsersIcon size={15} />{t('nav.myTime')}</h2>
+        <section aria-label={t('nav.myTime')} className="space-y-3">
           {owner === null ? (
             <div className="card space-y-3">
               <p className="font-semibold">{t('device.whoAreYou')}</p>
