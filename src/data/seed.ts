@@ -20,7 +20,8 @@ export const defaultSettings = (): Settings => ({
   language: 'en',
   theme: 'dark',
   view: 'work',
-  dataMode: 'personal',
+  // 1.40: everything on (photos, parts, serials); the Personal mode is only kept for older devices.
+  dataMode: 'company',
   setupCompleted: false,
   lockEnabled: true,
   lockTimeoutMin: 5,

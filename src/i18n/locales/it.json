@@ -15,7 +15,9 @@
     "catalogs": "Cataloghi",
     "reports": "Report",
     "people": "Personale",
-    "health": "Salute officina"
+    "health": "Salute officina",
+    "myTime": "Il mio tempo",
+    "more": "Altro"
   },
   "lang": {
     "label": "Lingua",
@@ -1180,5 +1182,27 @@
     "closed_one": "{{count}} sessione era ancora aperta sull'altro dispositivo: qui è chiusa all'ora in cui è stato fatto il file.",
     "closed_other": "{{count}} sessioni erano ancora aperte sull'altro dispositivo: qui sono chiuse all'ora in cui è stato fatto il file.",
     "open": "Apri il lavoro"
+  },
+  "device": {
+    "title": "Questo telefono",
+    "question": "Chi usa questo telefono?",
+    "help": "Ogni tecnico timbra il proprio tempo sul suo telefono. Il capo reparto raccoglie i report di tutti.",
+    "tech": "Sono un tecnico",
+    "techHelp": "Timbro entrata e uscita, scatto foto e compilo coppia e grasso.",
+    "lead": "Sono il capo reparto",
+    "leadHelp": "Vedo i lavori di tutti, le medie e la salute dell'officina.",
+    "yourName": "Il tuo nome",
+    "nameRequired": "Scrivi il tuo nome.",
+    "roleTech": "Tecnico: {{name}}",
+    "roleLead": "Capo reparto",
+    "change": "Cambia",
+    "whoAreYou": "Chi sei?",
+    "pickYourself": "Scegli il tuo nome dalla lista o scrivilo.",
+    "save": "Salva",
+    "hello": "Ciao, {{name}}",
+    "notYou": "Non sono io",
+    "inFor": "Dentro dalle {{time}}",
+    "out": "Fuori",
+    "pickStage": "Tocca Entrata sulla fase in cui lavorerai."
   }
 }

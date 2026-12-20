@@ -2,13 +2,25 @@ import { expect, type Locator, type Page } from '@playwright/test'
 
 export const PIN = '2580'
 
-/** Runs the first-run wizard (it opens in English): picks Spanish, PIN 2580, start. */
-export async function completeSetup(page: Page, opts: { demo?: boolean } = {}) {
+/**
+ * Runs the first-run wizard (it opens in English): picks Spanish, who uses the phone
+ * (the area lead's shared punch board by default, or a technician by name), PIN 2580, start.
+ */
+export async function completeSetup(page: Page, opts: { demo?: boolean; tech?: string } = {}) {
   await page.goto('./')
   await expect(page.getByRole('heading', { name: 'Welcome to Rotempo' })).toBeVisible()
   await page.getByRole('button', { name: 'Español' }).click()
   await expect(page.getByRole('heading', { name: 'Bienvenido a Rotempo' })).toBeVisible()
   await page.getByRole('button', { name: 'Siguiente' }).click()
+  await expect(page.getByRole('heading', { name: '¿Quién usa este teléfono?' })).toBeVisible()
+  if (opts.tech) {
+    await page.getByRole('button', { name: /Soy técnico/ }).click()
+    await page.getByRole('textbox', { name: 'Tu nombre' }).fill(opts.tech)
+    await page.getByRole('button', { name: 'Guardar' }).click()
+  } else {
+    await page.getByRole('button', { name: /Soy líder de área/ }).click()
+  }
+  await expect(page.getByRole('heading', { name: 'Crea tu PIN' })).toBeVisible()
   await page.keyboard.type(PIN)
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: 'Confirma tu PIN' })).toBeVisible()

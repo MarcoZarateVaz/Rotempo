@@ -22,7 +22,9 @@ export function TimesheetPage() {
   const now = useNow(30_000)
   const schedule = useSettings((s) => s.settings.workSchedule)
   const [weekStart, setWeekStart] = useState(() => startOfWeek(Date.now()))
-  const [personId, setPersonId] = useState('')
+  // A technician's phone opens on their own hours.
+  const owner = useSettings((s) => (s.settings.deviceRole === 'tech' ? s.settings.ownerPersonId : undefined))
+  const [personId, setPersonId] = useState(owner ?? '')
   const weekEnd = addDays(weekStart, 7)
   const data = useLiveQuery(async () => ({
     entries: (await db.timeEntries.where('startAt').below(weekEnd).toArray()).filter((e) => !e.deletedAt && (e.endAt ?? Date.now()) > weekStart),

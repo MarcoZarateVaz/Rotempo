@@ -11,10 +11,11 @@ import { Button } from '../../ui/Button'
 import { ImportBackupDialog } from '../backup/BackupDialogs'
 import { ShieldIcon } from '../../ui/icons'
 import { requestPersistence } from '../../domain/storage'
+import { DeviceSetup } from '../device/DeviceSetup'
 
-type Step = 'language' | 'pin' | 'confirm' | 'backup'
+type Step = 'language' | 'device' | 'pin' | 'confirm' | 'backup'
 
-/** First-run assistant: language, PIN with confirmation, and how backups work. */
+/** First-run assistant: language, who uses the phone, PIN with confirmation, and how backups work. */
 export function SetupWizard() {
   const { t } = useTranslation()
   const { settings, update } = useSettings()
@@ -26,7 +27,7 @@ export function SetupWizard() {
   const [error, setError] = useState('')
   const [importOpen, setImportOpen] = useState(false)
 
-  const steps: Step[] = ['language', 'pin', 'confirm', 'backup']
+  const steps: Step[] = ['language', 'device', 'pin', 'confirm', 'backup']
   const idx = steps.indexOf(step)
 
   const finish = async () => {
@@ -51,7 +52,15 @@ export function SetupWizard() {
               {t(`lang.${l}`)}
             </Button>
           ))}
-          <Button big variant="primary" className="mt-4" onClick={() => setStep('pin')}>{t('common.next')}</Button>
+          <Button big variant="primary" className="mt-4" onClick={() => setStep('device')}>{t('common.next')}</Button>
+        </section>
+      )}
+
+      {step === 'device' && (
+        <section className="flex flex-col gap-4">
+          <h1 className="text-2xl font-bold">{t('device.question')}</h1>
+          <DeviceSetup onDone={() => setStep('pin')} />
+          <div><Button onClick={() => setStep('language')}>{t('common.back')}</Button></div>
         </section>
       )}
 
@@ -63,7 +72,7 @@ export function SetupWizard() {
             onSubmit={(v) => (isValidPin(v) ? setStep('confirm') : setError(t('setup.pinInvalid')))} />
           {error && <p role="alert" className="text-center text-alert">{error}</p>}
           <div className="flex justify-between">
-            <Button onClick={() => setStep('language')}>{t('common.back')}</Button>
+            <Button onClick={() => setStep('device')}>{t('common.back')}</Button>
             <Button variant="primary" disabled={!isValidPin(pin)} onClick={() => setStep('confirm')}>{t('common.next')}</Button>
           </div>
         </section>

@@ -15,7 +15,9 @@
     "catalogs": "Catálogos",
     "reports": "Reportes",
     "people": "Personal",
-    "health": "Salud del taller"
+    "health": "Salud del taller",
+    "myTime": "Mi tiempo",
+    "more": "Más"
   },
   "lang": {
     "label": "Idioma",
@@ -1180,5 +1182,27 @@
     "closed_one": "{{count}} sesión seguía abierta en el otro dispositivo: aquí queda cerrada a la hora en que se hizo el archivo.",
     "closed_other": "{{count}} sesiones seguían abiertas en el otro dispositivo: aquí quedan cerradas a la hora en que se hizo el archivo.",
     "open": "Abrir el trabajo"
+  },
+  "device": {
+    "title": "Este teléfono",
+    "question": "¿Quién usa este teléfono?",
+    "help": "Cada técnico marca su propio tiempo en su teléfono. El líder de área junta los reportes de todos.",
+    "tech": "Soy técnico",
+    "techHelp": "Marco mi entrada y salida, tomo fotos y lleno torque y grasa.",
+    "lead": "Soy líder de área",
+    "leadHelp": "Veo los trabajos de todos, los promedios y la salud del taller.",
+    "yourName": "Tu nombre",
+    "nameRequired": "Escribe tu nombre.",
+    "roleTech": "Técnico: {{name}}",
+    "roleLead": "Líder de área",
+    "change": "Cambiar",
+    "whoAreYou": "¿Quién eres?",
+    "pickYourself": "Elige tu nombre de la lista o escríbelo.",
+    "save": "Guardar",
+    "hello": "Hola, {{name}}",
+    "notYou": "No soy yo",
+    "inFor": "Dentro desde {{time}}",
+    "out": "Fuera",
+    "pickStage": "Toca Entrada en la etapa en la que vas a trabajar."
   }
 }

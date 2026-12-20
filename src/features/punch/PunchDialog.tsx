@@ -9,6 +9,7 @@ import { Modal } from '../../ui/Modal'
 import { Button } from '../../ui/Button'
 import { CheckIcon, PunchInIcon } from '../../ui/icons'
 import { WeekdayHint } from '../../ui/WeekdayHint'
+import { useDevice } from '../../ui/useDevice'
 
 interface Props {
   open: boolean
@@ -37,6 +38,8 @@ export function PunchDialog({ open, onClose, personIds, jobId, stageId, hint }: 
   // The field shows minutes only; untouched it means "right now", to the second.
   const [initialAt, setInitialAt] = useState('')
   const [error, setError] = useState('')
+  // On a technician's phone the only person is its owner: no list to pick from.
+  const me = useDevice().owner?.id
 
   const data = useLiveQuery(async () => ({
     people: (await repos.people.list()).filter((p) => p.active),
@@ -46,13 +49,13 @@ export function PunchDialog({ open, onClose, personIds, jobId, stageId, hint }: 
 
   useEffect(() => {
     if (!open) return
-    setWho(personIds ?? [])
+    setWho(me ? [me] : personIds ?? [])
     setJob(jobId ?? '')
     const nowInput = toLocalInput(Date.now())
     setAt(nowInput)
     setInitialAt(nowInput)
     setError('')
-  }, [open, personIds, jobId])
+  }, [open, personIds, jobId, me])
 
   // Default stage: the job's active stage, else its first pending one.
   useEffect(() => {
@@ -76,7 +79,7 @@ export function PunchDialog({ open, onClose, personIds, jobId, stageId, hint }: 
       footer={<><Button big onClick={onClose}>{t('common.cancel')}</Button><Button big mutates variant="go" icon={PunchInIcon} onClick={() => void save()}>{t('punch.in')}</Button></>}>
       <div className="space-y-4">
         {hint && <p className="notice">{hint}</p>}
-        <fieldset>
+        {!me && <fieldset>
           <legend className="label mb-2">{t('punch.who')}</legend>
           {!data?.people.length && <p className="text-muted">{t('punch.noPeople')}</p>}
           <div className="grid grid-cols-2 gap-2">
@@ -94,7 +97,7 @@ export function PunchDialog({ open, onClose, personIds, jobId, stageId, hint }: 
               )
             })}
           </div>
-        </fieldset>
+        </fieldset>}
 
         {!jobId && (
           <label className="label">{t('punch.job')}

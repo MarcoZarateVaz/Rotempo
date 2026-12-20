@@ -64,6 +64,12 @@ export interface Settings {
   /** Spindle test-machine limits, N·m. undefined = machine defaults (0.550 / 0.070), null = off. */
   torqueLimit?: number | null
   torqueDevLimit?: number | null
+  /**
+   * 1.40: who uses this phone. 'tech' = one technician punching their own time (ownerPersonId);
+   * 'lead' = the area lead. Unset (devices set up before 1.40) works like 'lead': the shared punch board.
+   */
+  deviceRole?: DeviceRole
+  ownerPersonId?: string
   /** 1.39: the grease filling stage was added to the jobs that were open (done once per device). */
   greaseStageOpenJobs?: boolean
   updatedAt: number
@@ -163,6 +169,7 @@ export interface JobStage extends BaseEntity {
 }
 
 export type PersonRole = 'technician' | 'area_lead' | 'manager'
+export type DeviceRole = 'tech' | 'lead'
 
 /** Someone whose time is punched: technicians, area leads and managers. */
 export interface Person extends BaseEntity {

@@ -10,6 +10,8 @@ import { effectiveMs } from '../../domain/worktime'
 import { useFormat, useNow, useWakeLock } from '../../ui/hooks'
 import { useNames } from '../../ui/useNames'
 import { useSettings } from '../../stores/settingsStore'
+import { useDevice } from '../../ui/useDevice'
+import { TechName } from '../../features/device/DeviceSetup'
 import { GuideLink } from '../../ui/GuideLink'
 import { Button, buttonBase, buttonSize, buttonVariants } from '../../ui/Button'
 import {
@@ -67,6 +69,7 @@ export function WorkView() {
   const [finish, setFinish] = useState<Job | null>(null)
   const [photo, setPhoto] = useState<{ jobId: string; stageId?: string } | null>(null)
   const [personId, setPersonId] = useState(() => localStorage.getItem(PERSON_KEY) ?? '')
+  const { tech, owner } = useDevice()
 
   const data = useLiveQuery(async (): Promise<Board> => {
     const jobs = (await db.jobs.toArray()).filter((j) => !j.deletedAt && j.status !== 'done' && j.status !== 'shipped').sort((a, b) => b.updatedAt - a.updatedAt)
@@ -107,7 +110,22 @@ export function WorkView() {
 
       <DataGuard hasData={data.jobs.length > 0} />
 
-      {/* One person at a time, picked from a list: their status and punch buttons. */}
+      {/* A technician's phone: only its owner, punched in one tap from each stage. */}
+      {tech ? (
+        <section aria-labelledby="me-h" className="space-y-3">
+          <h2 id="me-h" className="eyebrow flex items-center gap-2"><UsersIcon size={15} />{t('nav.myTime')}</h2>
+          {owner === null ? (
+            <div className="card space-y-3">
+              <p className="font-semibold">{t('device.whoAreYou')}</p>
+              <p className="text-sm text-muted">{t('device.pickYourself')}</p>
+              <TechName onSaved={() => undefined} />
+            </div>
+          ) : owner && (
+            <MyPanel person={owner} entry={openWork(owner.id)} jobs={data.jobs} stages={data.stages} now={now} todayMs={todayMs(owner.id)} />
+          )}
+        </section>
+      ) : (
+      /* One person at a time, picked from a list: their status and punch buttons. */
       <section aria-labelledby="people-h" className="space-y-3">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <h2 id="people-h" className="eyebrow mr-auto flex items-center gap-2"><UsersIcon size={15} />{t('punch.people')}</h2>
@@ -126,6 +144,7 @@ export function WorkView() {
             onOut={(e) => setOut(outList([e]))} />
         )}
       </section>
+      )}
 
       {/* Open jobs: several can be open at once, each run stage by stage. */}
       <section aria-labelledby="jobs-h" className="space-y-3">
@@ -140,8 +159,9 @@ export function WorkView() {
             return (
               <JobCard key={j.id} job={j} stages={data.stages.get(j.id) ?? []} open={open} people={data.people} now={now}
                 work={data.jobWork.filter((e) => e.jobId === j.id)}
-                onIn={() => setPunch({ jobId: j.id })}
-                onOut={() => setOut(outList(open.filter((e) => e.kind === 'work')))}
+                me={owner?.id}
+                onIn={() => (owner ? void repos.punch.punchIn([owner.id], j.id) : setPunch({ jobId: j.id }))}
+                onOut={() => (owner ? void repos.punch.punchOut([owner.id]) : setOut(outList(open.filter((e) => e.kind === 'work'))))}
                 onWait={() => setWaitFor(j.id)} onFinish={() => setFinish(j)} onPhoto={(stageId) => setPhoto({ jobId: j.id, stageId })}
                 onTimes={(stageId, title) => setTimes({ jobId: j.id, stageId, title })} />
             )
@@ -224,7 +244,57 @@ function PersonPanel({ people, person, onPick, openWork, jobs, stages, now, toda
   )
 }
 
-function JobCard({ job, stages, open, work, people, now, onIn, onOut, onWait, onFinish, onPhoto, onTimes }: {
+/** A technician's own status: where they are punched in, since when, today's hours, and Out in one tap. */
+function MyPanel({ person, entry, jobs, stages, now, todayMs }: {
+  person: Person; entry?: TimeEntry; jobs: Job[]; stages: Map<string, JobStage[]>; now: number; todayMs: number
+}) {
+  const { t } = useTranslation()
+  const f = useFormat()
+  const names = useNames()
+  const job = entry && jobs.find((j) => j.id === entry.jobId)
+  const stage = entry?.jobStageId ? stages.get(entry.jobId)?.find((s) => s.id === entry.jobStageId) : undefined
+  const days = entry ? daysIn(entry.startAt, now) : 0
+  return (
+    <div className={`overflow-hidden rounded-xl border bg-surface-2 shadow-panel ${entry ? 'border-ok/50' : 'border-border'}`}>
+      <div className="flex items-start gap-3 p-4">
+        <span aria-hidden className="relative mt-2 flex h-3 w-3 shrink-0">
+          {entry && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ok opacity-50 motion-reduce:hidden" />}
+          <span className={`relative inline-flex h-3 w-3 rounded-full ${entry ? 'bg-ok' : 'border-2 border-steel'}`} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-lg font-semibold">{t('device.hello', { name: person.name })}</p>
+          {entry && job ? (
+            <>
+              <p className="text-sm">
+                <span className="font-medium text-ok">{t('punch.working')}</span>{' · '}
+                <Link to={`/admin/jobs/${job.id}`} className="underline-offset-4 hover:underline">{names.jobTitle(job)}</Link>
+                {stage && <> · {names.stage(stage.stageTemplateId)}</>}
+              </p>
+              <p className="text-sm text-muted">
+                {t('device.inFor', { time: days ? f.dateTime(entry.startAt) : f.time(entry.startAt) })}
+                {days > 0 && <span className="chip chip-warn ml-2">{t('punch.daysIn', { count: days })}</span>}
+                {entry.overtime && <span className="chip chip-warn ml-2">{t('punch.overtimeTag')}</span>}
+              </p>
+            </>
+          ) : (
+            <p className="text-sm text-muted">{t('device.out')} · {t('device.pickStage')}</p>
+          )}
+          <p className="readout mt-0.5 text-xs text-muted">{t('punch.today', { hours: formatHours(todayMs, f.locale) })}</p>
+        </div>
+      </div>
+      {entry && (
+        <div className="border-t border-border">
+          <Button big mutates variant="ghost" icon={PunchOutIcon} className="w-full rounded-none bg-surface-2 text-alert" onClick={() => void repos.punch.punchOut([person.id])}
+            aria-label={`${t('punch.out')}: ${person.name}`}>{t('punch.out')}</Button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function JobCard({ me, job, stages, open, work, people, now, onIn, onOut, onWait, onFinish, onPhoto, onTimes }: {
+  /** The phone's owner on a technician's phone (punches only them). */
+  me?: string
   job: Job; stages: JobStage[]; open: TimeEntry[]; work: TimeEntry[]; people: Person[]; now: number
   onIn: () => void; onOut: () => void
   onWait: () => void; onFinish: () => void; onPhoto: (stageId?: string) => void
@@ -356,7 +426,7 @@ function JobCard({ job, stages, open, work, people, now, onIn, onOut, onWait, on
         {whole && (
           <>
             <Button big mutates variant="ghost" icon={PunchInIcon} className="rounded-none bg-surface-2 text-ok" onClick={onIn}>{t('punch.in')}</Button>
-            <Button big mutates variant="ghost" icon={PunchOutIcon} className="rounded-none bg-surface-2 text-alert" disabled={!crew.length} onClick={onOut}>{t('punch.out')}</Button>
+            <Button big mutates variant="ghost" icon={PunchOutIcon} className="rounded-none bg-surface-2 text-alert" disabled={me ? !crew.some((e) => e.personId === me) : !crew.length} onClick={onOut}>{t('punch.out')}</Button>
           </>
         )}
         {wait ? (

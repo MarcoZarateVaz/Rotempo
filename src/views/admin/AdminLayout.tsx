@@ -1,11 +1,14 @@
 import { createPortal } from 'react-dom'
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
+import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useLock } from '../../stores/lockStore'
 import { useSettings } from '../../stores/settingsStore'
 import { LockScreen } from '../../features/lock/LockScreen'
 import { PageTransition } from '../../app/PageTransition'
 import { ChartIcon, ClockIcon, DashboardIcon, EyeIcon, FileIcon, FolderIcon, HealthIcon, JobsIcon, SettingsIcon, UsersIcon } from '../../ui/icons'
+
+// A technician's phone (1.40) shows only what a technician uses: their jobs, their hours and Settings.
+const TECH_LINKS = new Set(['jobs', 'timesheet', 'settings'])
 
 const LINKS = [
   ['/admin', 'dashboard', DashboardIcon],
@@ -27,8 +30,11 @@ export function AdminLayout() {
   const { t } = useTranslation()
   const nav = useNavigate()
   const path = useLocation().pathname
-  const { adminRequiresPin, presentationMode } = useSettings((s) => s.settings)
+  const { adminRequiresPin, presentationMode, deviceRole } = useSettings((s) => s.settings)
+  const tech = deviceRole === 'tech'
   const { hasPin, adminUnlocked } = useLock()
+  // A technician has no dashboard or shop-wide pages: anything else opens their jobs.
+  if (tech && !TECH_LINKS.has(path.split('/')[2] ?? '')) return <Navigate to="/admin/jobs" replace />
   // Portal: the PIN screen is position: fixed, and the page entrance animation (a transform on an
   // ancestor) would otherwise shrink it to the page area while it plays.
   if (adminRequiresPin && hasPin && !adminUnlocked) return createPortal(<LockScreen admin onCancel={() => nav('/work')} />, document.body)
@@ -43,7 +49,7 @@ export function AdminLayout() {
       <nav aria-label={t('nav.admin')} className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-10 border-b border-border bg-surface/95 backdrop-blur lg:static lg:self-start lg:border-0 lg:bg-transparent lg:backdrop-blur-none">
         <p className="eyebrow hidden px-3 pb-2 lg:block">{t('nav.admin')}</p>
         <ul className="flex gap-1 overflow-x-auto px-3 py-2 [scrollbar-width:none] lg:sticky lg:top-20 lg:flex-col lg:overflow-visible lg:p-0">
-          {LINKS.map(([to, key, Icon]) => (
+          {LINKS.filter(([, key]) => !tech || TECH_LINKS.has(key)).map(([to, key, Icon]) => (
             <li key={to} className="shrink-0">
               <NavLink to={to} end={to === '/admin'} className={link}>
                 {({ isActive }) => (

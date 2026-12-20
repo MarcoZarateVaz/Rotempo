@@ -12,6 +12,7 @@ import { PhotoSettingsPanel } from '../../features/settings/PhotoSettingsPanel'
 import { TorqueLimitsPanel, TorqueSettingsPanel } from '../../features/settings/TorqueSettingsPanel'
 import { LanguageSwitcher } from '../../ui/LanguageSwitcher'
 import { GuideLink } from '../../ui/GuideLink'
+import { DevicePanel } from '../../features/device/DevicePanel'
 
 export function SettingsPage() {
   const { t } = useTranslation()
@@ -23,6 +24,8 @@ export function SettingsPage() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t('settings.title')}</h1>
+
+      <DevicePanel />
 
       <section className="card flex flex-wrap items-center gap-3" aria-labelledby="lang-h">
         <h2 id="lang-h" className="mr-auto font-semibold">{t('lang.label')}</h2>

@@ -26,13 +26,14 @@ export function DataPanel() {
   return (
     <section className="card space-y-3" aria-labelledby="data-h">
       <h2 id="data-h" className="font-semibold">{t('data.title')}</h2>
-      <div className="rounded-lg border border-border p-3">
+      {/* 1.40: every phone uses everything (photos, parts, serials). The Personal mode only shows on older phones still in it, to leave it. */}
+      {!company && <div className="rounded-lg border border-border p-3">
         <p className="font-medium">{t('data.mode')}: {company ? t('data.company') : t('data.personal')}</p>
         <p className="mt-1 text-sm text-muted">{company ? t('data.companyHelp') : t('data.personalHelp')}</p>
         <Button className="mt-2" onClick={() => setConfirm(company ? 'personal' : 'company')}>
           {company ? t('data.switchToPersonal') : t('data.switchToCompany')}
         </Button>
-      </div>
+      </div>}
       {/* Presentation mode was never used (2026-12): the switch only shows while it is on, to turn it off. */}
       {settings.presentationMode && <label className="flex min-h-11 items-center justify-between gap-3">
         <span>{t('data.presentation')}<br /><span className="text-sm text-muted">{t('data.presentationHelp')}</span></span>

@@ -15,7 +15,9 @@
     "catalogs": "Catalogs",
     "reports": "Reports",
     "people": "Staff",
-    "health": "Shop health"
+    "health": "Shop health",
+    "myTime": "My time",
+    "more": "More"
   },
   "lang": {
     "label": "Language",
@@ -1180,5 +1182,27 @@
     "closed_one": "{{count}} session was still open on the other device: here it is closed at the time the file was made.",
     "closed_other": "{{count}} sessions were still open on the other device: here they are closed at the time the file was made.",
     "open": "Open the job"
+  },
+  "device": {
+    "title": "This phone",
+    "question": "Who uses this phone?",
+    "help": "Each technician punches their own time on their phone. The area lead gathers everyone's reports.",
+    "tech": "I'm a technician",
+    "techHelp": "I punch in and out, take photos and fill in torque and grease.",
+    "lead": "I'm the area lead",
+    "leadHelp": "I see everyone's jobs, the averages and the shop health.",
+    "yourName": "Your name",
+    "nameRequired": "Type your name.",
+    "roleTech": "Technician: {{name}}",
+    "roleLead": "Area lead",
+    "change": "Change",
+    "whoAreYou": "Who are you?",
+    "pickYourself": "Pick your name from the list or type it.",
+    "save": "Save",
+    "hello": "Hi, {{name}}",
+    "notYou": "Not me",
+    "inFor": "In since {{time}}",
+    "out": "Out",
+    "pickStage": "Tap In on the stage you are going to work on."
   }
 }

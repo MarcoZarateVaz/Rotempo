@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.40.0-beta.2] - 2026-12-20 · Beta: un teléfono por técnico
+
+Solo en la beta.
+
+- Al instalar, la app pregunta **¿Quién usa este teléfono?**: **Soy técnico** (y tu nombre) o **Soy líder de área**. Se puede cambiar en **Ajustes > Este teléfono**.
+- En el teléfono de un técnico:
+  - Arriba sale **Hola, (nombre)**: dónde está marcado, desde qué hora, sus horas de hoy y un botón grande de **Salida**.
+  - **Entrada** en una etapa marca al técnico con **un solo toque**, sin ventana. Si se equivoca, **Deshacer** sigue arriba.
+  - Ya no hay lista de personas para elegir ni "Administrar personal".
+  - Las pestañas de arriba dicen **Mi tiempo** y **Trabajos**. En Trabajos solo ve **Trabajos**, **Hoja de horas** (abre con sus propias horas) y **Ajustes**.
+- En el teléfono del líder de área todo sigue como antes.
+- Los teléfonos nuevos usan todo (fotos, refacciones, números de serie). El modo **Personal / Empresa** ya no aparece en Ajustes, salvo en un teléfono que siga en Personal, para salir de él.
+
 ## [1.40.0-beta.1] - 2026-12-20 · Beta: fuera lo que no se usa
 
 Solo en la beta (https://marcozaratevaz.github.io/Rotempo/beta/).
