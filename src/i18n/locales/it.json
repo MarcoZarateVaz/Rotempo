@@ -1181,7 +1181,30 @@
     "newPeople_other": "Sono state aggiunte {{count}} persone che non erano su questo dispositivo ({{names}}). Sono inattive: non compaiono nella bacheca finché non le attivi in Personale.",
     "closed_one": "{{count}} sessione era ancora aperta sull'altro dispositivo: qui è chiusa all'ora in cui è stato fatto il file.",
     "closed_other": "{{count}} sessioni erano ancora aperte sull'altro dispositivo: qui sono chiuse all'ora in cui è stato fatto il file.",
-    "open": "Apri il lavoro"
+    "open": "Apri il lavoro",
+    "toLead": "Invia al capo reparto",
+    "toLeadNow": "Invia ora",
+    "join": "Unisci al lavoro",
+    "where": "Dove va?",
+    "joinFound": "Unisci a {{title}}",
+    "foundSame": "è lo stesso lavoro, inviato di nuovo",
+    "foundOrder": "stesso ordine e modello",
+    "joinOther": "Unisci a un altro lavoro",
+    "asNew": "Aggiungi come lavoro nuovo",
+    "joinHelp": "Entra solo ciò che è nuovo: sessioni, foto e misure già presenti non si ripetono, e quelle cambiate sull'altro telefono vengono aggiornate. I dati del lavoro che hai già non cambiano.",
+    "joinedTitle": "Lavoro unito",
+    "joined": "Fatto. Nuovi: {{added}} · Aggiornati: {{updated}}.",
+    "overlaps_one": "Controlla questa sessione: la stessa persona aveva già tempo a quell'ora. Potrebbe essere ripetuta.",
+    "overlaps_other": "Controlla queste {{count}} sessioni: la stessa persona aveva già tempo a quell'ora. Potrebbero essere ripetute.",
+    "conflicts": "Il file aveva un altro valore in: {{fields}}. È stato tenuto quello che avevi.",
+    "field": {
+      "notes": "Note",
+      "dueAt": "Data di consegna",
+      "torqueTestNote": "Condizioni della prova di coppia",
+      "greaseFilled": "Grasso",
+      "torqueMode": "Modo di misurare la coppia",
+      "torqueTarget": "Coppia di prova"
+    }
   },
   "device": {
     "title": "Questo telefono",

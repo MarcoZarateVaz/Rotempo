@@ -47,5 +47,15 @@ test('a job is shared as a file and added on another device as a new job', async
   await openSection(p2, 'Mediciones de torque')
   await expect(p2.getByRole('table', { name: 'Máquina de prueba (Min, Mean, Max… en N·m)' })).toContainText('2717')
   await expect(p2.locator('section', { has: p2.getByRole('heading', { name: 'Grasa' }) }).getByRole('button', { name: 'No, enviados vacíos' })).toHaveAttribute('aria-pressed', 'true')
+
+  // The same file again is joined to that job, and nothing is repeated.
+  await p2.goto('./#/admin/jobs')
+  await p2.getByLabel('Importar trabajo').setInputFiles(path)
+  await expect(dlg.getByRole('radio', { name: /es el mismo trabajo/ })).toBeChecked()
+  await dlg.getByRole('button', { name: 'Unir al trabajo' }).click()
+  const joined = p2.getByRole('dialog', { name: 'Trabajo unido' })
+  await expect(joined.getByText('Listo. Nuevas: 0 · Actualizadas: 0.')).toBeVisible()
+  await joined.getByRole('button', { name: 'Cerrar' }).click()
+  await expect(p2.getByRole('link', { name: /ORD-DEMO-100/ })).toHaveCount(1)
   await other.close()
 })

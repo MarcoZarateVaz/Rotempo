@@ -147,6 +147,8 @@ export interface Job extends BaseEntity {
    * the averages). Such a job is split into one job per model when the app opens (data/legacyGroups.ts).
    */
   extraGroups?: Array<{ id: string; jobTypeId: string; modelId?: string; quantity: number }>
+  /** Ids of jobs from other phones that were joined into this one ("Enviar al líder", 1.40), so a re-send finds it. */
+  mergedFrom?: string[]
 }
 
 export interface JobItem extends BaseEntity {

@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.40.0-beta.3] - 2026-12-20 · Beta: Enviar al líder
+
+Solo en la beta.
+
+- En el teléfono de un técnico, el botón del trabajo ahora dice **Enviar al líder**. Manda un archivo `.rtjob` (por correo, Drive…) con su nombre: `rotempo-trabajo-OT-77-Ana.rtjob`.
+- En el teléfono del líder, **Trabajos > Importar trabajo** pregunta **¿Dónde va?**:
+  - **Unir a (trabajo)**: se elige solo si ya existe el mismo trabajo (enviado antes) o uno con la **misma orden y el mismo modelo**.
+  - **Unir a otro trabajo**: para cuando la orden venía mal escrita.
+  - **Agregar como trabajo nuevo**.
+- Al unir, solo entra lo nuevo. Las sesiones, fotos y mediciones que ya estaban no se repiten, y lo que cambió en el teléfono del técnico (una sesión que cerró después, una foto editada, una sesión borrada) se actualiza. Las sesiones de varios técnicos en la misma etapa quedan en esa etapa, así que el PDF sale como un solo reporte.
+- Si una persona trae tiempo que se encima con otro tiempo suyo, la app lo avisa para que revises si está repetido. Si el archivo trae otra respuesta de grasa, notas o fecha de entrega, se deja la que ya tenías y te dice cuál era distinta.
+- Una vez unido, el trabajo se reconoce aunque el técnico cambie después el número de orden.
+
 ## [1.40.0-beta.2] - 2026-12-20 · Beta: un teléfono por técnico
 
 Solo en la beta.

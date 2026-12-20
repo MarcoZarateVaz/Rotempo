@@ -1181,7 +1181,30 @@
     "newPeople_other": "Se agregaron {{count}} personas que no estaban en este dispositivo ({{names}}). Quedan inactivas: no salen en el tablero hasta que las actives en Personal.",
     "closed_one": "{{count}} sesión seguía abierta en el otro dispositivo: aquí queda cerrada a la hora en que se hizo el archivo.",
     "closed_other": "{{count}} sesiones seguían abiertas en el otro dispositivo: aquí quedan cerradas a la hora en que se hizo el archivo.",
-    "open": "Abrir el trabajo"
+    "open": "Abrir el trabajo",
+    "toLead": "Enviar al líder",
+    "toLeadNow": "Enviar ahora",
+    "join": "Unir al trabajo",
+    "where": "¿Dónde va?",
+    "joinFound": "Unir a {{title}}",
+    "foundSame": "es el mismo trabajo, enviado otra vez",
+    "foundOrder": "misma orden y modelo",
+    "joinOther": "Unir a otro trabajo",
+    "asNew": "Agregar como trabajo nuevo",
+    "joinHelp": "Solo entra lo nuevo: las sesiones, fotos y mediciones que ya están no se repiten, y las que cambiaron en el otro teléfono se actualizan. Los datos del trabajo que ya tienes no cambian.",
+    "joinedTitle": "Trabajo unido",
+    "joined": "Listo. Nuevas: {{added}} · Actualizadas: {{updated}}.",
+    "overlaps_one": "Revisa esta sesión: la misma persona ya tenía tiempo a esa hora. Puede estar repetida.",
+    "overlaps_other": "Revisa estas {{count}} sesiones: la misma persona ya tenía tiempo a esa hora. Pueden estar repetidas.",
+    "conflicts": "El archivo traía otro valor en: {{fields}}. Se dejó el que ya tenías.",
+    "field": {
+      "notes": "Notas",
+      "dueAt": "Fecha de entrega",
+      "torqueTestNote": "Condiciones de la prueba de torque",
+      "greaseFilled": "Grasa",
+      "torqueMode": "Forma de medir el torque",
+      "torqueTarget": "Torque de prueba"
+    }
   },
   "device": {
     "title": "Este teléfono",

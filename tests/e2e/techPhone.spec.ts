@@ -38,3 +38,54 @@ test("a technician's phone punches only its owner, in one tap per stage", async 
   await page.goto('./#/admin/settings')
   await expect(page.getByText('Técnico: Ana Técnica')).toBeVisible()
 })
+
+test("two technicians send the same order to the lead and it becomes one job", async ({ browser, page }) => {
+  test.setTimeout(120_000)
+  const ctx = () => browser.newContext({ baseURL: test.info().project.use.baseURL, serviceWorkers: 'block', acceptDownloads: true })
+  /** One technician's phone: creates order OT-77, works on it, and sends it. Returns the file's path. */
+  const techWork = async (p: typeof page, name: string) => {
+    await completeSetup(p, { tech: name })
+    await p.getByRole('link', { name: 'Nuevo trabajo' }).click()
+    await p.getByLabel('Número de orden').fill('OT-77')
+    await p.getByLabel('Modelo nuevo').fill('Modelo Técnico')
+    await p.getByRole('button', { name: 'Guardar' }).click()
+    const card = p.getByRole('listitem').filter({ hasText: 'OT-77' }).first()
+    await card.getByRole('button', { name: /^Entrada: / }).first().click()
+    await p.getByRole('button', { name: `Salida: ${name}` }).click()
+    await p.getByRole('link', { name: 'Trabajos' }).first().click()
+    await p.getByRole('link', { name: /OT-77/ }).click()
+    const download = p.waitForEvent('download')
+    await p.getByRole('button', { name: 'Enviar al líder' }).click()
+    const file = await download
+    expect(file.suggestedFilename()).toBe(`rotempo-trabajo-OT-77-${name}.rtjob`)
+    const path = test.info().outputPath(`${name}.rtjob`)
+    await file.saveAs(path)
+    return path
+  }
+  const ana = await techWork(page, 'Ana')
+  const other = await ctx()
+  const luis = await techWork(await other.newPage(), 'Luis')
+
+  const leadCtx = await ctx()
+  const lead = await leadCtx.newPage()
+  await completeSetup(lead)
+  await lead.goto('./#/admin/jobs')
+  const dlg = lead.getByRole('dialog', { name: 'Importar un trabajo compartido' })
+  await lead.getByLabel('Importar trabajo').setInputFiles(ana)
+  await expect(dlg.getByRole('radio', { name: 'Agregar como trabajo nuevo' })).toBeChecked()
+  await dlg.getByRole('button', { name: 'Agregar trabajo' }).click()
+  await lead.getByRole('dialog', { name: 'Trabajo agregado' }).getByRole('button', { name: 'Cerrar' }).click()
+  // Luis's file finds Ana's job by order and model.
+  await lead.getByLabel('Importar trabajo').setInputFiles(luis)
+  await expect(dlg.getByRole('radio', { name: /misma orden y modelo/ })).toBeChecked()
+  await dlg.getByRole('button', { name: 'Unir al trabajo' }).click()
+  const joined = lead.getByRole('dialog', { name: 'Trabajo unido' })
+  await expect(joined.getByText(/^Listo. Nuevas: [1-9]/)).toBeVisible()
+  await joined.getByRole('button', { name: 'Abrir el trabajo' }).click()
+  // Both technicians' time is on the one job (in the stage's crew, maybe folded away).
+  await expect(lead.getByText('Ana', { exact: true }).first()).toBeAttached()
+  await expect(lead.getByText('Luis', { exact: true }).first()).toBeAttached()
+  await lead.goto('./#/admin/jobs')
+  await expect(lead.getByRole('link', { name: /OT-77/ })).toHaveCount(1)
+  await other.close(); await leadCtx.close()
+})

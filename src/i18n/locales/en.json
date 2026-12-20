@@ -1181,7 +1181,30 @@
     "newPeople_other": "{{count}} people who weren't on this device were added ({{names}}). They are inactive: off the board until you activate them in Staff.",
     "closed_one": "{{count}} session was still open on the other device: here it is closed at the time the file was made.",
     "closed_other": "{{count}} sessions were still open on the other device: here they are closed at the time the file was made.",
-    "open": "Open the job"
+    "open": "Open the job",
+    "toLead": "Send to lead",
+    "toLeadNow": "Send now",
+    "join": "Join to job",
+    "where": "Where does it go?",
+    "joinFound": "Join to {{title}}",
+    "foundSame": "it is the same job, sent again",
+    "foundOrder": "same order and model",
+    "joinOther": "Join to another job",
+    "asNew": "Add as a new job",
+    "joinHelp": "Only what is new comes in: sessions, photos and readings already here are not repeated, and the ones changed on the other phone are updated. The job details you already have don't change.",
+    "joinedTitle": "Job joined",
+    "joined": "Done. New: {{added}} · Updated: {{updated}}.",
+    "overlaps_one": "Check this session: the same person already had time at that hour. It may be repeated.",
+    "overlaps_other": "Check these {{count}} sessions: the same person already had time at that hour. They may be repeated.",
+    "conflicts": "The file had a different value in: {{fields}}. The one you had was kept.",
+    "field": {
+      "notes": "Notes",
+      "dueAt": "Due date",
+      "torqueTestNote": "Torque test conditions",
+      "greaseFilled": "Grease",
+      "torqueMode": "Torque measuring method",
+      "torqueTarget": "Test torque"
+    }
   },
   "device": {
     "title": "This phone",
