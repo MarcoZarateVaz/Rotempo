@@ -111,7 +111,7 @@ export function JobDetail() {
         <div className="mr-auto">
           <h1 className="text-2xl font-bold">{names.jobTitle(job)}</h1>
           <p className="text-muted">
-            {[job.orderNumber, names.customer(job.customerId), t('jobs.receivedOn', { date: f.date(job.receivedAt) }), job.dueAt ? t('jobs.dueOn', { date: f.date(job.dueAt) }) : ''].filter(Boolean).join(' · ')}
+            {[job.orderNumber, names.customer(job.customerId), job.receivedUnknown ? '' : t('jobs.receivedOn', { date: f.date(job.receivedAt) })].filter(Boolean).join(' · ')}
           </p>
           <div className="mt-2"><StatusBadge job={job} now={now} /></div>
         </div>

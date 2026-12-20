@@ -291,8 +291,8 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
     [t('jobs.orderNumber'), job.orderNumber ?? '-'], [t('jobs.customer'), c.customer(job.customerId) || '-'],
     [t('jobs.type'), c.jobType(job.jobTypeId)], [t('jobs.model'), c.model(job.modelId) || '-'],
     [t('jobs.quantity'), String(job.quantity)], [t('jobs.timingMode'), t(`jobs.timing.${job.timingMode}`)],
-    [t('jobs.receivedAt'), fmtDateTime(job.receivedAt)], [t('jobs.dueAt'), fmtDateTime(job.dueAt)],
-    [t('excel.closedAt'), fmtDateTime(job.closedAt)], [t('jobs.status'), t(`status.${job.status}`)],
+    [t('jobs.receivedAt'), job.receivedUnknown ? '-' : fmtDateTime(job.receivedAt)], [t('excel.closedAt'), fmtDateTime(job.closedAt)],
+    [t('jobs.status'), t(`status.${job.status}`)],
   ]
   if (job.isRework) kv.push([t('jobs.isRework'), t('common.yes')])
   if (job.excludeFromStats) kv.push([t('jobs.excludeFromStats'), t('common.yes')])

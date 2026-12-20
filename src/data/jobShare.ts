@@ -163,7 +163,7 @@ export async function findMergeTarget(db: RotempoDB, payload: JobSharePayload): 
 }
 
 /** Fields of the job that a file can fill in when they are empty here; a different value is reported, not taken. */
-const JOB_FIELDS = ['notes', 'dueAt', 'torqueTestNote', 'greaseFilled', 'torqueMode', 'torqueTarget'] as const
+const JOB_FIELDS = ['notes', 'torqueTestNote', 'greaseFilled', 'torqueMode', 'torqueTarget'] as const
 const STAGE_RANK = { pending: 0, skipped: 1, active: 2, done: 3 } as const
 
 /**

@@ -326,7 +326,8 @@
     "moreHours": "Vedi altri numeri",
     "pickOrType": "Scegli dall'elenco o scrivine uno nuovo",
     "willAdd": "È nuovo: si aggiunge all'elenco al salvataggio.",
-    "moreOptions": "Altre opzioni (modo di misurare, rilavorazione, caso speciale)"
+    "moreOptions": "Altre opzioni (modo di misurare, rilavorazione, caso speciale)",
+    "receivedHelp": "Lasciala vuota se non si sa quando è arrivato."
   },
   "sessions": {
     "count_one": "{{count}} sessione",
@@ -481,7 +482,8 @@
     "dueSoon_other": "{{count}} lavori scadono entro 2 giorni",
     "waitingJobs_one": "{{count}} lavoro in attesa",
     "waitingJobs_other": "{{count}} lavori in attesa",
-    "toBoard": "Bacheca timbrature"
+    "toBoard": "Bacheca timbrature",
+    "waiting": "Lavori in attesa"
   },
   "audit": {
     "title": "Storico modifiche",
@@ -961,7 +963,8 @@
       "waitSub": "{{reason}}: {{pct}} %",
       "overtime": "Straordinari",
       "overtimeSub_one": "{{count}} persona",
-      "overtimeSub_other": "{{count}} persone"
+      "overtimeSub_other": "{{count}} persone",
+      "openWait": "{{wait}} in attesa"
     },
     "chartTitle": "Lavori per scostamento dalla media",
     "chartAria": "Ogni punto è un lavoro, posto secondo lo scostamento dalla media del suo modello e dimensionato per le ore-uomo",

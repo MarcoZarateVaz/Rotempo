@@ -44,7 +44,7 @@ export function JobForm({ back }: { back?: string } = {}) {
 
   const [form, setForm] = useState({
     jobTypeId: '', modelName: '', quantity: 1, timingMode: 'stages' as TimingMode, status: 'received' as JobStatus,
-    notes: '', receivedAt: toLocalInput(now()), dueAt: '', isRework: false, excludeFromStats: false,
+    notes: '', receivedAt: '', isRework: false, excludeFromStats: false,
     customerName: '', orderNumber: '',
   })
   const [items, setItems] = useState<JobItem[]>([])
@@ -53,7 +53,7 @@ export function JobForm({ back }: { back?: string } = {}) {
   useEffect(() => {
     if (existing) setForm((s) => ({
       ...s, jobTypeId: existing.jobTypeId, modelName: names.model(existing.modelId), quantity: existing.quantity, timingMode: existing.timingMode,
-      status: existing.status, notes: existing.notes ?? '', receivedAt: toLocalInput(existing.receivedAt), dueAt: existing.dueAt ? toLocalInput(existing.dueAt) : '',
+      status: existing.status, notes: existing.notes ?? '', receivedAt: existing.receivedUnknown ? '' : toLocalInput(existing.receivedAt),
       isRework: existing.isRework, excludeFromStats: existing.excludeFromStats,
       customerName: names.customer(existing.customerId), orderNumber: existing.orderNumber ?? '',
     }))
@@ -78,6 +78,8 @@ export function JobForm({ back }: { back?: string } = {}) {
     if (!form.jobTypeId) return setError(t('jobs.typeRequired'))
     if (form.quantity < 1) return setError(t('jobs.quantityInvalid'))
     const t0 = now()
+    const typedAt = form.receivedAt ? fromLocalInput(form.receivedAt) : NaN
+    const typed = Number.isFinite(typedAt) ? typedAt : undefined
     // 1.40 (S9): one field each. A name that is already in the list is that one (case and spaces ignored);
     // a new name is added. The same spelling on every phone is what lets the lead join the jobs.
     let modelId = pickedModel?.id
@@ -92,7 +94,10 @@ export function JobForm({ back }: { back?: string } = {}) {
     }
     const data: Omit<Job, 'id' | 'createdAt' | 'updatedAt'> = {
       jobTypeId: form.jobTypeId, modelId, quantity: form.quantity, timingMode: form.timingMode, status: form.status,
-      notes: form.notes || undefined, receivedAt: [fromLocalInput(form.receivedAt), existing?.receivedAt, t0].find((x): x is number => Number.isFinite(x))!, dueAt: form.dueAt ? fromLocalInput(form.dueAt) : undefined,
+      notes: form.notes || undefined,
+      // 1.40: the arrival date is optional. Empty = not known; the creation time is kept only for sorting.
+      receivedAt: typed ?? [existing?.receivedAt, t0].find((x): x is number => Number.isFinite(x))!,
+      receivedUnknown: typed === undefined ? true : undefined,
       isRework: form.isRework, excludeFromStats: form.excludeFromStats,
       // Order and customer are kept in both modes; serial numbers only in company mode.
       customerId, orderNumber: form.orderNumber.trim() || undefined,
@@ -133,12 +138,9 @@ export function JobForm({ back }: { back?: string } = {}) {
         </label>
         <QuantityInput label={t('jobs.quantity')} value={form.quantity} onChange={(n) => set('quantity', n)} />
         <label className="label">{t('jobs.receivedAt')}
-          <input type="datetime-local" required className="input mt-1" value={form.receivedAt} onChange={(e) => set('receivedAt', e.target.value)} />
+          <input type="datetime-local" className="input mt-1" value={form.receivedAt} onChange={(e) => set('receivedAt', e.target.value)} />
             <WeekdayHint value={form.receivedAt} />
-        </label>
-        <label className="label">{t('jobs.dueAt')}
-          <input type="datetime-local" className="input mt-1" value={form.dueAt} onChange={(e) => set('dueAt', e.target.value)} />
-            <WeekdayHint value={form.dueAt} />
+            {!form.receivedAt && <span className="mt-1 block text-xs text-muted">{t('jobs.receivedHelp')}</span>}
         </label>
         {/* 1.40 (S9): rarely changed, folded. Opens by itself when one of them is not the usual value. */}
         <details className="sm:col-span-2" open={form.timingMode !== 'stages' || form.isRework || form.excludeFromStats}>

@@ -84,8 +84,6 @@ export function HealthPage() {
   const sheet = (a: number, b: number) => buildTimesheet(raw.entries, a, b, now, () => true, schedule).reduce((s, r) => s + r.workMs, 0)
   const weekMs = sheet(ws, addDays(ws, 7))
   const lastWeekMs = sheet(addDays(ws, -7), ws)
-  const withDue = rows.filter((r) => r.status === 'done' && r.job.dueAt)
-  const onTime = withDue.filter((r) => (r.job.closedAt ?? r.job.shippedAt ?? now) <= r.job.dueAt!).length
   const periodEntries = raw.entries.filter((e) => e.startAt >= from)
   const waitBy = new Map<string, number>()
   for (const e of periodEntries) if (e.kind === 'pause') waitBy.set(e.pauseReasonId ?? '', (waitBy.get(e.pauseReasonId ?? '') ?? 0) + waitingMs(e, now, schedule))
@@ -102,9 +100,8 @@ export function HealthPage() {
     return m >= 60 ? <>{f.number(Math.floor(m / 60))}{small('h')}{String(m % 60).padStart(2, '0')}{small('min')}</> : <>{m}{small('min')}</>
   }
   const stats: Array<[string, ReactNode, string, ReactNode, string?]> = [
-    [t('health.kpi.open'), open.length, '', t('health.kpi.openSub', { wait: open.filter((r) => r.status === 'wait').length, late: open.filter((r) => r.status === 'late').length })],
+    [t('health.kpi.open'), open.length, '', t('health.kpi.openWait', { wait: open.filter((r) => r.status === 'wait').length })],
     [t('health.kpi.week'), hm(weekMs), '', t('health.kpi.weekSub', { hours: formatHours(lastWeekMs, f.locale) })],
-    [t('health.kpi.onTime'), withDue.length ? Math.round((100 * onTime) / withDue.length) : '—', withDue.length ? '%' : '', t('health.kpi.onTimeSub', { count: withDue.length })],
     [t('health.kpi.wait'), hm(waitTotal), '', topWait && waitTotal ? t('health.kpi.waitSub', { reason: names.reason(topWait[0]), pct: Math.round((100 * topWait[1]) / waitTotal) }) : '—'],
     [t('health.kpi.overtime'), hm(otMs), '', t('health.kpi.overtimeSub', { count: new Set(otEntries.map((e) => e.personId)).size })],
   ]

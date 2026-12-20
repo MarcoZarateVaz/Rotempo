@@ -13,10 +13,10 @@ test('shop health: plots jobs, filters by type, opens a job panel and shows the 
   await page.getByRole('group', { name: 'Tipo' }).getByRole('button', { name: 'Spindle' }).click()
   await expect(page.getByText(/\d+ de \d+ trabajos/)).toBeVisible()
 
-  // The watchlist lists the overdue demo job; it opens the side panel, Escape closes it.
-  await page.getByRole('listitem').getByRole('button', { name: /ORD-DEMO-101/ }).click()
+  // The watchlist lists the demo job on hold; it opens the side panel, Escape closes it. (Nothing is "late" since 1.40.)
+  await page.getByRole('listitem').getByRole('button', { name: /ORD-DEMO-102/ }).click()
   const panel = page.getByRole('dialog')
-  await expect(panel.getByText('Atrasado')).toBeVisible()
+  await expect(panel.getByText('Atrasado')).toHaveCount(0)
   await expect(panel.getByRole('link', { name: 'Abrir el trabajo' })).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(panel).toBeHidden()

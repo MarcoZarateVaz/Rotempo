@@ -14,11 +14,14 @@ const job = (o: Partial<Job>): Job => ({ id: 'j', ...base, jobTypeId: 't', quant
 describe('due dates', () => {
   const now = new Date(2026, 5, 10, 12).getTime()
   it('flags overdue and due-soon open jobs only', () => {
-    expect(dueState(job({ dueAt: now - 1 }), now)).toBe('overdue')
-    expect(dueState(job({ dueAt: now + DUE_SOON_MS - 1 }), now)).toBe('soon')
-    expect(dueState(job({ dueAt: now + DUE_SOON_MS + H }), now)).toBeUndefined()
-    expect(dueState(job({ dueAt: now - 1, status: 'done' }), now)).toBeUndefined()
-    expect(dueState(job({}), now)).toBeUndefined()
+    const on = { useDue: true }
+    expect(dueState(job({ dueAt: now - 1 }), now, on)).toBe('overdue')
+    expect(dueState(job({ dueAt: now + DUE_SOON_MS - 1 }), now, on)).toBe('soon')
+    expect(dueState(job({ dueAt: now + DUE_SOON_MS + H }), now, on)).toBeUndefined()
+    expect(dueState(job({ dueAt: now - 1, status: 'done' }), now, on)).toBeUndefined()
+    expect(dueState(job({}), now, on)).toBeUndefined()
+    // 1.40: the promised date is not used any more.
+    expect(dueState(job({ dueAt: now - 1 }), now)).toBeUndefined()
   })
 })
 

@@ -4,8 +4,12 @@ import { effectiveMs, waitingMs } from './worktime'
 
 export const DUE_SOON_MS = 2 * 24 * 3600 * 1000
 
-/** 'overdue' past the promised date, 'soon' within two days, for jobs still open. */
-export function dueState(job: Job, now: number): 'overdue' | 'soon' | undefined {
+/**
+ * 'overdue' past the promised date, 'soon' within two days, for jobs still open.
+ * Since 1.40 the promised date is not used (Joker took it out): pass `{ useDue: true }` only where the old rule is wanted.
+ */
+export function dueState(job: Job, now: number, opts?: { useDue?: boolean }): 'overdue' | 'soon' | undefined {
+  if (!opts?.useDue) return undefined
   if (!job.dueAt || job.status === 'done' || job.status === 'shipped') return undefined
   if (job.dueAt < now) return 'overdue'
   if (job.dueAt - now <= DUE_SOON_MS) return 'soon'

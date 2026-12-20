@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.40.0-beta.6] - 2026-12-20 · Beta: fecha de llegada opcional, sin fecha de compromiso
+
+Solo en la beta.
+
+- La **fecha de llegada** ya no es obligatoria y empieza vacía: muchas veces no se sabe cuándo llegó la pieza a almacén. Si se deja vacía, no sale en el trabajo, la lista, el PDF ni el Excel.
+- Se quita la **fecha de compromiso**: ya no se pide, ni sale en el trabajo, el PDF o el Excel, y no hay avisos de "Vence pronto" ni "Atrasado". En el Resumen, el recuadro de atrasados pasa a **Trabajos en espera**, y en Salud se quita "A tiempo".
+
 ## [1.40.0-beta.5] - 2026-12-20 · Beta: Administración en 6 secciones
 
 Solo en la beta.

@@ -124,8 +124,10 @@ export interface Job extends BaseEntity {
   /** No longer used (its checkbox did nothing and was removed in 1.10.0); old records may still carry it. */
   isRetroactive?: boolean
   receivedAt: number
+  /** 1.40: nobody knew when it arrived; receivedAt is then only when the job was created (for sorting) and is not shown. */
+  receivedUnknown?: boolean
   closedAt?: number
-  /** Promised delivery date (Phase 3 alerts). */
+  /** Promised delivery date (Phase 3 alerts). Taken out in 1.40 (Joker): no longer asked, shown or flagged; old values stay stored. */
   dueAt?: number
   shippedAt?: number
   /** Company mode only */

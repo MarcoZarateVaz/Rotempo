@@ -105,7 +105,7 @@ export function JobsList() {
               </p>
               <p className="mt-1 break-words"><span data-testid="job-card-title">{names.jobTitle(job)}</span>{job.isRework ? ` · ${t('jobs.reworkTag')}` : ''}</p>
               <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 text-sm text-muted">
-                <span>{Number.isFinite(job.receivedAt) ? f.date(job.receivedAt) : ''}</span>
+                <span>{Number.isFinite(job.receivedAt) && !job.receivedUnknown ? f.date(job.receivedAt) : ''}</span>
                 <span className="text-base font-semibold tabular-nums text-text">{formatHours(work, f.locale)}</span>
               </div>
             </Link>

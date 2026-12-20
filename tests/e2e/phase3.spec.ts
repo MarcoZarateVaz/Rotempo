@@ -7,7 +7,8 @@ test('checklist, parts, PDF report, Excel, history and insights', async ({ page 
   await completeSetup(page, { demo: true })
 
   await page.goto('./#/admin')
-  await expect(page.getByText('1 trabajo vence en los próximos 2 días')).toBeVisible()
+  // No promised date since 1.40: no "due soon" notice.
+  await expect(page.getByText(/vence en los próximos/)).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'Tendencias' })).toBeVisible()
   await expect(page.getByText('Errores de almacén: 1 de 4 refacciones')).toBeVisible()
   // Six sections (1.40); summary, health and averages are tabs of "Salud del taller".
@@ -18,7 +19,7 @@ test('checklist, parts, PDF report, Excel, history and insights', async ({ page 
 
   await page.goto('./#/admin/jobs')
   await page.getByRole('link', { name: /ORD-DEMO-100/ }).click()
-  await expect(page.getByText('Vence pronto').first()).toBeVisible()
+  await expect(page.getByText('Vence pronto')).toHaveCount(0)
 
   // Checklist
   await expect(page.getByRole('heading', { name: /Checklist demo de cierre/ })).toBeVisible()

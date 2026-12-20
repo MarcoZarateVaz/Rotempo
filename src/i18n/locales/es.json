@@ -326,7 +326,8 @@
     "moreHours": "Ver más números",
     "pickOrType": "Elige de la lista o escribe uno nuevo",
     "willAdd": "Es nuevo: se agrega a la lista al guardar.",
-    "moreOptions": "Más opciones (forma de medir, retrabajo, caso especial)"
+    "moreOptions": "Más opciones (forma de medir, retrabajo, caso especial)",
+    "receivedHelp": "Déjala vacía si no se sabe cuándo llegó."
   },
   "sessions": {
     "count_one": "{{count}} sesión",
@@ -481,7 +482,8 @@
     "dueSoon_other": "{{count}} trabajos vencen en los próximos 2 días",
     "waitingJobs_one": "{{count}} trabajo en espera",
     "waitingJobs_other": "{{count}} trabajos en espera",
-    "toBoard": "Tablero de punch"
+    "toBoard": "Tablero de punch",
+    "waiting": "Trabajos en espera"
   },
   "audit": {
     "title": "Historial de cambios",
@@ -961,7 +963,8 @@
       "waitSub": "{{reason}}: {{pct}} %",
       "overtime": "Horas extra",
       "overtimeSub_one": "{{count}} persona",
-      "overtimeSub_other": "{{count}} personas"
+      "overtimeSub_other": "{{count}} personas",
+      "openWait": "{{wait}} en espera"
     },
     "chartTitle": "Trabajos por desviación respecto al promedio",
     "chartAria": "Cada punto es un trabajo, colocado según cuánto se desvió del promedio de su modelo y con tamaño según sus horas-hombre",

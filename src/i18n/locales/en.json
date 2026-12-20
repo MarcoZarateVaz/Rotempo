@@ -326,7 +326,8 @@
     "moreHours": "See more numbers",
     "pickOrType": "Pick from the list or type a new one",
     "willAdd": "It's new: it is added to the list when you save.",
-    "moreOptions": "More options (timing, rework, special case)"
+    "moreOptions": "More options (timing, rework, special case)",
+    "receivedHelp": "Leave it empty if nobody knows when it arrived."
   },
   "sessions": {
     "count_one": "{{count}} session",
@@ -481,7 +482,8 @@
     "dueSoon_other": "{{count}} jobs are due within 2 days",
     "waitingJobs_one": "{{count}} job on hold",
     "waitingJobs_other": "{{count}} jobs on hold",
-    "toBoard": "Punch board"
+    "toBoard": "Punch board",
+    "waiting": "Jobs on hold"
   },
   "audit": {
     "title": "Change history",
@@ -961,7 +963,8 @@
       "waitSub": "{{reason}}: {{pct}} %",
       "overtime": "Overtime",
       "overtimeSub_one": "{{count}} person",
-      "overtimeSub_other": "{{count}} people"
+      "overtimeSub_other": "{{count}} people",
+      "openWait": "{{wait}} on hold"
     },
     "chartTitle": "Jobs by deviation from the average",
     "chartAria": "Each dot is a job, placed by how far it was from its model's average and sized by its man-hours",

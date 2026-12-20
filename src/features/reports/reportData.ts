@@ -84,7 +84,7 @@ export function buildWorkbookTables(data: ReportData, c: ReportCtx): Record<stri
 
   const jobHead = [
     ...(c.company ? [t('jobs.orderNumber'), t('jobs.customer')] : []),
-    t('jobs.type'), t('jobs.model'), t('jobs.quantity'), t('jobs.status'), t('jobs.receivedAt'), t('jobs.dueAt'), t('excel.closedAt'),
+    t('jobs.type'), t('jobs.model'), t('jobs.quantity'), t('jobs.status'), t('jobs.receivedAt'), t('excel.closedAt'),
     t('excel.workH'), t('excel.waitH'), t('excel.perPieceH'), t('jobs.isRework'), t('grease.excel'), t('jobs.notes'),
   ]
   out[t('excel.sheetJobs')] = [jobHead, ...data.jobs.map((j) => {
@@ -93,7 +93,7 @@ export function buildWorkbookTables(data: ReportData, c: ReportCtx): Record<stri
     const wait = es.filter((e) => e.kind === 'pause' && !nonWorking.has(e.pauseReasonId ?? '')).reduce((a, e) => a + waitingMs(e, c.now, data.schedule), 0)
     return [
       ...(c.company ? [j.orderNumber ?? '', c.customer(j.customerId)] : []),
-      c.jobType(j.jobTypeId), c.model(j.modelId), j.quantity, t(`status.${j.status}`), d(j.receivedAt), d(j.dueAt), d(j.closedAt),
+      c.jobType(j.jobTypeId), c.model(j.modelId), j.quantity, t(`status.${j.status}`), j.receivedUnknown ? '' : d(j.receivedAt), d(j.closedAt),
       h(work), h(wait), h(work / Math.max(1, j.quantity)), j.isRework ? t('common.yes') : '', j.greaseFilled === undefined ? '' : t(j.greaseFilled ? 'common.yes' : 'common.no'), j.notes ?? '',
     ]
   })]
