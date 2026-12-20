@@ -34,9 +34,19 @@ test("a technician's phone punches only its owner, in one tap per stage", async 
   await page.goto('./#/admin/health')
   await expect(page).toHaveURL(/#\/admin\/jobs$/)
 
-  // Settings says who uses the phone.
-  await page.goto('./#/admin/settings')
+  // Settings says who uses the phone, and switches it to area lead and back.
+  await nav.getByRole('link', { name: 'Ajustes' }).click()
   await expect(page.getByText('Técnico: Ana Técnica')).toBeVisible()
+  await page.getByRole('button', { name: 'Cambiar técnico / líder' }).click()
+  await page.getByRole('button', { name: /Soy líder de área/ }).click()
+  await expect(page.getByText('Líder de área', { exact: true })).toBeVisible()
+  await expect(nav.getByRole('link')).toHaveCount(6)
+  await page.getByRole('button', { name: 'Cambiar técnico / líder' }).click()
+  await page.getByRole('button', { name: /Soy técnico/ }).click()
+  await page.getByLabel('Tu nombre').fill('Ana Técnica')
+  await page.getByRole('button', { name: 'Guardar' }).click()
+  await expect(page.getByText('Técnico: Ana Técnica')).toBeVisible()
+  await expect(nav.getByRole('link')).toHaveCount(3)
 })
 
 test("two technicians send the same order to the lead and it becomes one job", async ({ browser, page }) => {

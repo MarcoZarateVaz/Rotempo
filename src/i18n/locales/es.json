@@ -1219,7 +1219,7 @@
     }
   },
   "device": {
-    "title": "Este teléfono",
+    "title": "Este teléfono: técnico o líder de área",
     "question": "¿Quién usa este teléfono?",
     "help": "Cada técnico marca su propio tiempo en su teléfono. El líder de área junta los reportes de todos.",
     "tech": "Soy técnico",
@@ -1230,7 +1230,7 @@
     "nameRequired": "Escribe tu nombre.",
     "roleTech": "Técnico: {{name}}",
     "roleLead": "Líder de área",
-    "change": "Cambiar",
+    "change": "Cambiar técnico / líder",
     "whoAreYou": "¿Quién eres?",
     "pickYourself": "Elige tu nombre de la lista o escríbelo.",
     "save": "Guardar",

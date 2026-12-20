@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.40.0-beta.10] - 2026-12-20 · Beta: cambiar técnico / líder más a la vista
+
+### Cambiado
+- Ajustes, primer recuadro: ahora se llama "Este teléfono: técnico o líder de área" y el botón dice "Cambiar técnico / líder", para encontrar más fácil cómo pasar un teléfono de técnico a líder y al revés.
+
 ## [1.40.0-beta.9] - 2026-12-20 · Beta: resortes en cómo llegaron
 
 ### Agregado

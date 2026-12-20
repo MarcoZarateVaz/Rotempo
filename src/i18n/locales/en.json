@@ -1219,7 +1219,7 @@
     }
   },
   "device": {
-    "title": "This phone",
+    "title": "This phone: technician or area lead",
     "question": "Who uses this phone?",
     "help": "Each technician punches their own time on their phone. The area lead gathers everyone's reports.",
     "tech": "I'm a technician",
@@ -1230,7 +1230,7 @@
     "nameRequired": "Type your name.",
     "roleTech": "Technician: {{name}}",
     "roleLead": "Area lead",
-    "change": "Change",
+    "change": "Switch technician / lead",
     "whoAreYou": "Who are you?",
     "pickYourself": "Pick your name from the list or type it.",
     "save": "Save",

@@ -1219,7 +1219,7 @@
     }
   },
   "device": {
-    "title": "Questo telefono",
+    "title": "Questo telefono: tecnico o capo area",
     "question": "Chi usa questo telefono?",
     "help": "Ogni tecnico timbra il proprio tempo sul suo telefono. Il capo reparto raccoglie i report di tutti.",
     "tech": "Sono un tecnico",
@@ -1230,7 +1230,7 @@
     "nameRequired": "Scrivi il tuo nome.",
     "roleTech": "Tecnico: {{name}}",
     "roleLead": "Capo reparto",
-    "change": "Cambia",
+    "change": "Cambia tecnico / capo",
     "whoAreYou": "Chi sei?",
     "pickYourself": "Scegli il tuo nome dalla lista o scrivilo.",
     "save": "Salva",
