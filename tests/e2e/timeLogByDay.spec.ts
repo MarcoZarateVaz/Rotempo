@@ -6,7 +6,7 @@ test('a session over three days prints as three rows in the job PDF', async ({ p
   await completeSetup(page, { demo: true })
   await page.goto('./#/admin/jobs/new')
   await page.getByLabel('Número de orden').fill('ORD-3DIAS')
-  await page.getByLabel('Modelo nuevo').fill('H-40')
+  await page.getByLabel('Modelo', { exact: true }).fill('H-40')
   await page.getByRole('button', { name: 'Guardar' }).click()
   await expect(page.locator('main h1')).toBeVisible()
 

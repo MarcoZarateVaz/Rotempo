@@ -6,7 +6,7 @@ test('times show as hours and minutes, and the job PDF has no average comparison
   await completeSetup(page, { demo: true })
   await page.goto('./#/admin/jobs/new')
   await page.getByLabel('Número de orden').fill('ORD-HM')
-  await page.getByLabel('Modelo nuevo').fill('H-40')
+  await page.getByLabel('Modelo', { exact: true }).fill('H-40')
   await page.getByRole('button', { name: 'Guardar' }).click()
   await expect(page.locator('main h1')).toBeVisible()
 

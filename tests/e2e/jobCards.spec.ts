@@ -8,9 +8,9 @@ test('each job in the Jobs list shows its customer and work order in full on a p
   await completeSetup(page, { demo: true })
   await page.goto('./#/admin/jobs/new')
   await page.getByLabel('Número de orden').fill('ORD-2291-REBUILD-PLANTA-NORTE')
-  await page.getByLabel('Cliente nuevo').fill('Maquinados de Precisión del Bajío')
+  await page.getByLabel('Cliente', { exact: true }).fill('Maquinados de Precisión del Bajío')
   await page.getByRole('combobox', { name: 'Tipo', exact: true }).selectOption({ label: 'Spindle' })
-  await page.getByLabel('Modelo nuevo').fill('PK-315 alta velocidad')
+  await page.getByLabel('Modelo', { exact: true }).fill('PK-315 alta velocidad')
   await page.getByRole('button', { name: 'Guardar' }).click()
   await expect(page.locator('main h1')).toHaveText('Spindle · PK-315 alta velocidad')
 

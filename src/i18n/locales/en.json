@@ -320,7 +320,13 @@
     "reopen": "Reopen job",
     "duplicate": "Duplicate",
     "duplicateTitle": "New job (copy)",
-    "saveAndHome": "Save and back to jobs"
+    "saveAndHome": "Save and back to jobs",
+    "more": "More",
+    "hoursTitle": "Hours",
+    "moreHours": "See more numbers",
+    "pickOrType": "Pick from the list or type a new one",
+    "willAdd": "It's new: it is added to the list when you save.",
+    "moreOptions": "More options (timing, rework, special case)"
   },
   "sessions": {
     "count_one": "{{count}} session",
@@ -378,7 +384,8 @@
     "allPeople": "All staff",
     "extra": "OT",
     "weekExtra": "Overtime hours",
-    "jobWaiting": "Job on hold"
+    "jobWaiting": "Job on hold",
+    "days": "Days of the week"
   },
   "stats": {
     "title": "Averages and estimator",
@@ -745,7 +752,8 @@
     "errorReason": "What was wrong?",
     "wait": "Wait",
     "waitMin": "Wait (min)",
-    "add": "Add part"
+    "add": "Add part",
+    "none": "No parts."
   },
   "approval": {
     "title": "Final approval",
@@ -1148,7 +1156,8 @@
     "pdfQuestion": "Filled with grease?",
     "pdfYes": "Yes, filled with grease",
     "pdfNo": "No, shipped empty (no grease)",
-    "excel": "Filled with grease"
+    "excel": "Filled with grease",
+    "byStage": "It answers itself: finishing the Grease filling stage marks Yes, and skipping it marks No. You can change it here."
   },
   "guide": {
     "title": "Step-by-step guide",

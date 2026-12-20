@@ -320,7 +320,13 @@
     "reopen": "Reabrir trabajo",
     "duplicate": "Duplicar",
     "duplicateTitle": "Nuevo trabajo (copia)",
-    "saveAndHome": "Guardar y volver a trabajos"
+    "saveAndHome": "Guardar y volver a trabajos",
+    "more": "Más",
+    "hoursTitle": "Horas",
+    "moreHours": "Ver más números",
+    "pickOrType": "Elige de la lista o escribe uno nuevo",
+    "willAdd": "Es nuevo: se agrega a la lista al guardar.",
+    "moreOptions": "Más opciones (forma de medir, retrabajo, caso especial)"
   },
   "sessions": {
     "count_one": "{{count}} sesión",
@@ -378,7 +384,8 @@
     "allPeople": "Todo el personal",
     "extra": "Extra",
     "weekExtra": "Horas extra",
-    "jobWaiting": "Trabajo en espera"
+    "jobWaiting": "Trabajo en espera",
+    "days": "Días de la semana"
   },
   "stats": {
     "title": "Promedios y estimador",
@@ -745,7 +752,8 @@
     "errorReason": "¿Qué estuvo mal?",
     "wait": "Espera",
     "waitMin": "Espera (min)",
-    "add": "Agregar refacción"
+    "add": "Agregar refacción",
+    "none": "Sin refacciones."
   },
   "approval": {
     "title": "Aprobación final",
@@ -1148,7 +1156,8 @@
     "pdfQuestion": "¿Se llenaron de grasa?",
     "pdfYes": "Sí, se llenaron de grasa",
     "pdfNo": "No, se enviaron vacíos (sin grasa)",
-    "excel": "Llenos de grasa"
+    "excel": "Llenos de grasa",
+    "byStage": "Se contesta solo: terminar la etapa Llenado de grasa marca Sí, y saltarla marca No. Puedes cambiarlo aquí."
   },
   "guide": {
     "title": "Guía paso a paso",

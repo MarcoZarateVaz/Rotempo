@@ -2,6 +2,7 @@ import type { Table } from 'dexie'
 import type { RotempoDB } from './db'
 import type { Job, JobStage, TimeEntry, TimerEvent } from '../domain/types'
 import { newId } from './ids'
+import { GREASE_STAGE } from './greaseStage'
 import { addDays, startOfDay } from '../domain/time'
 
 /**
@@ -42,7 +43,7 @@ class Recorder {
   }
 }
 
-const TABLES = (db: RotempoDB) => [db.timeEntries, db.jobStages, db.jobs, db.timerEvents, db.pauseReasons, db.people, db.settings]
+const TABLES = (db: RotempoDB) => [db.timeEntries, db.jobStages, db.jobs, db.timerEvents, db.pauseReasons, db.people, db.settings, db.stageTemplates]
 
 export interface PunchOptions {
   /** Stage to punch into; defaults to the job's current stage. */
@@ -122,10 +123,16 @@ export function createPunchService(db: RotempoDB, clock: () => number = Date.now
       const st = list.find((s) => s.id === stageId)
       if (!st || isComplete(st)) return
       await r.put('jobStages', { ...st, status: as, updatedAt: t })
+      // 1.40 (S10): finishing "Grease filling" answers the grease question (yes); skipping it answers no.
+      let next = job
+      if ((await db.stageTemplates.get(st.stageTemplateId))?.builtinKey === GREASE_STAGE && job.greaseFilled !== (as === 'done')) {
+        next = { ...job, greaseFilled: as === 'done', updatedAt: t }
+        await r.put('jobs', next)
+      }
       const onStage = (await openEntries()).filter((e) => e.kind === 'work' && e.jobId === jobId && e.jobStageId === stageId)
       for (const e of onStage) await close(r, e, t)
       left = onStage.flatMap((e) => (e.personId ? [e.personId] : []))
-      if (list.every((s) => s.id === stageId || isComplete(s))) await toTesting(r, job, t)
+      if (list.every((s) => s.id === stageId || isComplete(s))) await toTesting(r, next, t)
     })
     return left
   }

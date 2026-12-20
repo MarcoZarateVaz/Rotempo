@@ -3,6 +3,7 @@ import { freshDb } from './helpers'
 import { ensureSeeded } from '../../src/data/seed'
 import { addGreaseStage, addGreaseStageToOpenJobs } from '../../src/data/greaseStage'
 import { createJobRepo } from '../../src/data/repositories/jobRepo'
+import { createPunchService } from '../../src/data/punchService'
 import { newId, now } from '../../src/data/ids'
 import type { RotempoDB } from '../../src/data/db'
 
@@ -91,4 +92,20 @@ describe('grease filling stage (1.38)', () => {
     const c = await createJobRepo(db).create({ jobTypeId: custom.id, quantity: 1, timingMode: 'stages', status: 'received', isRework: false, excludeFromStats: false, receivedAt: Date.now() })
     expect(await keysOf(db, c.id)).toEqual(['disassembly', 'cleaning', 'inspection', 'partsCheck', 'assembly', 'greaseFill', 'calibration', 'laserMarking', 'finalTest'])
   })
+
+  it('1.40: finishing the grease stage answers yes, skipping it answers no, and undo takes it back', async () => {
+    const db = await freshDb()
+    const punch = createPunchService(db)
+    const grease = (await db.stageTemplates.toArray()).find((s) => s.builtinKey === 'greaseFill')!
+    const stageOf = async (jobId: string) => (await db.jobStages.where('jobId').equals(jobId).toArray()).find((s) => s.stageTemplateId === grease.id)!
+    const a = await newJob(db, 'spindle')
+    await punch.finishStage(a.id, (await stageOf(a.id)).id)
+    expect((await db.jobs.get(a.id))!.greaseFilled).toBe(true)
+    await punch.undo()
+    expect((await db.jobs.get(a.id))!.greaseFilled).toBeUndefined()
+    const b = await newJob(db, 'spindle')
+    await punch.finishStage(b.id, (await stageOf(b.id)).id, 'skipped')
+    expect((await db.jobs.get(b.id))!.greaseFilled).toBe(false)
+  })
 })
+

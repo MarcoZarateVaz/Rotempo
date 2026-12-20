@@ -22,6 +22,7 @@ test('a job is shared as a file and added on another device as a new job', async
   await expect(grease.getByRole('button', { name: 'No, enviados vacíos' })).toHaveAttribute('aria-pressed', 'true')
   // No share sheet on a desktop browser: the file is downloaded.
   const download = page.waitForEvent('download')
+  await page.getByText('Más', { exact: true }).click()
   await page.getByRole('button', { name: 'Compartir trabajo' }).click()
   const file = await download
   expect(file.suggestedFilename()).toBe('rotempo-trabajo-ORD-DEMO-100.rtjob')

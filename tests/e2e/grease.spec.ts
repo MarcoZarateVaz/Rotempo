@@ -15,7 +15,7 @@ test('torque section opens and closes, and the grease answer is in the PDF only 
   await completeSetup(page, { demo: true })
   await page.goto('./#/admin/jobs/new')
   await page.getByLabel('Número de orden').fill('ORD-GRASA')
-  await page.getByLabel('Modelo nuevo').fill('G-10')
+  await page.getByLabel('Modelo', { exact: true }).fill('G-10')
   await page.getByRole('button', { name: 'Guardar' }).click()
   await expect(page.locator('main h1')).toBeVisible()
 

@@ -83,7 +83,7 @@ test('punches in at a forgotten time and creates a job with order and customer i
   await page.getByRole('button', { name: 'Agregar persona' }).click()
   await page.goto('./#/admin/jobs/new')
   await page.getByLabel('Número de orden').fill('OT-PRUEBA-7')
-  await page.getByLabel('Cliente nuevo').fill('Cliente Prueba')
+  await page.getByLabel('Cliente', { exact: true }).fill('Cliente Prueba')
   await page.getByRole('button', { name: 'Guardar' }).click()
   await expect(page.getByText(/OT-PRUEBA-7 · Cliente Prueba/)).toBeVisible()
 
@@ -111,4 +111,8 @@ test('timesheet and averages show demo data', async ({ page }) => {
   await expect(page.getByText(/Rango probable/)).toBeVisible()
   await page.goto('./#/admin/timesheet')
   await expect(page.getByRole('heading', { name: 'Hoja de horas' })).toBeVisible()
+  // One person at a time (1.40): no "everyone" option and no job-waiting rows.
+  await expect(page.getByLabel('Persona').locator('option', { hasText: 'Todo el personal' })).toHaveCount(0)
+  await expect(page.getByText('Trabajo en espera')).toHaveCount(0)
+  await expect(page.getByRole('list', { name: 'Días de la semana' }).getByRole('heading')).toHaveCount(7)
 })

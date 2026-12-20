@@ -18,6 +18,7 @@ test('creates a job from the board without going to Admin, and duplicates it', a
 
   // Duplicate from the job page: same type and model, new order number.
   await card.getByRole('link').first().click()
+  await page.getByText('Más', { exact: true }).click()
   await page.getByRole('link', { name: 'Duplicar' }).click()
   await expect(page.getByRole('heading', { name: 'Nuevo trabajo (copia)' })).toBeVisible()
   await expect(page.getByLabel('Número de orden')).toHaveValue('')

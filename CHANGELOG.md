@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.40.0-beta.4] - 2026-12-20 · Beta: pantallas más cortas
+
+Solo en la beta.
+
+- **Detalle del trabajo** más corto:
+  - Arriba quedan **Marcar entrada**, **Editar** y el PDF. **Compartir trabajo**, **Duplicar** y **Borrar** pasan al botón **⋯ Más**. En el teléfono del técnico, **Enviar al líder** sigue a la vista.
+  - **Guardar y volver a trabajos** queda solo al final.
+  - Primero va lo que se llena (etapas, checklist, torque, grasa, refacciones, fotos) y después las **Horas**. De las horas se ven 3 números (horas-hombre, espera y días), y el resto está en **Ver más números**, junto con Retrabajo y Caso especial.
+  - **Marcar como enviado** y **Reabrir** están junto a los botones de marcar.
+- **Refacciones**: el formulario se abre con **Agregar refacción**.
+- **Grasa**: terminar la etapa **Llenado de grasa** contesta solo **Sí, llenos de grasa**, y saltarla contesta **No, enviados vacíos**. Deshacer también lo regresa.
+- **Fotos** sin etiquetas (Antes, Después, Daño…) ni filtro: la etapa ya dice cuándo se tomó. El comentario y el editor de marcas siguen. Las fotos viejas conservan sus etiquetas en el PDF.
+- **Hoja de horas por persona**: una tarjeta por día con los trabajos, entrada y salida y horas. Ya no salen las filas de "Trabajo en espera". En el teléfono del técnico muestra sus propias horas; el líder elige a la persona.
+- **Nuevo trabajo**: un solo campo para **Cliente** y otro para **Modelo**. Se elige de la lista o se escribe uno nuevo, y avisa cuando es nuevo (así se ve si alguien lo escribió distinto). Forma de medir, Retrabajo y Caso especial están en **Más opciones**.
+
 ## [1.40.0-beta.3] - 2026-12-20 · Beta: Enviar al líder
 
 Solo en la beta.

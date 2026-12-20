@@ -320,7 +320,13 @@
     "reopen": "Riapri lavoro",
     "duplicate": "Duplica",
     "duplicateTitle": "Nuovo lavoro (copia)",
-    "saveAndHome": "Salva e torna ai lavori"
+    "saveAndHome": "Salva e torna ai lavori",
+    "more": "Altro",
+    "hoursTitle": "Ore",
+    "moreHours": "Vedi altri numeri",
+    "pickOrType": "Scegli dall'elenco o scrivine uno nuovo",
+    "willAdd": "È nuovo: si aggiunge all'elenco al salvataggio.",
+    "moreOptions": "Altre opzioni (modo di misurare, rilavorazione, caso speciale)"
   },
   "sessions": {
     "count_one": "{{count}} sessione",
@@ -378,7 +384,8 @@
     "allPeople": "Tutto il personale",
     "extra": "Str.",
     "weekExtra": "Ore di straordinario",
-    "jobWaiting": "Lavoro in attesa"
+    "jobWaiting": "Lavoro in attesa",
+    "days": "Giorni della settimana"
   },
   "stats": {
     "title": "Medie e stima",
@@ -745,7 +752,8 @@
     "errorReason": "Cosa era sbagliato?",
     "wait": "Attesa",
     "waitMin": "Attesa (min)",
-    "add": "Aggiungi ricambio"
+    "add": "Aggiungi ricambio",
+    "none": "Nessun ricambio."
   },
   "approval": {
     "title": "Approvazione finale",
@@ -1148,7 +1156,8 @@
     "pdfQuestion": "Riempiti di grasso?",
     "pdfYes": "Sì, riempiti di grasso",
     "pdfNo": "No, spediti vuoti (senza grasso)",
-    "excel": "Riempiti di grasso"
+    "excel": "Riempiti di grasso",
+    "byStage": "Si risponde da sola: finire la fase Riempimento di grasso segna Sì, saltarla segna No. Puoi cambiarlo qui."
   },
   "guide": {
     "title": "Guida passo passo",

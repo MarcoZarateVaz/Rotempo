@@ -21,11 +21,14 @@ test('checklist, parts, PDF report, Excel, history and insights', async ({ page 
   await expect(page.getByLabel('Pieza limpia (demo)')).toBeChecked()
   await expect(page.getByText('1 de 3')).toBeVisible()
 
-  // Part delivered wrong
-  await page.getByLabel('Número de parte').fill('DEMO-P-777')
-  await page.getByLabel('Almacén la entregó correcta').uncheck()
-  await page.getByLabel('¿Qué estuvo mal?').fill('Cantidad incompleta (demo)')
-  await page.getByRole('button', { name: 'Agregar refacción' }).click()
+  // Part delivered wrong: the form opens from its button (1.40).
+  const parts = page.locator('section', { has: page.getByRole('heading', { name: 'Refacciones' }) })
+  await expect(parts.getByLabel('Número de parte')).toHaveCount(0)
+  await parts.getByRole('button', { name: 'Agregar refacción' }).click()
+  await parts.getByLabel('Número de parte').fill('DEMO-P-777')
+  await parts.getByLabel('Almacén la entregó correcta').uncheck()
+  await parts.getByLabel('¿Qué estuvo mal?').fill('Cantidad incompleta (demo)')
+  await parts.getByRole('button', { name: 'Guardar' }).click()
   await expect(page.getByText('Incorrecta: Cantidad incompleta (demo)')).toBeVisible()
 
   // PDF in Italian

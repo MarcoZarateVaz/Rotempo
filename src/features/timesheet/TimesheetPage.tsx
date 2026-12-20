@@ -12,7 +12,9 @@ import { useNames } from '../../ui/useNames'
 import { Button } from '../../ui/Button'
 
 /**
- * Weekly hours sheet (like a payroll time card): hours per day, person and job.
+ * Weekly hours of ONE person (1.40, Joker: "por persona"): one card per day with the jobs they worked,
+ * in and out, hours and overtime. Waiting time of the jobs (no person) is not shown here.
+ * A technician's phone shows its owner; the lead's phone picks the person.
  * Only time inside the schedule counts; overtime-marked sessions add extra hours.
  */
 export function TimesheetPage() {
@@ -22,91 +24,75 @@ export function TimesheetPage() {
   const now = useNow(30_000)
   const schedule = useSettings((s) => s.settings.workSchedule)
   const [weekStart, setWeekStart] = useState(() => startOfWeek(Date.now()))
-  // A technician's phone opens on their own hours.
   const owner = useSettings((s) => (s.settings.deviceRole === 'tech' ? s.settings.ownerPersonId : undefined))
-  const [personId, setPersonId] = useState(owner ?? '')
+  const [picked, setPicked] = useState('')
   const weekEnd = addDays(weekStart, 7)
   const data = useLiveQuery(async () => ({
-    entries: (await db.timeEntries.where('startAt').below(weekEnd).toArray()).filter((e) => !e.deletedAt && (e.endAt ?? Date.now()) > weekStart),
-    reasons: await db.pauseReasons.toArray(),
+    entries: (await db.timeEntries.where('startAt').below(weekEnd).toArray()).filter((e) => !e.deletedAt && e.kind === 'work' && (e.endAt ?? Date.now()) > weekStart),
     jobs: await db.jobs.toArray(),
     people: (await db.people.toArray()).filter((p) => !p.deletedAt).sort((a, b) => a.name.localeCompare(b.name)),
   }), [weekStart, weekEnd])
   if (!data) return null
-  const cat = new Map(data.reasons.map((r) => [r.id, r.category]))
-  const all = buildTimesheet(data.entries, weekStart, weekEnd, now, (e) => cat.get(e.pauseReasonId ?? '') !== 'nonWorking', schedule)
-  // With a person picked, show only their punches (job waiting time has no person).
-  const rows = personId ? all.filter((r) => r.personId === personId) : all
+  // People with time this week first, then the active ones; the first technician opens by default.
+  const withTime = new Set(data.entries.map((e) => e.personId))
+  const people = data.people.filter((p) => p.active || withTime.has(p.id))
+  const personId = owner ?? (picked || ((people.find((p) => withTime.has(p.id) && p.role === 'technician') ?? people.find((p) => withTime.has(p.id)) ?? people[0])?.id ?? ''))
+  const rows = buildTimesheet(data.entries.filter((e) => e.personId === personId), weekStart, weekEnd, now, () => false, schedule)
+    .filter((r) => r.personId === personId)
   const jobs = new Map(data.jobs.map((j) => [j.id, j]))
-  const person = (id?: string) => data.people.find((p) => p.id === id)?.name ?? ''
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i))
-  const sum = (k: 'workMs' | 'extraMs' | 'waitMs', list = rows) => list.reduce((a, r) => a + r[k], 0)
-  const hrs = (ms: number) => (ms ? formatHours(ms, f.locale) : '')
+  const sum = (k: 'workMs' | 'extraMs', list = rows) => list.reduce((a, r) => a + r[k], 0)
+  const hrs = (ms: number) => formatHours(ms, f.locale)
 
   return (
     <div className="space-y-4">
+      <h1 className="text-2xl font-bold tracking-tight">{t('timesheet.title')}</h1>
       <div className="flex flex-wrap items-center gap-2">
-        <h1 className="mr-auto text-2xl font-bold tracking-tight">{t('timesheet.title')}</h1>
         <Button className="px-2.5" onClick={() => setWeekStart(addDays(weekStart, -7))} aria-label={t('timesheet.prev')}><PrevIcon /></Button>
-        <span className="min-w-48 text-center font-mono text-sm font-medium">{f.date(weekStart)} – {f.date(addDays(weekStart, 6))}</span>
+        <span className="flex-1 text-center text-sm font-medium sm:flex-none sm:min-w-48">{f.weekday(weekStart)} – {f.weekday(addDays(weekStart, 6))}</span>
         <Button className="px-2.5" onClick={() => setWeekStart(addDays(weekStart, 7))} aria-label={t('timesheet.next')}><NextChevronIcon /></Button>
         <Button onClick={() => setWeekStart(startOfWeek(Date.now()))}>{t('timesheet.thisWeek')}</Button>
       </div>
-      <label className="label max-w-xs">{t('timesheet.person')}
-        <select className="input mt-1" value={personId} onChange={(e) => setPersonId(e.target.value)}>
-          <option value="">{t('timesheet.allPeople')}</option>
-          {data.people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-        </select>
-      </label>
-      <div className="grid grid-cols-3 gap-3">
-        <div className="card"><p className="text-xs uppercase text-muted">{t('timesheet.weekWork')}</p><p className="text-2xl font-bold tabular-nums">{formatHours(sum('workMs'), f.locale)}</p></div>
-        <div className="card"><p className="text-xs uppercase text-muted">{t('timesheet.weekExtra')}</p><p className="text-2xl font-bold tabular-nums">{formatHours(sum('extraMs'), f.locale)}</p></div>
-        <div className="card"><p className="text-xs uppercase text-muted">{t('timesheet.weekWait')}</p><p className="text-2xl font-bold tabular-nums">{formatHours(sum('waitMs'), f.locale)}</p></div>
+      {!owner && (
+        <label className="label max-w-xs">{t('timesheet.person')}
+          <select className="input mt-1" value={personId} onChange={(e) => setPicked(e.target.value)}>
+            {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+        </label>
+      )}
+      <div className="grid grid-cols-2 gap-3">
+        <div className="card"><p className="text-xs uppercase text-muted">{t('timesheet.weekWork')}</p><p className="text-2xl font-bold tabular-nums">{hrs(sum('workMs'))}</p></div>
+        <div className="card"><p className="text-xs uppercase text-muted">{t('timesheet.weekExtra')}</p><p className="text-2xl font-bold tabular-nums">{hrs(sum('extraMs'))}</p></div>
       </div>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[44rem] border-collapse text-sm">
-          <thead>
-            <tr className="border-b border-border text-left text-muted">
-              <th className="py-2 pr-2">{t('timesheet.day')}</th>
-              <th className="py-2 pr-2">{t('timesheet.person')}</th>
-              <th className="py-2 pr-2">{t('timesheet.job')}</th>
-              <th className="py-2 pr-2">{t('timesheet.inOut')}</th>
-              <th className="py-2 pr-2 text-right">{t('timesheet.hours')}</th>
-              <th className="py-2 pr-2 text-right">{t('timesheet.extra')}</th>
-              <th className="py-2 text-right">{t('timesheet.wait')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {days.map((d) => {
-              const key = dayKey(d)
-              const list = rows.filter((r) => r.day === key)
-              return [
-                ...list.map((r, i) => {
-                  const job = jobs.get(r.jobId)
-                  return (
-                    <tr key={`${key}-${r.personId ?? ''}-${r.jobId}`} className="border-b border-border/50">
-                      <td className="py-2 pr-2 font-medium">{i === 0 ? f.weekday(d) : ''}</td>
-                      <td className="py-2 pr-2">{r.personId ? person(r.personId) : <span className="text-muted">{t('timesheet.jobWaiting')}</span>}</td>
-                      <td className="py-2 pr-2">{job ? <Link className="underline-offset-2 hover:underline" to={`/admin/jobs/${job.id}`}>{names.jobTitle(job)}{job.orderNumber ? ` · ${job.orderNumber}` : ''}</Link> : '—'}</td>
-                      <td className="py-2 pr-2 tabular-nums">{f.time(r.firstStart)} – {f.time(r.lastEnd)}</td>
-                      <td className="py-2 pr-2 text-right tabular-nums">{hrs(r.workMs)}</td>
-                      <td className="py-2 pr-2 text-right tabular-nums text-warn">{hrs(r.extraMs)}</td>
-                      <td className="py-2 text-right tabular-nums text-muted">{hrs(r.waitMs)}</td>
-                    </tr>
-                  )
-                }),
-                <tr key={`${key}-total`} className="border-b-2 border-border bg-surface-2">
-                  <td className="py-2 pr-2 font-medium">{list.length ? '' : f.weekday(d)}</td>
-                  <td className="py-2 pr-2 text-muted" colSpan={3}>{list.length ? t('timesheet.dayTotal') : t('timesheet.noHours')}</td>
-                  <td className="py-2 pr-2 text-right font-bold tabular-nums">{hrs(sum('workMs', list))}</td>
-                  <td className="py-2 pr-2 text-right tabular-nums text-warn">{hrs(sum('extraMs', list))}</td>
-                  <td className="py-2 text-right tabular-nums text-muted">{hrs(sum('waitMs', list))}</td>
-                </tr>,
-              ]
-            })}
-          </tbody>
-        </table>
-      </div>
+      <ol className="space-y-2" aria-label={t('timesheet.days')}>
+        {days.map((d) => {
+          const list = rows.filter((r) => r.day === dayKey(d))
+          return (
+            <li key={d} className={`card !py-3 ${list.length ? '' : 'opacity-70'}`}>
+              <div className="flex items-baseline gap-2">
+                <h2 className="mr-auto font-semibold">{f.weekday(d)}</h2>
+                {list.length ? (
+                  <span className="font-bold tabular-nums">{hrs(sum('workMs', list))}{sum('extraMs', list) > 0 && <span className="ml-2 text-sm font-normal text-warn">+{hrs(sum('extraMs', list))} {t('timesheet.extra').toLowerCase()}</span>}</span>
+                ) : <span className="text-sm text-muted">{t('timesheet.noHours')}</span>}
+              </div>
+              {list.length > 0 && (
+                <ul className="mt-2 divide-y divide-border">
+                  {list.map((r) => {
+                    const job = jobs.get(r.jobId)
+                    return (
+                      <li key={r.jobId} className="flex flex-wrap items-baseline gap-x-3 py-2 text-sm">
+                        <span className="w-full">{job ? <Link className="underline-offset-2 hover:underline" to={`/admin/jobs/${job.id}`}>{[job.orderNumber, names.jobTitle(job)].filter(Boolean).join(' · ')}</Link> : '—'}</span>
+                        <span className="mr-auto tabular-nums text-muted">{f.time(r.firstStart)} – {f.time(r.lastEnd)}</span>
+                        <span className="w-24 text-right tabular-nums">{hrs(r.workMs)}{r.extraMs > 0 && <span className="block text-warn">+{hrs(r.extraMs)}</span>}</span>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+            </li>
+          )
+        })}
+      </ol>
       <p className="text-sm text-muted">{t('timesheet.help')}</p>
     </div>
   )

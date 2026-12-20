@@ -8,7 +8,7 @@ test('two jobs with the same work order print together in one PDF', async ({ pag
     await page.goto('./#/admin/jobs/new')
     await page.getByLabel('Número de orden').fill('ORD-2291')
     await page.getByRole('combobox', { name: 'Tipo', exact: true }).selectOption({ label: type })
-    await page.getByLabel('Modelo nuevo').fill(model)
+    await page.getByLabel('Modelo', { exact: true }).fill(model)
     await page.getByRole('textbox', { name: 'Cantidad', exact: true }).fill('13')
     await page.getByRole('button', { name: 'Guardar' }).click()
     await expect(page.locator('main h1')).toHaveText(`${type} · ${model} ×13`)

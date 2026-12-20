@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BoltIcon, CheckIcon, XIcon } from '../../ui/icons'
+import { BoltIcon, CheckIcon, PlusIcon, XIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
@@ -17,6 +17,8 @@ export function PartsPanel({ jobId }: { jobId: string }) {
   const f = useFormat()
   const parts = useLiveQuery(async () => (await db.parts.where('jobId').equals(jobId).toArray()).filter((p) => !p.deletedAt).sort((a, b) => a.createdAt - b.createdAt), [jobId])
   const [form, setForm] = useState(empty)
+  /** 1.40 (S6): the form opens from a button; most jobs use no parts. */
+  const [adding, setAdding] = useState(false)
   const set = <K extends keyof typeof empty>(k: K, v: (typeof empty)[K]) => setForm((x) => ({ ...x, [k]: v }))
   const add = async () => {
     if (!form.partNumber.trim()) return
@@ -31,6 +33,7 @@ export function PartsPanel({ jobId }: { jobId: string }) {
     await db.parts.add(p)
     await audit(db, 'part', p.id, 'create', undefined, p)
     setForm(empty)
+    setAdding(false)
   }
   const remove = async (p: PartUsed) => {
     const after = { ...p, deletedAt: now(), updatedAt: now() }
@@ -61,15 +64,18 @@ export function PartsPanel({ jobId }: { jobId: string }) {
           </table>
         </div>
       )}
-      <form className="grid gap-2 sm:grid-cols-6" onSubmit={(e) => { e.preventDefault(); void add() }}>
+      {!adding && <Button mutates icon={PlusIcon} onClick={() => setAdding(true)}>{t('parts.add')}</Button>}
+      {!parts?.length && !adding && <p className="mt-2 text-sm text-muted">{t('parts.none')}</p>}
+      {adding && <form className="grid gap-2 sm:grid-cols-6" onSubmit={(e) => { e.preventDefault(); void add() }}>
         <input className="input sm:col-span-2" placeholder={t('parts.number')} aria-label={t('parts.number')} value={form.partNumber} onChange={(e) => set('partNumber', e.target.value)} />
         <input className="input sm:col-span-3" placeholder={t('parts.description')} aria-label={t('parts.description')} value={form.description} onChange={(e) => set('description', e.target.value)} />
         <input className="input" inputMode="numeric" pattern="[0-9]*" aria-label={t('parts.quantity')} value={form.quantity} onFocus={(e) => e.target.select()} onChange={(e) => set('quantity', e.target.value.replace(/\D/g, ''))} />
         <label className="flex min-h-11 items-center gap-2 sm:col-span-2"><input type="checkbox" className="h-5 w-5" checked={form.deliveredCorrect} onChange={(e) => set('deliveredCorrect', e.target.checked)} />{t('parts.deliveredCorrect')}</label>
         {!form.deliveredCorrect && <input className="input sm:col-span-2" placeholder={t('parts.errorReason')} aria-label={t('parts.errorReason')} value={form.errorReason} onChange={(e) => set('errorReason', e.target.value)} />}
         <input className="input" type="number" min={0} inputMode="numeric" placeholder={t('parts.waitMin')} aria-label={t('parts.waitMin')} value={form.waitMinutes} onChange={(e) => set('waitMinutes', e.target.value)} />
-        <Button type="submit" variant="primary" mutates>{t('parts.add')}</Button>
-      </form>
+        <Button type="submit" variant="primary" mutates>{t('common.save')}</Button>
+        <Button onClick={() => { setForm(empty); setAdding(false) }}>{t('common.cancel')}</Button>
+      </form>}
     </section>
   )
 }

@@ -11,7 +11,7 @@ test("a technician's phone punches only its owner, in one tap per stage", async 
   // The technician creates the job.
   await page.getByRole('link', { name: 'Nuevo trabajo' }).click()
   await page.getByLabel('Número de orden').fill('OT-TEC-1')
-  await page.getByLabel('Modelo nuevo').fill('Modelo Técnico')
+  await page.getByLabel('Modelo', { exact: true }).fill('Modelo Técnico')
   await page.getByRole('button', { name: 'Guardar' }).click()
   const card = page.getByRole('listitem').filter({ hasText: 'OT-TEC-1' }).first()
   await expect(card).toBeVisible()
@@ -47,7 +47,7 @@ test("two technicians send the same order to the lead and it becomes one job", a
     await completeSetup(p, { tech: name })
     await p.getByRole('link', { name: 'Nuevo trabajo' }).click()
     await p.getByLabel('Número de orden').fill('OT-77')
-    await p.getByLabel('Modelo nuevo').fill('Modelo Técnico')
+    await p.getByLabel('Modelo', { exact: true }).fill('Modelo Técnico')
     await p.getByRole('button', { name: 'Guardar' }).click()
     const card = p.getByRole('listitem').filter({ hasText: 'OT-77' }).first()
     await card.getByRole('button', { name: /^Entrada: / }).first().click()
