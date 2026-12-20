@@ -7,7 +7,8 @@ import type {
   ChecklistTemplate, ChecklistResult, PartUsed, Approval, Person, TorqueMeasurement,
 } from '../domain/types'
 
-export const DB_NAME = 'rotempo'
+// The beta copy (/beta/) shares the site's origin, so it keeps its own database: trying it never touches real data.
+export const DB_NAME = __APP_CHANNEL__ === 'beta' ? 'rotempo-beta' : 'rotempo'
 
 const UNASSIGNED_NAME = { es: 'Sin asignar', en: 'Unassigned', it: 'Non assegnato' }
 

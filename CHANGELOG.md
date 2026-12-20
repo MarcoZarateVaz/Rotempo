@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.39.1] - 2026-12-20 · Copia beta para probar antes que el equipo
+
+- Nueva **copia de prueba** en **https://marcozaratevaz.github.io/Rotempo/beta/**. Ahí se publicarán los cambios grandes (un teléfono por técnico, pantallas más cortas) para probarlos **solo tú** antes de pasarlos a todo el equipo.
+- La beta tiene **sus propios datos**: no ve ni cambia los trabajos de la app normal. Se instala aparte como **Rotempo Beta** y muestra la etiqueta **BETA** arriba.
+- La app normal (**/Rotempo/**) no cambia.
+
 ## [1.39.0] - 2026-12-15 · Llenado de grasa en los trabajos abiertos
 
 - En la 1.38 la etapa **Llenado de grasa** solo salía en trabajos de spindle **nuevos**, así que no se veía en los que ya estaban en el tablero. Ahora, al actualizar, **los trabajos de spindle abiertos** (recibidos, en proceso o esperando partes) también la reciben, como etapa **pendiente** justo después de **Armado**. Si en alguno ya no aplica, se puede **saltar**.

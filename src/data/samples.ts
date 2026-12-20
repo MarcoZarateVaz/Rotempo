@@ -7,7 +7,7 @@ import type { Job } from '../domain/types'
  * user's data: they live in a separate database on the device ("rotempo-samples"),
  * filled with the demo records and rebuilt once per session so dates stay current.
  */
-export const SAMPLES_DB_NAME = 'rotempo-samples'
+export const SAMPLES_DB_NAME = __APP_CHANNEL__ === 'beta' ? 'rotempo-beta-samples' : 'rotempo-samples'
 
 let ready: Promise<{ db: RotempoDB; jobs: Job[] }> | null = null
 
