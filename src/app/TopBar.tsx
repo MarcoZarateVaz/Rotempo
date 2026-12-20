@@ -22,6 +22,7 @@ export function TopBar() {
           <img src="./icon-dark.svg" alt="" width={32} height={32} className="h-8 w-8 sm:hidden" />
           <img src="./logo-dark.svg" alt="" width={146} height={36} className="hidden h-8 w-auto sm:block" />
         </Link>
+        {__APP_CHANNEL__ === 'beta' && <span className="rounded bg-accent px-2 py-0.5 text-xs font-bold tracking-wide text-on-accent max-[359px]:hidden">BETA</span>}
         <div role="group" aria-label={t('nav.work') + ' / ' + t('nav.admin')} className="flex gap-0.5 rounded-lg border border-bar-border bg-bar-2 p-0.5 max-[359px]:mr-auto">
           <Link to="/work" className={seg(inWork)} aria-current={inWork ? 'page' : undefined} title={t('nav.switchToWork')}>
             <WrenchIcon size={18} />

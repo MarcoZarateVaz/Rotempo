@@ -1,9 +1,18 @@
 name: Publicar en GitHub Pages
 
+# The site has two copies:
+#   /        → main (the version the whole team uses)
+#   /beta/   → the branch named in BETA_BRANCH, to try changes alone first.
+#              It has its own database and install, so it never touches real data.
+# A push to the beta branch can't deploy by itself (Pages only deploys from main),
+# so beta-trigger.yml on that branch asks this workflow to run again.
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
+env:
+  BETA_BRANCH: claude/project-thread-1kchn3
 
 permissions:
   contents: read
@@ -19,12 +28,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npm run build
+      - name: Buscar la rama beta
+        id: beta
+        run: |
+          if git ls-remote --exit-code --heads origin "$BETA_BRANCH" > /dev/null; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.beta.outputs.exists == 'true'
+        with:
+          ref: ${{ env.BETA_BRANCH }}
+          path: beta-src
+      - name: Construir la beta en /beta/
+        if: steps.beta.outputs.exists == 'true'
+        working-directory: beta-src
+        run: |
+          npm ci
+          VITE_CHANNEL=beta npm run build
+          rm -rf ../dist/beta
+          cp -r dist ../dist/beta
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
