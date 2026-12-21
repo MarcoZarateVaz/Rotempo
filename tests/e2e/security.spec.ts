@@ -11,7 +11,7 @@ test('asks for the PIN on open, waits after wrong attempts and keeps people punc
   await page.reload()
   await expect(page.getByRole('button', { name: 'Salida: Técnico Demo A' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Ingresa tu PIN' })).toHaveCount(0)
-  // Reopening after the idle time (4 hours by default) does.
+  // Reopening after the idle time (15 minutes by default) does.
   await page.evaluate(() => localStorage.setItem('rotempo.lastActive', String(Date.now() - 5 * 3_600_000)))
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Ingresa tu PIN' })).toBeVisible()

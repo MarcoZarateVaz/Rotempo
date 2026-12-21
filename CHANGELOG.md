@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.40.0-beta.13] - 2026-12-21 · Beta: bloqueo a los 15 minutos
+
+### Cambiado
+- El bloqueo de fábrica queda en **15 minutos** sin usar la app (pedido de Joker). Los teléfonos con 5 minutos o con las 4 horas de la beta.12 pasan a 15 una sola vez; otro tiempo elegido a mano se respeta.
+
 ## [1.40.0-beta.12] - 2026-12-21 · Beta: bloqueo menos seguido y cerrar trabajos al juntar
 
 ### Cambiado

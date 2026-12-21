@@ -41,8 +41,8 @@ export interface Settings {
   /** PIN lock on/off (the PIN itself stays stored). */
   lockEnabled: boolean
   lockTimeoutMin: LockTimeoutMin
-  /** 1.40: the old 5-minute default was raised to 4 hours once. */
-  lockRaised?: boolean
+  /** 1.40: the lock default was moved to 15 minutes once. */
+  lockDefault15?: boolean
   adminRequiresPin: boolean
   /** No longer used (the long-session alert was removed in 1.9.0); older devices may still store it. */
   longTimerWarnMin?: number
