@@ -249,8 +249,11 @@ try {
   await rec.start('14-control-rapido', C.qc1)
   await page.waitForTimeout(1200)
   await tap(page, page.getByRole('link', { name: T('quick.title') }))
-  rec.caption(C.qc2)
   await page.waitForTimeout(1800)
+  // Still punched in from the earlier steps: out first, so the GIF shows the big In button.
+  if (await btn(`${T('punch.out')}: ${ME}`, { exact: true }).count()) { await tap(page, btn(`${T('punch.out')}: ${ME}`, { exact: true })); await page.waitForTimeout(1200) }
+  rec.caption(C.qc2)
+  await page.waitForTimeout(1200)
   await tap(page, btn(`${T('punch.in')}: ${ME}`, { exact: true }))
   await page.clock.runFor('00:00:06').catch(() => {})
   await page.waitForTimeout(1800)

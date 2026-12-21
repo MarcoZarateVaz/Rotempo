@@ -1,6 +1,6 @@
 # Guida passo passo di Rotempo
 
-_Per chi apre l'app per la prima volta. Ogni passo ha un'animazione registrata dall'app vera con dati di prova._ · Guida per la versione 1.40.0-beta.24
+_Per chi apre l'app per la prima volta. Ogni passo ha un'animazione registrata dall'app vera con dati di prova._ · Guida per la versione 1.40.0-beta.25
 
 **Rotempo** misura quanto dura ogni ricostruzione di teste, spindle e gripper. **Ogni tecnico** la usa sul **proprio telefono**: registra **entrata** e **uscita** in ogni **fase** del lavoro (smontaggio, pulizia, ispezione…), scatta foto e annota coppia, grasso e come sono arrivati i pezzi.
 
@@ -19,15 +19,16 @@ Funziona **senza internet** e salva tutto **solo su quel telefono**. Non ci sono
 2. [Creare un lavoro](#2-creare-un-lavoro)
 3. [Timbrare entrata e uscita](#3-timbrare-entrata-e-uscita)
 4. [Finire una fase e continuare](#4-finire-una-fase-e-continuare)
-5. [Teste: come sono arrivate](#5-teste-come-sono-arrivate)
-6. [Scattare foto e segnarle](#6-scattare-foto-e-segnarle)
-7. [Misurare la coppia](#7-misurare-la-coppia)
-8. [Inviare al capo reparto](#8-inviare-al-capo-reparto)
-9. [Il tuo foglio ore](#9-il-tuo-foglio-ore)
-10. [Capo reparto: raccogliere i file dei tecnici](#10-capo-reparto-raccogliere-i-file-dei-tecnici)
-11. [Ottenere il PDF del lavoro](#11-ottenere-il-pdf-del-lavoro)
-12. [Consegnare al magazzino](#12-consegnare-al-magazzino)
-13. [Backup settimanale (tutti i telefoni)](#13-backup-settimanale-tutti-i-telefoni)
+5. [Controllo rapido](#5-controllo-rapido)
+6. [Teste: come sono arrivate](#6-teste-come-sono-arrivate)
+7. [Scattare foto e segnarle](#7-scattare-foto-e-segnarle)
+8. [Misurare la coppia](#8-misurare-la-coppia)
+9. [Inviare al capo reparto](#9-inviare-al-capo-reparto)
+10. [Il tuo foglio ore](#10-il-tuo-foglio-ore)
+11. [Capo reparto: raccogliere i file dei tecnici](#11-capo-reparto-raccogliere-i-file-dei-tecnici)
+12. [Ottenere il PDF del lavoro](#12-ottenere-il-pdf-del-lavoro)
+13. [Consegnare al magazzino](#13-consegnare-al-magazzino)
+14. [Backup settimanale (tutti i telefoni)](#14-backup-settimanale-tutti-i-telefoni)
 - [Domande frequenti](#domande-frequenti)
 - [Parole che usa l'app](#parole-che-usa-lapp)
 
@@ -96,7 +97,22 @@ Così il lavoro avanza fase per fase.
 
 > **Consiglio:** Il tasto **⋯** di ogni fase serve per saltarla o aggiungere straordinari.
 
-## 5. Teste: come sono arrivate
+## 5. Controllo rapido
+
+Le azioni di ogni giorno con un dito, come un lettore musicale. Non sostituisce niente: Il mio tempo e il lavoro restano uguali.
+
+<img src="../public/guia/gifs/it/14-control-rapido.gif" alt="Controllo rapido" width="320">
+
+1. In **Il mio tempo** tocca **Controllo rapido** (o il **mini controllo** in basso, presente in tutte le schermate).
+2. In alto c'è il lavoro. Con **◀ ▶** o scorrendo passi tra i tuoi lavori aperti.
+3. Tocca il tasto grande **Entrata**. Il cronometro corre e sotto vedi quanto hai fatto oggi su quel lavoro. Lo stesso tasto è **Uscita**.
+4. **Finisci** chiede una volta e ti porta subito alla fase successiva, con il tempo che continua lì.
+5. Se la fase l'ha fatta un altro e non sai il suo tempo, tocca **L'ha fatto un altro** (puoi dire chi). Resta finita senza aggiungere tempo sul tuo telefono.
+6. Anche **Foto**, **In attesa** e **Annulla** sono a portata di mano.
+
+> **Consiglio:** Con "L'ha fatto un altro", se quella persona invia il suo tempo al capo reparto, conta il tempo reale. Se nessuno lo invia, risulta "nessun tempo registrato" e non abbassa le medie. Saltare una fase resta nel menu ⋯.
+
+## 6. Teste: come sono arrivate
 
 Prima di riparare una testa, annota come è arrivata. Esce nel PDF.
 
@@ -109,7 +125,7 @@ Prima di riparare una testa, annota come è arrivata. Esce nel PDF.
 
 > **Consiglio:** Compare solo nei lavori di teste.
 
-## 6. Scattare foto e segnarle
+## 7. Scattare foto e segnarle
 
 Le foto restano nella fase ed escono nel PDF.
 
@@ -122,7 +138,7 @@ Le foto restano nella fase ed escono nel PDF.
 
 > **Consiglio:** Per una foto di tutto il lavoro usa la fotocamera sulla scheda del lavoro, in alto a destra.
 
-## 7. Misurare la coppia
+## 8. Misurare la coppia
 
 Le teste si misurano con la chiave; gli spindle con la macchina di prova.
 
@@ -135,7 +151,7 @@ Le teste si misurano con la chiave; gli spindle con la macchina di prova.
 
 > **Consiglio:** Nello stesso lavoro c'è **Grasso**: rispondi se sono stati riempiti di grasso o consegnati vuoti.
 
-## 8. Inviare al capo reparto
+## 9. Inviare al capo reparto
 
 Il tuo tempo resta sul tuo telefono finché non lo invii. Il capo reparto vede solo quello che mandi.
 
@@ -148,7 +164,7 @@ Il tuo tempo resta sul tuo telefono finché non lo invii. Il capo reparto vede s
 
 > **Consiglio:** Invia a fine giornata, o quando finisci il lavoro.
 
-## 9. Il tuo foglio ore
+## 10. Il tuo foglio ore
 
 Per controllare quanto hai lavorato in settimana.
 
@@ -164,7 +180,7 @@ Per controllare quanto hai lavorato in settimana.
 
 **Parte 2 · Capo reparto: unire, rapporti e backup**
 
-## 10. Capo reparto: raccogliere i file dei tecnici
+## 11. Capo reparto: raccogliere i file dei tecnici
 
 Il capo reparto non timbra. Riceve i file e l'app crea un solo lavoro per ordine e modello.
 
@@ -178,7 +194,7 @@ Il capo reparto non timbra. Riceve i file e l'app crea un solo lavoro per ordine
 
 > **Consiglio:** **Impostazioni > Cambia tecnico / capo reparto** cambia il ruolo del telefono se hai sbagliato.
 
-## 11. Ottenere il PDF del lavoro
+## 12. Ottenere il PDF del lavoro
 
 Il rapporto con le ore per tecnico, come sono arrivati, coppia, grasso e foto.
 
@@ -190,7 +206,7 @@ Il rapporto con le ore per tecnico, come sono arrivati, coppia, grasso e foto.
 
 > **Consiglio:** Se un ordine ha più modelli, c'è anche il **PDF di tutto l'ordine**.
 
-## 12. Consegnare al magazzino
+## 13. Consegnare al magazzino
 
 All'officina importa consegnare al magazzino; il resto è compito del magazzino.
 
@@ -202,7 +218,7 @@ All'officina importa consegnare al magazzino; il resto è compito del magazzino.
 
 > **Consiglio:** Nella lista Lavori, il filtro **Stato** mostra solo i consegnati, terminati o in corso.
 
-## 13. Backup settimanale (tutti i telefoni)
+## 14. Backup settimanale (tutti i telefoni)
 
 I dati vivono solo sul telefono. Se si perde o si cancella, il backup li recupera.
 

@@ -187,7 +187,7 @@ function Control({ owner, data, job, pick }: { owner: Person; data: ControlData;
   const stageIdx = a.stage ? a.stages.indexOf(a.stage) : -1
   const allDone = !a.whole && !a.stage
   const sessionMs = a.working && data.mine ? now - data.mine.startAt : 0
-  const model = [names.jobTitle(job), job.quantity > 1 ? `×${job.quantity}` : ''].filter(Boolean).join(' ')
+  const model = names.jobTitle(job)
 
   return (
     <section aria-label={t('quick.title')} className="mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-md flex-col gap-4 p-4 pb-8"

@@ -1,6 +1,6 @@
 # Rotempo step-by-step guide
 
-_For anyone opening the app for the first time. Every step has an animation recorded from the real app with demo data._ · Guide for version 1.40.0-beta.24
+_For anyone opening the app for the first time. Every step has an animation recorded from the real app with demo data._ · Guide for version 1.40.0-beta.25
 
 **Rotempo** measures how long each rebuild of heads, spindles and grippers takes. **Each technician** uses it on **their own phone**: they **punch in** and **punch out** on each **stage** of the job (disassembly, cleaning, inspection…), take photos and write down torque, grease and how the pieces arrived.
 
@@ -19,15 +19,16 @@ It works **offline** and keeps everything **only on that phone**. There are no a
 2. [Create a job](#2-create-a-job)
 3. [Punch in and out](#3-punch-in-and-out)
 4. [Finish a stage and go on](#4-finish-a-stage-and-go-on)
-5. [Heads: how they arrived](#5-heads-how-they-arrived)
-6. [Take photos and mark them](#6-take-photos-and-mark-them)
-7. [Measure torque](#7-measure-torque)
-8. [Send to the lead](#8-send-to-the-lead)
-9. [Your timesheet](#9-your-timesheet)
-10. [Lead: gather the technicians' files](#10-lead-gather-the-technicians-files)
-11. [Get the job PDF](#11-get-the-job-pdf)
-12. [Deliver to the warehouse](#12-deliver-to-the-warehouse)
-13. [Weekly backup (every phone)](#13-weekly-backup-every-phone)
+5. [Quick control](#5-quick-control)
+6. [Heads: how they arrived](#6-heads-how-they-arrived)
+7. [Take photos and mark them](#7-take-photos-and-mark-them)
+8. [Measure torque](#8-measure-torque)
+9. [Send to the lead](#9-send-to-the-lead)
+10. [Your timesheet](#10-your-timesheet)
+11. [Lead: gather the technicians' files](#11-lead-gather-the-technicians-files)
+12. [Get the job PDF](#12-get-the-job-pdf)
+13. [Deliver to the warehouse](#13-deliver-to-the-warehouse)
+14. [Weekly backup (every phone)](#14-weekly-backup-every-phone)
 - [Frequently asked questions](#frequently-asked-questions)
 - [Words the app uses](#words-the-app-uses)
 
@@ -96,7 +97,22 @@ This is how the job moves stage by stage.
 
 > **Tip:** Each stage's **⋯** button lets you skip it or add overtime.
 
-## 5. Heads: how they arrived
+## 5. Quick control
+
+The everyday taps with one finger, like a music player. It replaces nothing: My time and the job page stay the same.
+
+<img src="../public/guia/gifs/en/14-control-rapido.gif" alt="Quick control" width="320">
+
+1. In **My time** tap **Quick control** (or the **mini control** at the bottom, which is on every screen).
+2. The job is at the top. With **◀ ▶** or a swipe you move between your open jobs.
+3. Tap the big **Punch in** button. The timer runs and below you see your time today on that job. The same button is **Punch out**.
+4. **Finish** asks once and takes you straight to the next stage, with your time running there.
+5. If someone else did the stage and you don't know their time, tap **Someone else did it** (you can say who). It is finished without adding time on your phone.
+6. **Photo**, **On hold** and **Undo** are at hand too.
+
+> **Tip:** With "Someone else did it", if that person sends their time to the lead, the real time counts. If nobody does, it shows "no time recorded" and does not pull the averages down. Skipping a stage is still in the ⋯ menu.
+
+## 6. Heads: how they arrived
 
 Before repairing a head, write down how it came in. It prints in the PDF.
 
@@ -109,7 +125,7 @@ Before repairing a head, write down how it came in. It prints in the PDF.
 
 > **Tip:** It only shows on head jobs.
 
-## 6. Take photos and mark them
+## 7. Take photos and mark them
 
 Photos stay on the stage and print in the PDF.
 
@@ -122,7 +138,7 @@ Photos stay on the stage and print in the PDF.
 
 > **Tip:** For a photo of the whole job use the camera on the job card, top right.
 
-## 7. Measure torque
+## 8. Measure torque
 
 Heads are measured with a wrench; spindles with the test machine.
 
@@ -135,7 +151,7 @@ Heads are measured with a wrench; spindles with the test machine.
 
 > **Tip:** The same job has **Grease**: answer whether they were filled with grease or delivered empty.
 
-## 8. Send to the lead
+## 9. Send to the lead
 
 Your time lives on your phone until you send it. The lead only sees what you send.
 
@@ -148,7 +164,7 @@ Your time lives on your phone until you send it. The lead only sees what you sen
 
 > **Tip:** Send at the end of each day, or when you finish the job.
 
-## 9. Your timesheet
+## 10. Your timesheet
 
 To check how much you worked this week.
 
@@ -164,7 +180,7 @@ To check how much you worked this week.
 
 **Part 2 · Area lead: gather, report and back up**
 
-## 10. Lead: gather the technicians' files
+## 11. Lead: gather the technicians' files
 
 The area lead does not punch. They receive the files and the app builds one job per order and model.
 
@@ -178,7 +194,7 @@ The area lead does not punch. They receive the files and the app builds one job 
 
 > **Tip:** **Settings > Change technician / lead** switches the phone's role if you picked the wrong one.
 
-## 11. Get the job PDF
+## 12. Get the job PDF
 
 The report with hours per technician, how they arrived, torque, grease and photos.
 
@@ -190,7 +206,7 @@ The report with hours per technician, how they arrived, torque, grease and photo
 
 > **Tip:** If an order has several models, there is also a **PDF of the whole order**.
 
-## 12. Deliver to the warehouse
+## 13. Deliver to the warehouse
 
 The shop cares about handing it to the warehouse; what happens next is the warehouse's job.
 
@@ -202,7 +218,7 @@ The shop cares about handing it to the warehouse; what happens next is the wareh
 
 > **Tip:** In the Jobs list, the **Status** filter shows only delivered, done or in-progress jobs.
 
-## 13. Weekly backup (every phone)
+## 14. Weekly backup (every phone)
 
 Data lives only on the phone. If it is lost or wiped, the backup brings it back.
 

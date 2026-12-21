@@ -1,6 +1,6 @@
 # Guía paso a paso de Rotempo
 
-_Para quien abre la app por primera vez. Cada paso trae una animación grabada de la app real con datos de prueba._ · Guía para la versión 1.40.0-beta.24
+_Para quien abre la app por primera vez. Cada paso trae una animación grabada de la app real con datos de prueba._ · Guía para la versión 1.40.0-beta.25
 
 **Rotempo** mide cuánto tarda cada reconstrucción de cabezales, spindles y grippers. **Cada técnico** la usa en **su propio teléfono**: marca su **entrada** y **salida** en cada **etapa** del trabajo (desarmado, limpieza, inspección…), toma fotos y anota torque, grasa y cómo llegaron las piezas.
 
@@ -19,15 +19,16 @@ Funciona **sin internet** y guarda todo **solo en ese teléfono**. No hay cuenta
 2. [Crear un trabajo](#2-crear-un-trabajo)
 3. [Marcar entrada y salida](#3-marcar-entrada-y-salida)
 4. [Terminar una etapa y seguir](#4-terminar-una-etapa-y-seguir)
-5. [Cabezales: cómo llegaron](#5-cabezales-cómo-llegaron)
-6. [Tomar fotos y marcarlas](#6-tomar-fotos-y-marcarlas)
-7. [Medir torque](#7-medir-torque)
-8. [Enviar al líder](#8-enviar-al-líder)
-9. [Tu hoja de horas](#9-tu-hoja-de-horas)
-10. [Líder: juntar los archivos de los técnicos](#10-líder-juntar-los-archivos-de-los-técnicos)
-11. [Sacar el PDF del trabajo](#11-sacar-el-pdf-del-trabajo)
-12. [Entregar a almacén](#12-entregar-a-almacén)
-13. [Respaldo semanal (todos los teléfonos)](#13-respaldo-semanal-todos-los-teléfonos)
+5. [Control rápido](#5-control-rápido)
+6. [Cabezales: cómo llegaron](#6-cabezales-cómo-llegaron)
+7. [Tomar fotos y marcarlas](#7-tomar-fotos-y-marcarlas)
+8. [Medir torque](#8-medir-torque)
+9. [Enviar al líder](#9-enviar-al-líder)
+10. [Tu hoja de horas](#10-tu-hoja-de-horas)
+11. [Líder: juntar los archivos de los técnicos](#11-líder-juntar-los-archivos-de-los-técnicos)
+12. [Sacar el PDF del trabajo](#12-sacar-el-pdf-del-trabajo)
+13. [Entregar a almacén](#13-entregar-a-almacén)
+14. [Respaldo semanal (todos los teléfonos)](#14-respaldo-semanal-todos-los-teléfonos)
 - [Preguntas frecuentes](#preguntas-frecuentes)
 - [Palabras que usa la app](#palabras-que-usa-la-app)
 
@@ -96,7 +97,22 @@ Así el trabajo avanza etapa por etapa.
 
 > **Consejo:** El botón **⋯** de cada etapa sirve para saltarla o agregar tiempo extra.
 
-## 5. Cabezales: cómo llegaron
+## 5. Control rápido
+
+Lo de todos los días con un dedo, como un reproductor de música. No reemplaza nada: Mi tiempo y el trabajo siguen igual.
+
+<img src="../public/guia/gifs/es/14-control-rapido.gif" alt="Control rápido" width="320">
+
+1. En **Mi tiempo** toca **Control rápido** (o el **mini control** de abajo, que está en todas las pantallas).
+2. Arriba está el trabajo. Con **◀ ▶** o deslizando cambias entre tus trabajos abiertos.
+3. Toca el botón grande **Entrada**. El cronómetro corre y abajo ves cuánto llevas hoy en ese trabajo. El mismo botón es **Salida**.
+4. **Terminar** pregunta una vez y te pasa directo a la siguiente etapa, con tu tiempo corriendo ahí.
+5. Si la etapa la hizo otra persona y no sabes su tiempo, toca **Lo hizo otro** (puedes decir quién). Queda terminada sin sumar tiempo en tu teléfono.
+6. **Foto**, **En espera** y **Deshacer** también están a la mano.
+
+> **Consejo:** Con "Lo hizo otro", si esa persona envía su tiempo al líder, cuenta el tiempo real. Si nadie lo envía, sale "sin tiempo registrado" y no baja los promedios. Saltar una etapa sigue en el menú ⋯.
+
+## 6. Cabezales: cómo llegaron
 
 Antes de reparar un cabezal, anota cómo venía. Sale en el PDF.
 
@@ -109,7 +125,7 @@ Antes de reparar un cabezal, anota cómo venía. Sale en el PDF.
 
 > **Consejo:** Solo aparece en trabajos de cabezales.
 
-## 6. Tomar fotos y marcarlas
+## 7. Tomar fotos y marcarlas
 
 Las fotos quedan en la etapa y salen en el PDF.
 
@@ -122,7 +138,7 @@ Las fotos quedan en la etapa y salen en el PDF.
 
 > **Consejo:** Para una foto de todo el trabajo usa la cámara de la tarjeta del trabajo, arriba a la derecha.
 
-## 7. Medir torque
+## 8. Medir torque
 
 Los cabezales se miden con llave; los spindles con la máquina de prueba.
 
@@ -135,7 +151,7 @@ Los cabezales se miden con llave; los spindles con la máquina de prueba.
 
 > **Consejo:** En el mismo trabajo está **Grasa**: contesta si se llenaron de grasa o se entregaron vacíos.
 
-## 8. Enviar al líder
+## 9. Enviar al líder
 
 Tu tiempo vive en tu teléfono hasta que lo envías. El líder solo ve lo que le mandas.
 
@@ -148,7 +164,7 @@ Tu tiempo vive en tu teléfono hasta que lo envías. El líder solo ve lo que le
 
 > **Consejo:** Envía al final de cada día, o cuando termines el trabajo.
 
-## 9. Tu hoja de horas
+## 10. Tu hoja de horas
 
 Para revisar cuánto trabajaste en la semana.
 
@@ -164,7 +180,7 @@ Para revisar cuánto trabajaste en la semana.
 
 **Parte 2 · Líder de área: juntar, reportar y respaldar**
 
-## 10. Líder: juntar los archivos de los técnicos
+## 11. Líder: juntar los archivos de los técnicos
 
 El líder de área no marca tiempo. Recibe los archivos y la app arma un solo trabajo por orden y modelo.
 
@@ -178,7 +194,7 @@ El líder de área no marca tiempo. Recibe los archivos y la app arma un solo tr
 
 > **Consejo:** **Ajustes > Cambiar técnico / líder** cambia el papel del teléfono si te equivocaste.
 
-## 11. Sacar el PDF del trabajo
+## 12. Sacar el PDF del trabajo
 
 El reporte con horas por técnico, cómo llegaron, torque, grasa y fotos.
 
@@ -190,7 +206,7 @@ El reporte con horas por técnico, cómo llegaron, torque, grasa y fotos.
 
 > **Consejo:** Si una orden tiene varios modelos, sale también **PDF de toda la orden**.
 
-## 12. Entregar a almacén
+## 13. Entregar a almacén
 
 Al taller le importa entregar a almacén; lo que pasa después ya es de almacén.
 
@@ -202,7 +218,7 @@ Al taller le importa entregar a almacén; lo que pasa después ya es de almacén
 
 > **Consejo:** En la lista de Trabajos, el filtro **Estado** muestra solo los entregados, terminados o en proceso.
 
-## 13. Respaldo semanal (todos los teléfonos)
+## 14. Respaldo semanal (todos los teléfonos)
 
 Los datos viven solo en el teléfono. Si se pierde o se borra, el respaldo los recupera.
 
