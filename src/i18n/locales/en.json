@@ -1261,7 +1261,8 @@
     "notYou": "Not me",
     "inFor": "In since {{time}}",
     "out": "Out",
-    "pickStage": "Tap In on the stage you are going to work on."
+    "pickStage": "Tap In on the stage you are going to work on.",
+    "newVersion": "New: each technician now tracks their own time on their own phone."
   },
   "shop": {
     "summary": "Summary",

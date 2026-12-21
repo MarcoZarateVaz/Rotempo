@@ -1261,7 +1261,8 @@
     "notYou": "No soy yo",
     "inFor": "Dentro desde {{time}}",
     "out": "Fuera",
-    "pickStage": "Toca Entrada en la etapa en la que vas a trabajar."
+    "pickStage": "Toca Entrada en la etapa en la que vas a trabajar.",
+    "newVersion": "Novedad: ahora cada técnico marca su tiempo en su propio teléfono."
   },
   "shop": {
     "summary": "Resumen",

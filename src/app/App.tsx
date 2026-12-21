@@ -6,6 +6,7 @@ import { useLock } from '../stores/lockStore'
 import { db } from '../data/db'
 import { ensureSeeded } from '../data/seed'
 import { requestPersistence } from '../domain/storage'
+import { RoleScreen } from '../features/device/RoleScreen'
 import { SetupWizard } from '../features/setup/SetupWizard'
 import { LockScreen } from '../features/lock/LockScreen'
 import { InactivityWatcher } from '../features/lock/InactivityWatcher'
@@ -15,6 +16,7 @@ import { repairJobDates } from '../data/repairJobDates'
 export function App() {
   const loaded = useSettings((s) => s.loaded)
   const setupCompleted = useSettings((s) => s.settings.setupCompleted)
+  const role = useSettings((s) => s.settings.deviceRole)
   const load = useSettings((s) => s.load)
   const locked = useLock((s) => s.locked)
   const initLock = useLock((s) => s.init)
@@ -27,6 +29,8 @@ export function App() {
 
   if (!loaded) return null
   if (!setupCompleted) return <SetupWizard />
+  // Updated from the one-board app: ask who uses this phone (behind the PIN, if it is locked).
+  if (!role) return locked ? <LockScreen /> : <RoleScreen />
   return (
     <>
       <InactivityWatcher />

@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.40.0-beta.19] - 2026-12-21 · Beta: teléfonos que ya tenían la app
+
+### Agregado
+- Un teléfono que ya tenía Rotempo (el tablero de un solo teléfono) pregunta **una sola vez**, al abrir la versión nueva, "¿Quién usa este teléfono?": técnico (con su nombre, eligiéndolo de la lista de personal) o líder de área. Si tiene PIN, primero pide el PIN. Sus trabajos y datos se quedan como estaban.
+
 ## [1.40.0-beta.18] - 2026-12-21 · Beta: cómo llegaron antes de las etapas
 
 ### Cambiado

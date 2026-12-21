@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { completeSetup } from './helpers.ts'
+import { completeSetup, unlockIfNeeded } from './helpers.ts'
 
 test("a technician's phone punches only its owner, in one tap per stage", async ({ page }) => {
   await completeSetup(page, { tech: 'Ana Técnica' })
@@ -122,4 +122,32 @@ test("a technician's phone reminds which jobs have changes not sent to the lead"
   await expect(notice).toContainText('OT-PEND-1')
   await page.goto('./#/admin/jobs')
   await expect(page.getByTestId('job-card').filter({ hasText: 'OT-PEND-1' }).getByText('Sin enviar al líder')).toBeVisible()
+})
+
+test('a phone that had the app before asks once who uses it, right on the home screen', async ({ page }) => {
+  await completeSetup(page, { demo: true })
+  // As if it came from 1.39: set up, with data, but no role.
+  await page.evaluate(async () => {
+    const req = indexedDB.open('rotempo')
+    await new Promise((r) => (req.onsuccess = r))
+    const tx = req.result.transaction('settings', 'readwrite')
+    const store = tx.objectStore('settings')
+    const get = store.get('app')
+    await new Promise((r) => (get.onsuccess = r))
+    const s = { ...get.result }
+    delete s.deviceRole
+    delete s.ownerPersonId
+    store.put(s)
+    await new Promise((r) => (tx.oncomplete = r))
+  })
+  await page.reload()
+  await unlockIfNeeded(page)
+  const prompt = page.getByTestId('role-prompt')
+  await expect(prompt).toContainText('¿Quién usa este teléfono?')
+  await prompt.getByRole('button', { name: /Soy técnico/ }).click()
+  await prompt.getByLabel('Tu nombre').fill('Técnico Demo A')
+  await prompt.getByRole('button', { name: 'Guardar' }).click()
+  await expect(prompt).toHaveCount(0)
+  await page.goto('./#/work')
+  await expect(page.getByText('Hola, Técnico Demo A')).toBeVisible()
 })

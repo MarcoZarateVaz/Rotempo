@@ -1261,7 +1261,8 @@
     "notYou": "Non sono io",
     "inFor": "Dentro dalle {{time}}",
     "out": "Fuori",
-    "pickStage": "Tocca Entrata sulla fase in cui lavorerai."
+    "pickStage": "Tocca Entrata sulla fase in cui lavorerai.",
+    "newVersion": "Novità: ora ogni tecnico segna il suo tempo sul proprio telefono."
   },
   "shop": {
     "summary": "Riepilogo",
