@@ -5,7 +5,6 @@ import { PhotoGallery } from '../photos/PhotoGallery'
 import { ChecklistPanel } from '../checklists/ChecklistPanel'
 import { PartsPanel } from '../parts/PartsPanel'
 import { TorquePanel } from '../torque/TorquePanel'
-import { ArrivalPanel } from '../torque/ArrivalPanel'
 import { GreasePanel } from './GreasePanel'
 
 /** Checklists, torque measurements and grease (both modes); company-mode photo gallery and parts. */
@@ -16,7 +15,6 @@ export function JobExtras({ job, stages }: { job: Job; stages: JobStage[] }) {
     <>
       <ChecklistPanel job={job} />
       {stages.map((s) => <ChecklistPanel key={s.id} job={job} stageTemplateId={s.stageTemplateId} jobStageId={s.id} />)}
-      <ArrivalPanel job={job} />
       <TorquePanel key={job.id} job={job} />
       <GreasePanel job={job} stages={stages} />
       {company && <PartsPanel jobId={job.id} />}

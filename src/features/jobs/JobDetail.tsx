@@ -21,6 +21,7 @@ import { AuditTrail } from './AuditTrail'
 import { Collapsible } from '../../ui/Collapsible'
 import { isComplete } from '../../data/punchService'
 import { JobExtras } from './JobExtras'
+import { ArrivalPanel } from '../torque/ArrivalPanel'
 import { PunchDialog } from '../punch/PunchDialog'
 import { PunchOutDialog } from '../punch/PunchOutDialog'
 import { StageActions } from '../punch/StageActions'
@@ -165,6 +166,8 @@ export function JobDetail() {
           )}
         </div>
       </section>
+
+      <ArrivalPanel job={job} />
 
       {stages.length > 0 && (
         <Collapsible id="job.stages" title={t('admin.stages')}

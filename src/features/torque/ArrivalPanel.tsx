@@ -6,6 +6,7 @@ import { audit } from '../../data/audit'
 import type { Job, JobItem } from '../../domain/types'
 import { GaugeIcon } from '../../ui/icons'
 import { useFormat } from '../../ui/hooks'
+import { Collapsible } from '../../ui/Collapsible'
 
 let queue: Promise<unknown> = Promise.resolve()
 
@@ -57,10 +58,12 @@ export function ArrivalPanel({ job }: { job: Job }) {
     }
   }
   const num = (v?: number) => (v === undefined ? '' : f.number(v))
+  const filled = data.items.filter((i) => i.serialNumber || i.arrivalSet !== undefined || i.arrivalReal !== undefined || i.spring1Color || i.spring2Lines !== undefined).length
+  // Opens and closes like Stages (1.40, Joker), and sits right above them on the job page.
   return (
-    <section className="card space-y-3" aria-labelledby="arrival-h">
-      <h2 id="arrival-h" className="flex items-center gap-2 font-semibold"><GaugeIcon size={18} className="text-muted" />{t('arrival.title')}</h2>
-      <p className="text-sm text-muted">{t('arrival.help')}</p>
+    <Collapsible id="job.arrival" title={<span className="flex items-center gap-2"><GaugeIcon size={18} className="text-muted" />{t('arrival.title')}</span>}
+      summary={t('arrival.summary', { filled, total: rows })}>
+      <p className="mb-3 text-sm text-muted">{t('arrival.help')}</p>
       <div className="grid grid-cols-[1.5rem_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] items-end gap-2 text-sm">
         <span />
         <span className="label">{t('jobs.serial')}</span>
@@ -89,6 +92,6 @@ export function ArrivalPanel({ job }: { job: Job }) {
           ]
         })}
       </div>
-    </section>
+    </Collapsible>
   )
 }

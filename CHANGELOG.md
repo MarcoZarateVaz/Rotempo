@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.40.0-beta.18] - 2026-12-21 · Beta: cómo llegaron antes de las etapas
+
+### Cambiado
+- **"Cómo llegaron"** (cabezales) ahora se abre y se cierra como Etapas; cerrado muestra "N de M piezas con datos" y recuerda si lo dejaste abierto. Está justo **antes de las etapas** en el detalle del trabajo.
+- Al **crear** un trabajo de cabezales ya no se piden los números de serie: se llenan en "Cómo llegaron". Spindles y grippers siguen igual.
+
 ## [1.40.0-beta.17] - 2026-12-21 · Beta: falta enviar al líder y entregado a almacén
 
 ### Agregado

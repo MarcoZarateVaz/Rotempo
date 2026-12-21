@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { completeSetup, unlockIfNeeded } from './helpers.ts'
+import { completeSetup, openSection, unlockIfNeeded } from './helpers.ts'
 
 test('heads: "Cómo llegaron" keeps set and real torque per serial and prints them', async ({ page }) => {
   test.setTimeout(90_000)
@@ -12,13 +12,23 @@ test('heads: "Cómo llegaron" keeps set and real torque per serial and prints th
   await expect(type.locator('option:checked')).toHaveText('Cabezal')
   await page.getByLabel('Modelo', { exact: true }).fill('H-40')
   await page.getByRole('button', { name: 'Uno más' }).click()
-  await page.getByLabel('Número de serie 1').fill('SN-111')
-  await page.getByLabel('Número de serie 2').fill('SN-222')
+  // Heads: no serial numbers when creating the job; they go in "Cómo llegaron".
+  await expect(page.getByLabel('Número de serie 1')).toHaveCount(0)
   await page.getByRole('button', { name: 'Guardar' }).click()
   await expect(page.locator('main h1')).toBeVisible()
 
+  // Right above the stages, closed until opened.
   const panel = page.locator('section', { has: page.getByRole('heading', { name: 'Cómo llegaron' }) })
-  // Same order as typed in the form.
+  await expect(panel.locator('xpath=following-sibling::*[1]')).toContainText('Etapas')
+  await expect(panel.getByText('0 de 2 piezas con datos')).toBeVisible()
+  await openSection(page, 'Cómo llegaron')
+  await panel.getByLabel('Número de serie 1').fill('SN-111')
+  await panel.getByLabel('Número de serie 2').fill('SN-222')
+  await panel.getByLabel('Número de serie 1').click()
+  await page.waitForTimeout(300)
+  await page.reload()
+  await unlockIfNeeded(page)
+  // It stays open (remembered), and the pieces keep their order.
   await expect(panel.getByLabel('Número de serie 1')).toHaveValue('SN-111')
   await expect(panel.getByLabel('Número de serie 2')).toHaveValue('SN-222')
   await panel.getByLabel('Set al llegar (lb·ft) 1').fill('16')

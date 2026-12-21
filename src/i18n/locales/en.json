@@ -1274,6 +1274,7 @@
     "real": "Real on arrival (lb·ft)",
     "piece": "Piece",
     "spring1": "Spring 1 colour",
-    "spring2": "Spring 2 lines"
+    "spring2": "Spring 2 lines",
+    "summary": "{{filled}} of {{total}} pieces filled in"
   }
 }

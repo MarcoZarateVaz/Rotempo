@@ -1274,6 +1274,7 @@
     "real": "Real al llegar (lb·ft)",
     "piece": "Pieza",
     "spring1": "Color del resorte 1",
-    "spring2": "Líneas del resorte 2"
+    "spring2": "Líneas del resorte 2",
+    "summary": "{{filled}} de {{total}} piezas con datos"
   }
 }

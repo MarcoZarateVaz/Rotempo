@@ -1274,6 +1274,7 @@
     "real": "Reale all'arrivo (lb·ft)",
     "piece": "Pezzo",
     "spring1": "Colore della molla 1",
-    "spring2": "Linee della molla 2"
+    "spring2": "Linee della molla 2",
+    "summary": "{{filled}} di {{total}} pezzi compilati"
   }
 }

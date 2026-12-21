@@ -7,6 +7,7 @@ import { db } from '../../data/db'
 import { repos } from '../../data/repositories'
 import { newId, now } from '../../data/ids'
 import type { Job, JobItem, JobStatus, TimingMode } from '../../domain/types'
+import { isHeadType } from '../torque/ArrivalPanel'
 import { fromLocalInput, toLocalInput } from '../../domain/time'
 import { useSettings } from '../../stores/settingsStore'
 import { useNames } from '../../ui/useNames'
@@ -174,7 +175,8 @@ export function JobForm({ back }: { back?: string } = {}) {
         )}
       </div>
 
-      {company && (
+      {/* Heads: serials go in "How they arrived" on the job page, not when creating it (1.40, Joker). */}
+      {company && !isHeadType(types?.find((x) => x.id === form.jobTypeId)) && (
         <div className="card grid gap-4 sm:grid-cols-2">
           <h2 className="font-semibold sm:col-span-2">{t('jobs.companyData')}</h2>
           <div className="sm:col-span-2">
