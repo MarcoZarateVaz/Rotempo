@@ -865,7 +865,8 @@
     "orderJobs_one": "{{count}} job",
     "orderJobs_other": "{{count}} jobs",
     "orderTotal": "Total",
-    "orderHelp": "Each job follows on the next pages with its own report: stages, times, photos, readings and how it compares with the average of its type and model."
+    "orderHelp": "Each job follows on the next pages with its own report: stages, times, photos, readings and how it compares with the average of its type and model.",
+    "timeLogTotal": "Time log total ({{count}} people)"
   },
   "qr": {
     "title": "QR label",

@@ -865,7 +865,8 @@
     "orderJobs_one": "{{count}} trabajo",
     "orderJobs_other": "{{count}} trabajos",
     "orderTotal": "Total",
-    "orderHelp": "Cada trabajo sigue en las páginas siguientes con su propio reporte: etapas, tiempos, fotos, mediciones y su comparación con el promedio de su tipo y modelo."
+    "orderHelp": "Cada trabajo sigue en las páginas siguientes con su propio reporte: etapas, tiempos, fotos, mediciones y su comparación con el promedio de su tipo y modelo.",
+    "timeLogTotal": "Total de horas del registro ({{count}} personas)"
   },
   "qr": {
     "title": "Etiqueta QR",

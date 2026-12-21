@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.40.0-beta.21] - 2026-12-21 · Beta: PDF para contabilidad
+
+### Cambiado
+- El teléfono del **líder de área** abre directo en **Trabajos** (el líder no marca tiempo).
+- PDF del trabajo: el **número de orden** (en un recuadro amarillo) y el **cliente** van grandes en el encabezado, resaltados en "Datos del trabajo" y arriba de cada página.
+- PDF del trabajo: el **registro de tiempos** va resaltado (fondo amarillo, nombre y total de cada persona) y, si trabajaron varias personas, cierra con el **total de horas de todos**. Contabilidad toma de ahí las horas para cobrar al cliente.
+
 ## [1.40.0-beta.20] - 2026-12-21 · Beta: guía paso a paso nueva
 
 ### Cambiado

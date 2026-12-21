@@ -151,3 +151,11 @@ test('a phone that had the app before asks once who uses it, right on the home s
   await page.goto('./#/work')
   await expect(page.getByText('Hola, Técnico Demo A')).toBeVisible()
 })
+
+test("the area lead's phone opens on Jobs, also after reopening the app", async ({ page }) => {
+  await completeSetup(page)
+  await page.goto('./')
+  await unlockIfNeeded(page)
+  await expect(page).toHaveURL(/#\/admin\/jobs$/)
+  await expect(page.getByRole('heading', { name: 'Trabajos', exact: true })).toBeVisible()
+})

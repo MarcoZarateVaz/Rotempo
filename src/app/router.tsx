@@ -10,7 +10,9 @@ const page = <K extends string>(name: K, load: () => Promise<Record<K, React.Com
   async () => ({ Component: (await load())[name] })
 
 function Home() {
-  const view = useSettings((s) => s.settings.view)
+  const { view, deviceRole } = useSettings((s) => s.settings)
+  // The area lead never punches: their phone opens on the jobs the technicians sent.
+  if (deviceRole === 'lead') return <Navigate to="/admin/jobs" replace />
   return <Navigate to={view === 'admin' ? '/admin' : '/work'} replace />
 }
 

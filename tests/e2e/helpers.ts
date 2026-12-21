@@ -26,7 +26,13 @@ export async function completeSetup(page: Page, opts: { demo?: boolean; tech?: s
   await expect(page.getByRole('heading', { name: 'Confirma tu PIN' })).toBeVisible()
   await typePin(page, PIN)
   await page.getByRole('button', { name: 'Empezar' }).click()
-  await expect(page.getByRole('heading', { name: opts.tech ? 'Mi tiempo' : 'Tablero de punch' })).toBeAttached()
+  if (opts.tech) await expect(page.getByRole('heading', { name: 'Mi tiempo' })).toBeAttached()
+  else {
+    // The lead's phone opens on Jobs; most tests start from the board, still one tap away.
+    await expect(page).toHaveURL(/#\/admin\/jobs$/)
+    await page.goto('./#/work')
+    await expect(page.getByRole('heading', { name: 'Tablero de punch' })).toBeAttached()
+  }
   if (opts.demo) await loadDemo(page)
 }
 
