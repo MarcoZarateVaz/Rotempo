@@ -106,7 +106,7 @@ test('timesheet and averages show demo data', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Por etapa y tamaño de equipo' })).toBeVisible()
   await expect(page.getByRole('columnheader', { name: 'Técnico Demo A' })).toBeVisible()
   await expect(page.getByRole('columnheader', { name: 'Jefe Demo' })).toHaveCount(0)
-  await expect(page.getByRole('cell', { name: 'Limpieza' }).first()).toBeVisible()
+  await expect(page.getByRole('cell', { name: 'Pulido' }).first()).toBeVisible()
   await page.getByLabel('Tipo').selectOption({ label: 'Cabezal' })
   await expect(page.getByText(/Rango probable/)).toBeVisible()
   await page.goto('./#/admin/timesheet')

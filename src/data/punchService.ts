@@ -1,3 +1,4 @@
+import { oneOpenPerPerson } from './oneOpen'
 import type { Table } from 'dexie'
 import type { RotempoDB } from './db'
 import type { Job, JobStage, TimeEntry, TimerEvent } from '../domain/types'
@@ -319,6 +320,8 @@ export function createPunchService(db: RotempoDB, clock: () => number = Date.now
           else await table.put(c.before as { id: string })
         }
         await db.timerEvents.delete(last.id)
+        // Undoing an older action must never leave someone on two jobs at once.
+        await oneOpenPerPerson(db)
         done = true
       })
       return done

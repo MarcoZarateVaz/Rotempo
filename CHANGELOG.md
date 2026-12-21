@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.40.0-beta.26] - 2026-12-21 · Beta: un trabajo a la vez y etapa Pulido
+
+### Cambiado
+- La etapa **Limpieza** ahora se llama **Pulido** (Polishing / Lucidatura). Después de desarmar, las piezas van a la lavadora y el siguiente trabajo del técnico es pulirlas. Es la misma etapa, así que los trabajos y archivos enviados se siguen juntando igual.
+
+### Corregido
+- Un técnico **solo puede estar en un trabajo a la vez**. Entrar a un trabajo ya cerraba el anterior, pero había dos caminos que podían dejar a alguien en dos trabajos: **unir un respaldo** que traía una sesión abierta y **Deshacer** una acción vieja. Ahora, en esos casos y al abrir la app, se queda abierta solo la entrada más reciente y la otra se cierra a la hora en que empezó la nueva.
+
 ## [1.40.0-beta.25] - 2026-12-21 · Beta: control rápido para técnicos
 
 ### Nuevo

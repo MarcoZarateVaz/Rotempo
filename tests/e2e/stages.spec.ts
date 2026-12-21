@@ -183,7 +183,7 @@ test('the board is compact: only the current stages, with a button to see them a
 
   // Finishing the current stage moves the window on; the finished one is hidden.
   await stages.first().getByRole('button', { name: /^Terminar etapa/ }).click()
-  await expect(stages.first()).toContainText('Limpieza')
+  await expect(stages.first()).toContainText('Pulido')
   await expect(job.getByText(/1 de 8 terminadas/)).toBeVisible()
 })
 

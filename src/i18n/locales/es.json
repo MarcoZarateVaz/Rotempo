@@ -74,7 +74,7 @@
     },
     "stages": {
       "disassembly": "Desarmado",
-      "cleaning": "Limpieza",
+      "cleaning": "Pulido",
       "inspection": "Inspección",
       "partsCheck": "Verificación de partes de almacén",
       "assembly": "Armado",

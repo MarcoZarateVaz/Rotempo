@@ -12,6 +12,7 @@ import { LockScreen } from '../features/lock/LockScreen'
 import { InactivityWatcher } from '../features/lock/InactivityWatcher'
 import { splitLegacyGroups } from '../data/legacyGroups'
 import { repairJobDates } from '../data/repairJobDates'
+import { oneOpenPerPerson } from '../data/oneOpen'
 
 export function App() {
   const loaded = useSettings((s) => s.loaded)
@@ -22,7 +23,7 @@ export function App() {
   const initLock = useLock((s) => s.init)
 
   useEffect(() => {
-    void ensureSeeded(db).then(() => splitLegacyGroups(db).then(() => repairJobDates(db)).catch((e: unknown) => console.error(e))).then(load).then(initLock)
+    void ensureSeeded(db).then(() => splitLegacyGroups(db).then(() => repairJobDates(db)).then(() => oneOpenPerPerson(db)).catch((e: unknown) => console.error(e))).then(load).then(initLock)
     // Ask the browser not to evict our data under storage pressure.
     void requestPersistence()
   }, [load, initLock])

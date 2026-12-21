@@ -1,4 +1,5 @@
 import type { RotempoDB } from './db'
+import { oneOpenPerPerson } from './oneOpen'
 import { decryptWithPassword, encryptWithPassword, fromB64, InvalidBackupError, toB64 } from '../security/crypto'
 
 /** Tables never written to a backup file: the PIN stays on its own device. */
@@ -122,6 +123,8 @@ export async function restoreBackup(db: RotempoDB, payload: BackupPayload, mode:
       if (toPut.length) await table.bulkPut(toPut)
     }
   })
+  // Merging a backup can bring back a session left open in it while another one is open here.
+  await oneOpenPerPerson(db)
 }
 
 export const backupFileName = (date = new Date(), photos = true) =>
