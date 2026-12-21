@@ -63,12 +63,12 @@ Il tecnico crea il lavoro quando gli tocca il pezzo. Se due tecnici lavorano lo 
 <img src="../public/guia/gifs/it/02-nuevo-trabajo.gif" alt="Creare un lavoro" width="320">
 
 1. In **Il mio tempo**, tocca **Nuovo lavoro**.
-2. Scrivi il **numero d'ordine** e il **cliente**.
+2. Scrivi le **6 cifre dell'ordine** (**WO-** c'è già) e il **cliente**.
 3. Scegli il **tipo** (testa, spindle o gripper) e scrivi il **modello**. Un lavoro per modello.
 4. Imposta quanti **pezzi** con **+** e **−**. La data di arrivo è facoltativa.
 5. Tocca **Salva**. Il lavoro compare in Il mio tempo con le sue fasi.
 
-> **Consiglio:** Scrivi ordine e modello come i colleghi: il capo reparto unisce i file per ordine e modello.
+> **Consiglio:** L'ordine è sempre WO- e 6 cifre; scrivi il modello come i colleghi: il capo reparto unisce i file per ordine e modello.
 
 ## 3. Timbrare entrata e uscita
 

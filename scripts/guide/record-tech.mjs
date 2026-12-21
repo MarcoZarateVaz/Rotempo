@@ -28,7 +28,7 @@ async function clean() {
 }
 /** Skip ahead in time; the app locks after 15 min, so unlock off camera. */
 const later = async (t) => { await page.clock.fastForward(t); await page.waitForTimeout(800); await clean() }
-const card = () => page.getByRole('listitem').filter({ hasText: 'OT-1001' }).first()
+const card = () => page.getByRole('listitem').filter({ hasText: 'WO-104172' }).first()
 const stBtn = (what, k) => card().getByRole('button', { name: `${what}: ${S(k)}` })
 const showCard = async () => { await card().evaluate((el) => el.scrollIntoView({ block: 'start' })); await page.evaluate(() => window.scrollBy(0, -70)); await page.waitForTimeout(500) }
 const section = (title) => page.locator('details', { has: page.getByRole('heading', { name: title }) })
@@ -71,7 +71,7 @@ try {
   await page.waitForTimeout(800)
   await tap(page, page.getByRole('link', { name: T('jobs.new') }))
   rec.caption(C.job2)
-  await type(page, page.getByRole('textbox', { name: T('jobs.orderNumber') }), 'OT-1001')
+  await type(page, page.getByLabel(T('jobs.orderNumber')), '104172')
   await type(page, page.getByLabel(T('jobs.customer'), { exact: true }), lang === 'en' ? 'Demo Customer' : 'Cliente Demo')
   rec.caption(C.job3)
   const typeSel = page.getByRole('combobox', { name: T('jobs.type'), exact: true })

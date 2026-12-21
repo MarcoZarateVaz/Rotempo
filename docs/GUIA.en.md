@@ -63,12 +63,12 @@ The technician creates the job when they get the piece. If two technicians work 
 <img src="../public/guia/gifs/en/02-nuevo-trabajo.gif" alt="Create a job" width="320">
 
 1. In **My time**, tap **New job**.
-2. Type the **order number** and the **customer**.
+2. Type the **6 digits of the order** (**WO-** is already there) and the **customer**.
 3. Pick the **type** (head, spindle or gripper) and type the **model**. One job per model.
 4. Set how many **pieces** with **+** and **−**. The arrival date is optional.
 5. Tap **Save**. The job shows up in My time with its stages.
 
-> **Tip:** Type the order and model the same way as your coworkers: the lead joins the files by order and model.
+> **Tip:** The order is always WO- and 6 digits; spell the model like your coworkers: the lead joins the files by order and model.
 
 ## 3. Punch in and out
 

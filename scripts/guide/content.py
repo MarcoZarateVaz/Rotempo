@@ -122,25 +122,25 @@ SECTIONS = [
     ('nuevo-trabajo', '02-nuevo-trabajo', 1, {
         'es': ('Crear un trabajo', 'El técnico crea el trabajo cuando le toca la pieza. Si dos técnicos trabajan la misma orden, cada uno la crea en su teléfono y el líder las junta.', [
             'En **Mi tiempo**, toca **Nuevo trabajo**.',
-            'Escribe el **número de orden** y el **cliente**.',
+            'Escribe los **6 números de la orden** (el **WO-** ya está puesto) y el **cliente**.',
             'Elige el **tipo** (cabezal, spindle o gripper) y escribe el **modelo**. Un trabajo por modelo.',
             'Pon cuántas **piezas** son con **+** y **−**. La fecha de llegada es opcional.',
             'Toca **Guardar**. El trabajo aparece en Mi tiempo con sus etapas.',
-        ], 'Escribe la orden y el modelo igual que tus compañeros: el líder junta los archivos por orden y modelo.'),
+        ], 'La orden siempre es WO- y 6 números, y el modelo escríbelo igual que tus compañeros: el líder junta los archivos por orden y modelo.'),
         'en': ('Create a job', 'The technician creates the job when they get the piece. If two technicians work the same order, each creates it on their phone and the lead joins them.', [
             'In **My time**, tap **New job**.',
-            'Type the **order number** and the **customer**.',
+            'Type the **6 digits of the order** (**WO-** is already there) and the **customer**.',
             'Pick the **type** (head, spindle or gripper) and type the **model**. One job per model.',
             'Set how many **pieces** with **+** and **−**. The arrival date is optional.',
             'Tap **Save**. The job shows up in My time with its stages.',
-        ], 'Type the order and model the same way as your coworkers: the lead joins the files by order and model.'),
+        ], 'The order is always WO- and 6 digits; spell the model like your coworkers: the lead joins the files by order and model.'),
         'it': ('Creare un lavoro', 'Il tecnico crea il lavoro quando gli tocca il pezzo. Se due tecnici lavorano lo stesso ordine, ognuno lo crea sul suo telefono e il capo reparto li unisce.', [
             'In **Il mio tempo**, tocca **Nuovo lavoro**.',
-            "Scrivi il **numero d'ordine** e il **cliente**.",
+            "Scrivi le **6 cifre dell'ordine** (**WO-** c'è già) e il **cliente**.",
             'Scegli il **tipo** (testa, spindle o gripper) e scrivi il **modello**. Un lavoro per modello.',
             'Imposta quanti **pezzi** con **+** e **−**. La data di arrivo è facoltativa.',
             'Tocca **Salva**. Il lavoro compare in Il mio tempo con le sue fasi.',
-        ], "Scrivi ordine e modello come i colleghi: il capo reparto unisce i file per ordine e modello."),
+        ], "L'ordine è sempre WO- e 6 cifre; scrivi il modello come i colleghi: il capo reparto unisce i file per ordine e modello."),
     }),
     ('entrada-salida', '03-entrada-salida', 1, {
         'es': ('Marcar entrada y salida', 'Un toque para entrar y uno para salir. Solo marcas tu propio tiempo.', [

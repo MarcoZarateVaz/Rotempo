@@ -63,12 +63,12 @@ El técnico crea el trabajo cuando le toca la pieza. Si dos técnicos trabajan l
 <img src="../public/guia/gifs/es/02-nuevo-trabajo.gif" alt="Crear un trabajo" width="320">
 
 1. En **Mi tiempo**, toca **Nuevo trabajo**.
-2. Escribe el **número de orden** y el **cliente**.
+2. Escribe los **6 números de la orden** (el **WO-** ya está puesto) y el **cliente**.
 3. Elige el **tipo** (cabezal, spindle o gripper) y escribe el **modelo**. Un trabajo por modelo.
 4. Pon cuántas **piezas** son con **+** y **−**. La fecha de llegada es opcional.
 5. Toca **Guardar**. El trabajo aparece en Mi tiempo con sus etapas.
 
-> **Consejo:** Escribe la orden y el modelo igual que tus compañeros: el líder junta los archivos por orden y modelo.
+> **Consejo:** La orden siempre es WO- y 6 números, y el modelo escríbelo igual que tus compañeros: el líder junta los archivos por orden y modelo.
 
 ## 3. Marcar entrada y salida
 
