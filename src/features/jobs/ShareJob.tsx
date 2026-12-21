@@ -23,7 +23,7 @@ export function ShareJobButton({ job, title }: { job: Job; title: string }) {
   const { tech, owner } = useDevice()
   const share = usePdfShare(title)
   const build = async () => {
-    const bytes = await jobShareBytes(await buildJobShare(db, job.id))
+    const bytes = await jobShareBytes(await buildJobShare(db, job.id, tech ? owner?.name : undefined))
     return new File([bytes], jobShareFileName(job, tech ? owner?.name : undefined), { type: 'application/octet-stream' })
   }
   const [label, now] = tech ? [t('jobShare.toLead'), t('jobShare.toLeadNow')] : [t('jobShare.share'), t('jobShare.shareNow')]
@@ -44,7 +44,9 @@ const describe = (p: JobSharePayload, typeName: (r: Record<string, unknown>) => 
   const type = find(p.catalogs.jobTypes, job.jobTypeId)
   const title = [type ? typeName(type) : '', String(find(p.catalogs.models, job.modelId)?.name ?? '')].filter(Boolean).join(' · ') + (job.quantity > 1 ? ` ×${job.quantity}` : '')
   const n = (k: keyof JobSharePayload['tables']) => (p.tables[k] ?? []).filter((r) => !r.deletedAt).length
-  return { title, order: job.orderNumber, customer: String(find(p.catalogs.customers, job.customerId)?.name ?? ''), sessions: n('timeEntries'), photos: n('photos'), torque: n('torqueMeasurements'), stages: n('jobStages') }
+  // The sender: named in the file, or else whoever has time in it (files from before 1.40.0-beta.14).
+  const people = [...new Set((p.tables.timeEntries ?? []).filter((e) => !e.deletedAt).map((e) => String(find(p.catalogs.people, e.personId as string)?.name ?? '')).filter(Boolean))]
+  return { from: p.from ?? people.join(', '), title, order: job.orderNumber, customer: String(find(p.catalogs.customers, job.customerId)?.name ?? ''), sessions: n('timeEntries'), photos: n('photos'), torque: n('torqueMeasurements'), stages: n('jobStages') }
 }
 
 /**
@@ -111,6 +113,7 @@ export function ImportJobButton() {
         </>}>
         {info && payload && (
           <div className="space-y-2 text-sm">
+            {info.from && <p className="text-base">{t('jobShare.sentBy')} <b>{info.from}</b></p>}
             <p className="text-base font-semibold">{info.title}</p>
             <p className="text-muted">{[info.order, info.customer, t('jobShare.madeOn', { date: f.dateTime(payload.createdAt) })].filter(Boolean).join(' · ')}</p>
             <p>{[t('jobShare.stages', { count: info.stages }), t('jobShare.sessions', { count: info.sessions }), t('jobShare.photos', { count: info.photos }), t('jobShare.readings', { count: info.torque })].join(' · ')}</p>

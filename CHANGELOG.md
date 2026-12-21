@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.40.0-beta.14] - 2026-12-21 · Beta: quién envía el trabajo
+
+### Agregado
+- Al importar un trabajo se ve **"Lo envía: (nombre)"**. Los archivos nuevos llevan el nombre del técnico dueño del teléfono; en archivos anteriores se muestran las personas que tienen tiempo en el archivo.
+
 ## [1.40.0-beta.13] - 2026-12-21 · Beta: bloqueo a los 15 minutos
 
 ### Cambiado

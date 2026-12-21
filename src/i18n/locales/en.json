@@ -1228,7 +1228,8 @@
       "greaseFilled": "Grease",
       "torqueMode": "Torque measuring method",
       "torqueTarget": "Test torque"
-    }
+    },
+    "sentBy": "Sent by:"
   },
   "device": {
     "title": "This phone: technician or area lead",

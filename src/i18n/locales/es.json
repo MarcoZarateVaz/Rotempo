@@ -1228,7 +1228,8 @@
       "greaseFilled": "Grasa",
       "torqueMode": "Forma de medir el torque",
       "torqueTarget": "Torque de prueba"
-    }
+    },
+    "sentBy": "Lo envía:"
   },
   "device": {
     "title": "Este teléfono: técnico o líder de área",

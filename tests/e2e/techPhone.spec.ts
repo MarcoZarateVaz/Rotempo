@@ -83,6 +83,7 @@ test("two technicians send the same order to the lead and it becomes one job", a
   const dlg = lead.getByRole('dialog', { name: 'Importar un trabajo compartido' })
   await lead.getByLabel('Importar trabajo').setInputFiles(ana)
   await expect(dlg.getByRole('radio', { name: 'Agregar como trabajo nuevo' })).toBeChecked()
+  await expect(dlg.getByText(/^Lo envía:/)).toContainText('Ana')
   await dlg.getByRole('button', { name: 'Agregar trabajo' }).click()
   await lead.getByRole('dialog', { name: 'Trabajo agregado' }).getByRole('button', { name: 'Cerrar' }).click()
   // Luis's file finds Ana's job by order and model.

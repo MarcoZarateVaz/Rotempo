@@ -1228,7 +1228,8 @@
       "greaseFilled": "Grasso",
       "torqueMode": "Modo di misurare la coppia",
       "torqueTarget": "Coppia di prova"
-    }
+    },
+    "sentBy": "Inviato da:"
   },
   "device": {
     "title": "Questo telefono: tecnico o capo area",

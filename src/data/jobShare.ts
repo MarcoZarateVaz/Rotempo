@@ -34,13 +34,15 @@ export interface JobSharePayload {
   job: Row
   tables: Record<Owned, Row[]>
   catalogs: Record<Catalog, Row[]>
+  /** Who sent it: the technician who owns the phone (1.40). Older files don't have it. */
+  from?: string
 }
 export class InvalidJobFileError extends Error { constructor() { super('invalid-job-file') } }
 
 const live = <T extends { deletedAt?: number }>(a: T[]) => a.filter((x) => !x.deletedAt)
 const uniq = (a: Array<string | undefined>) => [...new Set(a.filter((x): x is string => !!x))]
 
-export async function buildJobShare(db: RotempoDB, jobId: string): Promise<JobSharePayload> {
+export async function buildJobShare(db: RotempoDB, jobId: string, from?: string): Promise<JobSharePayload> {
   const job = await db.jobs.get(jobId)
   if (!job || job.deletedAt) throw new Error('job-not-found')
   const tables = {} as Record<Owned, Row[]>
@@ -64,6 +66,7 @@ export async function buildJobShare(db: RotempoDB, jobId: string): Promise<JobSh
     job: (await encodeValue(job)) as Row,
     tables: (await encodeValue(tables)) as Record<Owned, Row[]>,
     catalogs: (await encodeValue(catalogs)) as Record<Catalog, Row[]>,
+    ...(from?.trim() ? { from: from.trim() } : {}),
   }
 }
 
