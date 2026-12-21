@@ -70,6 +70,29 @@ export function ImportJobButton() {
   const typeName = (r: Record<string, unknown>) => String(r.name || (r.builtinKey ? t(`seed.jobTypes.${String(r.builtinKey)}`) : ''))
   const info = payload ? describe(payload, typeName) : null
 
+  // Several files at once (1.40, Joker): read them all, oldest first, and join each to its job by itself.
+  const [batch, setBatch] = useState<Array<{ name: string; payload?: JobSharePayload }> | null>(null)
+  const [batchDone, setBatchDone] = useState<Array<{ name: string; payload?: JobSharePayload; result?: JobImportResult; error?: boolean }> | null>(null)
+  const pickMany = async (files: File[]) => {
+    setError('')
+    const read = await Promise.all(files.map(async (file) => {
+      try { return { name: file.name, payload: await readJobShare(await readFileBytes(file)) } } catch { return { name: file.name } }
+    }))
+    if (input.current) input.current.value = ''
+    setBatch(read.sort((a, b) => (a.payload?.createdAt ?? Infinity) - (b.payload?.createdAt ?? Infinity)))
+  }
+  const importAll = async () => {
+    if (!batch) return
+    setBusy(true)
+    const out: NonNullable<typeof batchDone> = []
+    for (const b of batch) {
+      if (!b.payload) { out.push({ name: b.name, error: true }); continue }
+      try { out.push({ ...b, result: await importJobShare(db, b.payload) }) } catch (e) { console.error(e); out.push({ ...b, error: true }) }
+    }
+    setBusy(false)
+    setBatch(null)
+    setBatchDone(out)
+  }
   const pick = async (file?: File) => {
     if (!file) return
     setError('')
@@ -103,7 +126,8 @@ export function ImportJobButton() {
     <>
       <Button icon={UploadIcon} mutates onClick={() => input.current?.click()}>{t('jobShare.import')}</Button>
       {/* No accept filter: phones grey out a .rtjob they don't know. A wrong file is refused after reading. */}
-      <input ref={input} type="file" hidden aria-label={t('jobShare.import')} onChange={(e) => void pick(e.target.files?.[0])} />
+      <input ref={input} type="file" multiple hidden aria-label={t('jobShare.import')}
+        onChange={(e) => { const fs = [...(e.target.files ?? [])]; if (fs.length > 1) void pickMany(fs); else void pick(fs[0]) }} />
       {error && <p role="alert" className="basis-full text-right text-sm text-alert">{error}</p>}
 
       <Modal open={!!payload} title={t('jobShare.importTitle')} onClose={() => setPayload(null)}
@@ -146,6 +170,54 @@ export function ImportJobButton() {
             </fieldset>
             <p className="text-muted">{into ? t('jobShare.joinHelp') : t('jobShare.importHelp')}</p>
           </div>
+        )}
+      </Modal>
+
+      <Modal open={!!batch} title={t('jobShare.batchTitle', { count: batch?.length ?? 0 })} onClose={() => setBatch(null)}
+        footer={<>
+          <Button onClick={() => setBatch(null)}>{t('common.cancel')}</Button>
+          <Button variant="primary" mutates disabled={busy || !batch?.some((b) => b.payload)} onClick={() => void importAll()}>{busy ? t('common.working') : t('jobShare.importAll')}</Button>
+        </>}>
+        {batch && (
+          <div className="space-y-3 text-sm">
+            <ol className="space-y-2">
+              {batch.map((b, i) => {
+                const d = b.payload ? describe(b.payload, typeName) : null
+                return (
+                  <li key={i} className="rounded-lg border border-border p-2">
+                    {d && b.payload ? (<>
+                      <p><span className="font-semibold">{d.from || '—'}</span> · {d.title}</p>
+                      <p className="text-muted">{[d.order, t('jobShare.madeOn', { date: f.dateTime(b.payload.createdAt) }), t('jobShare.sessions', { count: d.sessions })].filter(Boolean).join(' · ')}</p>
+                    </>) : <p className="text-alert">{b.name}: {t('jobShare.notAJob')}</p>}
+                  </li>
+                )
+              })}
+            </ol>
+            <p className="text-muted">{t('jobShare.batchHelp')}</p>
+          </div>
+        )}
+      </Modal>
+
+      <Modal open={!!batchDone} title={t('jobShare.batchDoneTitle')} onClose={() => setBatchDone(null)}
+        footer={<Button variant="primary" onClick={() => setBatchDone(null)}>{t('common.close')}</Button>}>
+        {batchDone && (
+          <ol className="space-y-2 text-sm">
+            {batchDone.map((b, i) => {
+              const d = b.payload ? describe(b.payload, typeName) : null
+              const r = b.result
+              return (
+                <li key={i} className="rounded-lg border border-border p-2">
+                  <p><span className="font-semibold">{d?.from || b.name}</span>{d && ` · ${d.title}${d.order ? ` · ${d.order}` : ''}`}</p>
+                  {r ? (<>
+                    <p>{r.merged ? t('jobShare.joined', { added: r.added, updated: r.updated }) : t('jobShare.addedNew')}</p>
+                    {r.overlaps.length > 0 && <p className="text-warn">{t('jobShare.overlaps', { count: r.overlaps.length })} {r.overlaps.map((o) => `${o.person} · ${f.dateTime(o.startAt)}`).join('; ')}</p>}
+                    {r.conflicts.length > 0 && <p className="text-muted">{t('jobShare.conflicts', { fields: r.conflicts.map((k) => t(`jobShare.field.${k}`)).join(', ') })}</p>}
+                    {r.newPeople.length > 0 && <p className="text-muted">{t('jobShare.newPeopleShort', { names: r.newPeople.join(', ') })}</p>}
+                  </>) : <p className="text-alert">{d ? t('jobShare.importFailed') : t('jobShare.notAJob')}</p>}
+                </li>
+              )
+            })}
+          </ol>
         )}
       </Modal>
 

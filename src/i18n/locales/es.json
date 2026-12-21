@@ -317,7 +317,7 @@
     "dueSoon": "Vence pronto",
     "manHours": "Horas-hombre",
     "extraHours": "Horas extra",
-    "crew": "Personas",
+    "crew": "Participaron",
     "hoursHelp": "Horas-hombre: la suma del tiempo de cada persona dentro del horario (lunes a viernes, sin lunch) más el tiempo extra marcado. La espera cuenta solo en horas laborales.",
     "stageHoursHelp": "Duración de la etapa (el equipo trabajando a la vez cuenta una vez) · horas-hombre",
     "stagePhotos_one": "{{count}} foto",
@@ -1229,7 +1229,14 @@
       "torqueMode": "Forma de medir el torque",
       "torqueTarget": "Torque de prueba"
     },
-    "sentBy": "Lo envía:"
+    "sentBy": "Lo envía:",
+    "batchTitle": "Importar {{count}} archivos",
+    "importAll": "Importar todos",
+    "batchHelp": "Se importan del más viejo al más nuevo. Cada uno se une a su trabajo (el mismo trabajo, o misma orden y modelo) o entra como trabajo nuevo. Solo entra lo nuevo.",
+    "batchDoneTitle": "Archivos importados",
+    "addedNew": "Entró como trabajo nuevo.",
+    "notAJob": "no es un trabajo de Rotempo (.rtjob).",
+    "newPeopleShort": "Persona nueva en este teléfono, inactiva: {{names}}"
   },
   "device": {
     "title": "Este teléfono: técnico o líder de área",

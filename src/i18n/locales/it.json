@@ -317,7 +317,7 @@
     "dueSoon": "In scadenza",
     "manHours": "Ore-uomo",
     "extraHours": "Ore di straordinario",
-    "crew": "Persone",
+    "crew": "Hanno lavorato",
     "hoursHelp": "Ore-uomo: il tempo di ciascuno dentro l’orario (lunedì–venerdì, senza pranzo) più lo straordinario indicato. L’attesa conta solo in ore lavorative.",
     "stageHoursHelp": "Durata della fase (chi lavora in contemporanea conta una volta) · ore-uomo",
     "stagePhotos_one": "{{count}} foto",
@@ -1229,7 +1229,14 @@
       "torqueMode": "Modo di misurare la coppia",
       "torqueTarget": "Coppia di prova"
     },
-    "sentBy": "Inviato da:"
+    "sentBy": "Inviato da:",
+    "batchTitle": "Importa {{count}} file",
+    "importAll": "Importa tutti",
+    "batchHelp": "Si importano dal più vecchio al più nuovo. Ognuno si unisce al suo lavoro (lo stesso lavoro, o stesso ordine e modello) o entra come lavoro nuovo. Entra solo ciò che è nuovo.",
+    "batchDoneTitle": "File importati",
+    "addedNew": "Aggiunto come lavoro nuovo.",
+    "notAJob": "non è un lavoro di Rotempo (.rtjob).",
+    "newPeopleShort": "Persona nuova su questo telefono, inattiva: {{names}}"
   },
   "device": {
     "title": "Questo telefono: tecnico o capo area",

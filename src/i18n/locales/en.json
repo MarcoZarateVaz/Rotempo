@@ -317,7 +317,7 @@
     "dueSoon": "Due soon",
     "manHours": "Man-hours",
     "extraHours": "Overtime hours",
-    "crew": "People",
+    "crew": "Worked on it",
     "hoursHelp": "Man-hours: everyone’s time inside the schedule (Monday to Friday, no meal break) plus marked overtime. Waiting counts working hours only.",
     "stageHoursHelp": "Stage duration (people working at the same time count once) · man-hours",
     "stagePhotos_one": "{{count}} photo",
@@ -1229,7 +1229,14 @@
       "torqueMode": "Torque measuring method",
       "torqueTarget": "Test torque"
     },
-    "sentBy": "Sent by:"
+    "sentBy": "Sent by:",
+    "batchTitle": "Import {{count}} files",
+    "importAll": "Import all",
+    "batchHelp": "They are imported oldest first. Each one joins its job (the same job, or same order and model) or comes in as a new job. Only what is new comes in.",
+    "batchDoneTitle": "Files imported",
+    "addedNew": "Added as a new job.",
+    "notAJob": "is not a Rotempo job (.rtjob).",
+    "newPeopleShort": "New person on this phone, inactive: {{names}}"
   },
   "device": {
     "title": "This phone: technician or area lead",

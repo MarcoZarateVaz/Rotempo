@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { buttonBase, buttonSize, buttonVariants } from '../../ui/Button'
-import { PlusIcon, TrashIcon } from '../../ui/icons'
+import { PlusIcon, TrashIcon, UsersIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -33,6 +33,7 @@ export function JobsList() {
     trashed: (await db.jobs.toArray()).filter((j) => j.deletedAt).length,
     entries: await db.timeEntries.toArray(),
     items: await db.jobItems.toArray(),
+    people: await db.people.toArray(),
   }), [])
 
   const rows = useMemo(() => {
@@ -40,7 +41,15 @@ export function JobsList() {
     const needle = q.trim().toLowerCase()
     const workBy = new Map<string, number>()
     const now = Date.now()
-    for (const e of data.entries) if (!e.deletedAt && e.kind === 'work') workBy.set(e.jobId, (workBy.get(e.jobId) ?? 0) + effectiveMs(e, now, schedule))
+    // Who worked on each job (1.40, Joker): a small detail on the card, in the order they first punched in.
+    const personName = new Map(data.people.map((p) => [p.id, p.name]))
+    const crewBy = new Map<string, Set<string>>()
+    for (const e of [...data.entries].sort((a, b) => a.startAt - b.startAt)) {
+      if (e.deletedAt || e.kind !== 'work') continue
+      workBy.set(e.jobId, (workBy.get(e.jobId) ?? 0) + effectiveMs(e, now, schedule))
+      const name = e.personId && personName.get(e.personId)
+      if (name) crewBy.set(e.jobId, (crewBy.get(e.jobId) ?? new Set()).add(name))
+    }
     return data.jobs
       .filter((j) => !status || (status === 'open' ? j.status !== 'done' && j.status !== 'shipped' : j.status === status))
       .filter((j) => !typeId || j.jobTypeId === typeId)
@@ -52,7 +61,7 @@ export function JobsList() {
         return [names.jobTitle(j), j.orderNumber, names.customer(j.customerId), j.notes, serials].join(' ').toLowerCase().includes(needle)
       })
       .sort((a, b) => b.receivedAt - a.receivedAt)
-      .map((j) => ({ job: j, work: workBy.get(j.id) ?? 0 }))
+      .map((j) => ({ job: j, work: workBy.get(j.id) ?? 0, crew: [...(crewBy.get(j.id) ?? [])] }))
   }, [data, q, status, typeId, from, to, names, schedule])
 
   return (
@@ -89,7 +98,7 @@ export function JobsList() {
       </div>
       <p className="text-sm text-muted" aria-live="polite">{t('jobs.count', { count: rows.length })}</p>
       <ul className="space-y-2">
-        {rows.map(({ job, work }) => (
+        {rows.map(({ job, work, crew }) => (
           <li key={job.id}>
             {/* Customer and work order come first: the same models show up in many jobs, so those two tell
                 them apart. Nothing is cut off; long names wrap onto the next line on a phone. */}
@@ -104,6 +113,11 @@ export function JobsList() {
                 {job.orderNumber ? t('jobs.orderTag', { order: job.orderNumber }) : <span className="font-normal text-muted">{t('jobs.noOrder')}</span>}
               </p>
               <p className="mt-1 break-words"><span data-testid="job-card-title">{names.jobTitle(job)}</span>{job.isRework ? ` · ${t('jobs.reworkTag')}` : ''}</p>
+              {crew.length > 0 && (
+                <p className="mt-0.5 flex items-start gap-1 break-words text-xs text-muted" data-testid="job-card-crew">
+                  <UsersIcon size={14} className="mt-px shrink-0" aria-hidden /><span><span className="sr-only">{t('jobs.crew')}: </span>{crew.join(', ')}</span>
+                </p>
+              )}
               <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 text-sm text-muted">
                 <span>{Number.isFinite(job.receivedAt) && !job.receivedUnknown ? f.date(job.receivedAt) : ''}</span>
                 <span className="text-base font-semibold tabular-nums text-text">{formatHours(work, f.locale)}</span>

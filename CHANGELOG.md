@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.40.0-beta.16] - 2026-12-21 · Beta: importar varios a la vez y quién participó
+
+### Agregado
+- **Importar varios archivos a la vez**: en "Importar trabajo" se pueden elegir varios .rtjob. Se importan del más viejo al más nuevo, cada uno se une a su trabajo (o entra como nuevo) y al final sale un resumen por archivo: quién lo envía, qué trabajo, nuevas/actualizadas y avisos. Un archivo que no es trabajo se señala y no detiene a los demás.
+- **Quién participó**: cada tarjeta de la lista de Trabajos muestra en chico, con un ícono de personas, los nombres de quienes tienen tiempo en el trabajo.
+
 ## [1.40.0-beta.15] - 2026-12-21 · Beta: importar después de borrar
 
 ### Corregido

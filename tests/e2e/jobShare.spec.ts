@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { readdirSync, readFileSync } from 'node:fs'
 import { completeSetup, openSection } from './helpers.ts'
 
 test('a job is shared as a file and added on another device as a new job', async ({ browser, page }) => {
@@ -59,4 +60,26 @@ test('a job is shared as a file and added on another device as a new job', async
   await joined.getByRole('button', { name: 'Cerrar' }).click()
   await expect(p2.getByRole('link', { name: /ORD-DEMO-100/ })).toHaveCount(1)
   await other.close()
+})
+
+test('the lead imports several files at once: oldest first, each joined to its job, with a summary', async ({ page }) => {
+  test.setTimeout(90_000)
+  await completeSetup(page)
+  await page.goto('./#/admin/jobs')
+  const dir = 'tests/fixtures/envios/'
+  // Out of order on purpose, plus one file that isn't a job.
+  const files = readdirSync(dir).sort().reverse().map((f) => ({ name: f, mimeType: 'application/octet-stream', buffer: readFileSync(dir + f) }))
+  await page.getByLabel('Importar trabajo').setInputFiles([...files, { name: 'nota.txt', mimeType: 'text/plain', buffer: Buffer.from('hola') }])
+  const dlg = page.getByRole('dialog', { name: 'Importar 9 archivos' })
+  await expect(dlg.getByRole('listitem').first()).toContainText('Prueba Ana')
+  await expect(dlg.getByText(/nota\.txt: no es un trabajo/)).toBeVisible()
+  await dlg.getByRole('button', { name: 'Importar todos' }).click()
+  const done = page.getByRole('dialog', { name: 'Archivos importados' })
+  await expect(done.getByText('Entró como trabajo nuevo.')).toHaveCount(3)
+  await expect(done.getByText(/^Listo\. Nuevas:/)).toHaveCount(5)
+  await done.getByRole('button', { name: 'Cerrar' }).click()
+  await page.getByLabel('Estado').selectOption('done')
+  await expect(page.getByText(/^3 trabajos$/)).toBeVisible()
+  // Each card names who worked on it, small.
+  await expect(page.getByTestId('job-card').filter({ hasText: 'ORD-5001' }).getByTestId('job-card-crew')).toHaveText('Participaron: Prueba Ana, Prueba Beto')
 })
