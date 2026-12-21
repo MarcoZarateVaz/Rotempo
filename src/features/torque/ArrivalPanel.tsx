@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
@@ -7,6 +8,9 @@ import type { Job, JobItem } from '../../domain/types'
 import { GaugeIcon } from '../../ui/icons'
 import { useFormat } from '../../ui/hooks'
 import { Collapsible } from '../../ui/Collapsible'
+import { Modal } from '../../ui/Modal'
+import { Button } from '../../ui/Button'
+import { SPRINGS, springByKey } from '../../domain/springs'
 
 let queue: Promise<unknown> = Promise.resolve()
 
@@ -81,11 +85,10 @@ export function ArrivalPanel({ job }: { job: Job }) {
               onBlur={(e) => void save(i, { arrivalReal: parse(e.target.value) })} />,
             // Second line of the piece: the springs as they arrived.
             <span key={`n2${i}`} />,
-            <label key={`c${i}`} className="mb-2 block"><span className="text-xs text-muted">{t('arrival.spring1')}</span>
-              <input className="input mt-1" aria-label={`${t('arrival.spring1')} ${i + 1}`} defaultValue={it?.spring1Color ?? ''}
-                onBlur={(e) => void save(i, { spring1Color: e.target.value.trim() || undefined })} />
-            </label>,
-            <label key={`l${i}`} className="col-span-2 mb-2 block"><span className="text-xs text-muted">{t('arrival.spring2')}</span>
+            <div key={`c${i}`} className="col-span-2 mb-2"><span className="text-xs text-muted">{t('arrival.spring1')}</span>
+              <SpringPicker label={`${t('arrival.spring1')} ${i + 1}`} value={it?.spring1Color} onPick={(v) => void save(i, { spring1Color: v })} />
+            </div>,
+            <label key={`l${i}`} className="mb-2 block"><span className="text-xs text-muted">{t('arrival.spring2')}</span>
               <input className="input mt-1" inputMode="numeric" aria-label={`${t('arrival.spring2')} ${i + 1}`} defaultValue={it?.spring2Lines ?? ''}
                 onBlur={(e) => { const n = parse(e.target.value); void save(i, { spring2Lines: n === undefined ? undefined : Math.max(0, Math.round(n)) }) }} />
             </label>,
@@ -95,3 +98,45 @@ export function ArrivalPanel({ job }: { job: Job }) {
     </Collapsible>
   )
 }
+
+/** Colour of spring 1, from the shop's chart: a swatch with the colour and its kilos (1.40, Joker). */
+function SpringPicker({ label, value, onPick }: { label: string; value?: string; onPick: (v: string | undefined) => void }) {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const cur = springByKey(value)
+  const pick = (v: string | undefined) => { onPick(v); setOpen(false) }
+  return (
+    <>
+      <button type="button" className="input mt-1 flex items-center gap-2 text-left" aria-label={label} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        {cur ? <>
+          <Swatch hex={cur.hex} />
+          <span className="min-w-0 flex-1 truncate font-semibold">{t(`springs.${cur.key}`)}</span>
+          <span className="font-mono text-sm font-bold">{cur.kg} kg</span>
+        </> : value
+          ? <span className="min-w-0 flex-1 truncate" title={t('springs.typed')}>{value}</span>
+          : <span className="flex-1 text-muted">{t('springs.pick')}</span>}
+      </button>
+      <Modal open={open} title={t('springs.pickTitle')} onClose={() => setOpen(false)}
+        footer={<>{value && <Button onClick={() => pick(undefined)}>{t('springs.clear')}</Button>}<Button onClick={() => setOpen(false)}>{t('common.cancel')}</Button></>}>
+        <p className="mb-3 text-sm text-muted">{t('springs.chartHelp')}</p>
+        <div className="grid gap-1.5" role="list">
+          {SPRINGS.map((s) => (
+            <button key={s.key} type="button" role="listitem" aria-pressed={s.key === value} onClick={() => pick(s.key)}
+              className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left ${s.key === value ? 'border-accent bg-accent/10' : 'border-border hover:bg-surface'}`}>
+              <Swatch hex={s.hex} big />
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">{t(`springs.${s.key}`)}</span>
+                <span className="block font-mono text-xs text-muted">{s.part}</span>
+              </span>
+              <span className="font-mono text-lg font-bold">{s.kg} kg</span>
+            </button>
+          ))}
+        </div>
+      </Modal>
+    </>
+  )
+}
+
+const Swatch = ({ hex, big }: { hex: string; big?: boolean }) => (
+  <span aria-hidden className={`${big ? 'h-7 w-7' : 'h-5 w-5'} shrink-0 rounded-full border border-black/30 shadow-inner`} style={{ background: hex }} />
+)

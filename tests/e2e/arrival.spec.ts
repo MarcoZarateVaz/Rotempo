@@ -33,7 +33,9 @@ test('heads: "Cómo llegaron" keeps set and real torque per serial and prints th
   await expect(panel.getByLabel('Número de serie 2')).toHaveValue('SN-222')
   await panel.getByLabel('Set al llegar (lb·ft) 1').fill('16')
   await panel.getByLabel('Real al llegar (lb·ft) 1').fill('12,5')
-  await panel.getByLabel('Color del resorte 1 1').fill('Azul')
+  await panel.getByRole('button', { name: 'Resorte 1 (color · kg) 1' }).click()
+  await page.getByRole('dialog', { name: 'Resorte 1: ¿de qué color llegó?' }).getByRole('listitem').filter({ hasText: 'Azul' }).click()
+  await expect(panel.getByRole('button', { name: 'Resorte 1 (color · kg) 1' })).toContainText('25 kg')
   await panel.getByLabel('Líneas del resorte 2 1').fill('3')
   await panel.getByLabel('Número de serie 1').click()
   await page.waitForTimeout(500) // the last box saves when it is left
@@ -41,7 +43,7 @@ test('heads: "Cómo llegaron" keeps set and real torque per serial and prints th
   await unlockIfNeeded(page)
   await expect(panel.getByLabel('Real al llegar (lb·ft) 1')).toHaveValue(/^12[.,]5$/)
   await expect(panel.getByLabel('Set al llegar (lb·ft) 1')).toHaveValue('16')
-  await expect(panel.getByLabel('Color del resorte 1 1')).toHaveValue('Azul')
+  await expect(panel.getByRole('button', { name: 'Resorte 1 (color · kg) 1' })).toContainText('Azul')
   await expect(panel.getByLabel('Líneas del resorte 2 1')).toHaveValue('3')
 
   await page.getByRole('link', { name: /^Más opciones del PDF/ }).click()
@@ -53,6 +55,7 @@ test('heads: "Cómo llegaron" keeps set and real torque per serial and prints th
   expect(text).toContain('C\xf3mo llegaron')
   expect(text).toContain('SN-111')
   expect(text).toContain('Azul')
+  expect(text).toContain('25 kg')
 })
 
 test('spindle jobs have no "Cómo llegaron" table', async ({ page }) => {

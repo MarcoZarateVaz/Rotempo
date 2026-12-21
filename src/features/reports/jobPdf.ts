@@ -1,3 +1,4 @@
+import { springLabel } from '../../domain/springs'
 import type { RotempoDB } from '../../data/db'
 import { resolveFields } from '../../data/repositories/sheetRepo'
 import type { Job, Photo, Settings } from '../../domain/types'
@@ -466,7 +467,7 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
     heading(t('arrival.title'), undefined, Math.min(items.length, 10) * 7 + 18)
     table([t('arrival.piece'), t('jobs.serial'), t('arrival.set'), t('arrival.real'), t('arrival.spring1'), t('arrival.spring2')],
       items.map((it, i) => [String(i + 1), it.serialNumber || '-', it.arrivalSet === undefined ? '-' : nf(it.arrivalSet, 2), it.arrivalReal === undefined ? '-' : nf(it.arrivalReal, 2),
-        it.spring1Color || '-', it.spring2Lines === undefined ? '-' : String(it.spring2Lines)]),
+        springLabel(it.spring1Color, t) ?? '-', it.spring2Lines === undefined ? '-' : String(it.spring2Lines)]),
       { columnStyles: { 2: { halign: 'right' }, 3: { halign: 'right', fontStyle: 'bold' }, 5: { halign: 'right' } } })
   }
   const wrenchRows = torque.filter((m) => rowMode(m) === 'wrench')

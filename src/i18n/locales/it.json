@@ -1274,12 +1274,28 @@
   },
   "arrival": {
     "title": "Come sono arrivati",
-    "help": "Per ogni testa, prima della riparazione: la coppia a cui era regolata (set) e quella che dà davvero (lb·ft), il colore della molla 1 e quante linee ha la molla 2. Si salva uscendo da ogni casella ed esce nel PDF.",
+    "help": "Per ogni testa, prima della riparazione: la coppia a cui era regolata (set) e quella che dà davvero (lb·ft), il colore della molla 1 (con i chili, dalla tabella) e quante linee ha la molla 2. Si salva uscendo da ogni casella ed esce nel PDF.",
     "set": "Set all'arrivo (lb·ft)",
     "real": "Reale all'arrivo (lb·ft)",
     "piece": "Pezzo",
-    "spring1": "Colore della molla 1",
+    "spring1": "Molla 1 (colore · kg)",
     "spring2": "Linee della molla 2",
     "summary": "{{filled}} di {{total}} pezzi compilati"
+  },
+  "springs": {
+    "none": "Senza colore",
+    "yellow": "Giallo",
+    "brown": "Marrone",
+    "white": "Bianco",
+    "red": "Rosso",
+    "blue": "Blu",
+    "green": "Verde",
+    "violet": "Viola",
+    "black": "Nero",
+    "pick": "Scegli colore",
+    "pickTitle": "Molla 1: di che colore è arrivata?",
+    "chartHelp": "Tabella delle molle di compensazione per teste 300/400/500/700. Il colore indica i chili.",
+    "clear": "Togli",
+    "typed": "Scritto a mano"
   }
 }

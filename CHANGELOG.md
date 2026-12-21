@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.40.0-beta.23] - 2026-12-21 · Beta: resortes por color y kilos
+
+### Cambiado
+- En **Cómo llegaron**, el **resorte 1** ya no se escribe: se toca y se elige de la **tabla de resortes compensadores** (cabezales 300/400/500/700): Sin color 4 kg, Amarillo 8, Café 12, Blanco 16, Rojo 20, Azul 25, Verde 32, Violeta 61 y Negro 100. Cada opción muestra el color, los kilos y el número de parte.
+- El PDF imprime el color con sus kilos (por ejemplo "Rojo · 20 kg"). Lo que se haya escrito a mano antes se queda igual.
+
 ## [1.40.0-beta.22] - 2026-12-21 · Beta: número de orden WO-
 
 ### Cambiado

@@ -187,19 +187,19 @@ SECTIONS = [
             'Toca el nombre del trabajo para abrirlo.',
             'Abre **Cómo llegaron** (justo arriba de las etapas).',
             'Por cada pieza: **número de serie**, torque **set al llegar** y el **real** que da (lb·ft).',
-            'También el **color del resorte 1** y las **líneas del resorte 2**. Se guarda solo al pasar a otra casilla.',
+            'Toca **Resorte 1** y elige el color de la tabla: cada color trae sus **kilos**. Luego escribe las **líneas del resorte 2**. Todo se guarda solo.',
         ], 'Solo aparece en trabajos de cabezales.'),
         'en': ('Heads: how they arrived', 'Before repairing a head, write down how it came in. It prints in the PDF.', [
             'Tap the job\'s name to open it.',
             'Open **How they arrived** (right above the stages).',
             'For each piece: **serial number**, **set torque on arrival** and the **real** torque it gives (lb·ft).',
-            'Also the **color of spring 1** and the **lines on spring 2**. It saves by itself when you move to another box.',
+            'Tap **Spring 1** and pick the colour from the chart: each colour comes with its **kilos**. Then type the **lines on spring 2**. Everything saves by itself.',
         ], 'It only shows on head jobs.'),
         'it': ('Teste: come sono arrivate', 'Prima di riparare una testa, annota come è arrivata. Esce nel PDF.', [
             'Tocca il nome del lavoro per aprirlo.',
             'Apri **Come sono arrivati** (proprio sopra le fasi).',
             'Per ogni pezzo: **numero di serie**, coppia **impostata all\'arrivo** e coppia **reale** (lb·ft).',
-            "Anche il **colore della molla 1** e le **linee della molla 2**. Si salva da solo quando passi a un'altra casella.",
+            'Tocca **Molla 1** e scegli il colore dalla tabella: ogni colore ha i suoi **chili**. Poi scrivi le **linee della molla 2**. Tutto si salva da solo.',
         ], 'Compare solo nei lavori di teste.'),
     }),
     ('foto', '06-foto', 1, {

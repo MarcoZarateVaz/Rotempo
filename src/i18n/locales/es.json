@@ -1274,12 +1274,28 @@
   },
   "arrival": {
     "title": "Cómo llegaron",
-    "help": "Por cada cabezal, antes de reparar: el torque en que venía ajustado (set) y el que realmente da (lb·ft), el color del resorte 1 y cuántas líneas tiene el resorte 2. Se guarda al salir de cada casilla y sale en el PDF.",
+    "help": "Por cada cabezal, antes de reparar: el torque en que venía ajustado (set) y el que realmente da (lb·ft), el color del resorte 1 (con sus kilos, de la tabla) y cuántas líneas tiene el resorte 2. Se guarda al salir de cada casilla y sale en el PDF.",
     "set": "Set al llegar (lb·ft)",
     "real": "Real al llegar (lb·ft)",
     "piece": "Pieza",
-    "spring1": "Color del resorte 1",
+    "spring1": "Resorte 1 (color · kg)",
     "spring2": "Líneas del resorte 2",
     "summary": "{{filled}} de {{total}} piezas con datos"
+  },
+  "springs": {
+    "none": "Sin color",
+    "yellow": "Amarillo",
+    "brown": "Café",
+    "white": "Blanco",
+    "red": "Rojo",
+    "blue": "Azul",
+    "green": "Verde",
+    "violet": "Violeta",
+    "black": "Negro",
+    "pick": "Elegir color",
+    "pickTitle": "Resorte 1: ¿de qué color llegó?",
+    "chartHelp": "Tabla de resortes compensadores de cabezales 300/400/500/700. El color dice los kilos.",
+    "clear": "Quitar",
+    "typed": "Escrito a mano"
   }
 }

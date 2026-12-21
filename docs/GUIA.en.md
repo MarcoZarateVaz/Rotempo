@@ -1,6 +1,6 @@
 # Rotempo step-by-step guide
 
-_For anyone opening the app for the first time. Every step has an animation recorded from the real app with demo data._ · Guide for version 1.40.0-beta.22
+_For anyone opening the app for the first time. Every step has an animation recorded from the real app with demo data._ · Guide for version 1.40.0-beta.23
 
 **Rotempo** measures how long each rebuild of heads, spindles and grippers takes. **Each technician** uses it on **their own phone**: they **punch in** and **punch out** on each **stage** of the job (disassembly, cleaning, inspection…), take photos and write down torque, grease and how the pieces arrived.
 
@@ -105,7 +105,7 @@ Before repairing a head, write down how it came in. It prints in the PDF.
 1. Tap the job's name to open it.
 2. Open **How they arrived** (right above the stages).
 3. For each piece: **serial number**, **set torque on arrival** and the **real** torque it gives (lb·ft).
-4. Also the **color of spring 1** and the **lines on spring 2**. It saves by itself when you move to another box.
+4. Tap **Spring 1** and pick the colour from the chart: each colour comes with its **kilos**. Then type the **lines on spring 2**. Everything saves by itself.
 
 > **Tip:** It only shows on head jobs.
 
