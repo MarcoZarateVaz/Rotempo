@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.40.0-beta.20] - 2026-12-21 · Beta: guía paso a paso nueva
+
+### Cambiado
+- La **guía paso a paso** (Ajustes > Guía paso a paso) se rehízo para el modo nuevo, en español, inglés e italiano, con 13 animaciones grabadas de la app real con datos de prueba:
+  - **Técnico:** primer uso (idioma, "Soy técnico" y nombre, PIN), crear un trabajo, entrada y salida en un toque, terminar una etapa, cómo llegaron (cabezales), fotos con marcas, torque, enviar al líder y hoja de horas.
+  - **Líder de área:** importar varios archivos a la vez, PDF del trabajo, entregado a almacén y respaldo semanal (solo datos, fotos con doble confirmación).
+- Preguntas frecuentes y glosario al día (dos técnicos en la misma orden, archivo enviado dos veces, cambiar técnico / líder).
+
 ## [1.40.0-beta.19] - 2026-12-21 · Beta: teléfonos que ya tenían la app
 
 ### Agregado

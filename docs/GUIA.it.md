@@ -1,10 +1,12 @@
 # Guida passo passo di Rotempo
 
-_Per chi apre l'app per la prima volta. Ogni passo ha un'animazione registrata dall'app vera con dati di prova._ · Guida per la versione 1.33.0
+_Per chi apre l'app per la prima volta. Ogni passo ha un'animazione registrata dall'app vera con dati di prova._ · Guida per la versione 1.40.0-beta.20
 
-**Rotempo** misura quanto dura ogni ricostruzione di teste, spindle e autocentranti (chuck). Il capo reparto la usa su un telefono o tablet: registra l'**entrata** e l'**uscita** di ogni persona in ogni **fase** del lavoro (smontaggio, pulizia, ispezione…), scatta foto, annota le misure di coppia e genera un **PDF** del lavoro.
+**Rotempo** misura quanto dura ogni ricostruzione di teste, spindle e gripper. **Ogni tecnico** la usa sul **proprio telefono**: registra **entrata** e **uscita** in ogni **fase** del lavoro (smontaggio, pulizia, ispezione…), scatta foto e annota coppia, grasso e come sono arrivati i pezzi.
 
-Funziona **senza internet** e salva tutto **solo su quel dispositivo**. Non ci sono account né cloud: per questo il **backup** (passo 16) è così importante.
+Quando finisce (o a fine giornata), il tecnico tocca **Invia al capo reparto**. Il **capo reparto** non timbra: importa i file di tutti e l'app li unisce in **un solo lavoro per ordine e modello**, con il suo **PDF**.
+
+Funziona **senza internet** e salva tutto **solo su quel telefono**. Non ci sono account né cloud: per questo contano l'invio al capo reparto e il **backup** settimanale (passo 13).
 
 > Come leggere questa guida: il **cerchio rosa** nelle animazioni indica dove toccare, e la striscia in basso dice cosa sta succedendo. Le animazioni si ripetono da sole.
 
@@ -13,22 +15,19 @@ Funziona **senza internet** e salva tutto **solo su quel dispositivo**. Non ci s
 ## Indice
 
 0. [Prima di iniziare: installa l'app](#0-prima-di-iniziare-installa-lapp)
-1. [Primo avvio: lingua e PIN](#1-primo-avvio-lingua-e-pin)
-2. [Aggiungi le persone](#2-aggiungi-le-persone)
-3. [Crea un lavoro](#3-crea-un-lavoro)
-4. [Registra entrata](#4-registra-entrata)
-5. [Registra uscita (pausa)](#5-registra-uscita-pausa)
-6. [Vedi e correggi i tempi](#6-vedi-e-correggi-i-tempi)
-7. [Finisci una fase](#7-finisci-una-fase)
-8. [Metti un lavoro in attesa](#8-metti-un-lavoro-in-attesa)
-9. [Scatta foto e segnale](#9-scatta-foto-e-segnale)
-10. [Termina il lavoro](#10-termina-il-lavoro)
-11. [Fai pratica con i dati demo](#11-fai-pratica-con-i-dati-demo)
-12. [Misura spindle (macchina di prova)](#12-misura-spindle-macchina-di-prova)
-13. [Misura teste (chiave dinamometrica)](#13-misura-teste-chiave-dinamometrica)
-14. [Genera il PDF del lavoro](#14-genera-il-pdf-del-lavoro)
-15. [Amministrazione: riepilogo e medie](#15-amministrazione-riepilogo-e-medie)
-16. [Fai un backup (importante!)](#16-fai-un-backup-importante)
+1. [Primo avvio: lingua, chi sei e PIN](#1-primo-avvio-lingua-chi-sei-e-pin)
+2. [Creare un lavoro](#2-creare-un-lavoro)
+3. [Timbrare entrata e uscita](#3-timbrare-entrata-e-uscita)
+4. [Finire una fase e continuare](#4-finire-una-fase-e-continuare)
+5. [Teste: come sono arrivate](#5-teste-come-sono-arrivate)
+6. [Scattare foto e segnarle](#6-scattare-foto-e-segnarle)
+7. [Misurare la coppia](#7-misurare-la-coppia)
+8. [Inviare al capo reparto](#8-inviare-al-capo-reparto)
+9. [Il tuo foglio ore](#9-il-tuo-foglio-ore)
+10. [Capo reparto: raccogliere i file dei tecnici](#10-capo-reparto-raccogliere-i-file-dei-tecnici)
+11. [Ottenere il PDF del lavoro](#11-ottenere-il-pdf-del-lavoro)
+12. [Consegnare al magazzino](#12-consegnare-al-magazzino)
+13. [Backup settimanale (tutti i telefoni)](#13-backup-settimanale-tutti-i-telefoni)
 - [Domande frequenti](#domande-frequenti)
 - [Parole che usa l'app](#parole-che-usa-lapp)
 
@@ -42,261 +41,219 @@ Installazione e risoluzione dei problemi: [INSTALL.md](INSTALL.md)
 
 ---
 
-**Parte 1 · Le basi di ogni giorno**
+**Parte 1 · Tecnico: il tuo tempo sul tuo telefono**
 
-## 1. Primo avvio: lingua e PIN
+## 1. Primo avvio: lingua, chi sei e PIN
 
-La prima volta che apri l'app ti chiede tre cose, e basta.
+La prima volta l'app chiede chi usa il telefono. Ogni tecnico ha il suo.
 
-<img src="../public/guia/gifs/it/01-primer-uso.gif" alt="Primo avvio: lingua e PIN" width="320">
+<img src="../public/guia/gifs/it/01-primer-uso.gif" alt="Primo avvio: lingua, chi sei e PIN" width="320">
 
-1. Scegli la **lingua** (español, English o italiano) e tocca **Avanti**.
-2. Crea un **PIN** da 4 a 8 cifre. L'app lo chiede all'apertura e dopo un po' che non la usi.
-3. Scrivi di nuovo lo stesso PIN per confermarlo.
-4. Leggi l'avviso su come proteggere i dati e tocca **Inizia**.
+1. Scegli la **lingua** e tocca **Avanti**.
+2. Tocca **Sono un tecnico** e scrivi **il tuo nome**. Scrivilo sempre uguale: così il capo reparto unisce bene i tuoi lavori a quelli degli altri.
+3. Crea un **PIN** da 4 a 8 cifre e riscrivilo per confermarlo.
+4. Leggi l'avviso su come proteggere i dati e tocca **Inizia**. Arrivi a **Il mio tempo**.
 
-> **Consiglio:** Annota il PIN in un posto sicuro. Se lo dimentichi, i dati si recuperano solo da un backup.
+> **Consiglio:** L'app si blocca dopo 15 minuti senza uso e chiede il PIN. Se lo dimentichi, i dati tornano solo da un backup.
 
-## 2. Aggiungi le persone
+## 2. Creare un lavoro
 
-Prima di registrare i tempi, l'app deve sapere chi lavora.
+Il tecnico crea il lavoro quando gli tocca il pezzo. Se due tecnici lavorano lo stesso ordine, ognuno lo crea sul suo telefono e il capo reparto li unisce.
 
-<img src="../public/guia/gifs/it/02-personal.gif" alt="Aggiungi le persone" width="320">
+<img src="../public/guia/gifs/it/02-nuevo-trabajo.gif" alt="Creare un lavoro" width="320">
 
-1. Nella bacheca, scrivi il **nome** della prima persona e tocca **Aggiungi persona**.
-2. Per aggiungere gli altri, tocca **Gestisci personale**.
-3. Scrivi ogni nome, scegli il **ruolo** (Tecnico, Capo reparto o Manager) e tocca **Aggiungi persona**.
-4. Torna alla bacheca con il tasto della **chiave inglese** (in alto). Ora puoi scegliere ogni persona.
+1. In **Il mio tempo**, tocca **Nuovo lavoro**.
+2. Scrivi il **numero d'ordine** e il **cliente**.
+3. Scegli il **tipo** (testa, spindle o gripper) e scrivi il **modello**. Un lavoro per modello.
+4. Imposta quanti **pezzi** con **+** e **−**. La data di arrivo è facoltativa.
+5. Tocca **Salva**. Il lavoro compare in Il mio tempo con le sue fasi.
 
-> **Consiglio:** Solo i tecnici contano per le medie, a meno che tu attivi **Conta nelle medie** su altre persone.
+> **Consiglio:** Scrivi ordine e modello come i colleghi: il capo reparto unisce i file per ordine e modello.
 
-## 3. Crea un lavoro
+## 3. Timbrare entrata e uscita
 
-Un lavoro è ciò che arriva in officina: un ordine con uno o più pezzi.
+Un tocco per entrare e uno per uscire. Timbri solo il tuo tempo.
 
-<img src="../public/guia/gifs/it/03-nuevo-trabajo.gif" alt="Crea un lavoro" width="320">
+<img src="../public/guia/gifs/it/03-entrada-salida.gif" alt="Timbrare entrata e uscita" width="320">
 
-1. Nella bacheca, tocca **Nuovo lavoro**.
-2. Scrivi il **numero d'ordine** e il **cliente** (se è nuovo, in **Nuovo cliente**).
-3. Scegli il **tipo** (Testa, Spindle o Autocentrante) e il **modello**, o scrivine uno in **Nuovo modello**.
-4. Indica la **quantità** con **+** e **−**.
-5. Lascia **Per fasi** per misurare ogni passo separatamente.
-6. Tocca **Salva**. Il lavoro appare nella bacheca.
+1. Tocca **Entrata** nella fase su cui lavori. Non serve scegliere altro.
+2. In alto, la scheda **Ciao** mostra lavoro, fase e da che ora.
+3. Per il pranzo o per cambiare attività, tocca **Uscita** su quella scheda.
+4. Per continuare, tocca di nuovo **Entrata**. I tempi si sommano.
 
-> **Consiglio:** La volta dopo cliente e modello sono già nella lista. Nel dettaglio di un lavoro, **Duplica** ne crea uno uguale. Pezzi di modelli diversi nello stesso ordine (per esempio 13 spindle e 13 teste)? Crea un lavoro per modello con lo stesso numero d'ordine; **PDF di tutto l'ordine** li stampa insieme.
+> **Consiglio:** Dimenticato di timbrare? **Inserimento manuale** (in alto in Il mio tempo) aggiunge un tempo con l'ora vera. **Annulla** corregge un tocco sbagliato.
 
-## 4. Registra entrata
+## 4. Finire una fase e continuare
 
-Così una fase inizia a contare il tempo.
+Così il lavoro avanza fase per fase.
 
-<img src="../public/guia/gifs/it/04-entrada.gif" alt="Registra entrata" width="320">
+<img src="../public/guia/gifs/it/04-terminar-etapa.gif" alt="Finire una fase e continuare" width="320">
 
-1. Ogni lavoro mostra le sue fasi. Tocca **Entrata** nella fase in cui lavoreranno.
-2. Scegli le persone che entrano (anche più di una).
-3. L'**ora** è già compilata. Se qualcuno ha dimenticato di timbrare, mettila all'ora vera.
-4. Tocca **Entrata**. La fase diventa verde e il tempo inizia a contare.
+1. Quando la fase è finita, tocca **Finisci**.
+2. L'app propone di entrare nella **fase successiva**. Tocca **Entrata** (o **Annulla** per restare libero).
+3. Le fasi finite hanno la **✓** e si nascondono; **Vedi le fasi** le mostra tutte.
+4. Se il pezzo si ferma per ricambi o approvazione, tocca **In attesa**. Alla fine di tutto, **Termina lavoro**.
 
-> **Consiglio:** Se qualcuno era già in un'altra fase o lavoro, l'app registra lì la sua uscita da sola. Il tempo continua anche se chiudi l'app.
+> **Consiglio:** Il tasto **⋯** di ogni fase serve per saltarla o aggiungere straordinari.
 
-## 5. Registra uscita (pausa)
+## 5. Teste: come sono arrivate
 
-Per il pranzo, un altro compito o la fine della giornata.
+Prima di riparare una testa, annota come è arrivata. Esce nel PDF.
 
-<img src="../public/guia/gifs/it/05-salida.gif" alt="Registra uscita (pausa)" width="320">
+<img src="../public/guia/gifs/it/05-como-llegaron.gif" alt="Teste: come sono arrivate" width="320">
 
-1. Tocca **Uscita** nella fase.
-2. Controlla chi esce e l'ora, poi tocca **Uscita**.
-3. La fase resta **In pausa**. Per continuare tocca di nuovo **Entrata**: i tempi si sommano.
+1. Tocca il nome del lavoro per aprirlo.
+2. Apri **Come sono arrivati** (proprio sopra le fasi).
+3. Per ogni pezzo: **numero di serie**, coppia **impostata all'arrivo** e coppia **reale** (lb·ft).
+4. Anche il **colore della molla 1** e le **linee della molla 2**. Si salva da solo quando passi a un'altra casella.
 
-> **Consiglio:** Per far uscire una sola persona, sceglila in alto in **Personale** e tocca **Uscita**. Conta solo il tempo dentro l'orario di lavoro (Impostazioni > Orario di lavoro), senza il pranzo.
+> **Consiglio:** Compare solo nei lavori di teste.
 
-## 6. Vedi e correggi i tempi
+## 6. Scattare foto e segnarle
 
-Qualcuno ha timbrato tardi o ha dimenticato di uscire? Si corregge in pochi secondi.
+Le foto restano nella fase ed escono nel PDF.
 
-<img src="../public/guia/gifs/it/06-corregir-tiempos.gif" alt="Vedi e correggi i tempi" width="320">
+<img src="../public/guia/gifs/it/06-foto.gif" alt="Scattare foto e segnarle" width="320">
 
-1. Sotto la fase c'è scritto quanti tempi ha ("2 sessioni · 4 h 20 min"). Toccalo.
-2. Vedi ogni tempo: chi, da che ora e fino a che ora.
-3. Tocca **Modifica**, correggi l'ora e tocca **Salva**.
-4. Fatto: la modifica resta nella cronologia del lavoro.
+1. Tocca la **fotocamera** della fase e poi **Fotocamera**. Si apre dentro l'app.
+2. Inquadra e tocca **Scatta foto**.
+3. Tocca **Segna o scrivi sulla foto** per cerchiare o scrivere. Poi **Salva**.
+4. Scrivi un **commento** se vuoi e tocca **Conferma**.
 
-> **Consiglio:** Se hai sbagliato tasto, **Annulla azione** (in alto nella bacheca) annulla l'ultima azione fino a 10 minuti dopo. **Elimina** toglie un tempo iniziato per errore.
+> **Consiglio:** Per una foto di tutto il lavoro usa la fotocamera sulla scheda del lavoro, in alto a destra.
 
-## 7. Finisci una fase
+## 7. Misurare la coppia
 
-Quando un passo è pronto, si finisce e si passa al successivo.
+Le teste si misurano con la chiave; gli spindle con la macchina di prova.
 
-<img src="../public/guia/gifs/it/07-terminar-etapa.gif" alt="Finisci una fase" width="320">
+<img src="../public/guia/gifs/it/07-torque.gif" alt="Misurare la coppia" width="320">
 
-1. Tocca **Finisci** nella fase.
-2. L'app propone di passare le stesse persone alla **fase successiva**. Controlla e tocca **Entrata** (o **Annulla** per lasciarle libere).
-3. Il lavoro avanza: "Fase 2 di 8".
-4. Le fasi finite si nascondono. **Vedi tutte le fasi** le mostra con la loro ✓.
+1. Nel lavoro, apri **Misure di coppia**.
+2. Tocca **Misura teste** (o **Misura spindle**).
+3. Scrivi la testa, tocca la coppia di prova (**10**, **16** o **25** lb·ft) e scrivi il valore della chiave.
+4. Tocca **Aggiungi riga** per ogni misura e alla fine **Fatto**.
 
-> **Consiglio:** Il tasto **⋯** di ogni fase permette di **Saltare** una fase che non serve, riaprirne una finita per errore o aggiungere **straordinari**.
+> **Consiglio:** Nello stesso lavoro c'è **Grasso**: rispondi se sono stati riempiti di grasso o consegnati vuoti.
 
-## 8. Metti un lavoro in attesa
+## 8. Inviare al capo reparto
 
-Se il lavoro si ferma per motivi esterni all'officina, quel tempo si separa.
+Il tuo tempo resta sul tuo telefono finché non lo invii. Il capo reparto vede solo quello che mandi.
 
-<img src="../public/guia/gifs/it/08-espera.gif" alt="Metti un lavoro in attesa" width="320">
+<img src="../public/guia/gifs/it/08-enviar-al-lider.gif" alt="Inviare al capo reparto" width="320">
 
-1. Tocca **In attesa** in fondo alla scheda del lavoro.
-2. Scegli il motivo: **Ricambi mancanti**, **Ricambio errato**, **Urgenza** o **Altro**.
-3. Il lavoro è in attesa: le persone escono e l'attesa si conta a parte, non come lavoro.
-4. Quando si può continuare, tocca **Riprendi**.
+1. Il mio tempo avvisa: **"1 lavoro ha modifiche non inviate"**. Tocca il lavoro.
+2. Tocca **Invia al capo reparto**. Si crea un file **.rtjob** con il tuo nome.
+3. Mandalo al capo reparto via **email** o **Drive**.
+4. L'avviso sparisce. Se ci lavori di nuovo torna: invialo di nuovo. Il capo reparto riceve solo le novità, senza doppioni.
 
-> **Consiglio:** I motivi si cambiano in Amministrazione > Cataloghi > Motivi di pausa.
+> **Consiglio:** Invia a fine giornata, o quando finisci il lavoro.
 
-## 9. Scatta foto e segnale
+## 9. Il tuo foglio ore
 
-Prova di come è arrivato il pezzo e di cosa si è trovato. Escono nel PDF.
+Per controllare quanto hai lavorato in settimana.
 
-<img src="../public/guia/gifs/it/09-foto.gif" alt="Scatta foto e segnale" width="320">
+<img src="../public/guia/gifs/it/09-hoja-de-horas.gif" alt="Il tuo foglio ore" width="320">
 
-1. Tocca la **fotocamera** della fase (o quella in alto nella scheda per una foto generale), poi **Fotocamera**.
-2. La fotocamera si apre **dentro l'app**. Inquadra e tocca **Scatta foto**.
-3. Prima di salvare, tocca **Segna o scrivi sulla foto**.
-4. Scegli **Cerchio** (o Freccia, Riquadro, Penna) e un **colore**, e trascina il dito su ciò che vuoi indicare.
-5. Con **Testo** tocchi la foto e scrivi. Tocca **Salva**.
-6. Scrivi un **commento** se vuoi e tocca **Conferma**.
+1. Tocca il tasto **Lavori** (in alto) e poi **Foglio ore**.
+2. Ogni giorno mostra entrate e uscite per lavoro e il **totale del giorno**.
+3. Con le frecce passi alla settimana **precedente** o **successiva**.
 
-> **Consiglio:** La foto originale non si tocca: i segni stanno sopra e si possono spostare o cancellare dopo con **Sposta**. Se la fotocamera non si apre, l'app propone **Usa la fotocamera del telefono**.
-
-## 10. Termina il lavoro
-
-Quando tutti i pezzi sono pronti.
-
-<img src="../public/guia/gifs/it/10-terminar-trabajo.gif" alt="Termina il lavoro" width="320">
-
-1. Tocca **Termina lavoro** in fondo alla scheda.
-2. Conferma toccando **Termina lavoro**.
-3. Il lavoro esce dalla bacheca e resta in **Amministrazione > Lavori**, dove conta per le medie.
-
-> **Consiglio:** Dal dettaglio del lavoro puoi **Riapri lavoro** se mancava qualcosa, o **Segna come consegnato al magazzino** quando lo consegni al magazzino.
+> **Consiglio:** Conta solo il tempo dentro l'orario, senza pranzo.
 
 ---
 
-**Parte 2 · Misure, rapporti e backup**
+**Parte 2 · Capo reparto: unire, rapporti e backup**
 
-## 11. Fai pratica con i dati demo
+## 10. Capo reparto: raccogliere i file dei tecnici
 
-Per imparare senza paura, l'app ha lavori e persone inventati.
+Il capo reparto non timbra. Riceve i file e l'app crea un solo lavoro per ordine e modello.
 
-<img src="../public/guia/gifs/it/11-datos-de-prueba.gif" alt="Fai pratica con i dati demo" width="320">
+<img src="../public/guia/gifs/it/10-lider-importar.gif" alt="Capo reparto: raccogliere i file dei tecnici" width="320">
 
-1. Vai in **Amministrazione** (tasto del manometro, in alto) > **Impostazioni**.
-2. Scorri fino a **Carica dati demo**.
-3. Scrivi **DEMO** per confermare e tocca **Carica dati demo**.
-4. L'app si riavvia: scrivi il tuo PIN. Ora hai dati per fare pratica.
+1. Sul suo telefono, il capo reparto sceglie **Sono il capo reparto** la prima volta.
+2. Vai in **Lavori** e tocca **Importa lavoro**. Puoi scegliere **più file insieme**.
+3. L'app dice **chi ha inviato** ciascuno. Tocca **Importa tutti**.
+4. Ogni file **si unisce al suo lavoro** (stesso ordine e modello) o entra come nuovo. Se qualcuno lo rimanda, entra solo la novità.
+5. Ogni scheda mostra in piccolo **chi ci ha lavorato**.
 
-> **Consiglio:** ⚠️ Caricare i dati demo **cancella i tuoi dati**. Usalo solo per imparare, prima di usare l'app sul serio (o dopo un backup). Per provare il PDF senza cancellare nulla: Impostazioni > PDF di esempio > **Vedi 5 esempi**.
+> **Consiglio:** **Impostazioni > Cambia tecnico / capo reparto** cambia il ruolo del telefono se hai sbagliato.
 
-## 12. Misura spindle (macchina di prova)
+## 11. Ottenere il PDF del lavoro
 
-Si copiano i valori che mostra la macchina di prova, una riga per spindle.
+Il rapporto con le ore per tecnico, come sono arrivati, coppia, grasso e foto.
 
-<img src="../public/guia/gifs/it/12-medir-spindles.gif" alt="Misura spindle (macchina di prova)" width="320">
+<img src="../public/guia/gifs/it/11-pdf.gif" alt="Ottenere il PDF del lavoro" width="320">
 
-1. Tocca il **nome del lavoro** nella bacheca: si apre il dettaglio.
-2. Scorri fino a **Misure di coppia** e tocca **Misura spindle**.
-3. Scrivi l'**SN** dello spindle (il numero inciso).
-4. Copia **Min, Mean, Max, Oscil e Dev** come li mostra la macchina (punto o virgola decimale).
-5. **Corretto** è spuntato: esce con una **spunta verde** nel PDF. Tocca **Aggiungi riga**.
-6. L'app propone l'SN seguente. Scrivi i valori e aggiungi un'altra riga.
-7. Tocca **Fatto**.
+1. Tocca un lavoro per aprirlo.
+2. Tocca **Scarica PDF**, o **Altre opzioni PDF** per scegliere la lingua o togliere le foto.
+3. **Condividi** lo invia subito via email o un'altra app.
 
-> **Consiglio:** Se una lettura non va bene, togli la spunta a **Corretto** e uscirà una **X rossa**. Sopra la tabella ci sono, come riferimento, i limiti della macchina (Torque limit 0.550 e Dev limit 0.070 N·m). Molti spindle? **Importa da Excel** li aggiunge tutti insieme; **Modello Excel** scarica il file con le colonne pronte.
+> **Consiglio:** Se un ordine ha più modelli, c'è anche il **PDF di tutto l'ordine**.
 
-## 13. Misura teste (chiave dinamometrica)
+## 12. Consegnare al magazzino
 
-Un valore in lb·ft per ogni coppia di prova.
+All'officina importa consegnare al magazzino; il resto è compito del magazzino.
 
-<img src="../public/guia/gifs/it/13-medir-cabezales.gif" alt="Misura teste (chiave dinamometrica)" width="320">
+<img src="../public/guia/gifs/it/12-entregado-almacen.gif" alt="Consegnare al magazzino" width="320">
 
-1. In **Misure di coppia**, tocca **Misura teste**.
-2. Scrivi la **testa** o il pezzo.
-3. Tocca la **coppia di prova**: **10, 16 o 25 lb·ft**, o scrivine un'altra.
-4. Scrivi il valore della chiave e tocca **Aggiungi riga**.
-5. Una testa può avere più righe, una per coppia.
-6. Tocca **Fatto**. Spindle e teste restano in tabelle separate, anche nel PDF.
+1. Quando il lavoro è **Terminato**, aprilo.
+2. Tocca **Segna come consegnato al magazzino**.
+3. Se è stato un errore, **Riapri lavoro** lo riporta indietro.
 
-> **Consiglio:** I tasti rapidi 10/16/25 si cambiano in Impostazioni > Coppie rapide per teste.
+> **Consiglio:** Nella lista Lavori, il filtro **Stato** mostra solo i consegnati, terminati o in corso.
 
-## 14. Genera il PDF del lavoro
+## 13. Backup settimanale (tutti i telefoni)
 
-Il rapporto per il cliente: tempi, foto, misure e firma.
+I dati vivono solo sul telefono. Se si perde o si cancella, il backup li recupera.
 
-<img src="../public/guia/gifs/it/14-pdf.gif" alt="Genera il PDF del lavoro" width="320">
+<img src="../public/guia/gifs/it/13-respaldo.gif" alt="Backup settimanale (tutti i telefoni)" width="320">
 
-1. Nel dettaglio del lavoro tocca **Scarica PDF** (in inglese), o **Altre opzioni PDF** per scegliere la lingua.
-2. Scegli la **lingua del rapporto** e tocca **Scarica PDF**. **Condividi** lo invia via WhatsApp o email.
-3. Il PDF si crea sul telefono, senza internet, e va in Download.
+1. L'app te lo ricorda ogni settimana. Vai in **Impostazioni** e tocca **Crea backup**.
+2. Di base è **Solo dati**: pesa poco e si fa in pochi secondi.
+3. Vuoi le foto? Tocca **Includi anche le foto** e conferma di nuovo: il file diventa molto più grande.
+4. Scrivi una **password** due volte e tocca **Crea backup**. Tieni il file **fuori dal telefono** (Drive, email o PC).
 
-> **Consiglio:** Il PDF si scarica anche dalla bacheca (icona di download sulla scheda). Per logo e nome dell'officina: Amministrazione > Report > Intestazione dei rapporti.
-
-## 15. Amministrazione: riepilogo e medie
-
-La vista per controllare, non per timbrare.
-
-<img src="../public/guia/gifs/it/15-administracion.gif" alt="Amministrazione: riepilogo e medie" width="320">
-
-1. Tocca il tasto del **manometro** (in alto). **Cruscotto**: chi lavora, ore della settimana e lavori in ritardo.
-2. **Lavori**: tutti i lavori, aperti e finiti, con ricerca. Qui c'è il **Cestino**.
-3. **Foglio ore**: ore per persona e per giorno, come un marcatempo.
-4. **Medie**: quanto dura ogni modello e fase, e una stima per i nuovi lavori.
-
-> **Consiglio:** Ci sono anche **Salute officina**, **Personale**, **Cataloghi** (fasi, modelli, checklist), **Report** (Excel) e **Impostazioni**. Per timbrare di nuovo, tocca la **chiave inglese**.
-
-## 16. Fai un backup (importante!)
-
-I tuoi dati sono solo su questo telefono. Se si perde o si cancellano i dati del browser, il backup è l'unico modo per recuperarli.
-
-<img src="../public/guia/gifs/it/16-respaldo.gif" alt="Fai un backup (importante!)" width="320">
-
-1. Vai in **Amministrazione > Impostazioni > Backup** e tocca **Crea backup**.
-2. Scrivi una **password** due volte. Senza di essa il backup non si apre: non dimenticarla.
-3. Tocca **Crea backup**: si scarica un file cifrato (.rtbk).
-4. Conserva il file **fuori dal telefono**: la tua email, una chiavetta USB o il PC.
-
-> **Consiglio:** Fanne uno ogni settimana (l'app te lo ricorda). Per passare i dati a un altro telefono, su quello nuovo tocca **Importa backup**.
+> **Consiglio:** Senza password il backup non si apre. Non condividerla nelle chat.
 
 ---
 
 ## Domande frequenti
 
 **Ho dimenticato di timbrare in tempo.**  
-Quando tocchi **Entrata**, cambia l'**ora** con quella vera. Se è già passato, usa **Vedi e correggi i tempi** (passo 6) o **Inserimento manuale** nella bacheca per i giorni passati.
-
-**Conta le ore di notte se qualcuno resta timbrato?**  
-No. Conta solo il tempo dentro l'orario di lavoro, senza pranzo né festivi (Impostazioni > Orario di lavoro). Gli straordinari si aggiungono a mano: tasto **⋯** della fase > **Aggiungi straordinario**.
+In **Il mio tempo** tocca **Inserimento manuale** e aggiungi il tempo con l'ora vera. Se è già timbrato, apri il lavoro > **Sessioni** e modificalo.
 
 **Ho toccato un tasto per errore.**  
-**Annulla azione**, in alto nella bacheca, annulla l'ultima azione per 10 minuti.
+**Annulla**, in alto in Il mio tempo, annulla l'ultima azione per 10 minuti.
+
+**Conta le ore di notte se resto timbrato?**  
+No. Conta solo il tempo dentro l'orario di lavoro, senza pranzo.
+
+**Lavoriamo in due sullo stesso ordine.**  
+Ognuno crea il lavoro sul suo telefono con lo **stesso ordine e modello** e lo invia. Il capo reparto importa i due file e diventano un solo lavoro con il tempo di entrambi.
+
+**Ho inviato il file due volte.**  
+Nessun problema: importandolo di nuovo entra solo la novità, senza doppioni.
+
+**Ho scelto capo reparto (o tecnico) per errore.**  
+**Impostazioni > Cambia tecnico / capo reparto**.
 
 **Ho dimenticato il PIN.**  
-Non si può recuperare. L'unica via è cancellare tutto e ripristinare un **backup**. Per questo conviene annotarlo e fare backup.
+Non si può recuperare. L'unica via è cancellare tutto e ripristinare un **backup**.
 
 **Come passo i dati a un altro telefono?**  
-Sul vecchio: **Crea backup**. Copia il file sul nuovo, installa l'app e nella prima schermata tocca **Ripristina da un backup**.
+Sul vecchio: **Crea backup** (con le foto se le vuoi). Sul nuovo, nella prima schermata, **Ripristina da un backup**.
 
-**A cosa serve la modalità Azienda?**  
-In Impostazioni > Dati, la **modalità Azienda** aggiunge numeri di serie, schede tecniche per pezzo, ricambi, firma di approvazione ed etichette QR. La modalità Personale li nasconde per un'app più semplice.
-
-**Posso esportare tutto in Excel?**  
-Sì: Amministrazione > Report > **Esporta in Excel**.
-
-**Come passo un solo lavoro a un collega?**  
-Nel dettaglio del lavoro tocca **Condividi lavoro** e mandalo via WhatsApp o e-mail. Il collega, in **Lavori > Importa lavoro**, sceglie il file e tocca **Aggiungi lavoro**: gli compare come lavoro nuovo, con fasi, sessioni, foto e misure.
+**Funziona senza internet?**  
+Sì. Internet serve solo per installarla e per mandare il file al capo reparto.
 
 ## Parole che usa l'app
 
-- **Bacheca timbrature:** La schermata principale (tasto chiave inglese), dove si registrano entrate e uscite.
+- **Il mio tempo:** La schermata principale del tecnico (tasto chiave inglese), dove timbra entrata e uscita.
 - **Fase:** Ogni passo del lavoro: smontaggio, pulizia, ispezione, montaggio, prova…
-- **Entrata / Uscita:** Quando una persona inizia o smette di lavorare in una fase.
-- **Ore-uomo:** La somma del tempo di ogni persona. Due persone per 1 ora = 2 ore-uomo.
+- **Entrata / Uscita:** Quando inizi o smetti di lavorare in una fase.
+- **Invia al capo reparto:** Crea un file .rtjob con il tuo lavoro perché il capo reparto lo unisca agli altri.
+- **Consegnato al magazzino:** L'ultimo stato: l'officina ha consegnato il pezzo al magazzino.
 - **In attesa:** Tempo fermo per cause esterne all'officina (ricambi, approvazione). Non conta come lavoro.
-- **Backup:** Un file cifrato con tutti i tuoi dati, per non perderli.
+- **Backup:** Un file cifrato (.rtbk) con tutti i dati del telefono, per non perderli.
 
 Manuale completo (tutte le funzioni): [MANUAL.it.md](MANUAL.it.md) · Installazione e risoluzione dei problemi: [INSTALL.md](INSTALL.md)
