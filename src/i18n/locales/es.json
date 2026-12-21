@@ -194,7 +194,7 @@
     "import": "Importar respaldo",
     "exportTitle": "Crear respaldo cifrado",
     "importTitle": "Importar respaldo",
-    "passwordHelp": "Incluye datos, fotos y adjuntos, cifrados con AES-GCM. Usa una contraseña de al menos {{min}} caracteres y guárdala bien: sin ella no se puede abrir el archivo.",
+    "passwordHelp": "Va cifrado con AES-GCM. Usa una contraseña de al menos {{min}} caracteres y guárdala bien: sin ella no se puede abrir el archivo.",
     "password": "Contraseña del respaldo",
     "passwordConfirm": "Repite la contraseña",
     "passwordMismatch": "Las contraseñas no coinciden.",
@@ -219,7 +219,17 @@
     "everyDays_other": "Cada {{count}} días",
     "reminderDue": "Tu último respaldo es del {{date}}. Haz uno nuevo.",
     "reminderNever": "Aún no tienes respaldo. Crea uno en Ajustes.",
-    "transferHelp": "Para pasar tus datos a otro dispositivo: crea un respaldo aquí, copia el archivo y en el otro dispositivo usa Importar."
+    "transferHelp": "Para pasar tus datos a otro dispositivo: crea un respaldo aquí, copia el archivo y en el otro dispositivo usa Importar.",
+    "dataOnly": "Solo datos (sin fotos)",
+    "dataOnlyHelp": "Trabajos, tiempos, torques, grasa y catálogos. Pesa poco y se guarda en segundos. Ideal para cada semana.",
+    "withPhotos": "Datos y fotos ({{count}} fotos)",
+    "withPhotosHelp": "El archivo será mucho más grande y tarda más en crearse y en enviarse.",
+    "addPhotos": "Incluir también las fotos",
+    "removePhotos": "Quitar las fotos",
+    "addPhotosTitle": "¿Respaldar también las fotos?",
+    "addPhotosMsg": "Hay {{count}} fotos en este teléfono. El archivo puede pesar mucho y tardar en crearse. ¿Seguro que quieres incluirlas?",
+    "addPhotosYes": "Sí, incluir las fotos",
+    "containsNoPhotos": "Contiene {{jobs}} trabajos y {{entries}} sesiones, sin fotos. Las fotos de este teléfono se quedan como están."
   },
   "data": {
     "title": "Datos",

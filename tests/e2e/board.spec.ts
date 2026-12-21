@@ -34,7 +34,12 @@ test('shows the backup reminder and who has been punched in since yesterday, wit
   // The estimate bar was dropped from the board (2026-12): it did not change what the lead does.
   await expect(job.getByText(/de ~.* estimadas/)).toHaveCount(0)
   await expect(page.getByRole('status').filter({ hasText: /respaldo/ })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Hacer respaldo' })).toBeVisible()
+  // The reminder opens the backup right there (data only by default).
+  await page.getByRole('button', { name: 'Hacer respaldo' }).click()
+  const bk = page.getByRole('dialog', { name: 'Crear respaldo cifrado' })
+  await expect(bk.getByText('Solo datos (sin fotos)')).toBeVisible()
+  await bk.getByRole('button', { name: 'Cancelar' }).click()
+  await expect(bk).toHaveCount(0)
 
   await page.getByRole('combobox', { name: 'Persona' }).selectOption({ label: 'Técnico Demo A' })
   await page.getByRole('button', { name: 'Entrada: Técnico Demo A' }).click()

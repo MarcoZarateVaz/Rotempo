@@ -194,7 +194,7 @@
     "import": "Importa backup",
     "exportTitle": "Crea backup cifrato",
     "importTitle": "Importa backup",
-    "passwordHelp": "Include dati, foto e allegati, cifrati con AES-GCM. Usa una password di almeno {{min}} caratteri e conservala: senza di essa il file non si apre.",
+    "passwordHelp": "È cifrato con AES-GCM. Usa una password di almeno {{min}} caratteri e conservala bene: senza non si può aprire il file.",
     "password": "Password del backup",
     "passwordConfirm": "Ripeti la password",
     "passwordMismatch": "Le password non coincidono.",
@@ -219,7 +219,17 @@
     "everyDays_other": "Ogni {{count}} giorni",
     "reminderDue": "L'ultimo backup è del {{date}}. Fanne uno nuovo.",
     "reminderNever": "Non hai ancora un backup. Creane uno in Impostazioni.",
-    "transferHelp": "Per spostare i dati su un altro dispositivo: crea un backup qui, copia il file e usa Importa sull'altro dispositivo."
+    "transferHelp": "Per spostare i dati su un altro dispositivo: crea un backup qui, copia il file e usa Importa sull'altro dispositivo.",
+    "dataOnly": "Solo dati (senza foto)",
+    "dataOnlyHelp": "Lavori, tempi, coppie, grasso e cataloghi. Leggero e salvato in pochi secondi. Ideale ogni settimana.",
+    "withPhotos": "Dati e foto ({{count}} foto)",
+    "withPhotosHelp": "Il file sarà molto più grande e richiede più tempo per crearlo e inviarlo.",
+    "addPhotos": "Includi anche le foto",
+    "removePhotos": "Togli le foto",
+    "addPhotosTitle": "Salvare anche le foto?",
+    "addPhotosMsg": "Ci sono {{count}} foto su questo telefono. Il file può essere molto grande e lento da creare. Includerle?",
+    "addPhotosYes": "Sì, includi le foto",
+    "containsNoPhotos": "Contiene {{jobs}} lavori e {{entries}} sessioni, senza foto. Le foto di questo telefono restano come sono."
   },
   "data": {
     "title": "Dati",

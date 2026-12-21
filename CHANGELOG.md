@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.40.0-beta.11] - 2026-12-21 · Beta: respaldo semanal solo datos
+
+### Cambiado
+- **Respaldo "solo datos" por defecto**: trabajos, tiempos, torques, grasa y catálogos, sin fotos. Pesa poco y se crea en segundos. Archivo `rotempo-respaldo-datos-….rtbk`.
+- **Fotos con doble confirmación**: botón "Incluir también las fotos" y luego "¿Respaldar también las fotos?" → "Sí, incluir las fotos". Archivo `rotempo-respaldo-con-fotos-….rtbk`.
+- El aviso de respaldo (cada 7 días de fábrica, en el inicio de todos los teléfonos, técnico o líder) ahora abre el respaldo ahí mismo con "Hacer respaldo". También cuenta los trabajos ya enviados.
+- Restaurar un respaldo sin fotos (aunque sea "Reemplazar todo") deja como están las fotos del teléfono.
+
 ## [1.40.0-beta.10] - 2026-12-20 · Beta: cambiar técnico / líder más a la vista
 
 ### Cambiado

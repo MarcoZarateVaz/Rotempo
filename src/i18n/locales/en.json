@@ -194,7 +194,7 @@
     "import": "Import backup",
     "exportTitle": "Create encrypted backup",
     "importTitle": "Import backup",
-    "passwordHelp": "Includes data, photos and attachments, encrypted with AES-GCM. Use a password of at least {{min}} characters and keep it safe: without it the file cannot be opened.",
+    "passwordHelp": "It is encrypted with AES-GCM. Use a password of at least {{min}} characters and keep it safe: without it the file cannot be opened.",
     "password": "Backup password",
     "passwordConfirm": "Repeat the password",
     "passwordMismatch": "Passwords don't match.",
@@ -219,7 +219,17 @@
     "everyDays_other": "Every {{count}} days",
     "reminderDue": "Your last backup is from {{date}}. Make a new one.",
     "reminderNever": "You have no backup yet. Create one in Settings.",
-    "transferHelp": "To move data to another device: create a backup here, copy the file and use Import on the other device."
+    "transferHelp": "To move data to another device: create a backup here, copy the file and use Import on the other device.",
+    "dataOnly": "Data only (no photos)",
+    "dataOnlyHelp": "Jobs, times, torque, grease and catalogs. Small and saved in seconds. Ideal every week.",
+    "withPhotos": "Data and photos ({{count}} photos)",
+    "withPhotosHelp": "The file will be much bigger and take longer to create and send.",
+    "addPhotos": "Also include photos",
+    "removePhotos": "Remove photos",
+    "addPhotosTitle": "Back up the photos too?",
+    "addPhotosMsg": "There are {{count}} photos on this phone. The file can be very large and slow to create. Include them?",
+    "addPhotosYes": "Yes, include photos",
+    "containsNoPhotos": "Contains {{jobs}} jobs and {{entries}} sessions, no photos. Photos on this phone stay as they are."
   },
   "data": {
     "title": "Data",

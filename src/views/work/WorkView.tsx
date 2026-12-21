@@ -31,6 +31,7 @@ import { StageActions } from '../../features/punch/StageActions'
 import { StageTimesDialog } from '../../features/punch/StageTimesDialog'
 import { isComplete } from '../../data/punchService'
 import { backupDue } from '../../features/settings/BackupPanel'
+import { ExportBackupDialog } from '../../features/backup/BackupDialogs'
 import { getStorageInfo, requestPersistence } from '../../domain/storage'
 
 interface Board {
@@ -467,11 +468,15 @@ function DataGuard({ hasData }: { hasData: boolean }) {
     void getStorageInfo().then((i) => { if (alive) setPersisted(!i.supported || i.persisted) })
     return () => { alive = false }
   }, [])
-  const due = hasData && backupDue(settings.lastBackupAt, settings.backupReminderDays)
+  const [backup, setBackup] = useState(false)
+  // Shipped jobs count too: the lead's phone keeps everyone's work after the open ones are done.
+  const anyJob = (useLiveQuery(() => db.jobs.count(), []) ?? 0) > 0
+  const due = (hasData || anyJob) && backupDue(settings.lastBackupAt, settings.backupReminderDays)
   const unsafe = hasData && persisted === false
   if (!due && !unsafe) return null
   return (
     <div role="status" className="notice notice-warn flex-col gap-3 sm:flex-row sm:items-center">
+      <ExportBackupDialog open={backup} onClose={() => setBackup(false)} />
       <span className="flex flex-1 items-start gap-2">
         <AlertIcon className="mt-0.5 shrink-0 text-warn" />
         <span>
@@ -481,7 +486,7 @@ function DataGuard({ hasData }: { hasData: boolean }) {
         </span>
       </span>
       <span className="flex flex-wrap gap-2">
-        {due && <Link to="/admin/settings" className={`${buttonBase} ${buttonSize(false)} ${buttonVariants.secondary}`}>{t('work.backupNow')}</Link>}
+        {due && <Button variant="primary" onClick={() => setBackup(true)}>{t('work.backupNow')}</Button>}
         {unsafe && <Button onClick={() => void requestPersistence().then((ok) => setPersisted(ok))}>{t('work.protectData')}</Button>}
       </span>
     </div>
