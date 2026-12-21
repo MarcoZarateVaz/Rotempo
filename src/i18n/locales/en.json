@@ -339,7 +339,10 @@
     "pickOrType": "Pick from the list or type a new one",
     "willAdd": "It's new: it is added to the list when you save.",
     "moreOptions": "More options (timing, rework, special case)",
-    "receivedHelp": "Leave it empty if nobody knows when it arrived."
+    "receivedHelp": "Leave it empty if nobody knows when it arrived.",
+    "orderFormat": "Type the 6 digits of the work order (WO-123456).",
+    "orderHelp": "Always WO- and 6 digits. The lead joins everyone's jobs by this number.",
+    "orderOld": "This order was saved before as \"{{order}}\". Type the 6 digits to make it a WO- number, or leave it empty to keep it."
   },
   "sessions": {
     "count_one": "{{count}} session",

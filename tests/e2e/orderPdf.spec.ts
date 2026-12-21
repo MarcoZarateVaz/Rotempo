@@ -6,7 +6,7 @@ test('two jobs with the same work order print together in one PDF', async ({ pag
   await completeSetup(page, { demo: true })
   for (const [type, model] of [['Spindle', 'DS-2'], ['Cabezal', 'H-40']]) {
     await page.goto('./#/admin/jobs/new')
-    await page.getByLabel('Número de orden').fill('ORD-2291')
+    await page.getByLabel('Número de orden').fill('100188')
     await page.getByRole('combobox', { name: 'Tipo', exact: true }).selectOption({ label: type })
     await page.getByLabel('Modelo', { exact: true }).fill(model)
     await page.getByRole('textbox', { name: 'Cantidad', exact: true }).fill('13')
@@ -23,7 +23,7 @@ test('two jobs with the same work order print together in one PDF', async ({ pag
   const download = page.waitForEvent('download')
   await order.getByRole('button', { name: 'Descargar PDF' }).click()
   const file = await download
-  expect(file.suggestedFilename()).toBe('rotempo-orden-ORD-2291-en.pdf')
+  expect(file.suggestedFilename()).toBe('rotempo-orden-WO-100188-en.pdf')
   if (process.env.SAVE_PDF) await file.saveAs(process.env.SAVE_PDF)
 
   // A job alone in its order has no such button.

@@ -5,7 +5,7 @@ test('heads: "Cómo llegaron" keeps set and real torque per serial and prints th
   test.setTimeout(90_000)
   await completeSetup(page)
   await page.goto('./#/admin/jobs/new')
-  await page.getByLabel('Número de orden').fill('ORD-LLEGADA')
+  await page.getByLabel('Número de orden').fill('100111')
   const type = page.getByRole('combobox', { name: 'Tipo' })
   await expect(type).not.toHaveValue('') // the first type is picked once the list loads
   await type.selectOption({ label: 'Cabezal' })
@@ -58,6 +58,7 @@ test('heads: "Cómo llegaron" keeps set and real torque per serial and prints th
 test('spindle jobs have no "Cómo llegaron" table', async ({ page }) => {
   await completeSetup(page)
   await page.goto('./#/admin/jobs/new')
+  await page.getByLabel('Número de orden').fill('100300')
   const type = page.getByRole('combobox', { name: 'Tipo' })
   await expect(type).not.toHaveValue('') // the first type is picked once the list loads
   await type.selectOption({ label: 'Spindle' })

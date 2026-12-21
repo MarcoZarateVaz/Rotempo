@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.40.0-beta.22] - 2026-12-21 · Beta: número de orden WO-
+
+### Cambiado
+- El **número de orden** es siempre **WO-** seguido de **6 números** (por ejemplo WO-104172). En el formulario el "WO-" ya está puesto y solo se escriben los 6 números; si faltan, la app avisa y no guarda. Si pegas "WO-104172" completo, toma solo los números.
+- Al importar, el líder junta los trabajos por la orden aunque llegue escrita distinto ("wo 104172", "WO104172" o "104172" cuentan como WO-104172), y el modelo.
+- Los trabajos guardados antes con otra forma de orden se quedan como estaban; al editarlos, la app sugiere cambiarla a WO-.
+
 ## [1.40.0-beta.21] - 2026-12-21 · Beta: PDF para contabilidad
 
 ### Cambiado

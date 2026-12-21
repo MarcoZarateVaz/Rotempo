@@ -5,6 +5,7 @@ import { decodeValue, encodeValue, gunzip, gzip } from './backup'
 import { splitLegacyGroups } from './legacyGroups'
 import { repairJobDates } from './repairJobDates'
 import type { Job, Person } from '../domain/types'
+import { orderKey } from '../domain/workOrder'
 
 /**
  * Sharing ONE job with another device (1.30): its stages, sessions, waits, photos, sheets, parts,
@@ -156,12 +157,12 @@ export async function findMergeTarget(db: RotempoDB, payload: JobSharePayload): 
   const jobs = live(await db.jobs.toArray())
   const same = jobs.find((j) => j.id === incoming.id || j.mergedFrom?.includes(incoming.id))
   if (same) return { job: same, by: 'same' }
-  if (!norm(incoming.orderNumber)) return undefined
+  if (!orderKey(incoming.orderNumber)) return undefined
   const map = await matchCatalogs(db, decodeCatalogs(payload))
   const typeId = map.jobTypes.get(incoming.jobTypeId)
   const modelId = incoming.modelId ? map.models.get(incoming.modelId) : undefined
   if (!typeId || (incoming.modelId && !modelId)) return undefined
-  const job = jobs.find((j) => norm(j.orderNumber) === norm(incoming.orderNumber) && j.jobTypeId === typeId && (j.modelId ?? undefined) === modelId)
+  const job = jobs.find((j) => orderKey(j.orderNumber) === orderKey(incoming.orderNumber) && j.jobTypeId === typeId && (j.modelId ?? undefined) === modelId)
   return job ? { job, by: 'order' } : undefined
 }
 

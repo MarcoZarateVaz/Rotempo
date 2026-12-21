@@ -1,3 +1,4 @@
+import { orderKey } from '../../domain/workOrder'
 import i18n, { LOCALE_TAG, type Language } from '../../i18n'
 import { db as appDb, type RotempoDB } from '../../data/db'
 import type { Settings } from '../../domain/types'
@@ -29,9 +30,9 @@ export async function buildJobPdfFile(jobId: string, o: ExportOptions): Promise<
 
 /** The other jobs with the same work order (not deleted), the given one included, oldest first. */
 export async function orderJobIds(db: RotempoDB, orderNumber?: string): Promise<string[]> {
-  const order = orderNumber?.trim()
+  const order = orderKey(orderNumber)
   if (!order) return []
-  return (await db.jobs.toArray()).filter((j) => !j.deletedAt && j.orderNumber?.trim() === order).sort((a, b) => a.receivedAt - b.receivedAt || a.createdAt - b.createdAt).map((j) => j.id)
+  return (await db.jobs.toArray()).filter((j) => !j.deletedAt && orderKey(j.orderNumber) === order).sort((a, b) => a.receivedAt - b.receivedAt || a.createdAt - b.createdAt).map((j) => j.id)
 }
 
 /** One PDF with every job of a work order (cover + each job's report). */

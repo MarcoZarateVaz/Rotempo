@@ -16,6 +16,7 @@ import { estimate, type StatsInput } from '../../domain/stats'
 import { formatHours } from '../../domain/time'
 import { useFormat } from '../../ui/hooks'
 import { WeekdayHint } from '../../ui/WeekdayHint'
+import { WO_PREFIX, isWorkOrderDigits, normalizeOrder, woDigits } from '../../domain/workOrder'
 
 export const STATUSES: JobStatus[] = ['received', 'in_progress', 'waiting_parts', 'testing', 'done', 'shipped']
 
@@ -56,7 +57,7 @@ export function JobForm({ back }: { back?: string } = {}) {
       ...s, jobTypeId: existing.jobTypeId, modelName: names.model(existing.modelId), quantity: existing.quantity, timingMode: existing.timingMode,
       status: existing.status, notes: existing.notes ?? '', receivedAt: existing.receivedUnknown ? '' : toLocalInput(existing.receivedAt),
       isRework: existing.isRework, excludeFromStats: existing.excludeFromStats,
-      customerName: names.customer(existing.customerId), orderNumber: existing.orderNumber ?? '',
+      customerName: names.customer(existing.customerId), orderNumber: woDigits(normalizeOrder(existing.orderNumber)?.startsWith(WO_PREFIX) ? existing.orderNumber! : ''),
     }))
   }, [existing, names.ready])
   useEffect(() => {
@@ -78,6 +79,9 @@ export function JobForm({ back }: { back?: string } = {}) {
     setError('')
     if (!form.jobTypeId) return setError(t('jobs.typeRequired'))
     if (form.quantity < 1) return setError(t('jobs.quantityInvalid'))
+    // Always WO- and 6 digits. An old job saved before the rule may keep its order as it was.
+    const keepOld = !!existing && !form.orderNumber && !normalizeOrder(existing.orderNumber)?.startsWith(WO_PREFIX)
+    if (!keepOld && !isWorkOrderDigits(form.orderNumber)) return setError(t('jobs.orderFormat'))
     const t0 = now()
     const typedAt = form.receivedAt ? fromLocalInput(form.receivedAt) : NaN
     const typed = Number.isFinite(typedAt) ? typedAt : undefined
@@ -101,7 +105,7 @@ export function JobForm({ back }: { back?: string } = {}) {
       receivedUnknown: typed === undefined ? true : undefined,
       isRework: form.isRework, excludeFromStats: form.excludeFromStats,
       // Order and customer are kept in both modes; serial numbers only in company mode.
-      customerId, orderNumber: form.orderNumber.trim() || undefined,
+      customerId, orderNumber: keepOld ? existing.orderNumber : `${WO_PREFIX}${form.orderNumber}`,
     }
     const cleanItems = company ? items.filter((i) => i.serialNumber?.trim() || i.position?.trim() || i.arrivalSet !== undefined || i.arrivalReal !== undefined || !!i.spring1Color || i.spring2Lines !== undefined) : []
     if (existing) {
@@ -120,7 +124,14 @@ export function JobForm({ back }: { back?: string } = {}) {
       <h1 className="text-2xl font-bold">{existing ? t('jobs.edit') : source ? t('jobs.duplicateTitle') : t('jobs.new')}</h1>
       <div className="card grid gap-4 sm:grid-cols-2">
         <label className="label sm:col-span-2">{t('jobs.orderNumber')}
-          <input className="input mt-1" value={form.orderNumber} onChange={(e) => set('orderNumber', e.target.value)} />
+          <span className="mt-1 flex items-stretch">
+            <span aria-hidden className="input flex w-auto items-center rounded-r-none border-r-0 bg-bar-2 font-mono font-bold">{WO_PREFIX}</span>
+            <input className="input rounded-l-none font-mono tracking-widest" inputMode="numeric" autoComplete="off" placeholder="123456"
+              value={form.orderNumber} onChange={(e) => set('orderNumber', woDigits(e.target.value))} aria-describedby="order-help" />
+          </span>
+          <span id="order-help" className="mt-1 block text-xs font-normal text-muted">
+            {existing?.orderNumber && !normalizeOrder(existing.orderNumber)?.startsWith(WO_PREFIX) ? t('jobs.orderOld', { order: existing.orderNumber }) : t('jobs.orderHelp')}
+          </span>
         </label>
         <label className="label sm:col-span-2">{t('jobs.customer')}
           <input className="input mt-1" list="job-customers" value={form.customerName} onChange={(e) => set('customerName', e.target.value)} placeholder={t('jobs.pickOrType')} />

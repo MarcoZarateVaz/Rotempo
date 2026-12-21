@@ -5,7 +5,7 @@ test('a new spindle job has its own "Llenado de grasa" stage right after Armado'
   test.setTimeout(90_000)
   await completeSetup(page, { demo: true })
   await page.goto('./#/admin/jobs/new')
-  await page.getByLabel('Número de orden').fill('ORD-GRASA-1')
+  await page.getByLabel('Número de orden').fill('100155')
   await page.getByRole('combobox', { name: 'Tipo', exact: true }).selectOption({ label: 'Spindle' })
   await page.getByLabel('Modelo', { exact: true }).fill('PK-315')
   await page.getByRole('button', { name: 'Guardar' }).click()

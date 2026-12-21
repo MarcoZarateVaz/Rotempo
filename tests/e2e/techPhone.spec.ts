@@ -10,10 +10,10 @@ test("a technician's phone punches only its owner, in one tap per stage", async 
 
   // The technician creates the job.
   await page.getByRole('link', { name: 'Nuevo trabajo' }).click()
-  await page.getByLabel('Número de orden').fill('OT-TEC-1')
+  await page.getByLabel('Número de orden').fill('100210')
   await page.getByLabel('Modelo', { exact: true }).fill('Modelo Técnico')
   await page.getByRole('button', { name: 'Guardar' }).click()
-  const card = page.getByRole('listitem').filter({ hasText: 'OT-TEC-1' }).first()
+  const card = page.getByRole('listitem').filter({ hasText: 'WO-100210' }).first()
   await expect(card).toBeVisible()
 
   // One tap: in, on the first stage. No dialog.
@@ -52,22 +52,22 @@ test("a technician's phone punches only its owner, in one tap per stage", async 
 test("two technicians send the same order to the lead and it becomes one job", async ({ browser, page }) => {
   test.setTimeout(120_000)
   const ctx = () => browser.newContext({ baseURL: test.info().project.use.baseURL, serviceWorkers: 'block', acceptDownloads: true })
-  /** One technician's phone: creates order OT-77, works on it, and sends it. Returns the file's path. */
+  /** One technician's phone: creates order WO-100221, works on it, and sends it. Returns the file's path. */
   const techWork = async (p: typeof page, name: string) => {
     await completeSetup(p, { tech: name })
     await p.getByRole('link', { name: 'Nuevo trabajo' }).click()
-    await p.getByLabel('Número de orden').fill('OT-77')
+    await p.getByLabel('Número de orden').fill('100221')
     await p.getByLabel('Modelo', { exact: true }).fill('Modelo Técnico')
     await p.getByRole('button', { name: 'Guardar' }).click()
-    const card = p.getByRole('listitem').filter({ hasText: 'OT-77' }).first()
+    const card = p.getByRole('listitem').filter({ hasText: 'WO-100221' }).first()
     await card.getByRole('button', { name: /^Entrada: / }).first().click()
     await p.getByRole('button', { name: `Salida: ${name}` }).click()
     await p.getByRole('link', { name: 'Trabajos' }).first().click()
-    await p.getByRole('link', { name: /OT-77/ }).click()
+    await p.getByRole('link', { name: /WO-100221/ }).click()
     const download = p.waitForEvent('download')
     await p.getByRole('button', { name: 'Enviar al líder' }).click()
     const file = await download
-    expect(file.suggestedFilename()).toBe(`rotempo-trabajo-OT-77-${name}.rtjob`)
+    expect(file.suggestedFilename()).toBe(`rotempo-trabajo-WO-100221-${name}.rtjob`)
     const path = test.info().outputPath(`${name}.rtjob`)
     await file.saveAs(path)
     return path
@@ -97,19 +97,19 @@ test("two technicians send the same order to the lead and it becomes one job", a
   await expect(lead.getByText('Ana', { exact: true }).first()).toBeAttached()
   await expect(lead.getByText('Luis', { exact: true }).first()).toBeAttached()
   await lead.goto('./#/admin/jobs')
-  await expect(lead.getByRole('link', { name: /OT-77/ })).toHaveCount(1)
+  await expect(lead.getByRole('link', { name: /WO-100221/ })).toHaveCount(1)
   await other.close(); await leadCtx.close()
 })
 
 test("a technician's phone reminds which jobs have changes not sent to the lead", async ({ page }) => {
   await completeSetup(page, { tech: 'Ana Técnica' })
   await page.getByRole('link', { name: 'Nuevo trabajo' }).click()
-  await page.getByLabel('Número de orden').fill('OT-PEND-1')
+  await page.getByLabel('Número de orden').fill('100199')
   await page.getByLabel('Modelo', { exact: true }).fill('Modelo P')
   await page.getByRole('button', { name: 'Guardar' }).click()
   const notice = page.getByTestId('unsent-notice')
   await expect(notice).toContainText('1 trabajo tiene cambios sin enviar al líder')
-  await notice.getByRole('link', { name: /OT-PEND-1/ }).click()
+  await notice.getByRole('link', { name: /WO-100199/ }).click()
   await expect(page.getByTestId('unsent-chip')).toBeVisible()
   // Sending it clears the reminder.
   await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Enviar al líder' }).click()])
@@ -117,11 +117,11 @@ test("a technician's phone reminds which jobs have changes not sent to the lead"
   await page.goto('./#/work')
   await expect(notice).toHaveCount(0)
   // Working on it again makes it pending again.
-  const card = page.getByRole('listitem').filter({ hasText: 'OT-PEND-1' }).first()
+  const card = page.getByRole('listitem').filter({ hasText: 'WO-100199' }).first()
   await card.getByRole('button', { name: /^Entrada: / }).first().click()
-  await expect(notice).toContainText('OT-PEND-1')
+  await expect(notice).toContainText('WO-100199')
   await page.goto('./#/admin/jobs')
-  await expect(page.getByTestId('job-card').filter({ hasText: 'OT-PEND-1' }).getByText('Sin enviar al líder')).toBeVisible()
+  await expect(page.getByTestId('job-card').filter({ hasText: 'WO-100199' }).getByText('Sin enviar al líder')).toBeVisible()
 })
 
 test('a phone that had the app before asks once who uses it, right on the home screen', async ({ page }) => {
@@ -158,4 +158,19 @@ test("the area lead's phone opens on Jobs, also after reopening the app", async 
   await unlockIfNeeded(page)
   await expect(page).toHaveURL(/#\/admin\/jobs$/)
   await expect(page.getByRole('heading', { name: 'Trabajos', exact: true })).toBeVisible()
+})
+
+test('the work order is always WO- and 6 digits', async ({ page }) => {
+  await completeSetup(page, { tech: 'Ana Técnica' })
+  await page.getByRole('link', { name: 'Nuevo trabajo' }).click()
+  const order = page.getByLabel('Número de orden')
+  await order.fill('wo-12a34')
+  await expect(order).toHaveValue('1234') // only digits; "WO-" is fixed in front
+  await page.getByLabel('Modelo', { exact: true }).fill('Modelo WO')
+  await page.getByRole('button', { name: 'Guardar' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Escribe los 6 números de la orden de trabajo (WO-123456).')
+  await order.fill('WO-123456') // pasted whole: still just the 6 digits
+  await expect(order).toHaveValue('123456')
+  await page.getByRole('button', { name: 'Guardar' }).click()
+  await expect(page.getByRole('listitem').filter({ hasText: 'WO-123456' }).first()).toBeVisible()
 })

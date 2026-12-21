@@ -10,10 +10,10 @@ test('creates a job from the board without going to Admin, and duplicates it', a
   await page.getByRole('link', { name: 'Nuevo trabajo' }).click()
   await expect(page).toHaveURL(/#\/work\/new$/)
   await expect(page.getByLabel('Estado')).toHaveCount(0)
-  await page.getByLabel('Número de orden').fill('OT-TABLERO-1')
+  await page.getByLabel('Número de orden').fill('100122')
   await page.getByRole('button', { name: 'Guardar' }).click()
   await expect(page).toHaveURL(/#\/work$/)
-  const card = page.getByRole('listitem').filter({ hasText: 'OT-TABLERO-1' })
+  const card = page.getByRole('listitem').filter({ hasText: 'WO-100122' })
   await expect(card).toBeVisible()
 
   // Duplicate from the job page: same type and model, new order number.
@@ -22,9 +22,9 @@ test('creates a job from the board without going to Admin, and duplicates it', a
   await page.getByRole('link', { name: 'Duplicar' }).click()
   await expect(page.getByRole('heading', { name: 'Nuevo trabajo (copia)' })).toBeVisible()
   await expect(page.getByLabel('Número de orden')).toHaveValue('')
-  await page.getByLabel('Número de orden').fill('OT-TABLERO-2')
+  await page.getByLabel('Número de orden').fill('100133')
   await page.getByRole('button', { name: 'Guardar' }).click()
-  await expect(page.getByText(/OT-TABLERO-2/).first()).toBeVisible()
+  await expect(page.getByText(/WO-100133/).first()).toBeVisible()
 })
 
 test('shows the backup reminder and who has been punched in since yesterday, without an estimate bar', async ({ page }) => {

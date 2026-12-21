@@ -339,7 +339,10 @@
     "pickOrType": "Elige de la lista o escribe uno nuevo",
     "willAdd": "Es nuevo: se agrega a la lista al guardar.",
     "moreOptions": "Más opciones (forma de medir, retrabajo, caso especial)",
-    "receivedHelp": "Déjala vacía si no se sabe cuándo llegó."
+    "receivedHelp": "Déjala vacía si no se sabe cuándo llegó.",
+    "orderFormat": "Escribe los 6 números de la orden de trabajo (WO-123456).",
+    "orderHelp": "Siempre WO- y 6 números. Con este número el líder junta los trabajos de todos.",
+    "orderOld": "Esta orden se guardó antes como \"{{order}}\". Escribe los 6 números para dejarla como WO-, o déjalo vacío para no cambiarla."
   },
   "sessions": {
     "count_one": "{{count}} sesión",
