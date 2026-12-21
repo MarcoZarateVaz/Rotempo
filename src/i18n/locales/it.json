@@ -1296,6 +1296,9 @@
     "pickTitle": "Molla 1: di che colore è arrivata?",
     "chartHelp": "Tabella delle molle di compensazione per teste 300/400/500/700. Il colore indica i chili.",
     "clear": "Togli",
-    "typed": "Scritto a mano"
+    "typed": "Scritto a mano",
+    "linesTitle": "Molla 2: quante linee ha?",
+    "otherLines": "Altro numero",
+    "pickLines": "Scegli"
   }
 }

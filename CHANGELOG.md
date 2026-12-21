@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.40.0-beta.24] - 2026-12-21 · Beta: líneas del resorte 2
+
+### Cambiado
+- En **Cómo llegaron**, las **líneas del resorte 2** (notches) se eligen con botones grandes **3, 4, 5, 6 y 7**, como el color del resorte 1. Si alguna vez es otro número, se puede escribir.
+
 ## [1.40.0-beta.23] - 2026-12-21 · Beta: resortes por color y kilos
 
 ### Cambiado

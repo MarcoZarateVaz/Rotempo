@@ -88,10 +88,9 @@ export function ArrivalPanel({ job }: { job: Job }) {
             <div key={`c${i}`} className="col-span-2 mb-2"><span className="text-xs text-muted">{t('arrival.spring1')}</span>
               <SpringPicker label={`${t('arrival.spring1')} ${i + 1}`} value={it?.spring1Color} onPick={(v) => void save(i, { spring1Color: v })} />
             </div>,
-            <label key={`l${i}`} className="mb-2 block"><span className="text-xs text-muted">{t('arrival.spring2')}</span>
-              <input className="input mt-1" inputMode="numeric" aria-label={`${t('arrival.spring2')} ${i + 1}`} defaultValue={it?.spring2Lines ?? ''}
-                onBlur={(e) => { const n = parse(e.target.value); void save(i, { spring2Lines: n === undefined ? undefined : Math.max(0, Math.round(n)) }) }} />
-            </label>,
+            <div key={`l${i}`} className="mb-2"><span className="text-xs text-muted">{t('arrival.spring2')}</span>
+              <LinesPicker label={`${t('arrival.spring2')} ${i + 1}`} value={it?.spring2Lines} onPick={(v) => void save(i, { spring2Lines: v })} />
+            </div>,
           ]
         })}
       </div>
@@ -140,3 +139,36 @@ function SpringPicker({ label, value, onPick }: { label: string; value?: string;
 const Swatch = ({ hex, big }: { hex: string; big?: boolean }) => (
   <span aria-hidden className={`${big ? 'h-7 w-7' : 'h-5 w-5'} shrink-0 rounded-full border border-black/30 shadow-inner`} style={{ background: hex }} />
 )
+
+/** Usual notches on spring 2 (Joker: normally 3 to 7). Another number can still be typed. */
+const LINES = [3, 4, 5, 6, 7]
+
+function LinesPicker({ label, value, onPick }: { label: string; value?: number; onPick: (v: number | undefined) => void }) {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const [other, setOther] = useState('')
+  const pick = (v: number | undefined) => { onPick(v); setOpen(false); setOther('') }
+  const typed = parse(other)
+  return (
+    <>
+      <button type="button" className="input mt-1 text-left" aria-label={label} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        {value === undefined ? <span className="text-muted">{t('springs.pickLines')}</span> : <span className="font-mono font-bold">{value}</span>}
+      </button>
+      <Modal open={open} title={t('springs.linesTitle')} onClose={() => setOpen(false)}
+        footer={<>{value !== undefined && <Button onClick={() => pick(undefined)}>{t('springs.clear')}</Button>}<Button onClick={() => setOpen(false)}>{t('common.cancel')}</Button></>}>
+        <div className="grid grid-cols-5 gap-2" role="list">
+          {LINES.map((n) => (
+            <button key={n} type="button" role="listitem" aria-pressed={n === value} onClick={() => pick(n)}
+              className={`rounded-xl border py-4 font-mono text-2xl font-bold ${n === value ? 'border-accent bg-accent/10' : 'border-border hover:bg-surface'}`}>{n}</button>
+          ))}
+        </div>
+        <form className="mt-4 flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); if (typed !== undefined) pick(Math.max(0, Math.round(typed))) }}>
+          <label className="label flex-1">{t('springs.otherLines')}
+            <input className="input mt-1" inputMode="numeric" value={other} onChange={(e) => setOther(e.target.value)} />
+          </label>
+          <Button type="submit" disabled={typed === undefined}>{t('common.save')}</Button>
+        </form>
+      </Modal>
+    </>
+  )
+}

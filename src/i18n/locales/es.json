@@ -1296,6 +1296,9 @@
     "pickTitle": "Resorte 1: ¿de qué color llegó?",
     "chartHelp": "Tabla de resortes compensadores de cabezales 300/400/500/700. El color dice los kilos.",
     "clear": "Quitar",
-    "typed": "Escrito a mano"
+    "typed": "Escrito a mano",
+    "linesTitle": "Resorte 2: ¿cuántas líneas tiene?",
+    "otherLines": "Otro número",
+    "pickLines": "Elegir"
   }
 }

@@ -1,6 +1,6 @@
 # Guía paso a paso de Rotempo
 
-_Para quien abre la app por primera vez. Cada paso trae una animación grabada de la app real con datos de prueba._ · Guía para la versión 1.40.0-beta.23
+_Para quien abre la app por primera vez. Cada paso trae una animación grabada de la app real con datos de prueba._ · Guía para la versión 1.40.0-beta.24
 
 **Rotempo** mide cuánto tarda cada reconstrucción de cabezales, spindles y grippers. **Cada técnico** la usa en **su propio teléfono**: marca su **entrada** y **salida** en cada **etapa** del trabajo (desarmado, limpieza, inspección…), toma fotos y anota torque, grasa y cómo llegaron las piezas.
 
@@ -105,7 +105,7 @@ Antes de reparar un cabezal, anota cómo venía. Sale en el PDF.
 1. Toca el nombre del trabajo para abrirlo.
 2. Abre **Cómo llegaron** (justo arriba de las etapas).
 3. Por cada pieza: **número de serie**, torque **set al llegar** y el **real** que da (lb·ft).
-4. Toca **Resorte 1** y elige el color de la tabla: cada color trae sus **kilos**. Luego escribe las **líneas del resorte 2**. Todo se guarda solo.
+4. Toca **Resorte 1** y elige el color de la tabla: cada color trae sus **kilos**. Luego toca **Líneas del resorte 2** y elige de **3 a 7** (u otro número). Todo se guarda solo.
 
 > **Consejo:** Solo aparece en trabajos de cabezales.
 

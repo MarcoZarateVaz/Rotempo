@@ -1296,6 +1296,9 @@
     "pickTitle": "Spring 1: what colour did it arrive with?",
     "chartHelp": "Compensating spring chart for 300/400/500/700 heads. The colour gives the kilos.",
     "clear": "Clear",
-    "typed": "Typed by hand"
+    "typed": "Typed by hand",
+    "linesTitle": "Spring 2: how many lines?",
+    "otherLines": "Another number",
+    "pickLines": "Pick"
   }
 }

@@ -1,6 +1,6 @@
 # Guida passo passo di Rotempo
 
-_Per chi apre l'app per la prima volta. Ogni passo ha un'animazione registrata dall'app vera con dati di prova._ · Guida per la versione 1.40.0-beta.23
+_Per chi apre l'app per la prima volta. Ogni passo ha un'animazione registrata dall'app vera con dati di prova._ · Guida per la versione 1.40.0-beta.24
 
 **Rotempo** misura quanto dura ogni ricostruzione di teste, spindle e gripper. **Ogni tecnico** la usa sul **proprio telefono**: registra **entrata** e **uscita** in ogni **fase** del lavoro (smontaggio, pulizia, ispezione…), scatta foto e annota coppia, grasso e come sono arrivati i pezzi.
 
@@ -105,7 +105,7 @@ Prima di riparare una testa, annota come è arrivata. Esce nel PDF.
 1. Tocca il nome del lavoro per aprirlo.
 2. Apri **Come sono arrivati** (proprio sopra le fasi).
 3. Per ogni pezzo: **numero di serie**, coppia **impostata all'arrivo** e coppia **reale** (lb·ft).
-4. Tocca **Molla 1** e scegli il colore dalla tabella: ogni colore ha i suoi **chili**. Poi scrivi le **linee della molla 2**. Tutto si salva da solo.
+4. Tocca **Molla 1** e scegli il colore dalla tabella: ogni colore ha i suoi **chili**. Poi tocca **Linee della molla 2** e scegli da **3 a 7** (o un altro numero). Tutto si salva da solo.
 
 > **Consiglio:** Compare solo nei lavori di teste.
 

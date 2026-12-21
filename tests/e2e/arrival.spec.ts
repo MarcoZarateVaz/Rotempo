@@ -36,7 +36,8 @@ test('heads: "Cómo llegaron" keeps set and real torque per serial and prints th
   await panel.getByRole('button', { name: 'Resorte 1 (color · kg) 1' }).click()
   await page.getByRole('dialog', { name: 'Resorte 1: ¿de qué color llegó?' }).getByRole('listitem').filter({ hasText: 'Azul' }).click()
   await expect(panel.getByRole('button', { name: 'Resorte 1 (color · kg) 1' })).toContainText('25 kg')
-  await panel.getByLabel('Líneas del resorte 2 1').fill('3')
+  await panel.getByRole('button', { name: 'Líneas del resorte 2 1' }).click()
+  await page.getByRole('dialog', { name: 'Resorte 2: ¿cuántas líneas tiene?' }).getByRole('listitem').filter({ hasText: '3' }).click()
   await panel.getByLabel('Número de serie 1').click()
   await page.waitForTimeout(500) // the last box saves when it is left
   await page.reload()
@@ -44,7 +45,7 @@ test('heads: "Cómo llegaron" keeps set and real torque per serial and prints th
   await expect(panel.getByLabel('Real al llegar (lb·ft) 1')).toHaveValue(/^12[.,]5$/)
   await expect(panel.getByLabel('Set al llegar (lb·ft) 1')).toHaveValue('16')
   await expect(panel.getByRole('button', { name: 'Resorte 1 (color · kg) 1' })).toContainText('Azul')
-  await expect(panel.getByLabel('Líneas del resorte 2 1')).toHaveValue('3')
+  await expect(panel.getByRole('button', { name: 'Líneas del resorte 2 1' })).toHaveText('3')
 
   await page.getByRole('link', { name: /^Más opciones del PDF/ }).click()
   await page.getByLabel('Idioma del reporte').selectOption('es')
