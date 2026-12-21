@@ -12,6 +12,7 @@ import { useFormat } from '../../ui/hooks'
 import { useDevice } from '../../ui/useDevice'
 import { useNames } from '../../ui/useNames'
 import { usePdfShare } from '../reports/usePdfShare'
+import { markSent, useUnsent } from '../../data/sendState'
 import type { Job } from '../../domain/types'
 
 /**
@@ -22,16 +23,20 @@ export function ShareJobButton({ job, title }: { job: Job; title: string }) {
   const { t } = useTranslation()
   const { tech, owner } = useDevice()
   const share = usePdfShare(title)
+  const unsent = useUnsent().has(job.id)
+  const sentAt = useRef(0)
   const build = async () => {
+    sentAt.current = Date.now()
     const bytes = await jobShareBytes(await buildJobShare(db, job.id, tech ? owner?.name : undefined))
     return new File([bytes], jobShareFileName(job, tech ? owner?.name : undefined), { type: 'application/octet-stream' })
   }
   const [label, now] = tech ? [t('jobShare.toLead'), t('jobShare.toLeadNow')] : [t('jobShare.share'), t('jobShare.shareNow')]
   return (
     <>
-      <Button variant={share.ready || tech ? 'primary' : 'secondary'} disabled={share.busy} icon={share.busy ? SpinnerIcon : ShareIcon} onClick={() => share.run(build)}>
+      <Button variant={share.ready || tech ? 'primary' : 'secondary'} disabled={share.busy} icon={share.busy ? SpinnerIcon : ShareIcon} onClick={() => share.run(build, () => markSent(job.id, sentAt.current))}>
         {share.ready ? now : label}
       </Button>
+      {tech && unsent && <span className="chip chip-warn text-xs" data-testid="unsent-chip">{t('jobShare.unsent')}</span>}
       {share.failed && <span role="alert" className="text-sm text-alert">{t('jobShare.error')}</span>}
     </>
   )

@@ -174,7 +174,7 @@ Quando tutti i pezzi sono pronti.
 2. Conferma toccando **Termina lavoro**.
 3. Il lavoro esce dalla bacheca e resta in **Amministrazione > Lavori**, dove conta per le medie.
 
-> **Consiglio:** Dal dettaglio del lavoro puoi **Riapri lavoro** se mancava qualcosa, o **Segna come spedito** quando esce dall'officina.
+> **Consiglio:** Dal dettaglio del lavoro puoi **Riapri lavoro** se mancava qualcosa, o **Segna come consegnato al magazzino** quando lo consegni al magazzino.
 
 ---
 

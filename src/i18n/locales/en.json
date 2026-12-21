@@ -121,7 +121,7 @@
     "waiting_parts": "Waiting for parts",
     "testing": "Testing",
     "done": "Done",
-    "shipped": "Shipped"
+    "shipped": "Delivered to warehouse"
   },
   "stageStatus": {
     "pending": "Pending",
@@ -328,7 +328,7 @@
     "stagePhotosButton_other": "Photos ({{count}})",
     "elapsed": "Duration",
     "pdfMore": "More PDF options: another language, without photos",
-    "markShipped": "Mark as shipped",
+    "markShipped": "Mark as delivered to warehouse",
     "reopen": "Reopen job",
     "duplicate": "Duplicate",
     "duplicateTitle": "New job (copy)",
@@ -1162,15 +1162,15 @@
   },
   "grease": {
     "title": "Grease",
-    "question": "Were they filled with grease or shipped empty?",
+    "question": "Were they filled with grease or delivered empty?",
     "yes": "Yes, filled with grease",
-    "no": "No, shipped empty",
+    "no": "No, delivered empty",
     "unanswered": "Not answered: left out of the PDF.",
     "answered": "Shown in the PDF.",
     "clear": "Clear answer",
     "pdfQuestion": "Filled with grease?",
     "pdfYes": "Yes, filled with grease",
-    "pdfNo": "No, shipped empty (no grease)",
+    "pdfNo": "No, delivered empty (no grease)",
     "excel": "Filled with grease",
     "byStage": "It answers itself: finishing the Grease filling stage marks Yes, and skipping it marks No. You can change it here."
   },
@@ -1236,7 +1236,10 @@
     "batchDoneTitle": "Files imported",
     "addedNew": "Added as a new job.",
     "notAJob": "is not a Rotempo job (.rtjob).",
-    "newPeopleShort": "New person on this phone, inactive: {{names}}"
+    "newPeopleShort": "New person on this phone, inactive: {{names}}",
+    "unsent": "Not sent to the lead",
+    "unsentNotice_one": "1 job has changes not sent to the lead:",
+    "unsentNotice_other": "{{count}} jobs have changes not sent to the lead:"
   },
   "device": {
     "title": "This phone: technician or area lead",

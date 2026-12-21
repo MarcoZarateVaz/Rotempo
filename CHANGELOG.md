@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.40.0-beta.17] - 2026-12-21 · Beta: falta enviar al líder y entregado a almacén
+
+### Agregado
+- **Falta enviar al líder** (teléfono de técnico): en "Mi tiempo" un aviso lista los trabajos con cambios que el líder todavía no recibe, cada uno con su enlace. En la lista de Trabajos y junto a "Enviar al líder" sale la marca "Sin enviar al líder". Al compartir o guardar el archivo se quita; si después se vuelve a trabajar en él, regresa. Se lleva solo en ese teléfono.
+
+### Cambiado
+- "Enviado" ahora es **"Entregado a almacén"** (estado, botón "Marcar como entregado a almacén", PDF, Excel y filtros). Lo que importa al taller es entregarlo a almacén; el envío al cliente ya es cosa de almacén. La pregunta de grasa dice "entregados vacíos". La guía de texto también cambió.
+
 ## [1.40.0-beta.16] - 2026-12-21 · Beta: importar varios a la vez y quién participó
 
 ### Agregado

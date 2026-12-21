@@ -121,7 +121,7 @@
     "waiting_parts": "Esperando partes",
     "testing": "En prueba",
     "done": "Terminado",
-    "shipped": "Enviado"
+    "shipped": "Entregado a almacén"
   },
   "stageStatus": {
     "pending": "Pendiente",
@@ -328,7 +328,7 @@
     "stagePhotosButton_other": "Fotos ({{count}})",
     "elapsed": "Duración",
     "pdfMore": "Más opciones del PDF: otro idioma, sin fotos",
-    "markShipped": "Marcar como enviado",
+    "markShipped": "Marcar como entregado a almacén",
     "reopen": "Reabrir trabajo",
     "duplicate": "Duplicar",
     "duplicateTitle": "Nuevo trabajo (copia)",
@@ -1162,15 +1162,15 @@
   },
   "grease": {
     "title": "Grasa",
-    "question": "¿Se llenaron de grasa o se enviaron vacíos?",
+    "question": "¿Se llenaron de grasa o se entregaron vacíos?",
     "yes": "Sí, llenos de grasa",
-    "no": "No, enviados vacíos",
+    "no": "No, entregados vacíos",
     "unanswered": "Sin contestar: no sale en el PDF.",
     "answered": "Sale en el PDF.",
     "clear": "Quitar respuesta",
     "pdfQuestion": "¿Se llenaron de grasa?",
     "pdfYes": "Sí, se llenaron de grasa",
-    "pdfNo": "No, se enviaron vacíos (sin grasa)",
+    "pdfNo": "No, se entregaron vacíos (sin grasa)",
     "excel": "Llenos de grasa",
     "byStage": "Se contesta solo: terminar la etapa Llenado de grasa marca Sí, y saltarla marca No. Puedes cambiarlo aquí."
   },
@@ -1236,7 +1236,10 @@
     "batchDoneTitle": "Archivos importados",
     "addedNew": "Entró como trabajo nuevo.",
     "notAJob": "no es un trabajo de Rotempo (.rtjob).",
-    "newPeopleShort": "Persona nueva en este teléfono, inactiva: {{names}}"
+    "newPeopleShort": "Persona nueva en este teléfono, inactiva: {{names}}",
+    "unsent": "Sin enviar al líder",
+    "unsentNotice_one": "1 trabajo tiene cambios sin enviar al líder:",
+    "unsentNotice_other": "{{count}} trabajos tienen cambios sin enviar al líder:"
   },
   "device": {
     "title": "Este teléfono: técnico o líder de área",

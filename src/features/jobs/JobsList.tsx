@@ -15,6 +15,8 @@ import { StatusBadge } from '../../ui/StatusBadge'
 import { useSettings } from '../../stores/settingsStore'
 import { WeekdayHint } from '../../ui/WeekdayHint'
 import { ImportJobButton } from './ShareJob'
+import { useUnsent } from '../../data/sendState'
+import { useDevice } from '../../ui/useDevice'
 
 /** History with search and filters (type, model, status, customer, order, serial, dates). */
 export function JobsList() {
@@ -23,6 +25,8 @@ export function JobsList() {
   const f = useFormat()
   const company = useSettings((s) => s.settings.dataMode === 'company')
   const schedule = useSettings((s) => s.settings.workSchedule)
+  const { tech } = useDevice()
+  const unsent = useUnsent()
   const [q, setQ] = useState('')
   const [status, setStatus] = useState<'' | 'open' | JobStatus>('open')
   const [typeId, setTypeId] = useState('')
@@ -107,7 +111,10 @@ export function JobsList() {
                 <p className={`min-w-0 break-words text-lg font-bold leading-snug ${job.customerId ? '' : 'text-muted'}`} data-testid="job-card-customer">
                   {names.customer(job.customerId) || t('jobs.noCustomer')}
                 </p>
-                <StatusBadge job={job} />
+                <span className="flex flex-wrap items-center gap-1">
+                  {tech && unsent.has(job.id) && <span className="chip chip-warn text-xs">{t('jobShare.unsent')}</span>}
+                  <StatusBadge job={job} />
+                </span>
               </div>
               <p className="mt-0.5 break-words font-semibold" data-testid="job-card-order">
                 {job.orderNumber ? t('jobs.orderTag', { order: job.orderNumber }) : <span className="font-normal text-muted">{t('jobs.noOrder')}</span>}

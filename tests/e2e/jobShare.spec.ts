@@ -19,8 +19,8 @@ test('a job is shared as a file and added on another device as a new job', async
   await panel.getByRole('button', { name: 'Agregar fila' }).click()
   // So does the grease answer.
   const grease = page.locator('section', { has: page.getByRole('heading', { name: 'Grasa' }) })
-  await grease.getByRole('button', { name: 'No, enviados vacíos' }).click()
-  await expect(grease.getByRole('button', { name: 'No, enviados vacíos' })).toHaveAttribute('aria-pressed', 'true')
+  await grease.getByRole('button', { name: 'No, entregados vacíos' }).click()
+  await expect(grease.getByRole('button', { name: 'No, entregados vacíos' })).toHaveAttribute('aria-pressed', 'true')
   // No share sheet on a desktop browser: the file is downloaded.
   const download = page.waitForEvent('download')
   await page.getByText('Más', { exact: true }).click()
@@ -48,7 +48,7 @@ test('a job is shared as a file and added on another device as a new job', async
   await expect(p2.locator('main h1')).toHaveText(title)
   await openSection(p2, 'Mediciones de torque')
   await expect(p2.getByRole('table', { name: 'Máquina de prueba (Min, Mean, Max… en N·m)' })).toContainText('2717')
-  await expect(p2.locator('section', { has: p2.getByRole('heading', { name: 'Grasa' }) }).getByRole('button', { name: 'No, enviados vacíos' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(p2.locator('section', { has: p2.getByRole('heading', { name: 'Grasa' }) }).getByRole('button', { name: 'No, entregados vacíos' })).toHaveAttribute('aria-pressed', 'true')
 
   // The same file again is joined to that job, and nothing is repeated.
   await p2.goto('./#/admin/jobs')

@@ -121,7 +121,7 @@
     "waiting_parts": "In attesa ricambi",
     "testing": "In collaudo",
     "done": "Terminato",
-    "shipped": "Spedito"
+    "shipped": "Consegnato al magazzino"
   },
   "stageStatus": {
     "pending": "Da fare",
@@ -328,7 +328,7 @@
     "stagePhotosButton_other": "Foto ({{count}})",
     "elapsed": "Durata",
     "pdfMore": "Altre opzioni PDF: altra lingua, senza foto",
-    "markShipped": "Segna come spedito",
+    "markShipped": "Segna come consegnato al magazzino",
     "reopen": "Riapri lavoro",
     "duplicate": "Duplica",
     "duplicateTitle": "Nuovo lavoro (copia)",
@@ -1162,15 +1162,15 @@
   },
   "grease": {
     "title": "Grasso",
-    "question": "Sono stati riempiti di grasso o spediti vuoti?",
+    "question": "Sono stati riempiti di grasso o consegnati vuoti?",
     "yes": "Sì, riempiti di grasso",
-    "no": "No, spediti vuoti",
+    "no": "No, consegnati vuoti",
     "unanswered": "Senza risposta: non compare nel PDF.",
     "answered": "Compare nel PDF.",
     "clear": "Togli risposta",
     "pdfQuestion": "Riempiti di grasso?",
     "pdfYes": "Sì, riempiti di grasso",
-    "pdfNo": "No, spediti vuoti (senza grasso)",
+    "pdfNo": "No, consegnati vuoti (senza grasso)",
     "excel": "Riempiti di grasso",
     "byStage": "Si risponde da sola: finire la fase Riempimento di grasso segna Sì, saltarla segna No. Puoi cambiarlo qui."
   },
@@ -1236,7 +1236,10 @@
     "batchDoneTitle": "File importati",
     "addedNew": "Aggiunto come lavoro nuovo.",
     "notAJob": "non è un lavoro di Rotempo (.rtjob).",
-    "newPeopleShort": "Persona nuova su questo telefono, inattiva: {{names}}"
+    "newPeopleShort": "Persona nuova su questo telefono, inattiva: {{names}}",
+    "unsent": "Non inviato al capo",
+    "unsentNotice_one": "1 lavoro ha modifiche non inviate al capo:",
+    "unsentNotice_other": "{{count}} lavori hanno modifiche non inviate al capo:"
   },
   "device": {
     "title": "Questo telefono: tecnico o capo area",

@@ -100,3 +100,26 @@ test("two technicians send the same order to the lead and it becomes one job", a
   await expect(lead.getByRole('link', { name: /OT-77/ })).toHaveCount(1)
   await other.close(); await leadCtx.close()
 })
+
+test("a technician's phone reminds which jobs have changes not sent to the lead", async ({ page }) => {
+  await completeSetup(page, { tech: 'Ana Técnica' })
+  await page.getByRole('link', { name: 'Nuevo trabajo' }).click()
+  await page.getByLabel('Número de orden').fill('OT-PEND-1')
+  await page.getByLabel('Modelo', { exact: true }).fill('Modelo P')
+  await page.getByRole('button', { name: 'Guardar' }).click()
+  const notice = page.getByTestId('unsent-notice')
+  await expect(notice).toContainText('1 trabajo tiene cambios sin enviar al líder')
+  await notice.getByRole('link', { name: /OT-PEND-1/ }).click()
+  await expect(page.getByTestId('unsent-chip')).toBeVisible()
+  // Sending it clears the reminder.
+  await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Enviar al líder' }).click()])
+  await expect(page.getByTestId('unsent-chip')).toHaveCount(0)
+  await page.goto('./#/work')
+  await expect(notice).toHaveCount(0)
+  // Working on it again makes it pending again.
+  const card = page.getByRole('listitem').filter({ hasText: 'OT-PEND-1' }).first()
+  await card.getByRole('button', { name: /^Entrada: / }).first().click()
+  await expect(notice).toContainText('OT-PEND-1')
+  await page.goto('./#/admin/jobs')
+  await expect(page.getByTestId('job-card').filter({ hasText: 'OT-PEND-1' }).getByText('Sin enviar al líder')).toBeVisible()
+})

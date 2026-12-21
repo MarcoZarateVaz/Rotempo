@@ -290,17 +290,17 @@ SECTIONS = [
             'Toca **Terminar trabajo** abajo de la tarjeta.',
             'Confirma tocando **Terminar trabajo**.',
             'El trabajo sale del tablero y queda en **Administración > Trabajos**, donde cuenta para los promedios.',
-        ], 'Desde el detalle del trabajo puedes **Reabrir trabajo** si faltó algo, o **Marcar como enviado** cuando sale del taller.'),
+        ], 'Desde el detalle del trabajo puedes **Reabrir trabajo** si faltó algo, o **Marcar como entregado a almacén** cuando lo entregas a almacén.'),
         'en': ('Finish the job', 'When every piece is ready.', [
             'Tap **Finish job** at the bottom of the card.',
             'Confirm by tapping **Finish job**.',
             'The job leaves the board and stays in **Admin > Jobs**, where it counts for the averages.',
-        ], 'From the job page you can **Reopen job** if something was missing, or **Mark as shipped** when it leaves the shop.'),
+        ], 'From the job page you can **Reopen job** if something was missing, or **Mark as delivered to warehouse** when you hand it to the warehouse.'),
         'it': ('Termina il lavoro', 'Quando tutti i pezzi sono pronti.', [
             'Tocca **Termina lavoro** in fondo alla scheda.',
             'Conferma toccando **Termina lavoro**.',
             'Il lavoro esce dalla bacheca e resta in **Amministrazione > Lavori**, dove conta per le medie.',
-        ], 'Dal dettaglio del lavoro puoi **Riapri lavoro** se mancava qualcosa, o **Segna come spedito** quando esce dall\'officina.'),
+        ], 'Dal dettaglio del lavoro puoi **Riapri lavoro** se mancava qualcosa, o **Segna come consegnato al magazzino** quando lo consegni al magazzino.'),
     }),
     ('practicar', '11-datos-de-prueba', 2, {
         'es': ('Practicar con datos de prueba', 'Para aprender sin miedo, la app trae trabajos y personas ficticios.', [

@@ -174,7 +174,7 @@ When every piece is ready.
 2. Confirm by tapping **Finish job**.
 3. The job leaves the board and stays in **Admin > Jobs**, where it counts for the averages.
 
-> **Tip:** From the job page you can **Reopen job** if something was missing, or **Mark as shipped** when it leaves the shop.
+> **Tip:** From the job page you can **Reopen job** if something was missing, or **Mark as delivered to warehouse** when you hand it to the warehouse.
 
 ---
 

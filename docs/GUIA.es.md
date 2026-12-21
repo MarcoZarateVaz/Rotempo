@@ -174,7 +174,7 @@ Cuando todas las piezas están listas.
 2. Confirma tocando **Terminar trabajo**.
 3. El trabajo sale del tablero y queda en **Administración > Trabajos**, donde cuenta para los promedios.
 
-> **Consejo:** Desde el detalle del trabajo puedes **Reabrir trabajo** si faltó algo, o **Marcar como enviado** cuando sale del taller.
+> **Consejo:** Desde el detalle del trabajo puedes **Reabrir trabajo** si faltó algo, o **Marcar como entregado a almacén** cuando lo entregas a almacén.
 
 ---
 

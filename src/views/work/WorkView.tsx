@@ -16,8 +16,9 @@ import { GuideLink } from '../../ui/GuideLink'
 import { Button, buttonBase, buttonSize, buttonVariants } from '../../ui/Button'
 import {
   AlertIcon, ArrowIcon, CameraIcon, CheckCircleIcon, CheckIcon, CollapseIcon, ExpandIcon, HourglassIcon, NextIcon, PauseIcon, PencilIcon, PlayIcon, PlusIcon,
-  PunchInIcon, PunchOutIcon, SwitchIcon, UndoIcon, UsersIcon,
+  PunchInIcon, PunchOutIcon, ShareIcon, SwitchIcon, UndoIcon, UsersIcon,
 } from '../../ui/icons'
+import { useUnsent } from '../../data/sendState'
 import { Modal } from '../../ui/Modal'
 import { ConfirmDialog } from '../../ui/ConfirmDialog'
 import { PauseDialog } from '../../features/timer/PauseDialog'
@@ -120,9 +121,10 @@ export function WorkView() {
               <p className="text-sm text-muted">{t('device.pickYourself')}</p>
               <TechName onSaved={() => undefined} />
             </div>
-          ) : owner && (
+          ) : owner && (<>
+            <UnsentNotice />
             <MyPanel person={owner} entry={openWork(owner.id)} jobs={data.jobs} stages={data.stages} now={now} todayMs={todayMs(owner.id)} />
-          )}
+          </>)}
         </section>
       ) : (
       /* One person at a time, picked from a list: their status and punch buttons. */
@@ -451,6 +453,26 @@ function TimesButton({ count, ms, label, onClick }: { count: number; ms: number;
       <span className="truncate">{t('punch.stageTimes', { count, hours: formatHours(ms, f.locale) })}</span>
       <PencilIcon size={12} aria-hidden className="shrink-0" />
     </button>
+  )
+}
+
+/** A technician's phone: jobs with changes the lead hasn't received yet, each linked to its page to send it. */
+function UnsentNotice() {
+  const { t } = useTranslation()
+  const names = useNames()
+  const ids = useUnsent()
+  const jobs = useLiveQuery(async () => (await db.jobs.bulkGet([...ids])).filter((j): j is Job => !!j && !j.deletedAt), [ids])
+  if (!jobs?.length) return null
+  return (
+    <div role="status" className="notice notice-warn flex-col items-stretch gap-2" data-testid="unsent-notice">
+      <p className="flex items-start gap-2 font-semibold"><ShareIcon className="mt-0.5 shrink-0 text-warn" />{t('jobShare.unsentNotice', { count: jobs.length })}</p>
+      {/* Links, not a list: the board's job cards are the list items on this screen. */}
+      <p className="flex flex-col gap-1 pl-7 text-sm">
+        {jobs.map((j) => (
+          <Link key={j.id} to={`/admin/jobs/${j.id}`} className="underline underline-offset-4">{[names.jobTitle(j), j.orderNumber].filter(Boolean).join(' · ')}</Link>
+        ))}
+      </p>
+    </div>
   )
 }
 
