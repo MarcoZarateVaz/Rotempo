@@ -16,7 +16,7 @@ export interface BaseEntity {
 export type DataMode = 'personal' | 'company'
 export type ThemeName = 'light' | 'dark'
 export type ViewName = 'work' | 'admin'
-export type LockTimeoutMin = 0 | 1 | 5 | 15 | 30
+export type LockTimeoutMin = 0 | 1 | 5 | 15 | 30 | 60 | 120 | 240 | 480
 
 /** Weekly work schedule used to flag timers left running and count working days. */
 export interface WorkSchedule {
@@ -41,6 +41,8 @@ export interface Settings {
   /** PIN lock on/off (the PIN itself stays stored). */
   lockEnabled: boolean
   lockTimeoutMin: LockTimeoutMin
+  /** 1.40: the old 5-minute default was raised to 4 hours once. */
+  lockRaised?: boolean
   adminRequiresPin: boolean
   /** No longer used (the long-session alert was removed in 1.9.0); older devices may still store it. */
   longTimerWarnMin?: number

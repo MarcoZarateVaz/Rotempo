@@ -186,7 +186,9 @@
     "protects": "dal fatto che qualcuno prenda il tuo telefono o PC, apra Rotempo e veda o modifichi i dati dall'app.",
     "notProtectsTitle": "Non protegge:",
     "notProtects": "da qualcuno esperto che legga direttamente il database del browser, né dalla cancellazione dei dati del browser o dalla disinstallazione dell'app. Per questo ci sono i backup.",
-    "deviceEncryption": "Attiva il blocco schermo e la cifratura del dispositivo (BitLocker su Windows; su Android e iPhone è attiva con il blocco schermo) per proteggere i dati salvati."
+    "deviceEncryption": "Attiva il blocco schermo e la cifratura del dispositivo (BitLocker su Windows; su Android e iPhone è attiva con il blocco schermo) per proteggere i dati salvati.",
+    "hours_one": "{{count}} ora",
+    "hours_other": "{{count}} ore"
   },
   "backup": {
     "title": "Backup",

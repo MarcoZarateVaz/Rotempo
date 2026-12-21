@@ -147,4 +147,27 @@ describe('sharing one job with another device', () => {
     expect(job.notes).toBe('otra vez')
     for (const x of [ana.db, twin.db, lead]) await x.delete()
   })
+
+  it('a technician who finishes the job closes it on the lead\'s phone too; stages done by different people make it ready for testing', async () => {
+    const ana = await techPhone('Ana', Date.UTC(2026, 11, 14, 14))
+    const beto = await techPhone('Beto', Date.UTC(2026, 11, 15, 14))
+    const lead = await freshDb()
+    await importJobShare(lead, await send(ana.db, ana.jobId))
+    const res = await importJobShare(lead, await send(beto.db, beto.jobId))
+    expect((await lead.jobs.get(res.jobId))?.status).toBe('in_progress')
+    // Beto finishes his stage (the same template as Ana's): every stage is done here, so the job goes to testing.
+    await beto.db.jobStages.update(beto.stageId, { status: 'done', updatedAt: 5_000 })
+    await importJobShare(lead, await send(beto.db, beto.jobId))
+    expect((await lead.jobs.get(res.jobId))?.status).toBe('testing')
+    // Then he taps Terminar: done, with its close time.
+    await beto.db.jobs.update(beto.jobId, { status: 'done', closedAt: 9_000, updatedAt: 9_000 })
+    await importJobShare(lead, await send(beto.db, beto.jobId))
+    const job = (await lead.jobs.get(res.jobId))!
+    expect(job.status).toBe('done')
+    expect(job.closedAt).toBe(9_000)
+    // An older file never moves it back.
+    await importJobShare(lead, await send(ana.db, ana.jobId))
+    expect((await lead.jobs.get(res.jobId))?.status).toBe('done')
+    for (const x of [ana.db, beto.db, lead]) await x.delete()
+  })
 })

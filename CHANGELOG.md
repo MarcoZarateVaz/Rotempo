@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.40.0-beta.12] - 2026-12-21 · Beta: bloqueo menos seguido y cerrar trabajos al juntar
+
+### Cambiado
+- **Bloqueo**: de fábrica pide el PIN tras **4 horas** sin usar la app (antes 5 minutos). Los teléfonos que tenían los 5 minutos de fábrica pasan a 4 horas una sola vez; si alguien eligió otro tiempo, se respeta. Nuevas opciones: 1, 2, 4 y 8 horas.
+- **Reabrir la app ya no pide el PIN** si se usó hace poco (Android suele cerrar la app en segundo plano). Lo pide si pasó el tiempo de bloqueo, si estaba bloqueada o si se eligió "Solo al abrir la app".
+- **Juntar envíos cierra el trabajo**: el líder se queda con el estado más avanzado (por ejemplo, si un técnico tocó Terminar, el trabajo queda terminado con su hora de cierre). Si todas las etapas quedan hechas entre varios técnicos, el trabajo pasa a prueba, igual que al marcar tiempo. Un archivo viejo nunca lo regresa.
+
 ## [1.40.0-beta.11] - 2026-12-21 · Beta: respaldo semanal solo datos
 
 ### Cambiado

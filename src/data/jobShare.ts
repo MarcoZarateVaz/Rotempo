@@ -165,6 +165,8 @@ export async function findMergeTarget(db: RotempoDB, payload: JobSharePayload): 
 /** Fields of the job that a file can fill in when they are empty here; a different value is reported, not taken. */
 const JOB_FIELDS = ['notes', 'torqueTestNote', 'greaseFilled', 'torqueMode', 'torqueTarget'] as const
 const STAGE_RANK = { pending: 0, skipped: 1, active: 2, done: 3 } as const
+/** How far a job has gone: joining keeps the furthest status (a technician who finished the job closes it here too). */
+const JOB_RANK: Record<Job['status'], number> = { received: 0, in_progress: 1, waiting_parts: 1, testing: 2, done: 3, shipped: 4 }
 
 /**
  * Brings a shared job onto this device, all or nothing.
@@ -201,7 +203,11 @@ export async function importJobShare(db: RotempoDB, payload: JobSharePayload, in
         else if (mine !== theirs) result.conflicts.push(k)
       }
       if (!next.customerId && str(job.customerId)) next.customerId = map.customers.get(job.customerId!)
-      if (cur.status === 'received' && job.status !== 'received') next.status = job.status
+      if ((JOB_RANK[job.status] ?? 0) > (JOB_RANK[cur.status] ?? 0)) {
+        next.status = job.status
+        if (job.closedAt && !next.closedAt) next.closedAt = job.closedAt
+        if (job.shippedAt && !next.shippedAt) next.shippedAt = job.shippedAt
+      }
       if (job.id !== cur.id && !cur.mergedFrom?.includes(job.id)) next.mergedFrom = [...(cur.mergedFrom ?? []), job.id]
       next.updatedAt = t
       await db.jobs.put(clean(next as unknown as Row) as unknown as Job)
@@ -292,6 +298,11 @@ export async function importJobShare(db: RotempoDB, payload: JobSharePayload, in
         result.added++
       }
     }
+    // Stages finished by different technicians: once every stage is done here, the job is ready for testing, as when punching.
+    const after = await db.jobs.get(jobId)
+    const stages = live(await db.jobStages.where('jobId').equals(jobId).toArray())
+    if (after && (after.status === 'received' || after.status === 'in_progress') && stages.length && stages.every((s) => s.status === 'done' || s.status === 'skipped'))
+      await db.jobs.update(jobId, { status: 'testing', updatedAt: t })
   })
   // A job shared from 1.28-1.32 with several models becomes one job per model here too.
   await splitLegacyGroups(db)

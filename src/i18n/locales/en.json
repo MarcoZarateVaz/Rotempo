@@ -186,7 +186,9 @@
     "protects": "against someone who picks up your phone or PC opening Rotempo and viewing or changing your data in the app.",
     "notProtectsTitle": "It does not protect:",
     "notProtects": "against someone technical reading the browser database directly, nor against clearing browser data or uninstalling the app. That is what backups are for.",
-    "deviceEncryption": "Turn on screen lock and device encryption (BitLocker on Windows; on Android and iPhone it is on with a screen lock) to protect stored data."
+    "deviceEncryption": "Turn on screen lock and device encryption (BitLocker on Windows; on Android and iPhone it is on with a screen lock) to protect stored data.",
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours"
   },
   "backup": {
     "title": "Backup",
