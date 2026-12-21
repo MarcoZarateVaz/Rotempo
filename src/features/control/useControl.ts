@@ -1,0 +1,71 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useEffect, useState } from 'react'
+import { db } from '../../data/db'
+import { repos } from '../../data/repositories'
+import { isComplete } from '../../data/punchService'
+import type { Job, JobStage, TimeEntry } from '../../domain/types'
+import { startOfDay } from '../../domain/time'
+
+export interface ControlData {
+  /** Open jobs, newest first (a stable order, so swiping does not jump around). */
+  jobs: Job[]
+  stages: Map<string, JobStage[]>
+  /** The owner's open work session, if punched in. */
+  mine?: TimeEntry
+  /** Open waiting sessions, by job. */
+  waiting: Map<string, TimeEntry>
+  /** The owner's work sessions that touch today, for "today on this job". */
+  today: TimeEntry[]
+}
+
+/** What the quick control shows on a technician's phone: only the phone's owner. */
+export function useControlData(ownerId?: string): ControlData | null | undefined {
+  return useLiveQuery(async (): Promise<ControlData | null> => {
+    if (!ownerId) return null
+    const jobs = (await db.jobs.toArray())
+      .filter((j) => !j.deletedAt && j.status !== 'done' && j.status !== 'shipped')
+      .sort((a, b) => b.createdAt - a.createdAt)
+    const stages = new Map<string, JobStage[]>()
+    for (const j of jobs) stages.set(j.id, (await db.jobStages.where('jobId').equals(j.id).sortBy('order')).filter((s) => !s.deletedAt))
+    const open = await repos.punch.openEntries()
+    const from = startOfDay(Date.now())
+    const today = (await db.timeEntries.where('personId').equals(ownerId).toArray())
+      .filter((e) => !e.deletedAt && e.kind === 'work' && (e.endAt ?? Date.now()) > from)
+    return {
+      jobs,
+      stages,
+      mine: open.find((e) => e.kind === 'work' && e.personId === ownerId),
+      waiting: new Map(open.filter((e) => e.kind === 'pause').map((e) => [e.jobId, e])),
+      today,
+    }
+  }, [ownerId])
+}
+
+const KEY = 'rotempo.controlJob'
+
+/** The job shown on the control, remembered on this phone. */
+export function useSelectedJob(data: ControlData | null | undefined): [Job | undefined, (id: string) => void] {
+  const [sel, setSel] = useState(() => localStorage.getItem(KEY) ?? '')
+  const pick = (id: string) => { setSel(id); localStorage.setItem(KEY, id) }
+  // Punched in somewhere: the control follows that job.
+  const mineJob = data?.mine?.jobId
+  useEffect(() => { if (mineJob) pick(mineJob) }, [mineJob])
+  const job = data?.jobs.find((j) => j.id === sel) ?? data?.jobs.find((j) => j.id === mineJob) ?? data?.jobs[0]
+  return [job, pick]
+}
+
+/** Whether a job is timed stage by stage (otherwise as a whole). */
+export const byStages = (job: Job, stages: JobStage[]) => job.timingMode === 'stages' && stages.length > 0
+
+/** The stage the control works on: the one the owner is on, else the job's current one. */
+export function currentStage(job: Job, stages: JobStage[], mine?: TimeEntry): JobStage | undefined {
+  if (!byStages(job, stages)) return undefined
+  const on = mine?.jobId === job.id && mine.jobStageId ? stages.find((s) => s.id === mine.jobStageId) : undefined
+  return on ?? stages.find((s) => s.status === 'active') ?? stages.find((s) => s.status === 'pending')
+}
+
+/** The next stage still to do after `stage` (or any other one left). */
+export function nextStage(stages: JobStage[], stage: JobStage): JobStage | undefined {
+  const i = stages.findIndex((s) => s.id === stage.id)
+  return stages.slice(i + 1).find((s) => !isComplete(s)) ?? stages.find((s) => s.id !== stage.id && !isComplete(s))
+}

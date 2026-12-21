@@ -1,6 +1,7 @@
 import { createHashRouter, Navigate } from 'react-router'
 import { Layout } from './Layout'
 import { WorkView } from '../views/work/WorkView'
+import { QuickControlPage } from '../features/control/QuickControl'
 import { AdminLayout } from '../views/admin/AdminLayout'
 import { useSettings } from '../stores/settingsStore'
 
@@ -23,6 +24,8 @@ export const router = createHashRouter([
     children: [
       { index: true, element: <Home /> },
       { path: 'work', element: <WorkView /> },
+      // Quick control for a technician's phone (1.40): the open jobs as a media player.
+      { path: 'work/control', element: <QuickControlPage /> },
       // New job from the punch board, without going through Admin (and its PIN).
       { path: 'work/new', lazy: async () => {
         const { JobForm } = await import('../features/jobs/JobForm')

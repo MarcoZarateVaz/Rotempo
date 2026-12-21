@@ -356,7 +356,10 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
       doc.text(S(c.stage(st.stageTemplateId)), M + 8.5, y - 0.6, { maxWidth: 58 })
       font('normal', 7, MUTED)
       const who = [...new Set(list.map((e) => person(e.personId)?.name ?? '-'))].join(', ')
-      doc.text(S(`${t(`stageStatus.${s.status}`)}${who ? ` - ${who}` : ''}`), M + 8.5, y + 3, { maxWidth: 58 })
+      // "Lo hizo otro" with nobody's time sent: say so instead of a bare zero.
+      const other = isDone && st.byOther && !list.length
+        ? `${t('quick.byOtherDone', { name: st.byOther.name || t('quick.someone') })} - ${t('quick.noTime')}` : ''
+      doc.text(S(other || `${t(`stageStatus.${s.status}`)}${who ? ` - ${who}` : ''}`), M + 8.5, y + 3, { maxWidth: 58 })
       fill(SOFT)
       doc.roundedRect(barX, y - 3, barW, 4.2, 1.2, 1.2, 'F')
       if (s.real > 0) { fill(isDone ? STEEL : OK); doc.roundedRect(barX, y - 3, Math.max(1.2, (s.real / max) * barW), 4.2, 1.2, 1.2, 'F') }

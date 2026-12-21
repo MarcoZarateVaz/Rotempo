@@ -182,6 +182,32 @@ SECTIONS = [
             'Se il pezzo si ferma per ricambi o approvazione, tocca **In attesa**. Alla fine di tutto, **Termina lavoro**.',
         ], 'Il tasto **⋯** di ogni fase serve per saltarla o aggiungere straordinari.'),
     }),
+    ('control-rapido', '14-control-rapido', 1, {
+        'es': ('Control rápido', 'Lo de todos los días con un dedo, como un reproductor de música. No reemplaza nada: Mi tiempo y el trabajo siguen igual.', [
+            'En **Mi tiempo** toca **Control rápido** (o el **mini control** de abajo, que está en todas las pantallas).',
+            'Arriba está el trabajo. Con **◀ ▶** o deslizando cambias entre tus trabajos abiertos.',
+            'Toca el botón grande **Entrada**. El cronómetro corre y abajo ves cuánto llevas hoy en ese trabajo. El mismo botón es **Salida**.',
+            '**Terminar** pregunta una vez y te pasa directo a la siguiente etapa, con tu tiempo corriendo ahí.',
+            'Si la etapa la hizo otra persona y no sabes su tiempo, toca **Lo hizo otro** (puedes decir quién). Queda terminada sin sumar tiempo en tu teléfono.',
+            '**Foto**, **En espera** y **Deshacer** también están a la mano.',
+        ], 'Con "Lo hizo otro", si esa persona envía su tiempo al líder, cuenta el tiempo real. Si nadie lo envía, sale "sin tiempo registrado" y no baja los promedios. Saltar una etapa sigue en el menú ⋯.'),
+        'en': ('Quick control', 'The everyday taps with one finger, like a music player. It replaces nothing: My time and the job page stay the same.', [
+            'In **My time** tap **Quick control** (or the **mini control** at the bottom, which is on every screen).',
+            'The job is at the top. With **◀ ▶** or a swipe you move between your open jobs.',
+            'Tap the big **Punch in** button. The timer runs and below you see your time today on that job. The same button is **Punch out**.',
+            '**Finish** asks once and takes you straight to the next stage, with your time running there.',
+            'If someone else did the stage and you don\'t know their time, tap **Someone else did it** (you can say who). It is finished without adding time on your phone.',
+            '**Photo**, **On hold** and **Undo** are at hand too.',
+        ], 'With "Someone else did it", if that person sends their time to the lead, the real time counts. If nobody does, it shows "no time recorded" and does not pull the averages down. Skipping a stage is still in the ⋯ menu.'),
+        'it': ('Controllo rapido', 'Le azioni di ogni giorno con un dito, come un lettore musicale. Non sostituisce niente: Il mio tempo e il lavoro restano uguali.', [
+            'In **Il mio tempo** tocca **Controllo rapido** (o il **mini controllo** in basso, presente in tutte le schermate).',
+            'In alto c\'è il lavoro. Con **◀ ▶** o scorrendo passi tra i tuoi lavori aperti.',
+            'Tocca il tasto grande **Entrata**. Il cronometro corre e sotto vedi quanto hai fatto oggi su quel lavoro. Lo stesso tasto è **Uscita**.',
+            '**Finisci** chiede una volta e ti porta subito alla fase successiva, con il tempo che continua lì.',
+            'Se la fase l\'ha fatta un altro e non sai il suo tempo, tocca **L\'ha fatto un altro** (puoi dire chi). Resta finita senza aggiungere tempo sul tuo telefono.',
+            'Anche **Foto**, **In attesa** e **Annulla** sono a portata di mano.',
+        ], 'Con "L\'ha fatto un altro", se quella persona invia il suo tempo al capo reparto, conta il tempo reale. Se nessuno lo invia, risulta "nessun tempo registrato" e non abbassa le medie. Saltare una fase resta nel menu ⋯.'),
+    }),
     ('como-llegaron', '05-como-llegaron', 1, {
         'es': ('Cabezales: cómo llegaron', 'Antes de reparar un cabezal, anota cómo venía. Sale en el PDF.', [
             'Toca el nombre del trabajo para abrirlo.',

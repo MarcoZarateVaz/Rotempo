@@ -290,7 +290,15 @@ export async function importJobShare(db: RotempoDB, payload: JobSharePayload, in
           if (r.deletedAt) continue
           if (!cur) { await table.add(clean({ ...fix.jobStages(r), id, jobId })); result.added++; continue }
           const mine = cur.status as keyof typeof STAGE_RANK, theirs = r.status as keyof typeof STAGE_RANK
-          if ((STAGE_RANK[theirs] ?? 0) > (STAGE_RANK[mine] ?? 0)) { await table.update(id, { status: theirs, updatedAt: t }); result.updated++ }
+          if ((STAGE_RANK[theirs] ?? 0) > (STAGE_RANK[mine] ?? 0)) {
+            // Their "Lo hizo otro" mark comes along with their status; a real finish carries none.
+            await table.update(id, { status: theirs, updatedAt: t, byOther: theirs === 'done' ? r.byOther ?? undefined : undefined })
+            result.updated++
+          } else if (mine === 'done' && theirs === 'done' && cur.byOther && !r.byOther) {
+            // Marked "Lo hizo otro" here, really finished by whoever sent this file: it is a normal finished stage now.
+            await table.update(id, { byOther: undefined, updatedAt: t })
+            result.updated++
+          }
           continue
         }
         if (cur) {

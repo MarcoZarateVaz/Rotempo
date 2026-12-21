@@ -85,12 +85,23 @@ const groupBy = <K>(entries: TimeEntry[], key: (e: TimeEntry) => K | undefined) 
   return m
 }
 
+/**
+ * Jobs with a stage marked "Lo hizo otro" that nobody sent time for: their total is short by an unknown
+ * amount, so they stay out of the job averages (the stage averages already skip stages without time).
+ */
+export function jobsMissingTime(input: Pick<StatsInput, 'stages' | 'entries'>): Set<string> {
+  const worked = new Set(input.entries.filter((e) => !e.deletedAt && e.kind === 'work' && e.jobStageId).map((e) => e.jobStageId))
+  return new Set(input.stages.filter((s) => !s.deletedAt && s.status === 'done' && s.byOther && !worked.has(s.id)).map((s) => s.jobId))
+}
+
 const manHours = (entries: TimeEntry[], now: number, s?: WorkSchedule) => entries.reduce((a, e) => a + effectiveMs(e, now, s), 0)
 
 /** Man-hours per piece for each eligible job (ms). */
 export function perPieceTotals(input: StatsInput, f: StatsFilter, now = Date.now()): Array<{ job: Job; perPiece: number }> {
   const entries = groupBy(countingWork(input), (e) => e.jobId)
+  const missing = jobsMissingTime(input)
   return eligibleJobs(input, f)
+    .filter((job) => !missing.has(job.id))
     .map((job) => ({ job, perPiece: manHours(entries.get(job.id) ?? [], now, input.schedule) / Math.max(1, job.quantity) }))
     .filter((r) => r.perPiece > 0)
 }

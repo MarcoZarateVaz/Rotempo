@@ -1,6 +1,11 @@
 // Captions for the strip under each GIF (record-tech.mjs and record-lead.mjs).
 export const CAPS = {
   es: {
+    qc1: "Para lo de todos los días, toca Control rápido.",
+    qc2: "Un botón grande: Entrada.",
+    qc3: "Terminar te pasa a la siguiente etapa con tu tiempo corriendo.",
+    qc4: "Si la etapa la hizo otra persona, toca Lo hizo otro.",
+    qc5: "Salida, y abajo queda el mini control en todas las pantallas.",
     lang: "1. Elige tu idioma y toca Siguiente.",
     role: "2. ¿Quién usa este teléfono? Cada técnico usa el suyo.",
     name: "3. Toca Soy técnico y escribe tu nombre, igual que lo escriben tus compañeros.",
@@ -69,6 +74,11 @@ export const CAPS = {
     hd5: 'Un cabezal puede llevar varias filas, una por torque.',
   },
   en: {
+    qc1: "For the everyday taps, tap Quick control.",
+    qc2: "One big button: Punch in.",
+    qc3: "Finish takes you to the next stage with your time running.",
+    qc4: "If someone else did the stage, tap Someone else did it.",
+    qc5: "Punch out, and the mini control stays at the bottom of every screen.",
     lang: "1. Pick your language and tap Next.",
     role: "2. Who uses this phone? Each technician uses their own.",
     name: "3. Tap I'm a technician and type your name, spelled the way your coworkers spell it.",
@@ -137,6 +147,11 @@ export const CAPS = {
     hd5: 'One head can have several rows, one per torque.',
   },
   it: {
+    qc1: "Per le azioni di ogni giorno, tocca Controllo rapido.",
+    qc2: "Un tasto grande: Entrata.",
+    qc3: "Finisci ti porta alla fase successiva con il tempo che continua.",
+    qc4: "Se la fase l'ha fatta un altro, tocca L'ha fatto un altro.",
+    qc5: "Uscita, e in basso resta il mini controllo in tutte le schermate.",
     lang: "1. Scegli la lingua e tocca Avanti.",
     role: "2. Chi usa questo telefono? Ogni tecnico usa il suo.",
     name: "3. Tocca Sono un tecnico e scrivi il tuo nome, come lo scrivono i colleghi.",

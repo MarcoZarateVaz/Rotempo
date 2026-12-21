@@ -179,6 +179,13 @@ export interface JobStage extends BaseEntity {
   order: number
   status: 'pending' | 'active' | 'done' | 'skipped'
   excludeFromStats: boolean
+  /**
+   * 1.40 "Lo hizo otro": the stage was done by someone else and this phone does not know the time.
+   * Only with status 'done'. `name` is who did it, when known. It adds no hours: when the lead joins the
+   * files, the real time someone sent for the stage counts; with none, the stage shows "no time recorded"
+   * and stays out of the averages.
+   */
+  byOther?: { name?: string; at: number }
 }
 
 export type PersonRole = 'technician' | 'area_lead' | 'manager'

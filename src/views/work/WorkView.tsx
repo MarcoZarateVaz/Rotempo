@@ -105,6 +105,7 @@ export function WorkView() {
           <h1 className="text-2xl font-bold tracking-tight">{tech ? t('nav.myTime') : t('work.title')}</h1>
           {!tech && <p className="text-sm text-muted">{t('punch.subtitle')}</p>}
         </div>
+        {tech && owner && <Link to="/work/control" className={`${buttonBase} ${buttonSize(false)} ${buttonVariants.primary}`}><PlayIcon size={18} />{t('quick.title')}</Link>}
         <Button mutates icon={PencilIcon} onClick={() => setManual(true)}>{t('punch.manual')}</Button>
         {undo && <Button mutates icon={UndoIcon} onClick={() => void repos.punch.undo()}>{t('timer.undo')}</Button>}
       </div>
@@ -390,7 +391,8 @@ function JobCard({ me, job, stages, open, work, people, now, onIn, onOut, onWait
             const paused = !live && !isDone && sessions.length > 0
             const status = live
               ? `${here.map((e) => name(e.personId)).join(', ')} · ${t('punch.since', { time: ((first) => (daysIn(first, now) ? f.dateTime(first) : f.time(first)))(Math.min(...here.map((e) => e.startAt))) })}`
-              : paused ? t('punch.stagePaused') : t(`stageStatus.${s.status}`)
+              : paused ? t('punch.stagePaused')
+              : s.status === 'done' && s.byOther ? t('quick.byOtherDone', { name: s.byOther.name || t('quick.someone') }) : t(`stageStatus.${s.status}`)
             return (
               <li key={s.id} className={`flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-2 last:border-b-0 ${live ? 'bg-ok/[0.07]' : ''}`}>
                 <div className="flex min-w-[11rem] flex-1 items-center gap-3">

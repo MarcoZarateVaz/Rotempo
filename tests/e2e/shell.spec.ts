@@ -78,7 +78,7 @@ test.describe('step-by-step guide', () => {
     // Served as its own page (not the app shell), even with the service worker running.
     await page.goto('./guia/es.html')
     await expect(page.getByRole('heading', { level: 1, name: 'Guía paso a paso de Rotempo' })).toBeVisible()
-    await expect(page.locator('section.step img')).toHaveCount(13)
+    await expect(page.locator('section.step img')).toHaveCount(14)
     const gif = await page.request.get('./guia/gifs/es/01-primer-uso.gif')
     expect(gif.headers()['content-type']).toContain('image/gif')
   })

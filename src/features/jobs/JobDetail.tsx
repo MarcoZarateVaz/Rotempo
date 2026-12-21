@@ -196,7 +196,8 @@ export function JobDetail() {
                   <div className="ml-9 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
                     <p className="flex flex-1 flex-wrap items-center gap-x-2 text-sm text-muted">
                       <UsersIcon size={15} />
-                      {perPerson.size ? [...perPerson].map(([pid, ms]) => `${person(pid)} ${h(ms)}`).join(' · ') : t('punch.nobody')}
+                      {perPerson.size ? [...perPerson].map(([pid, ms]) => `${person(pid)} ${h(ms)}`).join(' · ')
+                        : s.status === 'done' && s.byOther ? `${t('quick.byOtherDone', { name: s.byOther.name || t('quick.someone') })} · ${t('quick.noTime')}` : t('punch.nobody')}
                     </p>
                     <div className="flex flex-wrap items-center gap-1 max-sm:w-full">
                       <StageActions jobId={job.id} stage={s} stages={stages} people={people} here={crew.filter((e) => e.jobStageId === s.id)}

@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.40.0-beta.25] - 2026-12-21 · Beta: control rápido para técnicos
+
+### Nuevo
+- **Control rápido** (teléfono del técnico): una pantalla tipo reproductor con todo a la mano. Se abre con el botón **Control rápido** de *Mi tiempo* o tocando el mini control de abajo.
+  - Arriba, el trabajo (WO y modelo). Con **◀ ▶** o deslizando se cambia entre los trabajos abiertos.
+  - Al centro, la etapa (por ejemplo "Etapa 2 de 8 · Limpieza"), si estás trabajando y desde qué hora, el cronómetro grande y cuánto llevas hoy en ese trabajo. Abajo, una barra con todas las etapas.
+  - Un botón grande de **Entrada / Salida**. A los lados, **Lo hizo otro** y **Terminar**: Terminar pregunta una vez y te pasa directo a la siguiente etapa con tu tiempo corriendo.
+  - Debajo: **Foto** (de la etapa, con la cámara de la app), **En espera** y **Deshacer**.
+- **Mini control** fijo abajo en todas las pantallas del técnico: trabajo · etapa, el tiempo, y los botones Foto, Entrada/Salida y Terminar.
+- **Lo hizo otro**: marca la etapa como hecha por otra persona sin sumar tiempo en tu teléfono (puedes decir quién, o "No sé"). Si estabas recién entrado en esa etapa (menos de 5 minutos), tu tiempo pasa a la siguiente.
+  - Cuando el líder junta los trabajos, si esa persona envió su tiempo de la etapa, cuenta el tiempo real.
+  - Si nadie lo envió, la etapa queda como "La hizo … · sin tiempo registrado" (también en el PDF) y no cuenta en los promedios.
+- Saltar etapa sigue en el menú ⋯ de la etapa. Nada de lo que ya existía cambió.
+
 ## [1.40.0-beta.24] - 2026-12-21 · Beta: líneas del resorte 2
 
 ### Cambiado
