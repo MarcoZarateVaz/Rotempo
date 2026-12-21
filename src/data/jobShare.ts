@@ -217,7 +217,8 @@ export async function importJobShare(db: RotempoDB, payload: JobSharePayload, in
       await audit(db, 'job', target, 'update', cur, { ...next, mergedFromFile: job.id })
     } else {
       // Keeps the other device's id when it is free here, so the job is found again when it is sent again.
-      const id = (await db.jobs.get(job.id)) ? newId() : job.id
+      const taken = await db.jobs.get(job.id)
+      const id = taken ? newId() : job.id
       result.jobId = id
       const newJob: Job = {
         ...job, id, createdAt: t, updatedAt: t,
@@ -227,6 +228,8 @@ export async function importJobShare(db: RotempoDB, payload: JobSharePayload, in
       }
       delete newJob.deletedAt
       delete newJob.mergedFrom
+      // Its id is held by a copy in the trash: remember it, so the next send from that phone finds this job.
+      if (taken?.deletedAt) newJob.mergedFrom = [job.id]
       await db.jobs.add(clean(newJob as unknown as Row) as unknown as Job)
       await audit(db, 'job', id, 'create', undefined, { ...newJob, importedFrom: job.id })
     }
@@ -234,20 +237,27 @@ export async function importJobShare(db: RotempoDB, payload: JobSharePayload, in
 
     // Final id of each row: the same as on the other device, unless that id is taken here by another job's row.
     const ids = new Map<string, string>()
+    const alias = (id: string) => `${id}@${jobId.slice(0, 8)}`
     const existing = new Map<string, Row>()
     const localStages = live(await db.jobStages.where('jobId').equals(jobId).toArray())
     for (const r of tables.jobStages) {
       const same = localStages.find((s) => s.id === r.id) ?? localStages.find((s) => s.stageTemplateId === stageTplId(r.stageTemplateId))
       if (same) { ids.set(r.id, same.id); existing.set(r.id, same as unknown as Row); continue }
       const taken = await db.jobStages.get(r.id)
-      ids.set(r.id, taken ? newId() : r.id)
+      ids.set(r.id, taken ? alias(r.id) : r.id)
     }
     for (const n of OWNED) {
       if (n === 'jobStages') continue
       for (const r of tables[n]) {
         const cur = (await db.table(n).get(r.id)) as Row | undefined
-        if (cur && cur.jobId === jobId) existing.set(r.id, cur)
-        ids.set(r.id, cur && cur.jobId !== jobId ? newId() : r.id)
+        if (cur && cur.jobId === jobId) { existing.set(r.id, cur); ids.set(r.id, r.id); continue }
+        if (!cur) { ids.set(r.id, r.id); continue }
+        // The id belongs to another job here (a copy in the trash, or a copy made on purpose): this job uses an id
+        // derived from both, the same every time, so a re-send updates that row instead of adding it again.
+        const mine = alias(r.id)
+        const prev = (await db.table(n).get(mine)) as Row | undefined
+        if (prev) existing.set(r.id, prev)
+        ids.set(r.id, mine)
       }
     }
     const own = (id?: unknown) => (typeof id === 'string' ? ids.get(id) : undefined)

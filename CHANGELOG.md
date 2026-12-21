@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.40.0-beta.15] - 2026-12-21 · Beta: importar después de borrar
+
+### Corregido
+- Si un trabajo importado se manda a la papelera y se vuelve a importar, las sesiones ya no se duplican con cada envío siguiente. Las filas que chocan con una copia en la papelera usan un id fijo, así que un reenvío actualiza en vez de repetir.
+
 ## [1.40.0-beta.14] - 2026-12-21 · Beta: quién envía el trabajo
 
 ### Agregado

@@ -6,6 +6,7 @@ import { buildJobShare, importJobShare, jobShareBytes, readJobShare, InvalidJobF
 import { createBackup } from '../../src/data/backup'
 import { createTorqueRepo } from '../../src/data/repositories/torqueRepo'
 import { findMergeTarget } from '../../src/data/jobShare'
+import { createJobRepo } from '../../src/data/repositories/jobRepo'
 import type { RotempoDB } from '../../src/data/db'
 import type { Job } from '../../src/domain/types'
 
@@ -169,5 +170,20 @@ describe('sharing one job with another device', () => {
     await importJobShare(lead, await send(ana.db, ana.jobId))
     expect((await lead.jobs.get(res.jobId))?.status).toBe('done')
     for (const x of [ana.db, beto.db, lead]) await x.delete()
+  })
+
+  it('importing again after the job went to the trash adds it once, and a re-send updates instead of repeating', async () => {
+    const ana = await techPhone('Ana', Date.UTC(2026, 11, 14, 14))
+    const lead = await freshDb()
+    const first = await importJobShare(lead, await send(ana.db, ana.jobId))
+    await createJobRepo(lead).remove(first.jobId)
+    const again = await importJobShare(lead, await send(ana.db, ana.jobId))
+    expect(again.jobId).not.toBe(first.jobId)
+    await ana.db.timeEntries.add({ id: 'e2', createdAt: 2, updatedAt: 2, jobId: ana.jobId, jobStageId: ana.stageId, personId: ana.personId, kind: 'work', startAt: 5e12, endAt: 5e12 + 60_000, source: 'live' })
+    const third = await importJobShare(lead, await send(ana.db, ana.jobId))
+    expect(third.jobId).toBe(again.jobId)
+    expect(third.added).toBe(1)
+    expect((await lead.timeEntries.where('jobId').equals(again.jobId).toArray()).filter((e) => !e.deletedAt)).toHaveLength(2)
+    for (const x of [ana.db, lead]) await x.delete()
   })
 })
