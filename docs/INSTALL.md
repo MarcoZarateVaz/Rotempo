@@ -98,12 +98,12 @@ Fuentes: [límites de Cloudflare Pages](https://developers.cloudflare.com/pages/
 3. Toca **Agregar a inicio** y luego **Agregar**.
 4. Abre Rotempo desde el ícono de la pantalla de inicio. En iPhone, los datos de la app instalada están separados de los de Safari.
 
-> iOS puede borrar los datos de una app web que no se abre en varias semanas. Haz respaldos (paso 9) y en **Ajustes > Almacenamiento** pulsa "Solicitar almacenamiento persistente".
+> iOS puede borrar los datos de una app web que no se abre en varias semanas. Haz respaldos (paso 9) y en **Ajustes > Respaldo y datos** pulsa "Solicitar almacenamiento persistente".
 
 ## 7. Configurar y cambiar el PIN
 
 - La primera vez, el asistente te pide un PIN de 4 a 8 dígitos (dos veces).
-- Para cambiarlo: **Administración > Ajustes > PIN y bloqueo > Cambiar PIN**. Pide el PIN actual.
+- Para cambiarlo: **Ajustes > PIN y bloqueo > Cambiar PIN**. Pide el PIN actual.
 - En la misma sección puedes:
   - elegir el tiempo de bloqueo por inactividad;
   - pedir el PIN al entrar a la vista administrativa;
@@ -125,12 +125,12 @@ Fuentes: [límites de Cloudflare Pages](https://developers.cloudflare.com/pages/
 
 ## 9. Hacer y restaurar un respaldo
 
-- **Crear:** **Administración > Ajustes > Respaldo > Crear respaldo**.
+- **Crear:** **Ajustes > Respaldo y datos > Crear respaldo**.
   1. Escribe una contraseña (mínimo 8 caracteres) dos veces.
   2. Se descarga un archivo `.rtbk` cifrado con AES-GCM 256 que incluye datos, fotos y adjuntos. El PIN no va incluido.
   3. Guarda el archivo fuera del dispositivo (USB, tu correo personal o tu nube personal).
   4. **Sin la contraseña no se puede abrir.**
-- **Restaurar:** **Ajustes > Respaldo > Importar respaldo**, elige el archivo, escribe la contraseña y escoge:
+- **Restaurar:** **Ajustes > Respaldo y datos > Importar respaldo**, elige el archivo, escribe la contraseña y escoge:
   - **Reemplazar todo:** deja el dispositivo idéntico al respaldo.
   - **Combinar:** agrega lo que falte sin duplicar y, si un registro está en ambos lados, conserva la versión más reciente.
 - La app te recuerda hacer respaldo según los días que elijas.
@@ -156,6 +156,6 @@ No hay sincronización automática; ver [FUTURE.md](FUTURE.md).
 | Olvidé la contraseña del respaldo | No se puede recuperar. Crea un respaldo nuevo desde el dispositivo que tiene los datos. |
 | El cronómetro siguió corriendo toda la noche | En **Trabajo**, el aviso de fin de jornada permite cortar la sesión a la hora de salida. También puedes editar la sesión en el detalle del trabajo. |
 | "Almacenamiento persistente no concedido" | Instala la app y pulsa "Solicitar almacenamiento persistente" en Ajustes. Chrome suele concederlo a apps instaladas. |
-| Queda poco espacio | En **Ajustes > Fotos**, baja el tamaño máximo o desactiva "Conservar también la foto original". Haz un respaldo y borra trabajos viejos que ya no necesites. |
+| Queda poco espacio | En **Ajustes > Fotos y torque**, baja el tamaño máximo o desactiva "Conservar también la foto original". Haz un respaldo y borra trabajos viejos que ya no necesites. |
 | El dictado no aparece | Solo funciona si el navegador reconoce la voz dentro del dispositivo. Usa el micrófono del teclado del teléfono. |
 | Access me pide iniciar sesión cada vez | En Cloudflare Zero Trust, sube la duración de la sesión de la aplicación. |

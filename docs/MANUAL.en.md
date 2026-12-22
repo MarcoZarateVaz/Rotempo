@@ -5,18 +5,17 @@ Rotempo tracks time and progress when rebuilding heads, spindles and chucks. It 
 > **First time?** Start with the [step-by-step guide with animations](GUIA.en.md) ([web page](https://marcozaratevaz.github.io/Rotempo/guia/en.html)). In the app it is under **Settings > Step-by-step guide** and on the board while there are no people yet. This manual covers every feature briefly.
 
 ## 1. First use
-1. Choose the language (español, English, italiano). Change it later in **Settings > Language** or on the PIN screen.
+1. Choose the language (español, English, italiano). Change it later in **Settings > This phone** or on the PIN screen.
 2. Create a 4 to 8 digit PIN.
 3. Read the notice: clearing the browser's data deletes your information. **Make backups.** When you tap **Start**, the app asks the browser not to clear its data even when space runs low.
-4. To explore, go to **Settings > Load demo data**. The data is fictitious: Cliente A, Modelo Demo 1, Serial DEMO-001.
-5. To try **Download PDF** and **Share** without touching your data: **Settings > Sample PDFs > View 5 samples**. They are five fictitious jobs kept apart.
+4. To explore, go to **Settings > Backup and data > Load demo data**. The data is fictitious: Cliente A, Modelo Demo 1, Serial DEMO-001.
+5. To try **Download PDF** and **Share** without touching your data: **Settings > Backup and data > Sample PDFs > View 5 samples**. They are five fictitious jobs kept apart.
 
-## 2. Two views
-- **Work:** the area lead's **punch board**, with large buttons for the shop floor (glove friendly). Several jobs can be open at once.
-- **Admin:**
-  - **Dashboard:** open jobs, hours this week, overdue jobs and trends.
-  - **Jobs**, **Timesheet**, **Averages**, **Shop health**, **Staff**, **Catalogs**, **Reports** and **Settings**.
-- When you change screens, the new one comes in with a short animation: from the right when you go forward (open a job or a section further down), from the left when you go back, and with a soft zoom when you switch between Work and Admin. If the phone or computer has **Reduce motion** turned on, the app does not animate.
+## 2. The menu
+There is one menu at the top, with what each phone uses:
+- **Technician:** **My time** (the job you are on, and the others one tap away), **Jobs**, **Hours** and **Settings**.
+- **Lead:** **Jobs**, **Hours**, **Shop** (summary, health and averages) and **More** (staff, catalogs, punch board, trash and settings).
+- What is seldom used is in the **⋯** button of each screen.
 
 ## 3. Recording a job
 1. **New job** (from the board or from Admin): type, model, quantity, work order, customer, received date and due date (optional). **Duplicate**, on a job's page, starts a new one with the same type, model, quantity, customer and notes. On a job's page, **Save and back to jobs** (at the top, next to Punch in, and at the end of the page) saves what you were typing and takes you back to the **Jobs** list. Everything else on that page already saves as you change it. **Pieces of different models in the same order** (for example 13 spindles and 13 heads): create **one job per model** with the **same work order number**, so each one counts in the average of its type and model. On the page of any of them, **PDF of the whole order (N jobs)** makes one PDF with a cover listing the order's jobs (type, model, quantity, status and man-hours, with the total pieces) and then each job's full report.
@@ -83,7 +82,7 @@ Rotempo tracks time and progress when rebuilding heads, spindles and chucks. It 
 ## 7. Security and backup
 - The PIN is asked when opening the app and after inactivity. Change it in **Settings > PIN and lock**.
 - Deleting a job, and deleting it forever from the trash, also ask for the PIN.
-- **Backup:** **Settings > Backup > Create backup**. It is a password-encrypted file; keep it off the device. To move your data to another device, import it there.
+- **Backup:** **Settings > Backup and data > Create backup**. It is a password-encrypted file; keep it off the device. To move your data to another device, import it there.
 - **Presentation mode:** read-only, to show the app without risk of changing anything. Leaving it asks for the PIN.
 - **Personal / Company mode:** Personal mode hides company data (customers, orders, sheets).
 

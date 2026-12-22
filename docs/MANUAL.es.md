@@ -5,18 +5,17 @@ Rotempo registra el tiempo y el seguimiento de la reconstrucción de cabezales, 
 > **¿Primera vez?** Empieza por la [guía paso a paso con animaciones](GUIA.es.md) ([página web](https://marcozaratevaz.github.io/Rotempo/guia/es.html)). En la app está en **Ajustes > Guía paso a paso** y en el tablero mientras no hay personal. Este manual describe todas las funciones de forma breve.
 
 ## 1. Primer uso
-1. Elige el idioma (español, English, italiano). Después lo cambias en **Ajustes > Idioma** o en la pantalla del PIN.
+1. Elige el idioma (español, English, italiano). Después lo cambias en **Ajustes > Este teléfono** o en la pantalla del PIN.
 2. Crea un PIN de 4 a 8 dígitos.
 3. Lee el aviso: si borras los datos del navegador se pierde la información. **Haz respaldos.** Al tocar **Empezar**, la app pide al navegador que no borre sus datos aunque le falte espacio.
-4. Para explorar, ve a **Ajustes > Cargar datos de prueba**. Los datos son ficticios: Cliente A, Modelo Demo 1, Serie DEMO-001.
-5. Para probar **Descargar PDF** y **Compartir** sin tocar tus datos: **Ajustes > PDF de ejemplo > Ver 5 ejemplos**. Son cinco trabajos ficticios guardados aparte.
+4. Para explorar, ve a **Ajustes > Respaldo y datos > Cargar datos de prueba**. Los datos son ficticios: Cliente A, Modelo Demo 1, Serie DEMO-001.
+5. Para probar **Descargar PDF** y **Compartir** sin tocar tus datos: **Ajustes > Respaldo y datos > PDF de ejemplo > Ver 5 ejemplos**. Son cinco trabajos ficticios guardados aparte.
 
-## 2. Dos vistas
-- **Trabajo:** el **tablero de punch** del jefe de área, con botones grandes para usar en el taller (con guantes). Varios trabajos pueden estar abiertos a la vez.
-- **Administración:**
-  - **Tablero:** trabajos abiertos, horas de la semana, atrasos y tendencias.
-  - **Trabajos**, **Hoja de horas**, **Promedios**, **Salud del taller**, **Personal**, **Catálogos**, **Reportes** y **Ajustes**.
-- Al cambiar de pantalla, la nueva entra con una animación corta: desde la derecha al avanzar (abrir un trabajo o una sección más abajo), desde la izquierda al regresar, y con un acercamiento suave al pasar entre Trabajo y Administración. Si el teléfono o la computadora tienen activado **Reducir movimiento**, la app no anima.
+## 2. El menú
+Arriba hay un solo menú, con lo que usa cada teléfono:
+- **Técnico:** **Mi tiempo** (el trabajo en el que estás y los demás a un toque), **Trabajos**, **Horas** y **Ajustes**.
+- **Líder:** **Trabajos**, **Horas**, **Taller** (resumen, salud y promedios) y **Más** (personal, catálogos, tablero de punch, papelera y ajustes).
+- Lo que se usa poco está en el botón **⋯** de cada pantalla.
 
 ## 3. Registrar un trabajo
 1. **Nuevo trabajo** (desde el tablero o desde Administración): tipo, modelo, cantidad, orden de trabajo, cliente, fecha de llegada y fecha compromiso (opcional). **Duplicar**, en el detalle de un trabajo, empieza uno nuevo con el mismo tipo, modelo, cantidad, cliente y notas. En el detalle de un trabajo, **Guardar y volver a trabajos** (arriba, junto a Entrada, y al final de la página) guarda lo que estabas escribiendo y te regresa a la lista de **Trabajos**. Todo lo demás de esa página ya se guarda solo al cambiarlo. **Piezas de distintos modelos en la misma orden** (por ejemplo 13 spindles y 13 cabezales): crea **un trabajo por modelo** con el **mismo número de orden**, así cada uno cuenta en el promedio de su tipo y modelo. En el detalle de cualquiera de ellos sale **PDF de toda la orden (N trabajos)**: un solo PDF con una portada que lista los trabajos de la orden (tipo, modelo, cantidad, estado y horas-hombre, con el total de piezas) y después el reporte completo de cada trabajo.
@@ -84,7 +83,7 @@ Rotempo registra el tiempo y el seguimiento de la reconstrucción de cabezales, 
 ## 7. Seguridad y respaldo
 - El PIN se pide al abrir la app y tras inactividad. Lo cambias en **Ajustes > PIN y bloqueo**.
 - Borrar un trabajo y borrarlo para siempre de la papelera también piden el PIN.
-- **Respaldo:** **Ajustes > Respaldo > Crear respaldo**. Es un archivo cifrado con contraseña; guárdalo fuera del dispositivo. Para pasar tus datos a otro equipo, impórtalo allá.
+- **Respaldo:** **Ajustes > Respaldo y datos > Crear respaldo**. Es un archivo cifrado con contraseña; guárdalo fuera del dispositivo. Para pasar tus datos a otro equipo, impórtalo allá.
 - **Modo presentación:** solo lectura, para mostrar la app sin riesgo de cambiar nada. Para salir pide el PIN.
 - **Modo Personal / Empresa:** el modo Personal oculta los datos de empresa (clientes, órdenes, fichas).
 

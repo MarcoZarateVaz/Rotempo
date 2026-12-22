@@ -5,18 +5,17 @@ Rotempo registra tempi e avanzamento della ricostruzione di teste, mandrini (spi
 > **Prima volta?** Inizia dalla [guida passo passo con animazioni](GUIA.it.md) ([pagina web](https://marcozaratevaz.github.io/Rotempo/guia/it.html)). Nell'app è in **Impostazioni > Guida passo passo** e nella bacheca finché non c'è personale. Questo manuale descrive brevemente tutte le funzioni.
 
 ## 1. Primo utilizzo
-1. Scegli la lingua (español, English, italiano). Poi la cambi in **Impostazioni > Lingua** o nella schermata del PIN.
+1. Scegli la lingua (español, English, italiano). Poi la cambi in **Impostazioni > Questo telefono** o nella schermata del PIN.
 2. Crea un PIN da 4 a 8 cifre.
 3. Leggi l'avviso: cancellando i dati del browser si perdono le informazioni. **Fai dei backup.** Quando tocchi **Inizia**, l'app chiede al browser di non cancellare i suoi dati anche se manca spazio.
 4. Per esplorare, vai in **Impostazioni > Carica dati demo**. I dati sono fittizi: Cliente A, Modelo Demo 1, Serie DEMO-001.
-5. Per provare **Scarica PDF** e **Condividi** senza toccare i tuoi dati: **Impostazioni > PDF di esempio > Vedi 5 esempi**. Sono cinque lavori fittizi tenuti a parte.
+5. Per provare **Scarica PDF** e **Condividi** senza toccare i tuoi dati: **Impostazioni > Backup e dati > PDF di esempio > Vedi 5 esempi**. Sono cinque lavori fittizi tenuti a parte.
 
-## 2. Due viste
-- **Lavoro:** la **bacheca presenze** del capo reparto, con pulsanti grandi per l'officina (anche con i guanti). Più lavori possono essere aperti insieme.
-- **Amministrazione:**
-  - **Cruscotto:** lavori aperti, ore della settimana, ritardi e tendenze.
-  - **Lavori**, **Foglio ore**, **Medie**, **Salute officina**, **Personale**, **Cataloghi**, **Report** e **Impostazioni**.
-- Quando cambi schermata, la nuova entra con una breve animazione: da destra quando vai avanti (apri un lavoro o una sezione più in basso), da sinistra quando torni indietro, e con un leggero zoom passando tra Lavoro e Amministrazione. Se il telefono o il computer hanno attivo **Riduci movimento**, l'app non anima.
+## 2. Il menu
+In alto c'è un solo menu, con quello che usa ogni telefono:
+- **Tecnico:** **Il mio tempo** (il lavoro su cui sei e gli altri a un tocco), **Lavori**, **Ore** e **Impostazioni**.
+- **Responsabile:** **Lavori**, **Ore**, **Officina** (riepilogo, salute e medie) e **Altro** (personale, cataloghi, bacheca timbrature, cestino e impostazioni).
+- Quello che si usa poco è nel pulsante **⋯** di ogni schermata.
 
 ## 3. Registrare un lavoro
 1. **Nuovo lavoro** (dalla bacheca o da Amministrazione): tipo, modello, quantità, ordine di lavoro, cliente, data di arrivo e data di consegna (facoltativa). **Duplica**, nel dettaglio di un lavoro, ne inizia uno nuovo con stesso tipo, modello, quantità, cliente e note. Nel dettaglio di un lavoro, **Salva e torna ai lavori** (in alto, accanto a Entrata, e in fondo alla pagina) salva quello che stavi scrivendo e ti riporta all'elenco dei **Lavori**. Tutto il resto di quella pagina si salva già da solo quando lo cambi. **Pezzi di modelli diversi nello stesso ordine** (per esempio 13 spindle e 13 teste): crea **un lavoro per modello** con lo **stesso numero d'ordine**, così ognuno conta nella media del suo tipo e modello. Nel dettaglio di uno qualsiasi compare **PDF di tutto l'ordine (N lavori)**: un solo PDF con una copertina che elenca i lavori dell'ordine (tipo, modello, quantità, stato e ore-uomo, con il totale dei pezzi) e poi il report completo di ogni lavoro.
@@ -83,7 +82,7 @@ Rotempo registra tempi e avanzamento della ricostruzione di teste, mandrini (spi
 ## 7. Sicurezza e backup
 - Il PIN viene chiesto all'apertura e dopo un periodo di inattività. Si cambia in **Impostazioni > PIN e blocco**.
 - Anche eliminare un lavoro, ed eliminarlo per sempre dal cestino, chiede il PIN.
-- **Backup:** **Impostazioni > Backup > Crea backup**. È un file cifrato con password; conservalo fuori dal dispositivo. Per passare i dati a un altro dispositivo, importalo lì.
+- **Backup:** **Impostazioni > Backup e dati > Crea backup**. È un file cifrato con password; conservalo fuori dal dispositivo. Per passare i dati a un altro dispositivo, importalo lì.
 - **Modalità presentazione:** sola lettura, per mostrare l'app senza rischio di modifiche. Per uscire chiede il PIN.
 - **Modalità Personale / Azienda:** la modalità Personale nasconde i dati aziendali (clienti, ordini, schede).
 
