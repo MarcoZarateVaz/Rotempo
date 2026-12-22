@@ -1517,5 +1517,14 @@
     "ready": "Ya están todas las etapas de la orden.",
     "finish": "Terminar la orden",
     "notStarted": "Sin empezar"
+  },
+  "split": {
+    "title": "Separar orden",
+    "help": "Cambia el número de la pieza que va en otra orden.",
+    "keeps": "Cada pieza conserva su tiempo, etapas y fotos. Las que tengan el mismo número siguen juntas.",
+    "apart": "Queda aparte, como {{order}}.",
+    "noOrder": "Queda aparte, sin número de orden. Puedes agregarlo después.",
+    "together": "Queda junto con: {{jobs}}",
+    "joins": "Ya tienes la orden {{order}}: se junta con ella."
   }
 }

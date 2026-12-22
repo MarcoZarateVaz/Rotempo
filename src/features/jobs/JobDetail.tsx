@@ -33,6 +33,7 @@ import { JobPdfButtons } from '../reports/JobPdfButtons'
 import { FinishJobDialog } from './FinishJobDialog'
 import { ShareJobButton } from './ShareJob'
 import { AddOrder } from './OrderNumber'
+import { SplitOrder } from './SplitOrder'
 import { SameWork } from './SameWork'
 import { SideTabs, useSides } from './OrderSides'
 import { OrderPdfButtons } from '../reports/OrderPdfButtons'
@@ -123,7 +124,7 @@ export function JobDetail() {
           <p className="text-muted">
             {[job.orderNumber || t('jobs.noOrder'), names.customer(job.customerId), job.receivedUnknown ? '' : t('jobs.receivedOn', { date: f.date(job.receivedAt) })].filter(Boolean).join(' · ')}
           </p>
-          <div className="mt-2 flex flex-wrap items-center gap-2"><StatusBadge job={job} now={now} /><AddOrder job={job} /></div>
+          <div className="mt-2 flex flex-wrap items-center gap-2"><StatusBadge job={job} now={now} /><AddOrder job={job} />{sides && <SplitOrder sides={sides} />}</div>
           {partsDone.length > 0 && <p className="mt-1 text-sm" data-testid="parts-done">{t('jobs.partsDone', { names: new Intl.ListFormat(f.locale).format(partsDone) })}</p>}
         </div>
         {/* 1.40 (S3): three actions in sight; sharing the file, duplicating and deleting live in the ⋯ menu. */}

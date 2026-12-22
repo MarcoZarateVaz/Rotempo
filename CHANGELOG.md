@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.47.0] - 2026-12-22 · Separar una orden
+
+### Nuevo
+- **Separar orden:** cuando una orden con varios tipos de pieza resulta ser dos o más, el botón muestra todas sus tarjetas y deja ponerle a cada una su número. Está en Control rápido y en la página del trabajo, solo si la orden tiene más de una pieza.
+- **Cada pieza conserva su tiempo, etapas y fotos**, y el reloj sigue corriendo. Las que queden con el mismo número siguen en una sola tarjeta; las demás se terminan, se envían al líder y sacan su PDF por separado.
+- Antes de guardar dice cómo queda cada pieza. Si aún no se sabe el otro número, se puede dejar vacío y agregarlo después.
+
 ## [1.46.0] - 2026-12-22 · Flechas para ver las etapas
 
 ### Nuevo

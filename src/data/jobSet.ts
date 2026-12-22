@@ -32,6 +32,24 @@ export async function setJobOrder(db: RotempoDB, jobId: string, orderNumber: str
   })
 }
 
+/**
+ * Gives each of these jobs its own work order (1.47): one order that turned out to be two or more. Unlike setJobOrder,
+ * nothing else follows; the jobs keep everything else, and the ones left with the same number stay on one card.
+ */
+export async function setJobOrders(db: RotempoDB, orders: ReadonlyMap<string, string | undefined>): Promise<void> {
+  await db.transaction('rw', [db.jobs, db.auditLog], async () => {
+    const t = Date.now()
+    for (const [id, orderNumber] of orders) {
+      const before = await db.jobs.get(id)
+      if (!before || before.deletedAt || before.orderNumber === orderNumber) continue
+      const after: Job = { ...before, orderNumber, updatedAt: t }
+      if (orderNumber === undefined) delete after.orderNumber
+      await db.jobs.put(after)
+      await audit(db, 'job', id, 'update', before, after)
+    }
+  })
+}
+
 /** Other jobs here with the same order, type and model: usually one job that two technicians wrote down before the order was known. */
 export async function sameWork(db: RotempoDB, job: Job): Promise<Job[]> {
   const key = orderKey(job.orderNumber)

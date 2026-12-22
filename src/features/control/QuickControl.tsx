@@ -1,4 +1,5 @@
 import { AddOrder } from '../jobs/OrderNumber'
+import { SplitOrder } from '../jobs/SplitOrder'
 import { SideTabs, useJobHours, useSideName } from '../jobs/OrderSides'
 import { orderCards } from '../../domain/orderCards'
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
@@ -309,7 +310,12 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
       </div>
 
       {several && <SideTabs sides={sides} value={job.id} onPick={turn} now={now} />}
-      {!sending && <AddOrder key={`order-${job.id}`} job={job} className="self-center" />}
+      {!sending && (several || !job.orderNumber) && (
+        <div className="flex flex-wrap justify-center gap-2">
+          <AddOrder key={`order-${job.id}`} job={job} />
+          <SplitOrder sides={sides} />
+        </div>
+      )}
 
       <div key={flip?.id === job.id ? `flip-${job.id}` : 'still'} data-testid="side" style={flip?.id === job.id ? { '--flip-from': flip.from } as CSSProperties : undefined}
         className={`flex flex-col gap-4 ${flip?.id === job.id ? 'card-flip' : ''}`}>
