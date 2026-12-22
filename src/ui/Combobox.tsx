@@ -86,8 +86,9 @@ export function Combobox({ label, value, onChange, names, empty, help, onEdit }:
                   {create && <PlusIcon size={18} className="shrink-0" />}
                   <span className="min-w-0 break-words">{create ? t('jobs.createName', { name }) : name}</span>
                 </div>
+                {/* Without the focus, the list does not open again over the form when the dialog closes. */}
                 {onEdit && !create && (
-                  <button type="button" tabIndex={-1} aria-label={t('names.editName', { name })} onClick={() => { close(); onEdit(name) }}
+                  <button type="button" tabIndex={-1} aria-label={t('names.editName', { name })} onClick={() => { input.current?.blur(); close(); onEdit(name) }}
                     className="grid w-12 shrink-0 place-items-center text-muted hover:text-text"><PencilIcon size={18} /></button>
                 )}
               </li>

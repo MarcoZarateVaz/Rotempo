@@ -43,6 +43,7 @@ test('a technician corrects and deletes names from the list of the new job', asy
   await dlg.getByLabel('Nombre').press('Enter')
   await expect(dlg).toBeHidden()
   await expect(customer(page)).toHaveValue('Niagara') // the field follows, and the job was not saved half-way
+  await expect(page.getByRole('listbox')).toHaveCount(0) // nor does the list cover the next field
   await expect(page).toHaveURL(/new$/)
 
   await model(page).click()
@@ -53,7 +54,6 @@ test('a technician corrects and deletes names from the list of the new job', asy
   await shot(page, '3-borrar')
   await del.getByRole('button', { name: 'Borrar' }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
-  await customer(page).click()
   await model(page).click()
   await expect(options(page)).toHaveText(['VP-730'])
 
