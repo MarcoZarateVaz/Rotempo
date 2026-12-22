@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { shareFile } from './exportJobPdf'
+import { downloadFile, shareFile } from './exportJobPdf'
 
 /**
  * Share flow for a PDF built on demand. If building took longer than the browser lets a
@@ -17,8 +17,11 @@ export function usePdfShare(title: string) {
     setDownloaded('')
     const go = async () => {
       const file = ready ?? await build()
+      const second = !!ready
       setReady(null)
-      const res = await shareFile(file, title)
+      let res = await shareFile(file, title)
+      // Refused again on a fresh tap: it isn't the time it took, the device won't share this file. Save it instead.
+      if (res === 'needsTap' && second) { downloadFile(file); res = 'downloaded' }
       if (res === 'downloaded') setDownloaded(file.name)
       if (res === 'needsTap') setReady(file)
       else if (res === 'shared' || res === 'downloaded') onDone?.()
