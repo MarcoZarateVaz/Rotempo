@@ -12,7 +12,8 @@ import { useSettings } from '../../stores/settingsStore'
 
 /**
  * Questions before a punch, so time is never counted or dropped in silence:
- *  - the session has been open since an earlier day: did they leave at the end of the shift each day?
+ *  - the session has been open since an earlier day: they are taken to have worked the shift each day, without
+ *    asking (Joker: nobody should need the phone to punch out). Only a punch in after the shift has to be asked.
  *  - punching in, or leaving, outside the shift: is it overtime? (without it that time counts nothing)
  * The buttons call `punch.*` from here instead of the service; <PunchGuard /> shows the questions.
  */
@@ -64,6 +65,9 @@ interface Settled {
   overtime?: boolean
 }
 
+/** They came in after the end of the shift, so nobody but them knows when they left. */
+export const hourUnknown = (d: OpenDay) => d.end === undefined && !d.running
+
 /** Asks what is needed about sessions about to be closed at `at`. null = cancelled, so the punch must not go on. */
 async function settle(...args: Parameters<typeof settleEach>): Promise<Settled | null> {
   settling++
@@ -75,11 +79,16 @@ async function settleEach(list: TimeEntry[], at = Date.now(), { forgotten = true
   for (const e of list) {
     if (e.kind !== 'work' || !e.personId) continue
     if (forgotten && isForgotten(e, at)) {
-      const a = await ask({ kind: 'forgotten', entry: e, days: openDays(e.startAt, at, schedule()), now: at })
-      if (!a || a === true) return null
-      await repos.punch.splitForgotten(e.id, a.days)
-      if (a.closed) return null
-      if (a.days.every((d) => d.endAt !== undefined)) out.closed.push(e.personId)
+      const days = openDays(e.startAt, at, schedule())
+      let worked: WorkedDay[] = days.map((d) => ({ startAt: d.start, endAt: d.end }))
+      if (days.some(hourUnknown)) {
+        const a = await ask({ kind: 'forgotten', entry: e, days, now: at })
+        if (!a || a === true) return null
+        worked = a.days
+        if (a.closed) { await repos.punch.splitForgotten(e.id, worked); return null }
+      }
+      await repos.punch.splitForgotten(e.id, worked)
+      if (worked.every((d) => d.endAt !== undefined)) out.closed.push(e.personId)
       continue
     }
     if (e.overtime) out.overtime = true
@@ -106,10 +115,10 @@ let putOff = false
 /** The job and stage to go on with today, or nothing when the question makes no sense. */
 async function resumeToday(personId: string, now: number, forgotten?: TimeEntry): Promise<Resume | undefined> {
   const s = schedule()
-  if (!isWorkDay(now, s) || now >= shiftEndOn(now, s) || now < startOfDay(now) + 5 * MS_HOUR) return undefined
+  if (putOff || !isWorkDay(now, s) || now >= shiftEndOn(now, s) || now < startOfDay(now) + 5 * MS_HOUR) return undefined
   let last = forgotten
   if (!last) {
-    if (askedToday() || putOff) return undefined
+    if (askedToday()) return undefined
     const all = (await db.timeEntries.where('personId').equals(personId).toArray()).filter((e) => !e.deletedAt && e.kind === 'work')
     // Already punched in today, or still in.
     if (all.some((e) => (e.endAt ?? Infinity) > startOfDay(now))) return undefined
@@ -181,8 +190,8 @@ export const punch = {
   /** The app is locked or was put away: what was closed without answering may be asked again. */
   reopened() { putOff = false },
   /**
-   * On opening the app (a technician's phone), in one window: the days left without a punch out, and whether they
-   * go on today with what they were doing.
+   * On opening the app (a technician's phone), one question: do they go on today with what they were doing?
+   * Work left open keeps counting the shift of each day, also if they never answer.
    */
   async review(personId: string) {
     // An answer is still being saved: the session looks open for a moment more.
@@ -192,13 +201,11 @@ export const punch = {
       const now = Date.now()
       const entry = (await openWork((e) => e.personId === personId)).find((e) => isForgotten(e, now))
       const resume = await resumeToday(personId, now, entry)
-      if (!resume) {
-        if (entry) await settleEach([entry], now, { late: false })
-        return
-      }
+      if (!resume) return
       const days = entry ? openDays(entry.startAt, now, schedule()).filter((d) => !d.running) : []
       const a = await ask({ kind: 'morning', resume, entry, days, now })
       if (!a || a === true) return
+      if (a.closed) { putOff = true; return }
       const today: WorkedDay[] = []
       if (a.today?.is === 'yes') {
         const { at } = a.today
@@ -209,8 +216,7 @@ export const punch = {
       }
       if (entry) await repos.punch.splitForgotten(entry.id, [...a.days, ...today])
       else if (today[0]) await repos.punch.punchIn([personId], resume.job.id, { stageId: resume.stage?.id, at: today[0].startAt, overtime: today[0].overtime })
-      if (a.closed) putOff = true
-      else markAsked()
+      markAsked()
     } finally { settling-- }
   },
   /** Before sending a job: a punch out forgotten on another day would send whole days of work. false = don't send. */

@@ -29,17 +29,16 @@ const sessions = (page: Page) => page.evaluate(() => new Promise<Array<{ startAt
 const days = (page: Page) => page.getByRole('dialog', { name: /¿Saliste a las 4:00/ })
 const openAt = async (page: Page, when: Date) => { await later(page, when); if (await page.getByRole('heading', { name: 'Ingresa tu PIN' }).isVisible()) await unlock(page) }
 
-const morning = (page: Page) => page.getByRole('dialog', { name: /Buenos días, Ana|¿Sigues trabajando en esto?/ })
+const morning = (page: Page) => page.getByRole('dialog', { name: '¿Sigues trabajando en esto?' })
 const range = async (page: Page) => (await sessions(page)).map((s) => [s.startAt, s.endAt])
 
-test('a forgotten punch out: opening the app asks for the days and for today in one window, one tap for all', async ({ page }) => {
+test('work left open: one question in the morning, and the days before are taken from 7 to 4', async ({ page }) => {
   await start(page, at(16, 8)) // Wednesday
   await inOut(page, 'Entrada').click()
   await expect(inOut(page, 'Salida')).toBeVisible()
   await openAt(page, at(18, 9))
-  await expect(morning(page).getByRole('listitem')).toHaveCount(2)
-  await expect(morning(page).getByRole('listitem')).toContainText(['Antier', 'Ayer'])
-  await expect(morning(page)).toContainText('Total: 15 h 00 min')
+  await expect(morning(page)).toContainText('Antier y ayer: salida a las 4:00')
+  await expect(morning(page).getByRole('listitem')).toHaveCount(0)
   await expect(page.getByTestId('resume')).toContainText('WO-100500')
   await expect(page.getByTestId('resume')).toContainText(/Etapa 1 de \d+ · Desarmado/)
   await morning(page).getByRole('button', { name: 'Sí, sigo en esto' }).click()
@@ -97,41 +96,58 @@ test('every morning it asks once whether to go on with the last stage', async ({
   expect(await range(page)).toHaveLength(2)
 })
 
-test('a forgotten punch out: a different hour, a day not worked, overtime past the shift, and today after 4', async ({ page }) => {
+test('work left open: a day that was different is corrected from the morning question', async ({ page }) => {
   await start(page, at(15, 8)) // Tuesday
   await inOut(page, 'Entrada').click()
   await expect(inOut(page, 'Salida')).toBeVisible()
-  await openAt(page, at(18, 17, 30))
-  const row = (n: number) => days(page).getByRole('listitem').nth(n)
+  await openAt(page, at(18, 9))
+  await morning(page).getByRole('button', { name: 'Corregir' }).click()
+  const row = (n: number) => morning(page).getByRole('listitem').nth(n)
   await expect(row(0)).toContainText('Martes')
   await row(0).getByRole('button', { name: 'No', exact: true }).click()
-  await days(page).getByRole('button', { name: 'Guardar' }).click()
+  await morning(page).getByRole('button', { name: 'Sí, sigo en esto' }).click()
   await expect(row(0).getByRole('alert')).toHaveText('Pon la hora de salida.')
   await row(0).getByLabel('¿A qué hora saliste?').fill('14:30')
   await row(1).getByRole('button', { name: 'No', exact: true }).click()
   await row(1).getByRole('button', { name: 'No trabajé ese día' }).click()
   await row(2).getByRole('button', { name: 'No', exact: true }).click()
   await row(2).getByLabel('¿A qué hora saliste?').fill('18:00')
-  await expect(row(3)).toContainText('Hoy')
-  await days(page).getByRole('button', { name: 'Guardar' }).click()
-  await expect(inOut(page, 'Entrada')).toBeVisible()
-  const list = await sessions(page)
-  expect(list.map((s) => [s.endAt, !!s.overtime])).toEqual([[at(15, 14, 30).getTime(), false], [at(17, 18).getTime(), true], [at(18, 16).getTime(), false]])
+  await morning(page).getByRole('button', { name: 'Sí, sigo en esto' }).click()
+  await expect(morning(page)).toBeHidden()
+  await expect.poll(async () => (await sessions(page)).map((s) => [s.endAt, !!s.overtime]))
+    .toEqual([[at(15, 14, 30).getTime(), false], [at(17, 18).getTime(), true], [undefined, false]])
 })
 
-test('a forgotten punch out: closing the window leaves the end of the shift and does not ask again', async ({ page }) => {
-  await start(page, at(17, 13))
+test('work left open: without an answer it goes on, and punching out later closes each day at 4', async ({ page }) => {
+  await start(page, at(17, 13)) // Thursday
   await inOut(page, 'Entrada').click()
   await expect(inOut(page, 'Salida')).toBeVisible()
-  await openAt(page, at(19, 9)) // Saturday: only Thursday and Friday are asked.
-  await expect(days(page).getByRole('listitem')).toHaveCount(2)
+  await openAt(page, at(18, 9))
   await page.keyboard.press('Escape')
-  await expect(days(page)).toBeHidden()
+  await expect(morning(page)).toBeHidden()
+  await expect(inOut(page, 'Salida')).toBeVisible()
+  await expect(page.getByTestId('quick-timer')).toHaveText(/^02:0/) // Today since 7:00, not the night.
+  expect((await sessions(page)).map((s) => s.endAt)).toEqual([undefined])
+  await openAt(page, at(19, 9)) // Saturday: nothing is asked.
+  await expect(inOut(page, 'Salida')).toBeVisible()
+  await expect(page.locator('dialog[open]')).toHaveCount(0)
+  await inOut(page, 'Salida').click()
   await expect(inOut(page, 'Entrada')).toBeVisible()
+  await expect(page.locator('dialog[open]')).toHaveCount(0)
   expect((await sessions(page)).map((s) => s.endAt)).toEqual([at(17, 16).getTime(), at(18, 16).getTime()])
-  await page.reload()
+})
+
+test('work left open after the shift: only they know when they left, so the hour is asked', async ({ page }) => {
+  await start(page, at(17, 17)) // Thursday
+  await inOut(page, 'Entrada').click()
+  await overtimeQuestion(page).getByRole('button', { name: 'Sí, es extra' }).click()
+  await expect(inOut(page, 'Salida')).toBeVisible()
+  await openAt(page, at(19, 9)) // Saturday
+  await inOut(page, 'Salida').click()
+  await days(page).getByLabel('¿A qué hora saliste?').fill('19:00')
+  await days(page).getByRole('button', { name: 'Guardar' }).click()
   await expect(inOut(page, 'Entrada')).toBeVisible()
-  await expect(days(page)).toBeHidden()
+  expect((await sessions(page)).map((s) => [s.endAt, !!s.overtime])).toEqual([[at(17, 19).getTime(), true], [at(18, 16).getTime(), false]])
 })
 
 test('outside the shift it asks if it is overtime, on the way in and on the way out', async ({ page }) => {
@@ -201,7 +217,7 @@ test('new job: extra digits are pointed out, and the same order and model offers
   await twin.getByRole('button', { name: 'Abrir el que ya está' }).click()
   await expect(page).toHaveURL(/#\/admin\/jobs\/.+/)
   await page.goto('./#/admin/jobs')
-  await expect(page.getByText('WO-100500')).toHaveCount(1)
+  await expect(page.getByRole('main').getByText('WO-100500')).toHaveCount(1)
 })
 
 test('sending while punched in says that it has to be sent again', async ({ page }) => {

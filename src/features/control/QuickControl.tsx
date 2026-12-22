@@ -6,7 +6,7 @@ import { repos } from '../../data/repositories'
 import { isComplete } from '../../data/punchService'
 import type { Job, Person } from '../../domain/types'
 import { formatHours, startOfDay } from '../../domain/time'
-import { effectiveMs, isForgotten } from '../../domain/worktime'
+import { effectiveMs, timerMs, isForgotten } from '../../domain/worktime'
 import { useSettings } from '../../stores/settingsStore'
 import { useFormat, useNow, useWakeLock } from '../../ui/hooks'
 import { useNames } from '../../ui/useNames'
@@ -161,6 +161,7 @@ function Control({ owner, data, job, pick }: { owner: Person; data: ControlData;
   const now = useNow(1000)
   const a = useActions(owner, data, job)
   const today = useTodayOnJob(data, job?.id, now)
+  const schedule = useSettings((s) => s.settings.workSchedule)
   const undo = useLiveQuery(() => repos.punch.lastUndoable(), [data])
   const touch = useRef<{ x: number; y: number } | null>(null)
   const i = job ? data.jobs.indexOf(job) : -1
@@ -187,7 +188,7 @@ function Control({ owner, data, job, pick }: { owner: Person; data: ControlData;
   }
   const stageIdx = a.stage ? a.stages.indexOf(a.stage) : -1
   const allDone = !a.whole && !a.stage
-  const sessionMs = a.working && data.mine ? now - data.mine.startAt : 0
+  const sessionMs = a.working && data.mine ? timerMs(data.mine, now, schedule) : 0
   const model = names.jobTitle(job)
 
   return (
@@ -304,6 +305,7 @@ function Mini({ owner, data, job }: { owner: Person; data: ControlData; job: Job
   const now = useNow(1000)
   const a = useActions(owner, data, job)
   const today = useTodayOnJob(data, job.id, now)
+  const schedule = useSettings((s) => s.settings.workSchedule)
   const total = a.stages.length
   const done = a.stages.filter(isComplete).length
   const allDone = !a.whole && !a.stage
@@ -316,7 +318,7 @@ function Mini({ owner, data, job }: { owner: Person; data: ControlData; job: Job
           aria-label={`${t('quick.open')}: ${where}`}>
           <span className="w-full truncate text-sm font-semibold">{where}</span>
           <span className={`readout text-xs tabular-nums ${a.working ? 'text-ok' : 'text-muted'}`}>
-            {a.working && data.mine ? clock(now - data.mine.startAt) : `${t('quick.stopped')} · ${clock(today)}`}
+            {a.working && data.mine ? clock(timerMs(data.mine, now, schedule)) : `${t('quick.stopped')} · ${clock(today)}`}
           </span>
         </button>
         <Button variant="ghost" icon={CameraIcon} className="min-h-12 px-3" onClick={a.photo} aria-label={`${t('punch.photo')} · ${t('quick.title')}`} />

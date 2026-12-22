@@ -14,7 +14,7 @@ import { useNames } from '../../ui/useNames'
 import { Modal } from '../../ui/Modal'
 import { Button } from '../../ui/Button'
 import { CheckIcon, TimerIcon } from '../../ui/icons'
-import { punch, useGuard, type Answer, type Ask, type Today, type WorkedDay } from './guard'
+import { hourUnknown, punch, useGuard, type Answer, type Ask, type Today, type WorkedDay } from './guard'
 
 /** The questions asked before a punch (see guard.ts). Mounted once, over any screen. */
 export function PunchGuard() {
@@ -44,7 +44,7 @@ export function PunchGuard() {
 
   return (
     <>
-      {(ask?.kind === 'forgotten' || ask?.kind === 'morning') && <DaysDialog key={`${ask.kind}${ask.now}`} ask={ask} job={where} name={owner?.name ?? ''} answer={answer} />}
+      {(ask?.kind === 'forgotten' || ask?.kind === 'morning') && <DaysDialog key={`${ask.kind}${ask.now}`} ask={ask} job={where} answer={answer} />}
       <Modal sheet open={ask?.kind === 'overtimeIn' || ask?.kind === 'overtimeOut'} title={t('guard.overtimeTitle')} onClose={() => answer(null)}
         footer={<>
           <Button big onClick={() => answer(null)}>{t('common.cancel')}</Button>
@@ -65,9 +65,9 @@ interface Row { yes: boolean; time: string; off?: boolean }
 
 /**
  * "Did you leave at 4:00?", one row per day left open. All of them start as yes, so it is usually one tap.
- * In the morning it also asks "Still working on this?", alone when nothing was left open.
+ * In the morning it asks "Still working on this?" instead: the days are taken for granted, and only shown to correct them.
  */
-function DaysDialog({ ask, job, name, answer }: { ask: Extract<Ask, { kind: 'forgotten' | 'morning' }>; job: string; name: string; answer: (a: Answer) => void }) {
+function DaysDialog({ ask, job, answer }: { ask: Extract<Ask, { kind: 'forgotten' | 'morning' }>; job: string; answer: (a: Answer) => void }) {
   const { t } = useTranslation()
   const f = useFormat()
   const shift = useSettings((s) => s.settings.workSchedule)
@@ -77,6 +77,8 @@ function DaysDialog({ ask, job, name, answer }: { ask: Extract<Ask, { kind: 'for
   /** Punch in of today, only when they change it. */
   const [from, setFrom] = useState<string | null>(null)
   const [badFrom, setBadFrom] = useState(false)
+  /** The rows are on show. In the morning only when asked for, or when there is an hour only they know. */
+  const [fixing, setFixing] = useState(!resume || days.some(hourUnknown))
   const [rows, setRows] = useState<Row[]>(() => days.map((d) => ({ yes: d.end !== undefined || !!d.running, time: '' })))
   const [tried, setTried] = useState(false)
   const set = (i: number, r: Partial<Row>) => setRows((all) => all.map((x, k) => (k === i ? { ...x, ...r } : x)))
@@ -113,8 +115,9 @@ function DaysDialog({ ask, job, name, answer }: { ask: Extract<Ask, { kind: 'for
     answer({ days: result.filter((w): w is WorkedDay => !!w), today })
     if (is === 'other') void router.navigate('/work')
   }
-  // Closed without answering: the end of the shift is taken for granted. Coming in after it, only the punch in is known.
-  const dismiss = () => answer({ closed: true, days: days.map((d) => ({ startAt: d.start, endAt: d.running ? undefined : d.end ?? d.start })) })
+  // In the morning, closing leaves everything as it is: work left open goes on counting the shift.
+  // Otherwise the end of the shift is taken for granted. Coming in after it, only the punch in is known.
+  const dismiss = () => answer({ closed: true, days: resume ? [] : days.map((d) => ({ startAt: d.start, endAt: d.running ? undefined : d.end ?? d.start })) })
 
   const dayName = (at: number) => {
     const ago = Math.round((startOfDay(now) - startOfDay(at)) / 86_400_000)
@@ -128,16 +131,40 @@ function DaysDialog({ ask, job, name, answer }: { ask: Extract<Ask, { kind: 'for
   )
   const end = hour(shiftEndOn(now, shift))
   return (
-    <Modal sheet open title={!resume ? t('guard.daysTitle', { time: end }) : days.length ? t('guard.goodMorning', { name }) : t('guard.stillOn')} onClose={dismiss}
+    <Modal sheet open title={resume ? t('guard.stillOn') : t('guard.daysTitle', { time: end })} onClose={dismiss}
       footer={resume ? <>
         <Button variant="go" icon={CheckIcon} className="min-h-14 w-full text-lg" onClick={() => saveToday('yes')}>{t('guard.stillYes')}</Button>
         <Button className="w-full" onClick={() => saveToday('other')}>{t('guard.stillOther')}</Button>
         <Button className="w-full" onClick={() => saveToday('off')}>{t('guard.stillOff')}</Button>
       </> : <Button big variant={allYes ? 'go' : 'primary'} icon={CheckIcon} className="w-full" onClick={save}>{allYes ? t(asked > 1 ? 'guard.confirmAll' : 'guard.confirm') : t('common.save')}</Button>}>
       <div className="space-y-3">
-        {days.length > 0 && <>
+        {resume && (
+          <div className="rounded-xl border border-border p-3" data-testid="resume">
+            <p className="font-mono text-xl font-bold tracking-tight">{resume.job.orderNumber || '—'}</p>
+            <p className="text-sm text-muted">{names.jobTitle(resume.job)}</p>
+            <p className="mt-1.5 text-lg font-semibold">{resume.stage ? `${t('quick.stageOf', { n: resume.n, total: resume.total })} · ${names.stage(resume.stage.stageTemplateId)}` : t('quick.wholeJob')}</p>
+            <div className="mt-2 border-t border-border pt-2">
+              {from === null ? (
+                <p className="flex items-center justify-between gap-2"><span>{t('guard.todayIn')} <b className="font-semibold">{hour(resume.from)}</b></span>
+                  <button type="button" className="min-h-11 text-sm underline underline-offset-4" onClick={() => setFrom(toLocalInput(resume.from).slice(11))}>{t('guard.changeTime')}</button></p>
+              ) : (
+                <label className="label block">{t('punch.inAt')}
+                  <input type="time" className="input mt-1" value={from} onChange={(e) => { setFrom(e.target.value); setBadFrom(false) }} />
+                </label>
+              )}
+              {badFrom && <p role="alert" className="mt-1 text-sm text-alert">{t('guard.badIn')}</p>}
+            </div>
+          </div>
+        )}
+        {resume && days.length > 0 && !fixing && (
+          <p className="flex items-center justify-between gap-3 text-sm text-muted">
+            <span>{t('guard.assumed', { days: new Intl.ListFormat(f.locale).format(days.map((d, i) => (i ? dayName(d.start).toLocaleLowerCase(f.locale) : dayName(d.start)))), time: end })}</span>
+            <button type="button" className="min-h-11 shrink-0 underline underline-offset-4" onClick={() => setFixing(true)}>{t('guard.fix')}</button>
+          </p>
+        )}
+        {fixing && <>
         {resume && <h3 className="font-semibold">{t('guard.daysTitle', { time: end })}</h3>}
-        {entry && <p className="text-sm text-muted">{job && <>{job}<br /></>}{t('guard.daysIn', { time: f.dateTime(entry.startAt) })}</p>}
+        {entry && !resume && <p className="text-sm text-muted">{job && <>{job}<br /></>}{t('guard.daysIn', { time: f.dateTime(entry.startAt) })}</p>}
         <ul className="space-y-2">
           {days.map((d, i) => {
             const r = rows[i]!
@@ -175,27 +202,6 @@ function DaysDialog({ ask, job, name, answer }: { ask: Extract<Ask, { kind: 'for
         </ul>
         <p className="text-right font-semibold">{t('guard.total', { hours: formatHours(result.reduce((a, w, i) => a + ms(w, i), 0), f.locale) })}</p>
         </>}
-        {resume && (
-          <>
-            {days.length > 0 && <h3 className="font-semibold">{t('guard.stillOn')}</h3>}
-            <div className="rounded-xl border border-border p-3" data-testid="resume">
-              <p className="font-mono text-xl font-bold tracking-tight">{resume.job.orderNumber || '—'}</p>
-              <p className="text-sm text-muted">{names.jobTitle(resume.job)}</p>
-              <p className="mt-1.5 text-lg font-semibold">{resume.stage ? `${t('quick.stageOf', { n: resume.n, total: resume.total })} · ${names.stage(resume.stage.stageTemplateId)}` : t('quick.wholeJob')}</p>
-              <div className="mt-2 border-t border-border pt-2">
-                {from === null ? (
-                  <p className="flex items-center justify-between gap-2"><span>{t('guard.todayIn')} <b className="font-semibold">{hour(resume.from)}</b></span>
-                    <button type="button" className="min-h-11 text-sm underline underline-offset-4" onClick={() => setFrom(toLocalInput(resume.from).slice(11))}>{t('guard.changeTime')}</button></p>
-                ) : (
-                  <label className="label block">{t('punch.inAt')}
-                    <input type="time" className="input mt-1" value={from} onChange={(e) => { setFrom(e.target.value); setBadFrom(false) }} />
-                  </label>
-                )}
-                {badFrom && <p role="alert" className="mt-1 text-sm text-alert">{t('guard.badIn')}</p>}
-              </div>
-            </div>
-          </>
-        )}
       </div>
     </Modal>
   )

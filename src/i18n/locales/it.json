@@ -1382,13 +1382,14 @@
     "day0": "Oggi",
     "day1": "Ieri",
     "day2": "L'altro ieri",
-    "goodMorning": "Buongiorno, {{name}}",
     "stillOn": "Stai ancora lavorando su questo?",
     "stillYes": "Sì, continuo su questo",
     "stillOther": "No, un'altra fase o lavoro",
     "stillOff": "Oggi non lavoro",
     "todayIn": "Entrata:",
     "changeTime": "Cambia ora",
-    "badIn": "Controlla l'ora di entrata: non può essere oltre adesso."
+    "badIn": "Controlla l'ora di entrata: non può essere oltre adesso.",
+    "assumed": "{{days}}: uscita alle {{time}}",
+    "fix": "Correggi"
   }
 }

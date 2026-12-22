@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.41.0-beta.4] - 2026-12-22 · Beta: sin marcar salida
+
+### Cambiado
+- **Ya no hace falta marcar la salida todos los días.** Un trabajo que se deja abierto cuenta solo el horario laboral de cada día (de 7:00 a 4:00, menos la comida), aunque no se abra la app.
+- **Una sola pregunta al día:** ¿Sigues trabajando en esto? Ya no pregunta ¿Saliste a las 4:00 p.m.?; los días anteriores quedan con salida a las 4:00 y la ventana lo dice en una línea, con **Corregir** por si un día fue distinto.
+- El cronómetro de un trabajo que quedó abierto muestra solo lo que cuenta hoy, no la noche.
+- Si se cierra sin contestar, el trabajo abierto sigue corriendo. En sábado o después del turno no pregunta nada.
+- Al marcar salida, cambiar de trabajo o enviar, los días anteriores también se cierran a las 4:00 sin preguntar. Solo pregunta la hora si la entrada fue después del turno, porque esa salida no se puede suponer.
+
 ## [1.41.0-beta.3] - 2026-12-22 · Beta: ¿Sigues trabajando en esto?
 
 ### Nuevo
