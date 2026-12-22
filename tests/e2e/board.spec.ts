@@ -58,15 +58,21 @@ test('shows the backup reminder and who has been punched in since yesterday, wit
 test('holidays and closures in the work schedule', async ({ page }) => {
   await completeSetup(page)
   await page.goto('./#/admin/settings')
-  await page.getByLabel('Fecha', { exact: true }).fill('2026-12-25')
+  await page.getByLabel('Fecha', { exact: true }).fill('2027-12-27')
   await page.getByRole('button', { name: 'Agregar día' }).click()
-  const chip = page.getByRole('button', { name: /^Borrar: .*25/ })
+  const chip = page.getByRole('button', { name: /^Borrar: .*27 (de )?dic (de )?2027/ })
   await expect(chip).toBeVisible()
+  // The company's own days are there from the start, with their name.
+  const christmas = page.getByRole('button', { name: /^Borrar: .*25 (de )?dic (de )?2027 · Navidad/ })
+  await expect(christmas).toBeVisible()
+  await christmas.click()
+  await expect(christmas).toHaveCount(0) // saved before the reload
   await page.reload()
   await unlockIfNeeded(page)
-  await expect(page.getByRole('button', { name: /^Borrar: .*25/ })).toBeVisible()
-  await page.getByRole('button', { name: /^Borrar: .*25/ }).click()
-  await expect(page.getByRole('button', { name: /^Borrar: .*25/ })).toHaveCount(0)
+  await expect(chip).toBeVisible()
+  await expect(christmas).toHaveCount(0)
+  await chip.click()
+  await expect(chip).toHaveCount(0)
 })
 
 test('a photo taken from the board is confirmed with its comment before it is saved', async ({ page }) => {

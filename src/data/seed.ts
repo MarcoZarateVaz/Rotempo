@@ -1,6 +1,7 @@
 import type { RotempoDB } from './db'
 import type { CatalogItem, PauseCategory, Settings } from '../domain/types'
 import { newId, now } from './ids'
+import { addCompanyHolidays } from './companyHolidays'
 import { addGreaseStage, addGreaseStageToOpenJobs } from './greaseStage'
 
 export const BUILTIN_JOB_TYPES = ['head', 'spindle', 'chuck'] as const
@@ -59,4 +60,5 @@ export async function ensureSeeded(db: RotempoDB): Promise<void> {
   // Stages added in later versions, once per device.
   await addGreaseStage(db)
   await addGreaseStageToOpenJobs(db)
+  await addCompanyHolidays(db)
 }

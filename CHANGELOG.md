@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.48.0] - 2026-12-22 · Feriados de la empresa
+
+### Nuevo
+- **Los días de descanso de la empresa ya vienen puestos** en **Ajustes > Horario laboral**, con su nombre: los de la hoja 2026 y los mismos de 2027. Un trabajo que quede abierto no suma tiempo esos días, y si alguien marca entrada, la app pregunta si es tiempo extra.
+- **2027 está calculado con las mismas reglas**, porque la empresa aún no publica su lista. El 4 de julio cae en domingo y se puso el lunes 5. Cualquier día se puede quitar o agregar, y el que se quite no vuelve.
+- Los días que ya pasaron quedan guardados aparte. Si alguno ya tenía tiempo registrado, no se agrega, para no cambiar horas ya reportadas.
+
 ## [1.47.0] - 2026-12-22 · Separar una orden
 
 ### Nuevo

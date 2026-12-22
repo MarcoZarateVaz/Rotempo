@@ -512,9 +512,22 @@
     "wakeLock": "Keep the screen on on the punch board",
     "help": "Only time inside this schedule counts, without the meal break: {{hours}} a day. If someone stays punched in overnight, time outside the schedule does not count. Overtime is added by hand on each stage (⋯ button).",
     "holidays": "Holidays and closures",
-    "holidaysHelp": "A holiday is not a work day: anyone left punched in adds no time that day. Only overtime added by hand counts.",
+    "holidaysHelp": "A holiday is not a work day: anyone left punched in adds no time that day. Only overtime added by hand counts. The company's days are already here; the 2027 ones can be changed.",
     "holidayDate": "Date",
-    "addHoliday": "Add day"
+    "addHoliday": "Add day",
+    "pastHolidays": "Days already past ({{n}})",
+    "holidayNames": {
+      "goodFriday": "Good Friday",
+      "memorialDay": "Memorial Day",
+      "independenceDay": "Independence Day",
+      "laborDay": "Labor Day",
+      "thanksgiving": "Thanksgiving",
+      "thanksgivingFriday": "Thanksgiving Friday",
+      "christmasEve": "Christmas Eve",
+      "christmas": "Christmas",
+      "newYearsEve": "New Year's Eve",
+      "newYear": "New Year's Day"
+    }
   },
   "dashboard": {
     "active": "People working",
