@@ -120,6 +120,7 @@ test('the lead joins a job that got its order later with the one already there',
   await piece(page, 1).getByRole('combobox', { name: 'Tipo' }).selectOption({ label: 'Cabezal' })
   await model(page).fill('PK 775')
   await save(page)
+  await expect(page).not.toHaveURL(/new$/)
   await expect(page.getByTestId('same-work')).toHaveCount(0)
   await page.goto('./#/admin/jobs')
   await page.getByRole('main').getByRole('link', { name: /Sin número de orden/ }).click()
