@@ -11,8 +11,8 @@ export function Layout() {
   const path = useLocation().pathname
   const view = useSettings((s) => s.settings.view)
   const update = useSettings((s) => s.update)
-  // A technician's phone: the mini control sits at the bottom of every screen but the full control.
-  const mini = useSettings((s) => s.settings.deviceRole === 'tech') && path !== '/work/control'
+  // A technician's phone: the mini control sits at the bottom of every screen but the two that already show the job with its big buttons.
+  const mini = useSettings((s) => s.settings.deviceRole === 'tech') && path !== '/work' && path !== '/work/control'
   // Remember the last view so the app reopens where the user left it.
   useEffect(() => {
     const current = path.startsWith('/admin') ? 'admin' : path.startsWith('/work') ? 'work' : null

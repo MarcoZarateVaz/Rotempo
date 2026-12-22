@@ -229,7 +229,11 @@
     "addPhotosTitle": "¿Respaldar también las fotos?",
     "addPhotosMsg": "Hay {{count}} fotos en este teléfono. El archivo puede pesar mucho y tardar en crearse. ¿Seguro que quieres incluirlas?",
     "addPhotosYes": "Sí, incluir las fotos",
-    "containsNoPhotos": "Contiene {{jobs}} trabajos y {{entries}} sesiones, sin fotos. Las fotos de este teléfono se quedan como están."
+    "containsNoPhotos": "Contiene {{jobs}} trabajos y {{entries}} sesiones, sin fotos. Las fotos de este teléfono se quedan como están.",
+    "missing": "Falta tu respaldo",
+    "doIt": "Hacerlo",
+    "unprotected": "El navegador podría borrar tus datos",
+    "protectIt": "Protegerlos"
   },
   "data": {
     "title": "Datos",
@@ -1574,5 +1578,14 @@
     "board": "Marcar la entrada y salida de alguien desde este teléfono.",
     "trash": "Trabajos borrados que todavía puedes restaurar.",
     "settings": "Tema, idioma, respaldo, horario, Excel y más."
+  },
+  "myTime": {
+    "others": "Otros trabajos",
+    "new": "Nuevo",
+    "more": "Más opciones",
+    "empty": "No tienes trabajos abiertos. Toca Nuevo para empezar uno.",
+    "noOthers": "No hay más trabajos abiertos.",
+    "today": "Hoy en total: {{hours}}",
+    "receive": "Recibir de un compañero"
   }
 }

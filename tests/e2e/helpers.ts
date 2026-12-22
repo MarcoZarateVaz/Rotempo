@@ -94,3 +94,25 @@ export async function openSection(page: Page, title: string | RegExp) {
   if (!(await details.evaluate((d: HTMLDetailsElement) => d.open))) await details.locator('summary').click()
   await expect(details).toHaveJSProperty('open', true)
 }
+
+/** An open job on "My time" (a technician's phone): the card on screen or a row under it. */
+export const openJob = (page: Page, order: string) =>
+  page.locator('[data-testid="my-job"], [data-testid="other-jobs"] > li').filter({ hasText: `WO-${order}` })
+
+/** Something of the ⋯ menu of the job on screen in "My time". */
+export async function myJobMenu(page: Page, item: string) {
+  await page.getByTestId('my-job').getByRole('button', { name: 'Más opciones' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: item, exact: true }).click()
+}
+
+/** Finishes a job from "My time": from its card, or from its page when it is one of the others. */
+export async function finishJob(page: Page, order: string, how = 'Terminé todo el trabajo') {
+  await page.goto('./#/work')
+  await expect(openJob(page, order)).toBeVisible()
+  if ((await openJob(page, order).getAttribute('data-testid')) === 'my-job') await myJobMenu(page, 'Terminar trabajo')
+  else {
+    await openJob(page, order).getByRole('link').click()
+    await page.getByRole('button', { name: 'Terminar trabajo' }).first().click()
+  }
+  await page.getByRole('dialog', { name: 'Terminar trabajo' }).getByRole('button', { name: how }).click()
+}

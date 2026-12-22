@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { completeSetup } from './helpers.ts'
+import { completeSetup, openJob } from './helpers.ts'
 
 // Thursday Dec 17, 2026. The shift is 7:00 to 16:00.
 const at = (h: number, m = 0) => new Date(2026, 11, 17, h, m)
@@ -10,7 +10,7 @@ const newJob = async (page: Page, order: string) => {
   await page.getByLabel('Modelo', { exact: true }).fill(`Modelo ${order}`)
   await page.getByRole('button', { name: 'Guardar' }).click()
   await expect(page).not.toHaveURL(/new$/)
-  await expect(page.getByRole('listitem').filter({ hasText: `WO-${order}` }).first()).toBeVisible()
+  await expect(openJob(page, order)).toBeVisible()
 }
 const sessions = (page: Page) => page.evaluate(() => new Promise<Array<[number, number | undefined]>>((resolve) => {
   const open = indexedDB.open('rotempo')

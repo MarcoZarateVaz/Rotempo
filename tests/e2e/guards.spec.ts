@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { completeSetup, overtimeQuestion, PIN } from './helpers.ts'
+import { completeSetup, myJobMenu, overtimeQuestion, PIN } from './helpers.ts'
 
 // Thursday Dec 17, 2026. The shift is Monday to Friday, 7:00 to 16:00.
 const at = (day: number, h: number, m = 0) => new Date(2026, 11, day, h, m)
@@ -12,7 +12,7 @@ const start = async (page: Page, when: Date, order = '100500') => {
   await page.getByLabel('Número de orden').fill(order)
   await page.getByLabel('Modelo', { exact: true }).fill('VP-730')
   await page.getByRole('button', { name: 'Guardar' }).click()
-  await expect(page.getByTestId('mini-control')).toContainText(`WO-${order}`)
+  await expect(page.getByTestId('my-job')).toContainText(`WO-${order}`)
   await expect(page).not.toHaveURL(/new$/)
   await page.goto('./#/work/control')
   await expect(page.getByTestId('quick-stage')).not.toHaveText('—')
@@ -188,7 +188,7 @@ test('outside the shift it asks if it is overtime, on the way in and on the way 
 test('locking with a window open puts it away, and it comes back after the PIN', async ({ page }) => {
   await start(page, at(17, 9))
   await page.goto('./#/work')
-  await page.getByRole('button', { name: 'Captura manual' }).click()
+  await myJobMenu(page, 'Captura manual')
   const dlg = page.getByRole('dialog', { name: /tiempo|sesión/i })
   await dlg.getByLabel('Nota').fill('a medias')
   await page.clock.fastForward('16:00')

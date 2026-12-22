@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { completeSetup } from './helpers.ts'
+import { completeSetup, openJob } from './helpers.ts'
 
 const sessions = (page: Page) => page.evaluate(() => new Promise<Array<{ stage: string; open: boolean }>>((resolve) => {
   const open = indexedDB.open('rotempo')
@@ -18,7 +18,7 @@ test('quick control: ◀ ▶ look at the stages without moving the time', async 
   await page.getByLabel('Número de orden').fill('100700')
   await page.getByLabel('Modelo', { exact: true }).fill('Modelo Flechas')
   await page.getByRole('button', { name: 'Guardar' }).click()
-  await expect(page.getByRole('listitem').filter({ hasText: 'WO-100700' }).first()).toBeVisible()
+  await expect(openJob(page, '100700')).toBeVisible()
   await page.goto('./#/work/control')
 
   const stage = page.getByTestId('quick-stage')

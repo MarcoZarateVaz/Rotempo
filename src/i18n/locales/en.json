@@ -229,7 +229,11 @@
     "addPhotosTitle": "Back up the photos too?",
     "addPhotosMsg": "There are {{count}} photos on this phone. The file can be very large and slow to create. Include them?",
     "addPhotosYes": "Yes, include photos",
-    "containsNoPhotos": "Contains {{jobs}} jobs and {{entries}} sessions, no photos. Photos on this phone stay as they are."
+    "containsNoPhotos": "Contains {{jobs}} jobs and {{entries}} sessions, no photos. Photos on this phone stay as they are.",
+    "missing": "Your backup is missing",
+    "doIt": "Do it",
+    "unprotected": "The browser could clear your data",
+    "protectIt": "Protect them"
   },
   "data": {
     "title": "Data",
@@ -1574,5 +1578,14 @@
     "board": "Punch someone in or out from this phone.",
     "trash": "Deleted jobs you can still restore.",
     "settings": "Theme, language, backup, schedule, Excel and more."
+  },
+  "myTime": {
+    "others": "Other jobs",
+    "new": "New",
+    "more": "More options",
+    "empty": "You have no open jobs. Tap New to start one.",
+    "noOthers": "No other open jobs.",
+    "today": "Today in total: {{hours}}",
+    "receive": "Receive from a teammate"
   }
 }

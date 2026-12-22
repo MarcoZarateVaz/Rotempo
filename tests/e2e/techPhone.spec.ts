@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { writeFileSync } from 'node:fs'
-import { completeSetup, unlockIfNeeded } from './helpers.ts'
+import { completeSetup, finishJob, openJob, unlockIfNeeded } from './helpers.ts'
 
 test("a technician's phone punches only its owner, in one tap per stage", async ({ page }) => {
   await completeSetup(page, { tech: 'Ana Técnica' })
@@ -14,18 +14,19 @@ test("a technician's phone punches only its owner, in one tap per stage", async 
   await page.getByLabel('Número de orden').fill('100210')
   await page.getByLabel('Modelo', { exact: true }).fill('Modelo Técnico')
   await page.getByRole('button', { name: 'Guardar' }).click()
-  const card = page.getByRole('listitem').filter({ hasText: 'WO-100210' }).first()
+  const card = openJob(page, '100210')
   await expect(card).toBeVisible()
 
-  // One tap: in, on the first stage. No dialog.
+  // One tap: in, on the first stage. No dialog, and no word of anyone else.
   await card.getByRole('button', { name: /^Entrada: / }).first().click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.getByText('Trabajando').first()).toBeVisible()
-  await expect(card.getByText('Ana Técnica', { exact: true })).toBeVisible()
+  await expect(card).toContainText('Etapa 1 de')
+  await expect(page.getByTestId('mini-control')).toHaveCount(0) // the card has the same buttons, bigger
 
-  // One tap: out, from the top card.
+  // One tap: out.
   await page.getByRole('button', { name: 'Salida: Ana Técnica' }).click()
-  await expect(page.getByText(/Fuera · Toca Entrada/)).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: 'En pausa' })).toBeVisible()
 
   // The menu has their time, jobs, hours and settings, and nothing of the shop.
   await page.getByRole('link', { name: 'Trabajos' }).first().click()
@@ -60,8 +61,7 @@ test("two technicians send the same order to the lead and it becomes one job", a
     await p.getByLabel('Número de orden').fill('100221')
     await p.getByLabel('Modelo', { exact: true }).fill('Modelo Técnico')
     await p.getByRole('button', { name: 'Guardar' }).click()
-    const card = p.getByRole('listitem').filter({ hasText: 'WO-100221' }).first()
-    await card.getByRole('button', { name: /^Entrada: / }).first().click()
+    await p.getByRole('button', { name: `Entrada: ${name}` }).click()
     await p.getByRole('button', { name: `Salida: ${name}` }).click()
     await p.getByRole('link', { name: 'Trabajos' }).first().click()
     await p.getByRole('link', { name: /WO-100221/ }).click()
@@ -110,12 +110,10 @@ test("a technician's phone reminds which jobs are finished and not sent to the l
     await page.getByLabel('Número de orden').fill(order)
     await page.getByLabel('Modelo', { exact: true }).fill('Modelo P')
     await page.getByRole('button', { name: 'Guardar' }).click()
-    await expect(page.getByRole('listitem').filter({ hasText: `WO-${order}` }).first()).toBeVisible()
+    await expect(openJob(page, order)).toBeVisible()
   }
   const finish = async (order: string) => {
-    await page.goto('./#/work')
-    await page.getByRole('listitem').filter({ hasText: `WO-${order}` }).first().getByRole('button', { name: 'Terminar trabajo' }).click()
-    await page.getByRole('dialog', { name: 'Terminar trabajo' }).getByRole('button', { name: 'Terminé todo el trabajo' }).click()
+    await finishJob(page, order)
   }
   const done = page.getByRole('dialog', { name: 'Trabajo terminado' })
   const card = (order: string) => page.getByTestId('job-card').filter({ hasText: `WO-${order}` })
@@ -179,7 +177,7 @@ test('a phone that had the app before asks once who uses it, right on the home s
   await prompt.getByRole('button', { name: 'Guardar' }).click()
   await expect(prompt).toHaveCount(0)
   await page.goto('./#/work')
-  await expect(page.getByText('Hola, Técnico Demo A')).toBeVisible()
+  await expect(page.getByTestId('my-job').getByRole('button', { name: /: Técnico Demo A$/ })).toBeVisible()
 })
 
 test("the area lead's phone opens on Jobs, also after reopening the app", async ({ page }) => {
@@ -202,7 +200,7 @@ test('the work order is always WO- and 6 digits', async ({ page }) => {
   await order.fill('WO-123456') // pasted whole: still just the 6 digits
   await expect(order).toHaveValue('123456')
   await page.getByRole('button', { name: 'Guardar' }).click()
-  await expect(page.getByRole('listitem').filter({ hasText: 'WO-123456' }).first()).toBeVisible()
+  await expect(openJob(page, '123456')).toBeVisible()
 })
 
 test("Send to the lead opens the share sheet as a text attachment where .rtjob is refused, and the lead imports it", async ({ browser, page }) => {
