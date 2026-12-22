@@ -1540,5 +1540,34 @@
     "noOrder": "Queda aparte, sin número de orden. Puedes agregarlo después.",
     "together": "Queda junto con: {{jobs}}",
     "joins": "Ya tienes la orden {{order}}: se junta con ella."
+  },
+  "names": {
+    "title": "Clientes y piezas",
+    "open": "Editar o borrar",
+    "settingsHelp": "Corrige o borra los nombres guardados en este teléfono.",
+    "help": "Toca un nombre para corregirlo o borrarlo. El cambio es solo en este teléfono.",
+    "models": "Modelos de pieza",
+    "noModels": "Todavía no hay modelos guardados.",
+    "editName": "Editar {{name}}",
+    "edit": {
+      "customers": "Editar cliente",
+      "models": "Editar modelo de pieza"
+    },
+    "jobs_one": "{{count}} trabajo",
+    "jobs_other": "{{count}} trabajos",
+    "empty": "Escribe un nombre.",
+    "changes_one": "El nombre cambia también en el trabajo que ya lo tiene.",
+    "changes_other": "El nombre cambia también en los {{count}} trabajos que ya lo tienen.",
+    "unused": "Ningún trabajo lo usa.",
+    "deleteTitle": "¿Borrar «{{name}}»?",
+    "deleteUsed_one": "Deja de salir en la lista al crear un trabajo. El trabajo que ya lo tiene no cambia: conserva el nombre, el tiempo y las fotos.",
+    "deleteUsed_other": "Deja de salir en la lista al crear un trabajo. Los {{count}} trabajos que ya lo tienen no cambian: conservan el nombre, el tiempo y las fotos.",
+    "deleteUnused": "Ningún trabajo lo usa. Deja de salir en la lista.",
+    "joinTitle": "Ese nombre ya existe",
+    "joinText": "«{{name}}» ya está en la lista. ¿Son el mismo?",
+    "joinJobs_one": "Al unirlos, el trabajo de «{{from}}» pasa a «{{into}}».",
+    "joinJobs_other": "Al unirlos, los {{count}} trabajos de «{{from}}» pasan a «{{into}}».",
+    "joinFinal": "No se pueden separar después.",
+    "join": "Unir"
   }
 }

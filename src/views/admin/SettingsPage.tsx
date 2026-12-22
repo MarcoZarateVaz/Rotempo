@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { formatBytes, getStorageInfo, isLowSpace, requestPersistence, type StorageInfo } from '../../domain/storage'
-import { Button } from '../../ui/Button'
+import { Button, buttonBase, buttonSize, buttonVariants } from '../../ui/Button'
 import { AlertIcon, CheckIcon, ShieldIcon } from '../../ui/icons'
 import { useLocale } from '../../ui/hooks'
 import { SecurityPanel } from '../../features/settings/SecurityPanel'
@@ -29,6 +30,14 @@ export function SettingsPage() {
       <h1 className="text-2xl font-bold">{t('settings.title')}</h1>
 
       <DevicePanel />
+
+      <section className="card flex flex-wrap items-center gap-3" aria-labelledby="names-h">
+        <div className="mr-auto min-w-0 max-w-prose">
+          <h2 id="names-h" className="font-semibold">{t('names.title')}</h2>
+          <p className="text-sm text-muted">{t('names.settingsHelp')}</p>
+        </div>
+        <Link to="/admin/names" className={`${buttonBase} ${buttonSize()} ${buttonVariants.secondary}`}>{t('names.open')}</Link>
+      </section>
 
       <section className="card flex flex-wrap items-center gap-3" aria-labelledby="lang-h">
         <h2 id="lang-h" className="mr-auto font-semibold">{t('lang.label')}</h2>

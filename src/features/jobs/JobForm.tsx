@@ -1,7 +1,7 @@
 import { QuantityInput } from '../../ui/QuantityInput'
 import { Combobox } from '../../ui/Combobox'
 import { PlusIcon, TrashIcon } from '../../ui/icons'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -22,6 +22,7 @@ import { Modal } from '../../ui/Modal'
 import { exactName, findByName, looseName } from '../../domain/names'
 import { WO_PREFIX, isWorkOrderDigits, normalizeOrder, woDigits } from '../../domain/workOrder'
 import { setJobOrder } from '../../data/jobSet'
+import { NameDialog, type NameTarget } from '../catalogs/NameDialog'
 import { OrderFollowers, OrderInput } from './OrderNumber'
 
 export const STATUSES: JobStatus[] = ['received', 'in_progress', 'waiting_parts', 'testing', 'done', 'shipped']
@@ -67,9 +68,14 @@ export function JobForm({ back }: { back?: string } = {}) {
   const [error, setError] = useState('')
   /** Jobs already here with the same order, type and model as the new one. */
   const [twin, setTwin] = useState<Job | null>(null)
+  /** The customer or model whose name is being corrected. */
+  const [editing, setEditing] = useState<NameTarget | null>(null)
+  /** The job is read into the form once: joining two names changes it in the database, and what was typed must stay. */
+  const loaded = useRef('')
 
   useEffect(() => {
-    if (!existing) return
+    if (!existing || !names.ready || loaded.current === existing.id) return
+    loaded.current = existing.id
     setFirst({ jobTypeId: existing.jobTypeId, modelName: names.model(existing.modelId), quantity: existing.quantity })
     setForm((s) => ({
       ...s, timingMode: existing.timingMode,
@@ -79,7 +85,8 @@ export function JobForm({ back }: { back?: string } = {}) {
     }))
   }, [existing, names.ready])
   useEffect(() => {
-    if (!source || source.deletedAt) return
+    if (!source || source.deletedAt || !names.ready || loaded.current === source.id) return
+    loaded.current = source.id
     setFirst({ jobTypeId: source.jobTypeId, modelName: names.model(source.modelId), quantity: source.quantity })
     setForm((s) => ({
       ...s, timingMode: source.timingMode,
@@ -93,8 +100,22 @@ export function JobForm({ back }: { back?: string } = {}) {
   const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => setForm((s) => ({ ...s, [k]: v }))
   const modelsOf = (typeId: string) => models?.filter((m) => m.jobTypeId === typeId) ?? []
   // Accents, spaces and dashes don't count: "VP 730" is the "VP-730" already in the list.
-  const modelOf = (p: Piece) => findByName(modelsOf(p.jobTypeId), p.modelName)
-  const pickedCustomer = findByName(customers ?? [], form.customerName)
+  // One deleted from the list stays on the job that had it, unless another name is typed.
+  const origin = existing ?? source
+  const keptModel = names.data?.models.find((m) => m.id === origin?.modelId)
+  const keptCustomer = names.data?.customers.find((c) => c.id === origin?.customerId)
+  const kept = <T extends { name: string }>(x: T | undefined, typed: string) => (x && exactName(x.name) === exactName(typed) ? x : undefined)
+  const modelOf = (p: Piece) => findByName(modelsOf(p.jobTypeId), p.modelName) ?? (p === first && keptModel?.jobTypeId === p.jobTypeId ? kept(keptModel, p.modelName) : undefined)
+  const pickedCustomer = findByName(customers ?? [], form.customerName) ?? kept(keptCustomer, form.customerName)
+  /** A name corrected or deleted from the list: the fields that had it follow. A job already saved keeps a deleted one. */
+  const renamed = (before: string, after?: string) => {
+    if (after === undefined && existing && (editing?.id === existing.customerId || editing?.id === existing.modelId)) return
+    if (editing?.kind === 'customers') { if (exactName(form.customerName) === exactName(before)) set('customerName', after ?? '') }
+    else {
+      const typeId = names.data?.models.find((m) => m.id === editing?.id)?.jobTypeId
+      setPieces((a) => a.map((p) => (p.jobTypeId === typeId && exactName(p.modelName) === exactName(before) ? { ...p, modelName: after ?? '' } : p)))
+    }
+  }
   const estimateOf = (p: Piece) => (statsInput && p.jobTypeId ? estimate(statsInput, p.jobTypeId, modelOf(p)?.id, p.quantity) : null)
   /** Orders typed before the WO- rule: left as they are while the field is empty. */
   const oldOrder = existing?.orderNumber && !normalizeOrder(existing.orderNumber)?.startsWith(WO_PREFIX) ? existing.orderNumber : undefined
@@ -163,6 +184,7 @@ export function JobForm({ back }: { back?: string } = {}) {
 
   if (id && existing === undefined) return null
   return (
+    <>
     <form className="mx-auto max-w-2xl space-y-4" onSubmit={(e) => { e.preventDefault(); void save() }}>
       <h1 className="text-2xl font-bold">{existing ? t('jobs.edit') : source ? t('jobs.duplicateTitle') : t('jobs.new')}</h1>
       <div className="card grid gap-4 sm:grid-cols-2">
@@ -173,7 +195,7 @@ export function JobForm({ back }: { back?: string } = {}) {
         </div>
         <div className="sm:col-span-2">
           <Combobox label={t('jobs.customer')} value={form.customerName} onChange={(v) => set('customerName', v)}
-            names={customers?.map((c) => c.name) ?? []} empty={t('jobs.noCustomersYet')} help={<NameHint typed={form.customerName} found={pickedCustomer?.name} />} />
+            names={customers?.map((c) => c.name) ?? []} empty={t('jobs.noCustomersYet')} onEdit={(n) => { const c = findByName(customers ?? [], n); if (c) setEditing({ kind: 'customers', id: c.id }) }} help={<NameHint typed={form.customerName} found={pickedCustomer?.name} />} />
         </div>
       </div>
 
@@ -195,6 +217,7 @@ export function JobForm({ back }: { back?: string } = {}) {
             </label>
             <Combobox label={t('jobs.model')} value={p.modelName} onChange={(v) => setPiece(p.key, { modelName: v })}
               names={modelsOf(p.jobTypeId).map((m) => m.name)} empty={t('jobs.noModelsYet', { type: names.jobType(p.jobTypeId) })}
+              onEdit={(n) => { const m = findByName(modelsOf(p.jobTypeId), n); if (m) setEditing({ kind: 'models', id: m.id }) }}
               help={<NameHint typed={p.modelName} found={modelOf(p)?.name} />} />
             <QuantityInput label={t('jobs.quantity')} value={p.quantity} onChange={(n) => setPiece(p.key, { quantity: n })} />
             {est && est.source !== 'none' && (
@@ -276,6 +299,9 @@ export function JobForm({ back }: { back?: string } = {}) {
         {twin && <p>{t('jobs.twinText', { job: [names.jobTitle(twin), twin.orderNumber].filter(Boolean).join(' · '), status: t(`status.${twin.status}`) })}</p>}
       </Modal>
     </form>
+    {/* Outside the form: its buttons and Enter must not save the job. */}
+    <NameDialog target={editing} onClose={() => setEditing(null)} onDone={renamed} />
+    </>
   )
 }
 

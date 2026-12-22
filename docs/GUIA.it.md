@@ -1,6 +1,6 @@
 # Guida passo passo di Rotempo
 
-_Per chi apre l'app per la prima volta. Ogni passo ha un'animazione registrata dall'app vera con dati di prova._ · Guida per la versione 1.48.0
+_Per chi apre l'app per la prima volta. Ogni passo ha un'animazione registrata dall'app vera con dati di prova._ · Guida per la versione 1.49.0
 
 **Rotempo** misura quanto dura ogni ricostruzione di teste, spindle e gripper. **Ogni tecnico** la usa sul **proprio telefono**: registra **entrata** e **uscita** in ogni **fase** del lavoro (smontaggio, pulizia, ispezione…), scatta foto e annota coppia, grasso e come sono arrivati i pezzi.
 
@@ -65,7 +65,7 @@ Il tecnico crea il lavoro quando gli tocca il pezzo. Se due tecnici lavorano lo 
 
 1. In **Il mio tempo**, tocca **Nuovo lavoro**.
 2. Scrivi le **6 cifre dell'ordine** (**WO-** c'è già) e il **cliente**. Non hai ancora l'ordine? Lascialo vuoto e aggiungilo dopo con **Aggiungi ordine**, nel lavoro o in Controllo rapido.
-3. Scegli il **tipo** (testa, spindle o gripper) e tocca **Modello**: esce tutto quello già registrato e si filtra mentre scrivi. Se non c'è, tocca **Crea**.
+3. Scegli il **tipo** (testa, spindle o gripper) e tocca **Modello**: esce tutto quello già registrato e si filtra mentre scrivi. Se non c'è, tocca **Crea**. Un nome è sbagliato? Tocca la matita per correggerlo o eliminarlo.
 4. Imposta quanti **pezzi** con **+** e **−**. Di più tipi, come 4 gripper e 4 teste? Tocca **Aggiungi un altro tipo di pezzo**: tutto resta su una sola scheda, con un lato e un tempo per ogni tipo. La data di arrivo è facoltativa.
 5. Tocca **Salva**. Il lavoro compare in Il mio tempo con le sue fasi.
 6. Ci lavora anche un altro tecnico? Tocca **Passa a un collega** nel lavoro: esce un codice. Sull'altro telefono tocca **Ricevi**, inquadralo e **Aggiungi ai miei lavori**. Passa il formato, non le tue ore né le foto.

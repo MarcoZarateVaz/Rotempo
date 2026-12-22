@@ -1540,5 +1540,34 @@
     "noOrder": "It goes apart, without an order number. You can add it later.",
     "together": "It stays together with: {{jobs}}",
     "joins": "You already have order {{order}}: it joins it."
+  },
+  "names": {
+    "title": "Customers and pieces",
+    "open": "Edit or delete",
+    "settingsHelp": "Correct or delete the names saved on this phone.",
+    "help": "Tap a name to correct or delete it. The change is only on this phone.",
+    "models": "Piece models",
+    "noModels": "No models saved yet.",
+    "editName": "Edit {{name}}",
+    "edit": {
+      "customers": "Edit customer",
+      "models": "Edit piece model"
+    },
+    "jobs_one": "{{count}} job",
+    "jobs_other": "{{count}} jobs",
+    "empty": "Type a name.",
+    "changes_one": "The name also changes on the job that already has it.",
+    "changes_other": "The name also changes on the {{count}} jobs that already have it.",
+    "unused": "No job uses it.",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteUsed_one": "It no longer shows in the list when creating a job. The job that already has it doesn't change: it keeps the name, the time and the photos.",
+    "deleteUsed_other": "It no longer shows in the list when creating a job. The {{count}} jobs that already have it don't change: they keep the name, the time and the photos.",
+    "deleteUnused": "No job uses it. It no longer shows in the list.",
+    "joinTitle": "That name already exists",
+    "joinText": "“{{name}}” is already in the list. Are they the same?",
+    "joinJobs_one": "Joining them moves the job of “{{from}}” to “{{into}}”.",
+    "joinJobs_other": "Joining them moves the {{count}} jobs of “{{from}}” to “{{into}}”.",
+    "joinFinal": "They can't be separated afterwards.",
+    "join": "Join"
   }
 }

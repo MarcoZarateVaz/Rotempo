@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { exactName, findByName, looseName } from '../domain/names'
-import { ExpandIcon, PlusIcon } from './icons'
+import { ExpandIcon, PencilIcon, PlusIcon } from './icons'
 
 interface Props {
   label: string
@@ -12,6 +12,8 @@ interface Props {
   /** Said in the open list when nothing is saved yet. */
   empty: string
   help?: ReactNode
+  /** With it, each saved name has a pencil to correct or delete it (1.49). */
+  onEdit?: (name: string) => void
 }
 
 /**
@@ -19,7 +21,7 @@ interface Props {
  * filters it (accents, spaces and dashes don't count), and when no name is the one typed, the last row creates it.
  * The browser's own suggestions (<datalist>) hardly show on Android, so the list is ours.
  */
-export function Combobox({ label, value, onChange, names, empty, help }: Props) {
+export function Combobox({ label, value, onChange, names, empty, help, onEdit }: Props) {
   const { t } = useTranslation()
   const id = useId()
   const box = useRef<HTMLDivElement>(null)
@@ -78,10 +80,17 @@ export function Combobox({ label, value, onChange, names, empty, help }: Props) 
             const create = isNew && i === rows.length - 1
             const selected = !create && exactName(name) === exactName(value)
             return (
-              <li key={create ? '+' : name} id={`${id}-${i}`} role="option" aria-selected={selected} onClick={() => choose(name)}
-                className={`flex min-h-11 cursor-pointer items-center gap-2 px-3 py-2 hover:bg-surface-3 ${i === at ? 'bg-surface-3' : ''} ${selected ? 'font-semibold' : ''} ${create ? 'font-semibold not-first:border-t not-first:border-border' : ''}`}>
-                {create && <PlusIcon size={18} className="shrink-0" />}
-                <span className="min-w-0 break-words">{create ? t('jobs.createName', { name }) : name}</span>
+              <li key={create ? '+' : name} role="presentation" className={`flex items-stretch hover:bg-surface-3 ${i === at ? 'bg-surface-3' : ''} ${create ? 'not-first:border-t not-first:border-border' : ''}`}>
+                <div id={`${id}-${i}`} role="option" aria-selected={selected} onClick={() => choose(name)}
+                  className={`flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 px-3 py-2 ${selected || create ? 'font-semibold' : ''}`}>
+                  {create && <PlusIcon size={18} className="shrink-0" />}
+                  <span className="min-w-0 break-words">{create ? t('jobs.createName', { name }) : name}</span>
+                </div>
+                {/* Without the focus, the list does not open again over the form when the dialog closes. */}
+                {onEdit && !create && (
+                  <button type="button" tabIndex={-1} aria-label={t('names.editName', { name })} onClick={() => { input.current?.blur(); close(); onEdit(name) }}
+                    className="grid w-12 shrink-0 place-items-center text-muted hover:text-text"><PencilIcon size={18} /></button>
+                )}
               </li>
             )
           })}

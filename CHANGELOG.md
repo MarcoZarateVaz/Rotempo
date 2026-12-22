@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.49.0] - 2026-12-22 · Editar y borrar clientes y piezas
+
+### Nuevo
+- **Editar y borrar clientes y modelos de pieza, también en el teléfono del técnico.** Al crear un trabajo, cada nombre de la lista tiene un lápiz. También están todos juntos en **Ajustes > Clientes y piezas**, con cuántos trabajos tiene cada uno.
+- **Al corregir un nombre**, cambia en todos los trabajos de ese teléfono que ya lo tienen.
+- **Al borrar**, solo deja de salir en la lista: los trabajos que ya lo tienen conservan el nombre, el tiempo y las fotos.
+- **Si el nombre nuevo ya existe**, la app ofrece **unirlos**: sirve cuando el mismo cliente o modelo quedó escrito de dos formas.
+
+### Cambiado
+- En **Catálogos** (líder), borrar un cliente o un modelo ahora pide confirmación, y un nombre repetido ya no se guarda dos veces.
+- Un trabajo que llega de otro teléfono encuentra su cliente y su modelo aunque aquí se les haya cambiado el nombre, se hayan unido o se hayan borrado: no se vuelven a agregar a la lista.
+- Cada teléfono tiene su propia lista: un nombre corregido en uno no cambia en los demás.
+
 ## [1.48.0] - 2026-12-22 · Feriados de la empresa
 
 ### Nuevo
