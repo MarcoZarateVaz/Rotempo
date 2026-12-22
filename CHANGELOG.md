@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.40.2] - 2026-12-22
+
+### Corregido
+- **Enviar al líder** en Android seguía sin abrir nada: el teléfono decía que sí podía compartir el .rtjob y al momento de compartir lo rechazaba, y el botón se quedaba en "Enviar ahora". Ahora siempre se manda como adjunto de texto (`…rtjob.txt`). Si el teléfono lo vuelve a rechazar, el archivo se guarda en Descargas y la app dice dónde quedó, en vez de quedarse esperando.
+
 ## [1.40.1] - 2026-12-22
 
 ### Corregido

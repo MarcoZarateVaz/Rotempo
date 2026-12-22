@@ -30,8 +30,8 @@ export function ShareJobButton({ job, title }: { job: Job; title: string }) {
     sentAt.current = Date.now()
     const bytes = await jobShareBytes(await buildJobShare(db, job.id, tech ? owner?.name : undefined))
     const file = new File([bytes], jobShareFileName(job, tech ? owner?.name : undefined), { type: 'application/octet-stream' })
-    // A share sheet that refuses .rtjob takes it as a text attachment; with no share sheet at all it is downloaded as is.
-    if (canShareFile(file)) return file
+    // Share sheets refuse .rtjob, and Android's says so only when sharing (canShare answers yes, then share fails):
+    // it always goes as a text attachment. With no share sheet at all it is downloaded as .rtjob.
     const text = jobShareTextFile(bytes, file.name)
     return canShareFile(text) ? text : file
   }

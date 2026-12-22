@@ -182,8 +182,12 @@ test("Send to the lead opens the share sheet as a text attachment where .rtjob i
   await page.addInitScript(() => {
     const w = window as unknown as { __shared?: Array<{ name: string; type: string; text: string }> }
     w.__shared = []
-    Object.defineProperty(navigator, 'canShare', { configurable: true, value: (d: { files?: File[] }) => !!d.files?.every((f) => f.name.endsWith('.txt')) })
-    Object.defineProperty(navigator, 'share', { configurable: true, value: async (d: { files: File[] }) => { for (const f of d.files) w.__shared!.push({ name: f.name, type: f.type, text: await f.text() }) } })
+    // As on Android: canShare says yes to any file, then share refuses what isn't a known kind.
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true })
+    Object.defineProperty(navigator, 'share', { configurable: true, value: async (d: { files: File[] }) => {
+      if (!d.files.every((f) => f.name.endsWith('.txt'))) throw new DOMException('Permission denied', 'NotAllowedError')
+      for (const f of d.files) w.__shared!.push({ name: f.name, type: f.type, text: await f.text() })
+    } })
   })
   await completeSetup(page, { tech: 'Ana' })
   await page.getByRole('link', { name: 'Nuevo trabajo' }).click()
@@ -224,4 +228,21 @@ test("with no share sheet, Send to the lead downloads the file and says where it
   await page.getByRole('link', { name: /WO-100241/ }).click()
   await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Enviar al líder' }).click()])
   await expect(page.getByTestId('share-downloaded')).toContainText('rotempo-trabajo-WO-100241-Ana.rtjob')
+})
+
+test("a share sheet that refuses the file twice saves it and says where it went", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true })
+    Object.defineProperty(navigator, 'share', { configurable: true, value: async () => { throw new DOMException('Permission denied', 'NotAllowedError') } })
+  })
+  await completeSetup(page, { tech: 'Ana' })
+  await page.getByRole('link', { name: 'Nuevo trabajo' }).click()
+  await page.getByLabel('Número de orden').fill('100242')
+  await page.getByLabel('Modelo', { exact: true }).fill('Modelo Rechazo')
+  await page.getByRole('button', { name: 'Guardar' }).click()
+  await page.getByRole('link', { name: 'Trabajos' }).first().click()
+  await page.getByRole('link', { name: /WO-100242/ }).click()
+  await page.getByRole('button', { name: 'Enviar al líder' }).click()
+  await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Enviar ahora' }).click()])
+  await expect(page.getByTestId('share-downloaded')).toContainText('rotempo-trabajo-WO-100242-Ana.rtjob')
 })
