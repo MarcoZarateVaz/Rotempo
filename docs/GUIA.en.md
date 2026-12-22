@@ -1,6 +1,6 @@
 # Rotempo step-by-step guide
 
-_For anyone opening the app for the first time. Every step has an animation recorded from the real app with demo data._ · Guide for version 1.45.0
+_For anyone opening the app for the first time. Every step has an animation recorded from the real app with demo data._ · Guide for version 1.46.0
 
 **Rotempo** measures how long each rebuild of heads, spindles and grippers takes. **Each technician** uses it on **their own phone**: they **punch in** and **punch out** on each **stage** of the job (disassembly, cleaning, inspection…), take photos and write down torque, grease and how the pieces arrived.
 
@@ -110,7 +110,8 @@ The everyday taps with one finger, like a music player. It replaces nothing: My 
 4. **Finish** asks once and takes you straight to the next stage, with your time running there.
 5. If someone else did the stage and you don't know their time, tap **Someone else did it** (you can say who). It is finished without adding time on your phone.
 6. **Photo**, **On hold** and **Undo** are at hand too.
-7. Forgot to punch in? At the very bottom is **I forgot to punch in**: enter the time you started and your time counts from there. If you are already in, the same button says **Correct punch in time**.
+7. The **arrows ◀ ▶** beside the stage show the others. You are only looking: your time does not move until you tap **Punch in** on the stage on screen.
+8. Forgot to punch in? At the very bottom is **I forgot to punch in**: enter the time you started and your time counts from there. If you are already in, the same button says **Correct punch in time**.
 
 > **Tip:** With "Someone else did it", if that person sends their time to the lead, the real time counts. If nobody does, it shows "no time recorded" and does not pull the averages down. Skipping a stage is still in the ⋯ menu.
 

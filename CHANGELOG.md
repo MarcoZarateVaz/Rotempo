@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.46.0] - 2026-12-22 · Flechas para ver las etapas
+
+### Nuevo
+- **Control rápido: flechas ◀ ▶ a los lados de la etapa** para ver las demás etapas del trabajo. Solo cambian lo que se ve: no mueven el tiempo ni terminan nada. **Entrada**, **Foto**, **Terminar** y **Lo hizo otro** aplican a la etapa que está en pantalla.
+- **Si el tiempo está corriendo en otra etapa**, la pantalla dice en cuál, el reloj sigue en verde y hay un botón para **volver** a ella. Entrada pasa el tiempo a la etapa que se está viendo.
+- En una etapa ya terminada se ve cómo quedó, y avisa que Entrada la vuelve a abrir.
+
+### Cambiado
+- Con varias etapas empezadas, al marcar salida el control se queda en la última en la que se trabajó, no en la primera del trabajo.
+
 ## [1.45.0] - 2026-12-22 · Entrada olvidada
 
 ### Nuevo

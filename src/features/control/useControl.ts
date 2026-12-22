@@ -18,6 +18,8 @@ export interface ControlData {
   waiting: Map<string, TimeEntry>
   /** The owner's work sessions that touch today, for "today on this job". */
   today: TimeEntry[]
+  /** The stage the owner worked on last, by job: with several started, the one to go on with. */
+  last: Map<string, string>
 }
 
 /** What the quick control shows on a technician's phone: only the phone's owner. */
@@ -32,14 +34,17 @@ export function useControlData(ownerId?: string): ControlData | null | undefined
     for (const j of jobs) stages.set(j.id, (await db.jobStages.where('jobId').equals(j.id).sortBy('order')).filter((s) => !s.deletedAt))
     const open = await repos.punch.openEntries()
     const from = shiftDayStart(Date.now(), schedule)
-    const today = (await db.timeEntries.where('personId').equals(ownerId).toArray())
-      .filter((e) => !e.deletedAt && e.kind === 'work' && (e.endAt ?? Date.now()) > from)
+    const work = (await db.timeEntries.where('personId').equals(ownerId).toArray())
+      .filter((e) => !e.deletedAt && e.kind === 'work')
+      .sort((a, b) => a.startAt - b.startAt)
+    const today = work.filter((e) => (e.endAt ?? Date.now()) > from)
     return {
       jobs,
       stages,
       mine: open.find((e) => e.kind === 'work' && e.personId === ownerId),
       waiting: new Map(open.filter((e) => e.kind === 'pause').map((e) => [e.jobId, e])),
       today,
+      last: new Map(work.flatMap((e) => (e.jobStageId ? [[e.jobId, e.jobStageId] as const] : []))),
     }
   }, [ownerId, schedule])
 }
@@ -63,11 +68,11 @@ export function useSelectedJob(data: Pick<ControlData, 'jobs' | 'mine'> | null |
 /** Whether a job is timed stage by stage (otherwise as a whole). */
 export const byStages = (job: Job, stages: JobStage[]) => job.timingMode === 'stages' && stages.length > 0
 
-/** The stage the control works on: the one the owner is on, else the job's current one. */
-export function currentStage(job: Job, stages: JobStage[], mine?: TimeEntry): JobStage | undefined {
+/** The stage the control works on: the one the owner is on, else the started one they were on last, else the job's current one. */
+export function currentStage(job: Job, stages: JobStage[], mine?: TimeEntry, last?: string): JobStage | undefined {
   if (!byStages(job, stages)) return undefined
   const on = mine?.jobId === job.id && mine.jobStageId ? stages.find((s) => s.id === mine.jobStageId) : undefined
-  return on ?? stages.find((s) => s.status === 'active') ?? stages.find((s) => s.status === 'pending')
+  return on ?? stages.find((s) => s.id === last && s.status === 'active') ?? stages.find((s) => s.status === 'active') ?? stages.find((s) => s.status === 'pending')
 }
 
 /** The next stage still to do after `stage` (or any other one left). */

@@ -1,6 +1,6 @@
 # Guía paso a paso de Rotempo
 
-_Para quien abre la app por primera vez. Cada paso trae una animación grabada de la app real con datos de prueba._ · Guía para la versión 1.45.0
+_Para quien abre la app por primera vez. Cada paso trae una animación grabada de la app real con datos de prueba._ · Guía para la versión 1.46.0
 
 **Rotempo** mide cuánto tarda cada reconstrucción de cabezales, spindles y grippers. **Cada técnico** la usa en **su propio teléfono**: marca su **entrada** y **salida** en cada **etapa** del trabajo (desarmado, limpieza, inspección…), toma fotos y anota torque, grasa y cómo llegaron las piezas.
 
@@ -110,7 +110,8 @@ Lo de todos los días con un dedo, como un reproductor de música. No reemplaza 
 4. **Terminar** pregunta una vez y te pasa directo a la siguiente etapa, con tu tiempo corriendo ahí.
 5. Si la etapa la hizo otra persona y no sabes su tiempo, toca **Lo hizo otro** (puedes decir quién). Queda terminada sin sumar tiempo en tu teléfono.
 6. **Foto**, **En espera** y **Deshacer** también están a la mano.
-7. ¿Se te olvidó marcar la entrada? Abajo de todo está **Olvidé marcar entrada**: pon la hora en que empezaste y tu tiempo cuenta desde ahí. Si ya estás dentro, el mismo botón dice **Corregir hora de entrada**.
+7. Con las **flechas ◀ ▶** a los lados de la etapa ves las demás. Solo miras: tu tiempo no se mueve hasta que toques **Entrada** en la etapa que está en pantalla.
+8. ¿Se te olvidó marcar la entrada? Abajo de todo está **Olvidé marcar entrada**: pon la hora en que empezaste y tu tiempo cuenta desde ahí. Si ya estás dentro, el mismo botón dice **Corregir hora de entrada**.
 
 > **Consejo:** Con "Lo hizo otro", si esa persona envía su tiempo al líder, cuenta el tiempo real. Si nadie lo envía, sale "sin tiempo registrado" y no baja los promedios. Saltar una etapa sigue en el menú ⋯.
 
