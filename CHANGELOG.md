@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.42.0] - 2026-12-22 · Equipos y pasar trabajos
+
+Junta las betas 1 y 2 (el detalle está abajo).
+
+- **Pasar un trabajo a otro técnico** con un código QR: orden, cliente, piezas y etapas, sin horas ni fotos.
+- **Contador en Control rápido** (2/3), con los terminados que falta enviar al líder.
+- **El trabajo se envía al líder cuando se termina**, no cada día, y el líder lo cierra cuando todos terminaron su parte.
+- **Equipo:** la semana de todos en el teléfono del líder.
+- Las 8 fallas de la prueba con 4 equipos, corregidas.
+- **Guía:** nueva animación de Enviar al líder y de Control rápido, y cómo pasar un trabajo.
+- Actualicen todos los teléfonos: una versión anterior no puede leer los envíos de varios trabajos juntos.
+
 ## [1.42.0-beta.2] - 2026-12-22 · Beta: pasar un trabajo a otro técnico
 
 ### Nuevo

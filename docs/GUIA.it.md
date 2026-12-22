@@ -1,6 +1,6 @@
 # Guida passo passo di Rotempo
 
-_Per chi apre l'app per la prima volta. Ogni passo ha un'animazione registrata dall'app vera con dati di prova._ · Guida per la versione 1.42.0-beta.1
+_Per chi apre l'app per la prima volta. Ogni passo ha un'animazione registrata dall'app vera con dati di prova._ · Guida per la versione 1.42.0
 
 **Rotempo** misura quanto dura ogni ricostruzione di teste, spindle e gripper. **Ogni tecnico** la usa sul **proprio telefono**: registra **entrata** e **uscita** in ogni **fase** del lavoro (smontaggio, pulizia, ispezione…), scatta foto e annota coppia, grasso e come sono arrivati i pezzi.
 
@@ -59,7 +59,7 @@ La prima volta l'app chiede chi usa il telefono. Ogni tecnico ha il suo.
 
 ## 2. Creare un lavoro
 
-Il tecnico crea il lavoro quando gli tocca il pezzo. Se due tecnici lavorano lo stesso ordine, ognuno lo crea sul suo telefono e il capo reparto li unisce.
+Il tecnico crea il lavoro quando gli tocca il pezzo. Se due tecnici lavorano lo stesso ordine, uno lo crea e lo passa all'altro, e il capo reparto unisce le ore.
 
 <img src="../public/guia/gifs/it/02-nuevo-trabajo.gif" alt="Creare un lavoro" width="320">
 
@@ -68,6 +68,7 @@ Il tecnico crea il lavoro quando gli tocca il pezzo. Se due tecnici lavorano lo 
 3. Scegli il **tipo** (testa, spindle o gripper) e scrivi il **modello**. Un lavoro per modello.
 4. Imposta quanti **pezzi** con **+** e **−**. La data di arrivo è facoltativa.
 5. Tocca **Salva**. Il lavoro compare in Il mio tempo con le sue fasi.
+6. Ci lavora anche un altro tecnico? Tocca **Passa a un collega** nel lavoro: esce un codice. Sull'altro telefono tocca **Ricevi**, inquadralo e **Aggiungi ai miei lavori**. Passa il formato, non le tue ore né le foto.
 
 > **Consiglio:** L'ordine è sempre WO- e 6 cifre; scrivi il modello come i colleghi: il capo reparto unisce i file per ordine e modello.
 
@@ -104,7 +105,7 @@ Le azioni di ogni giorno con un dito, come un lettore musicale. Non sostituisce 
 <img src="../public/guia/gifs/it/14-control-rapido.gif" alt="Controllo rapido" width="320">
 
 1. In **Il mio tempo** tocca **Controllo rapido** (o il **mini controllo** in basso, presente in tutte le schermate).
-2. In alto c'è il lavoro. Con **◀ ▶** o scorrendo passi tra i tuoi lavori aperti.
+2. In alto c'è il lavoro. Con **◀ ▶** o scorrendo passi tra i tuoi lavori; il **2/3** in alto dice a quale sei e quanti sono, compresi quelli finiti da inviare al capo reparto.
 3. Tocca il tasto grande **Entrata**. Il cronometro corre e sotto vedi quanto hai fatto oggi su quel lavoro. Lo stesso tasto è **Uscita**.
 4. **Finisci** chiede una volta e ti porta subito alla fase successiva, con il tempo che continua lì.
 5. Se la fase l'ha fatta un altro e non sai il suo tempo, tocca **L'ha fatto un altro** (puoi dire chi). Resta finita senza aggiungere tempo sul tuo telefono.

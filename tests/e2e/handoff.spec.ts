@@ -90,6 +90,8 @@ test('receiving while punched in stays on the board; another code or file is ref
   const luis = await phone(browser, 'Luis')
   await newJob(luis, '104503', 'VP 730')
   await card(luis, '104503').getByRole('button', { name: /^Entrada: / }).first().click()
+  // Outside the shift it asks about overtime first: wait until the time is running.
+  await expect(luis.getByRole('button', { name: 'Salida: Luis' }).first()).toBeVisible()
   await luis.getByRole('button', { name: 'Recibir', exact: true }).click()
   await luis.getByLabel('Abrir archivo').last().setInputFiles({ name: 'x.txt', mimeType: 'text/plain', buffer: Buffer.from('hola') })
   await expect(luis.getByRole('dialog', { name: 'Recibir un trabajo' })).toContainText('no es el formato de un trabajo')

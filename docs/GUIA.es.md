@@ -1,6 +1,6 @@
 # Guía paso a paso de Rotempo
 
-_Para quien abre la app por primera vez. Cada paso trae una animación grabada de la app real con datos de prueba._ · Guía para la versión 1.42.0-beta.1
+_Para quien abre la app por primera vez. Cada paso trae una animación grabada de la app real con datos de prueba._ · Guía para la versión 1.42.0
 
 **Rotempo** mide cuánto tarda cada reconstrucción de cabezales, spindles y grippers. **Cada técnico** la usa en **su propio teléfono**: marca su **entrada** y **salida** en cada **etapa** del trabajo (desarmado, limpieza, inspección…), toma fotos y anota torque, grasa y cómo llegaron las piezas.
 
@@ -59,7 +59,7 @@ La primera vez la app pregunta quién usa el teléfono. Cada técnico tiene el s
 
 ## 2. Crear un trabajo
 
-El técnico crea el trabajo cuando le toca la pieza. Si dos técnicos trabajan la misma orden, cada uno la crea en su teléfono y el líder las junta.
+El técnico crea el trabajo cuando le toca la pieza. Si dos técnicos trabajan la misma orden, uno la crea y se la pasa al otro, y el líder junta las horas.
 
 <img src="../public/guia/gifs/es/02-nuevo-trabajo.gif" alt="Crear un trabajo" width="320">
 
@@ -68,6 +68,7 @@ El técnico crea el trabajo cuando le toca la pieza. Si dos técnicos trabajan l
 3. Elige el **tipo** (cabezal, spindle o gripper) y escribe el **modelo**. Un trabajo por modelo.
 4. Pon cuántas **piezas** son con **+** y **−**. La fecha de llegada es opcional.
 5. Toca **Guardar**. El trabajo aparece en Mi tiempo con sus etapas.
+6. ¿Lo va a trabajar otro técnico también? Toca **Pasar a un compañero** en el trabajo: sale un código. En el otro teléfono toca **Recibir**, apunta con la cámara y **Agregar a mis trabajos**. Pasa el formato, no tus horas ni fotos.
 
 > **Consejo:** La orden siempre es WO- y 6 números, y el modelo escríbelo igual que tus compañeros: el líder junta los archivos por orden y modelo.
 
@@ -104,7 +105,7 @@ Lo de todos los días con un dedo, como un reproductor de música. No reemplaza 
 <img src="../public/guia/gifs/es/14-control-rapido.gif" alt="Control rápido" width="320">
 
 1. En **Mi tiempo** toca **Control rápido** (o el **mini control** de abajo, que está en todas las pantallas).
-2. Arriba está el trabajo. Con **◀ ▶** o deslizando cambias entre tus trabajos abiertos.
+2. Arriba está el trabajo. Con **◀ ▶** o deslizando cambias entre tus trabajos; el **2/3** de arriba dice en cuál estás y cuántos hay, contando los terminados que falta enviar al líder.
 3. Toca el botón grande **Entrada**. El cronómetro corre y abajo ves cuánto llevas hoy en ese trabajo. El mismo botón es **Salida**.
 4. **Terminar** pregunta una vez y te pasa directo a la siguiente etapa, con tu tiempo corriendo ahí.
 5. Si la etapa la hizo otra persona y no sabes su tiempo, toca **Lo hizo otro** (puedes decir quién). Queda terminada sin sumar tiempo en tu teléfono.

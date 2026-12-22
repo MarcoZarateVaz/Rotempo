@@ -120,26 +120,29 @@ SECTIONS = [
         ], "L'app si blocca dopo 15 minuti senza uso e chiede il PIN. Se lo dimentichi, i dati tornano solo da un backup."),
     }),
     ('nuevo-trabajo', '02-nuevo-trabajo', 1, {
-        'es': ('Crear un trabajo', 'El técnico crea el trabajo cuando le toca la pieza. Si dos técnicos trabajan la misma orden, cada uno la crea en su teléfono y el líder las junta.', [
+        'es': ('Crear un trabajo', 'El técnico crea el trabajo cuando le toca la pieza. Si dos técnicos trabajan la misma orden, uno la crea y se la pasa al otro, y el líder junta las horas.', [
             'En **Mi tiempo**, toca **Nuevo trabajo**.',
             'Escribe los **6 números de la orden** (el **WO-** ya está puesto) y el **cliente**.',
             'Elige el **tipo** (cabezal, spindle o gripper) y escribe el **modelo**. Un trabajo por modelo.',
             'Pon cuántas **piezas** son con **+** y **−**. La fecha de llegada es opcional.',
             'Toca **Guardar**. El trabajo aparece en Mi tiempo con sus etapas.',
+            '¿Lo va a trabajar otro técnico también? Toca **Pasar a un compañero** en el trabajo: sale un código. En el otro teléfono toca **Recibir**, apunta con la cámara y **Agregar a mis trabajos**. Pasa el formato, no tus horas ni fotos.',
         ], 'La orden siempre es WO- y 6 números, y el modelo escríbelo igual que tus compañeros: el líder junta los archivos por orden y modelo.'),
-        'en': ('Create a job', 'The technician creates the job when they get the piece. If two technicians work the same order, each creates it on their phone and the lead joins them.', [
+        'en': ('Create a job', 'The technician creates the job when they get the piece. If two technicians work the same order, one creates it and passes it to the other, and the lead joins the hours.', [
             'In **My time**, tap **New job**.',
             'Type the **6 digits of the order** (**WO-** is already there) and the **customer**.',
             'Pick the **type** (head, spindle or gripper) and type the **model**. One job per model.',
             'Set how many **pieces** with **+** and **−**. The arrival date is optional.',
             'Tap **Save**. The job shows up in My time with its stages.',
+            'Is another technician working on it too? Tap **Pass to a coworker** on the job: a code comes up. On the other phone tap **Receive**, point the camera at it and **Add to my jobs**. The format goes, not your hours or photos.',
         ], 'The order is always WO- and 6 digits; spell the model like your coworkers: the lead joins the files by order and model.'),
-        'it': ('Creare un lavoro', 'Il tecnico crea il lavoro quando gli tocca il pezzo. Se due tecnici lavorano lo stesso ordine, ognuno lo crea sul suo telefono e il capo reparto li unisce.', [
+        'it': ('Creare un lavoro', 'Il tecnico crea il lavoro quando gli tocca il pezzo. Se due tecnici lavorano lo stesso ordine, uno lo crea e lo passa all\'altro, e il capo reparto unisce le ore.', [
             'In **Il mio tempo**, tocca **Nuovo lavoro**.',
             "Scrivi le **6 cifre dell'ordine** (**WO-** c'è già) e il **cliente**.",
             'Scegli il **tipo** (testa, spindle o gripper) e scrivi il **modello**. Un lavoro per modello.',
             'Imposta quanti **pezzi** con **+** e **−**. La data di arrivo è facoltativa.',
             'Tocca **Salva**. Il lavoro compare in Il mio tempo con le sue fasi.',
+            'Ci lavora anche un altro tecnico? Tocca **Passa a un collega** nel lavoro: esce un codice. Sull\'altro telefono tocca **Ricevi**, inquadralo e **Aggiungi ai miei lavori**. Passa il formato, non le tue ore né le foto.',
         ], "L'ordine è sempre WO- e 6 cifre; scrivi il modello come i colleghi: il capo reparto unisce i file per ordine e modello."),
     }),
     ('entrada-salida', '03-entrada-salida', 1, {
@@ -185,7 +188,7 @@ SECTIONS = [
     ('control-rapido', '14-control-rapido', 1, {
         'es': ('Control rápido', 'Lo de todos los días con un dedo, como un reproductor de música. No reemplaza nada: Mi tiempo y el trabajo siguen igual.', [
             'En **Mi tiempo** toca **Control rápido** (o el **mini control** de abajo, que está en todas las pantallas).',
-            'Arriba está el trabajo. Con **◀ ▶** o deslizando cambias entre tus trabajos abiertos.',
+            'Arriba está el trabajo. Con **◀ ▶** o deslizando cambias entre tus trabajos; el **2/3** de arriba dice en cuál estás y cuántos hay, contando los terminados que falta enviar al líder.',
             'Toca el botón grande **Entrada**. El cronómetro corre y abajo ves cuánto llevas hoy en ese trabajo. El mismo botón es **Salida**.',
             '**Terminar** pregunta una vez y te pasa directo a la siguiente etapa, con tu tiempo corriendo ahí.',
             'Si la etapa la hizo otra persona y no sabes su tiempo, toca **Lo hizo otro** (puedes decir quién). Queda terminada sin sumar tiempo en tu teléfono.',
@@ -193,7 +196,7 @@ SECTIONS = [
         ], 'Con "Lo hizo otro", si esa persona envía su tiempo al líder, cuenta el tiempo real. Si nadie lo envía, sale "sin tiempo registrado" y no baja los promedios. Saltar una etapa sigue en el menú ⋯.'),
         'en': ('Quick control', 'The everyday taps with one finger, like a music player. It replaces nothing: My time and the job page stay the same.', [
             'In **My time** tap **Quick control** (or the **mini control** at the bottom, which is on every screen).',
-            'The job is at the top. With **◀ ▶** or a swipe you move between your open jobs.',
+            'The job is at the top. With **◀ ▶** or a swipe you move between your jobs; the **2/3** at the top says which one you are on and how many there are, finished ones not sent to the lead included.',
             'Tap the big **Punch in** button. The timer runs and below you see your time today on that job. The same button is **Punch out**.',
             '**Finish** asks once and takes you straight to the next stage, with your time running there.',
             'If someone else did the stage and you don\'t know their time, tap **Someone else did it** (you can say who). It is finished without adding time on your phone.',
@@ -201,7 +204,7 @@ SECTIONS = [
         ], 'With "Someone else did it", if that person sends their time to the lead, the real time counts. If nobody does, it shows "no time recorded" and does not pull the averages down. Skipping a stage is still in the ⋯ menu.'),
         'it': ('Controllo rapido', 'Le azioni di ogni giorno con un dito, come un lettore musicale. Non sostituisce niente: Il mio tempo e il lavoro restano uguali.', [
             'In **Il mio tempo** tocca **Controllo rapido** (o il **mini controllo** in basso, presente in tutte le schermate).',
-            'In alto c\'è il lavoro. Con **◀ ▶** o scorrendo passi tra i tuoi lavori aperti.',
+            'In alto c\'è il lavoro. Con **◀ ▶** o scorrendo passi tra i tuoi lavori; il **2/3** in alto dice a quale sei e quanti sono, compresi quelli finiti da inviare al capo reparto.',
             'Tocca il tasto grande **Entrata**. Il cronometro corre e sotto vedi quanto hai fatto oggi su quel lavoro. Lo stesso tasto è **Uscita**.',
             '**Finisci** chiede una volta e ti porta subito alla fase successiva, con il tempo che continua lì.',
             'Se la fase l\'ha fatta un altro e non sai il suo tempo, tocca **L\'ha fatto un altro** (puoi dire chi). Resta finita senza aggiungere tempo sul tuo telefono.',
