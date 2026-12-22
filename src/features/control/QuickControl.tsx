@@ -19,10 +19,11 @@ import { useDevice } from '../../ui/useDevice'
 import { Button } from '../../ui/Button'
 import { Modal } from '../../ui/Modal'
 import {
-  BackIcon, CameraIcon, CheckIcon, HourglassIcon, NextChevronIcon, PauseIcon, PlayIcon, PlusIcon, PrevIcon, UndoIcon, UsersIcon,
+  BackIcon, CameraIcon, CheckIcon, ClockIcon, HourglassIcon, NextChevronIcon, PauseIcon, PlayIcon, PlusIcon, PrevIcon, UndoIcon, UsersIcon,
 } from '../../ui/icons'
 import { PauseDialog } from '../timer/PauseDialog'
 import { punch } from '../punch/guard'
+import { LateEntryDialog } from './LateEntryDialog'
 import { SendToLeadButton } from '../jobs/ShareJob'
 import { PhotoPicker } from '../photos/PhotoPicker'
 import { byStages, currentStage, nextStage, useControlData, useSelectedJob, type ControlData } from './useControl'
@@ -35,7 +36,7 @@ const clock = (ms: number) => {
 
 const buzz = () => { try { navigator.vibrate?.(15) } catch { /* no vibration on this phone */ } }
 
-type Ask = { kind: 'finish' | 'other' | 'photo' | 'wait' } | null
+type Ask = { kind: 'finish' | 'other' | 'photo' | 'wait' | 'late' } | null
 
 /**
  * Everything the control's buttons do, shared by the full screen and the mini bar.
@@ -112,6 +113,10 @@ function useActions(owner: Person, data: ControlData, job: Job | undefined) {
         footer={<Button big onClick={() => setAsk(null)}>{t('common.close')}</Button>}>
         {ask?.kind === 'photo' && job && <PhotoPicker big links={{ jobId: job.id, jobStageId: stage?.id }} onAdded={() => setAsk(null)} />}
       </Modal>
+      {ask?.kind === 'late' && job && (
+        <LateEntryDialog ownerId={owner.id} job={job} stageId={stage?.id} mine={working ? data.mine : undefined} today={data.today} jobs={data.jobs}
+          where={[job.orderNumber || names.jobTitle(job), stageName].filter(Boolean).join(' · ')} onClose={() => setAsk(null)} />
+      )}
       <PauseDialog open={ask?.kind === 'wait'} onClose={() => setAsk(null)}
         onPause={(id, note) => { if (job) void punch.wait(job.id, id, note); setAsk(null) }} />
     </>
@@ -121,6 +126,7 @@ function useActions(owner: Person, data: ControlData, job: Job | undefined) {
     finish: () => setAsk({ kind: 'finish' }),
     other: () => { setWho(''); setAsk({ kind: 'other' }) },
     photo: () => setAsk({ kind: 'photo' }),
+    late: () => setAsk({ kind: 'late' }),
     wait: () => (job && data.waiting.has(job.id) ? void repos.punch.endWaiting(job.id) : setAsk({ kind: 'wait' })),
   }
 }
@@ -342,6 +348,10 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
         <Button big mutates icon={waiting ? PlayIcon : HourglassIcon} onClick={a.wait}>{waiting ? t('quick.endWait') : t('quick.wait')}</Button>
         <Button big mutates icon={UndoIcon} disabled={!undo} onClick={() => void repos.punch.undo()}>{t('timer.undo')}</Button>
       </div>
+      {/* Seldom needed, so small and last (Joker, 1.45): a punch in they forgot. Left open since another day, the morning question sees to it. */}
+      {!allDone && !(a.working && data.mine && isForgotten(data.mine, now, schedule)) && (
+        <Button mutates variant="ghost" icon={ClockIcon} className="self-center font-normal text-muted" onClick={a.late}>{t(a.working ? 'lateIn.fixTitle' : 'lateIn.open')}</Button>
+      )}
       </>)}
       </div>
       {pages.length > 1 && <p className="text-center text-xs text-muted">{t('quick.swipeHint')}</p>}

@@ -176,6 +176,14 @@ export function createPunchService(db: RotempoDB, clock: () => number = Date.now
       })
     },
 
+    /** Correct when someone still working punched in (never later than now). Undone in one step. */
+    async movePunchIn(entryId: string, at: number, overtime?: boolean) {
+      const e = await db.timeEntries.get(entryId)
+      if (!e || e.deletedAt || e.endAt !== undefined) return
+      await run(e.jobId, 'manualEntry', (r, t) =>
+        r.put('timeEntries', { ...e, startAt: Math.min(at, t), source: 'manual', overtime: overtime || undefined, updatedAt: t }))
+    },
+
     /** Punch people out (at `at`, e.g. the end of the shift, or now). */
     async punchOut(personIds: string[], at?: number) {
       const open = (await openEntries()).filter((e) => e.kind === 'work' && e.personId && personIds.includes(e.personId))

@@ -1444,6 +1444,18 @@
     "sentLeaves_other": "They go together, in one send. What is sent leaves the list.",
     "swipeHint": "Swipe ◀ ▶ to change job"
   },
+  "lateIn": {
+    "open": "I forgot to punch in",
+    "title": "What time did you start?",
+    "fixTitle": "Correct punch in time",
+    "inAt": "Punch in from {{time}}",
+    "fixAt": "Set to {{time}}",
+    "soFar": "{{hours}} counted so far, and the timer keeps running.",
+    "taken": "You already have time on {{job}} until {{time}}: enter that time or a later one.",
+    "running": "At {{time}} you punched in on {{job}}: enter a later time.",
+    "leaves": "At {{time}} your time on {{job}} ends.",
+    "anotherJob": "another job"
+  },
   "guard": {
     "suggested": "We suggest the end of that shift. Change it if you left at another time.",
     "timeRequired": "Enter the time out.",
