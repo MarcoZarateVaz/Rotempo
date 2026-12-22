@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.41.0] - 2026-12-22 · Sin marcar salida
+
+Junta todo lo de las betas 1 a 4 (el detalle está abajo).
+
+- **Ya no hace falta marcar la salida.** Un trabajo que se deja abierto cuenta el horario laboral de cada día (7:00 a 4:00, menos la comida).
+- **Una sola pregunta al día** en el teléfono del técnico: ¿Sigues trabajando en esto? Con **Corregir** se cambia un día que fue distinto.
+- **Tiempo extra:** al entrar o salir fuera del turno la app pregunta si es extra.
+- **Enviar al líder:** las correcciones del técnico y el tiempo que siguió corriendo llegan al enviar otra vez; si los dos cambiaron lo mismo, se avisa.
+- Corregido: PIN tapado por una ventana abierta, personas, modelos y piezas repetidos, trabajos repetidos, y el control rápido que cambiaba de trabajo sin querer.
+
 ## [1.41.0-beta.4] - 2026-12-22 · Beta: sin marcar salida
 
 ### Cambiado
