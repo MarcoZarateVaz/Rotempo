@@ -101,6 +101,10 @@ export interface Model extends BaseEntity {
   name: string
   code?: string
   active: boolean
+  /** Joined into this other one, and deleted (see data/nameList.ts). */
+  mergedInto?: string
+  /** Ids of the same one on other phones. */
+  phoneIds?: string[]
 }
 
 export interface StageConfig extends BaseEntity {
@@ -198,6 +202,10 @@ export interface JobItem extends BaseEntity {
 export interface Customer extends BaseEntity {
   name: string
   code?: string
+  /** Joined into this other one, and deleted (see data/nameList.ts). */
+  mergedInto?: string
+  /** Ids of the same one on other phones. */
+  phoneIds?: string[]
 }
 
 export interface JobStage extends BaseEntity {

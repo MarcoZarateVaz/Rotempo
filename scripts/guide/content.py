@@ -123,7 +123,7 @@ SECTIONS = [
         'es': ('Crear un trabajo', 'El técnico crea el trabajo cuando le toca la pieza. Si dos técnicos trabajan la misma orden, uno la crea y se la pasa al otro, y el líder junta las horas.', [
             'En **Mi tiempo**, toca **Nuevo trabajo**.',
             'Escribe los **6 números de la orden** (el **WO-** ya está puesto) y el **cliente**. ¿Todavía no tienes la orden? Déjala vacía y ponla después con **Agregar orden**, en el trabajo o en Control rápido.',
-            'Elige el **tipo** (cabezal, spindle o gripper) y toca **Modelo**: sale todo lo que ya está registrado y se filtra al escribir. Si no está, toca **Crear**.',
+            'Elige el **tipo** (cabezal, spindle o gripper) y toca **Modelo**: sale todo lo que ya está registrado y se filtra al escribir. Si no está, toca **Crear**. ¿Un nombre quedó mal? Toca su lápiz para corregirlo o borrarlo.',
             'Pon cuántas **piezas** son con **+** y **−**. ¿Son de varios tipos, como 4 grippers y 4 cabezales? Toca **Agregar otro tipo de pieza**: todo queda en una sola tarjeta, con un lado y un tiempo para cada tipo. La fecha de llegada es opcional.',
             'Toca **Guardar**. El trabajo aparece en Mi tiempo con sus etapas.',
             '¿Lo va a trabajar otro técnico también? Toca **Pasar a un compañero** en el trabajo: sale un código. En el otro teléfono toca **Recibir**, apunta con la cámara y **Agregar a mis trabajos**. Pasa el formato, no tus horas ni fotos.',
@@ -131,7 +131,7 @@ SECTIONS = [
         'en': ('Create a job', 'The technician creates the job when they get the piece. If two technicians work the same order, one creates it and passes it to the other, and the lead joins the hours.', [
             'In **My time**, tap **New job**.',
             'Type the **6 digits of the order** (**WO-** is already there) and the **customer**. No order yet? Leave it empty and add it later with **Add order**, on the job or in Quick control.',
-            "Pick the **type** (head, spindle or gripper) and tap **Model**: everything already saved comes up, and typing filters it. If it isn't there, tap **Create**.",
+            "Pick the **type** (head, spindle or gripper) and tap **Model**: everything already saved comes up, and typing filters it. If it isn't there, tap **Create**. Is a name wrong? Tap its pencil to correct or delete it.",
             'Set how many **pieces** with **+** and **−**. Several kinds, like 4 grippers and 4 heads? Tap **Add another kind of piece**: it all stays on one card, with a side and a time for each kind. The arrival date is optional.',
             'Tap **Save**. The job shows up in My time with its stages.',
             'Is another technician working on it too? Tap **Pass to a coworker** on the job: a code comes up. On the other phone tap **Receive**, point the camera at it and **Add to my jobs**. The format goes, not your hours or photos.',
@@ -139,7 +139,7 @@ SECTIONS = [
         'it': ('Creare un lavoro', 'Il tecnico crea il lavoro quando gli tocca il pezzo. Se due tecnici lavorano lo stesso ordine, uno lo crea e lo passa all\'altro, e il capo reparto unisce le ore.', [
             'In **Il mio tempo**, tocca **Nuovo lavoro**.',
             "Scrivi le **6 cifre dell'ordine** (**WO-** c'è già) e il **cliente**. Non hai ancora l'ordine? Lascialo vuoto e aggiungilo dopo con **Aggiungi ordine**, nel lavoro o in Controllo rapido.",
-            "Scegli il **tipo** (testa, spindle o gripper) e tocca **Modello**: esce tutto quello già registrato e si filtra mentre scrivi. Se non c'è, tocca **Crea**.",
+            "Scegli il **tipo** (testa, spindle o gripper) e tocca **Modello**: esce tutto quello già registrato e si filtra mentre scrivi. Se non c'è, tocca **Crea**. Un nome è sbagliato? Tocca la matita per correggerlo o eliminarlo.",
             'Imposta quanti **pezzi** con **+** e **−**. Di più tipi, come 4 gripper e 4 teste? Tocca **Aggiungi un altro tipo di pezzo**: tutto resta su una sola scheda, con un lato e un tempo per ogni tipo. La data di arrivo è facoltativa.',
             'Tocca **Salva**. Il lavoro compare in Il mio tempo con le sue fasi.',
             'Ci lavora anche un altro tecnico? Tocca **Passa a un collega** nel lavoro: esce un codice. Sull\'altro telefono tocca **Ricevi**, inquadralo e **Aggiungi ai miei lavori**. Passa il formato, non le tue ore né le foto.',

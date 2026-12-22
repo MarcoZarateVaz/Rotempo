@@ -7,8 +7,9 @@ import { LockScreen } from '../../features/lock/LockScreen'
 import { PageTransition } from '../../app/PageTransition'
 import { ClockIcon, EyeIcon, FolderIcon, HealthIcon, JobsIcon, SettingsIcon, UsersIcon } from '../../ui/icons'
 
-// A technician's phone (1.40) shows only what a technician uses: their jobs, their hours and Settings.
-const TECH_LINKS = new Set(['jobs', 'timesheet', 'settings'])
+// A technician's phone (1.40) shows only what a technician uses: their jobs, their hours and Settings
+// (with the customers and pieces they typed, 1.49).
+const TECH_LINKS = new Set(['jobs', 'timesheet', 'settings', 'names'])
 
 // 1.40 (S8): six sections. "Shop health" holds the summary, health and averages as tabs (ShopTabs);
 // Excel and the PDF header moved from Reports to Settings.

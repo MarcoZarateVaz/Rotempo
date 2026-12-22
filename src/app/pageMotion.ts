@@ -5,7 +5,7 @@ export type PageMotion = 'page-fwd' | 'page-back' | 'page-fade' | 'page-zoom'
 const SECTIONS = ['/admin', '/admin/health', '/admin/jobs', '/admin/timesheet', '/admin/people',
   '/admin/stats', '/admin/catalogs', '/admin/reports', '/admin/settings']
 // Detail pages that live outside their section's path.
-const ALIASES: Record<string, string> = { '/admin/items': '/admin/jobs', '/admin/models': '/admin/catalogs' }
+const ALIASES: Record<string, string> = { '/admin/items': '/admin/jobs', '/admin/models': '/admin/catalogs', '/admin/names': '/admin/settings' }
 
 const depth = (path: string) => path.split('/').filter(Boolean).length
 export const isAdminPath = (path: string) => path === '/admin' || path.startsWith('/admin/')

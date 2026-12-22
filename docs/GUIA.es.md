@@ -1,6 +1,6 @@
 # Guía paso a paso de Rotempo
 
-_Para quien abre la app por primera vez. Cada paso trae una animación grabada de la app real con datos de prueba._ · Guía para la versión 1.47.0
+_Para quien abre la app por primera vez. Cada paso trae una animación grabada de la app real con datos de prueba._ · Guía para la versión 1.49.0
 
 **Rotempo** mide cuánto tarda cada reconstrucción de cabezales, spindles y grippers. **Cada técnico** la usa en **su propio teléfono**: marca su **entrada** y **salida** en cada **etapa** del trabajo (desarmado, limpieza, inspección…), toma fotos y anota torque, grasa y cómo llegaron las piezas.
 
@@ -65,7 +65,7 @@ El técnico crea el trabajo cuando le toca la pieza. Si dos técnicos trabajan l
 
 1. En **Mi tiempo**, toca **Nuevo trabajo**.
 2. Escribe los **6 números de la orden** (el **WO-** ya está puesto) y el **cliente**. ¿Todavía no tienes la orden? Déjala vacía y ponla después con **Agregar orden**, en el trabajo o en Control rápido.
-3. Elige el **tipo** (cabezal, spindle o gripper) y toca **Modelo**: sale todo lo que ya está registrado y se filtra al escribir. Si no está, toca **Crear**.
+3. Elige el **tipo** (cabezal, spindle o gripper) y toca **Modelo**: sale todo lo que ya está registrado y se filtra al escribir. Si no está, toca **Crear**. ¿Un nombre quedó mal? Toca su lápiz para corregirlo o borrarlo.
 4. Pon cuántas **piezas** son con **+** y **−**. ¿Son de varios tipos, como 4 grippers y 4 cabezales? Toca **Agregar otro tipo de pieza**: todo queda en una sola tarjeta, con un lado y un tiempo para cada tipo. La fecha de llegada es opcional.
 5. Toca **Guardar**. El trabajo aparece en Mi tiempo con sus etapas.
 6. ¿Lo va a trabajar otro técnico también? Toca **Pasar a un compañero** en el trabajo: sale un código. En el otro teléfono toca **Recibir**, apunta con la cámara y **Agregar a mis trabajos**. Pasa el formato, no tus horas ni fotos.

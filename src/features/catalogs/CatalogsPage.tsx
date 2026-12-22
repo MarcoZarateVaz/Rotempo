@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CheckIcon, DownIcon, UpIcon } from '../../ui/icons'
+import { CheckIcon, DownIcon, PencilIcon, UpIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
 import { useLiveQuery } from 'dexie-react-hooks'
 import type { Table } from 'dexie'
@@ -11,6 +11,7 @@ import { Button } from '../../ui/Button'
 import { resolveStageTemplates } from '../../data/repositories/jobRepo'
 import { Link } from 'react-router'
 import { ChecklistEditor } from '../checklists/ChecklistEditor'
+import { NameDialog } from './NameDialog'
 
 type Tab = 'jobTypes' | 'models' | 'stages' | 'stageConfig' | 'checklists' | 'pauseReasons' | 'customers'
 
@@ -96,8 +97,20 @@ function CatalogEditor({ table, kind, withCategory }: { table: Table<CatalogItem
   )
 }
 
+/** A customer's or model's name: touching it opens the dialog to correct or delete it. */
+function NameButton({ name, onClick }: { name: string; onClick: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <button type="button" onClick={onClick} aria-label={t('names.editName', { name })} className="flex min-h-11 min-w-40 flex-1 items-center gap-2 rounded-lg px-2 text-left hover:bg-surface-3">
+      <span className="min-w-0 flex-1 break-words font-medium">{name}</span>
+      <PencilIcon size={18} className="shrink-0 text-muted" />
+    </button>
+  )
+}
+
 function ModelsEditor() {
   const { t } = useTranslation()
+  const [editing, setEditing] = useState<string | null>(null)
   const names = useNames()
   const models = useLiveQuery(async () => (await db.models.toArray()).filter((m) => !m.deletedAt).sort((a, b) => a.name.localeCompare(b.name)), [])
   const types = names.data?.jobTypes.filter((x) => !x.deletedAt) ?? []
@@ -111,11 +124,10 @@ function ModelsEditor() {
         {models.map((m) => (
           <li key={m.id} className="flex flex-wrap items-center gap-2 py-2">
             <span className="w-32 text-sm text-muted">{names.jobType(m.jobTypeId)}</span>
-            <input className="input min-w-40 flex-1" aria-label={t('catalogs.name')} defaultValue={m.name} onBlur={(e) => e.target.value.trim() && void db.models.put({ ...m, name: e.target.value.trim(), updatedAt: now() })} />
-            <input className="input w-24" placeholder={t('catalogs.code')} aria-label={t('catalogs.code')} defaultValue={m.code ?? ''} onBlur={(e) => void db.models.put({ ...m, code: e.target.value.trim() || undefined, updatedAt: now() })} />
+            <NameButton name={m.name} onClick={() => setEditing(m.id)} />
+            <input className="input w-24" placeholder={t('catalogs.code')} aria-label={t('catalogs.code')} defaultValue={m.code ?? ''} onBlur={(e) => void db.models.update(m.id, { code: e.target.value.trim() || undefined, updatedAt: now() })} />
             <label className="flex items-center gap-1 text-sm"><input type="checkbox" checked={m.active} onChange={(e) => void db.models.put({ ...m, active: e.target.checked, updatedAt: now() })} />{t('catalogs.active')}</label>
             <Link to={`/admin/models/${m.id}`} className="min-h-11 inline-flex items-center px-2 text-sm underline">{t('models.sheet')}</Link>
-            <Button variant="ghost" className="!text-alert" mutates onClick={() => void db.models.put({ ...m, deletedAt: now(), updatedAt: now() })}>{t('common.delete')}</Button>
           </li>
         ))}
       </ul>
@@ -132,12 +144,14 @@ function ModelsEditor() {
         <input className="input flex-1" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('catalogs.newModel')} aria-label={t('catalogs.newModel')} />
         <Button type="submit" variant="primary" mutates>{t('common.add')}</Button>
       </form>
+      <NameDialog target={editing ? { kind: 'models', id: editing } : null} onClose={() => setEditing(null)} />
     </section>
   )
 }
 
 function CustomersEditor() {
   const { t } = useTranslation()
+  const [editing, setEditing] = useState<string | null>(null)
   const customers = useLiveQuery(async () => (await db.customers.toArray()).filter((c) => !c.deletedAt).sort((a, b) => a.name.localeCompare(b.name)), [])
   const [name, setName] = useState('')
   if (!customers) return null
@@ -146,9 +160,8 @@ function CustomersEditor() {
       <ul className="divide-y divide-border">
         {customers.map((c) => (
           <li key={c.id} className="flex flex-wrap items-center gap-2 py-2">
-            <input className="input flex-1" aria-label={t('catalogs.name')} defaultValue={c.name} onBlur={(e) => e.target.value.trim() && void db.customers.put({ ...c, name: e.target.value.trim(), updatedAt: now() })} />
-            <input className="input w-24" placeholder={t('catalogs.code')} aria-label={t('catalogs.code')} defaultValue={c.code ?? ''} onBlur={(e) => void db.customers.put({ ...c, code: e.target.value.trim() || undefined, updatedAt: now() })} />
-            <Button variant="ghost" className="!text-alert" mutates onClick={() => void db.customers.put({ ...c, deletedAt: now(), updatedAt: now() })}>{t('common.delete')}</Button>
+            <NameButton name={c.name} onClick={() => setEditing(c.id)} />
+            <input className="input w-24" placeholder={t('catalogs.code')} aria-label={t('catalogs.code')} defaultValue={c.code ?? ''} onBlur={(e) => void db.customers.update(c.id, { code: e.target.value.trim() || undefined, updatedAt: now() })} />
           </li>
         ))}
       </ul>
@@ -162,6 +175,7 @@ function CustomersEditor() {
         <input className="input flex-1" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('catalogs.newCustomer')} aria-label={t('catalogs.newCustomer')} />
         <Button type="submit" variant="primary" mutates>{t('common.add')}</Button>
       </form>
+      <NameDialog target={editing ? { kind: 'customers', id: editing } : null} onClose={() => setEditing(null)} />
     </section>
   )
 }

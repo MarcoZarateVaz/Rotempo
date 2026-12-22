@@ -1,3 +1,4 @@
+import { followMerged } from './nameList'
 import type { RotempoDB } from './db'
 import { fromB64, toB64 } from '../security/crypto'
 import { newId } from './ids'
@@ -192,8 +193,29 @@ async function matchCatalogs(db: RotempoDB, cats: Record<Catalog, Row[]>, add?: 
   await match('stageTemplates', byKeyOrName)
   await match('pauseReasons', byKeyOrName)
   const typeId = (id?: unknown) => (typeof id === 'string' ? map.jobTypes.get(id) ?? id : undefined)
-  await match('models', (r, ls) => findByName(ls.filter((l) => l.jobTypeId === typeId(r.jobTypeId)), r.name), (r) => ({ ...r, jobTypeId: typeId(r.jobTypeId) }))
-  await match('customers', (r, ls) => findByName(ls, r.name))
+  /**
+   * Customers and models can be renamed, joined and deleted here (1.49). One already known by its id is that one,
+   * whatever it is called now, and a deleted one stays deleted: its jobs show its name, but it isn't added to the list again.
+   */
+  const matchNames = async (name: 'models' | 'customers', among: (r: Row) => (l: Row) => boolean, prepare?: (r: Row) => Row) => {
+    const all = (await db.table(name).toArray()) as Row[]
+    const known = (r: Row) => {
+      const row = all.find((l) => l.id === r.id) ?? all.find((l) => (l.phoneIds as string[] | undefined)?.includes(r.id))
+      return row && followMerged(all, row)
+    }
+    await match(name, (r, ls) => {
+      const row = known(r)
+      return row && !row.deletedAt ? row : findByName(ls.filter(among(r)), r.name) ?? row
+    }, (r) => { const row = prepare ? prepare(r) : { ...r }; delete row.mergedInto; delete row.phoneIds; return row })
+    // The ids they have on the phone that sent this: after a new name here, the next file still finds them.
+    if (add?.sender) for (const r of cats[name]) {
+      const here = (await db.table(name).get(map[name].get(r.id) ?? '')) as Row | undefined
+      const ids = (here?.phoneIds as string[] | undefined) ?? []
+      if (here && here.id !== r.id && !ids.includes(r.id) && !all.some((l) => l.id === r.id)) await db.table(name).update(here.id, { phoneIds: [...ids, r.id] })
+    }
+  }
+  await matchNames('models', (r) => (l) => l.jobTypeId === typeId(r.jobTypeId), (r) => ({ ...r, jobTypeId: typeId(r.jobTypeId) }))
+  await matchNames('customers', () => () => true)
   await match('people', (r, ls) => {
     const people = ls as unknown as Person[], theirs = r as unknown as Person
     const known = knownPerson(people, theirs)

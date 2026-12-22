@@ -1,3 +1,4 @@
+import { followMerged } from './nameList'
 import type { RotempoDB } from './db'
 import { oneOpenPerPerson } from './oneOpen'
 import { findByName, knownPerson } from '../domain/names'
@@ -106,8 +107,10 @@ async function matchLists(db: RotempoDB, tables: BackupPayload['tables']): Promi
   }
   const out = { ...tables }
   for (const [name, field] of Object.entries(LISTS)) {
-    const here = ((await db.table(name).toArray()) as AnyRow[]).filter((r) => !r.deletedAt)
-    const map = new Map<string, string>()
+    const all = (await db.table(name).toArray()) as AnyRow[]
+    const here = all.filter((r) => !r.deletedAt)
+    // Joined to another one on this device (1.49): what the backup still hangs from it goes to that one.
+    const map = new Map(all.filter((r) => r.mergedInto).map((r) => [r.id, followMerged(all, r).id]))
     out[name] = ((tables[name] ?? []) as AnyRow[]).map(point).filter((r) => {
       if (r.deletedAt || here.some((l) => l.id === r.id)) return true
       const list = name === 'models' ? here.filter((l) => l.jobTypeId === r.jobTypeId) : here
@@ -164,7 +167,7 @@ async function takeTwins(db: RotempoDB, payload: BackupPayload) {
 /** Joins one of them. Its lists are all here already, so they match by id; what it remembers of each phone comes along. */
 async function joinTwin(db: RotempoDB, into: string, job: JobSharePayload) {
   const lists = ['jobTypes', 'models', 'customers', 'stageTemplates', 'pauseReasons', 'people', 'checklistTemplates'] as const
-  job.catalogs = Object.fromEntries(await Promise.all(lists.map(async (n) => [n, ((await db.table(n).toArray()) as AnyRow[]).filter((r) => !r.deletedAt).map((r) => ({ ...r, attachments: undefined }))]))) as JobSharePayload['catalogs']
+  job.catalogs = Object.fromEntries(await Promise.all(lists.map(async (n) => [n, ((await db.table(n).toArray()) as AnyRow[]).filter((r) => !r.deletedAt || n === 'customers' || n === 'models').map((r) => ({ ...r, attachments: undefined }))]))) as JobSharePayload['catalogs']
   const theirs = job.job as unknown as Job
   const { jobId } = await importJobShare(db, job, into)
   const now = (await db.jobs.get(jobId))!
