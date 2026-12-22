@@ -24,6 +24,7 @@ import { JobExtras } from './JobExtras'
 import { ArrivalPanel } from '../torque/ArrivalPanel'
 import { PunchDialog } from '../punch/PunchDialog'
 import { PunchOutDialog } from '../punch/PunchOutDialog'
+import { punch as guard } from '../punch/guard'
 import { StageActions } from '../punch/StageActions'
 import { PauseDialog } from '../timer/PauseDialog'
 import { PinCheckDialog } from '../lock/PinCheckDialog'
@@ -319,9 +320,9 @@ export function JobDetail() {
       <SessionDialog open={sessionOpen} jobId={job.id} entry={editEntry} onClose={() => setSessionOpen(false)} />
       <PunchDialog open={punchOpen} jobId={job.id} onClose={() => setPunchOpen(false)} />
       <PunchOutDialog people={outOpen ? crew.filter((e) => e.personId).map((e) => ({ id: e.personId!, name: person(e.personId), since: e.startAt })) : null} onClose={() => setOutOpen(false)} />
-      <PauseDialog open={waitOpen} onClose={() => setWaitOpen(false)} onPause={(rid, note) => { void repos.punch.setWaiting(job.id, rid, note); setWaitOpen(false) }} />
+      <PauseDialog open={waitOpen} onClose={() => setWaitOpen(false)} onPause={(rid, note) => { void guard.wait(job.id, rid, note); setWaitOpen(false) }} />
       <ConfirmDialog open={finishOpen} title={t('timer.finishJob')} message={t('timer.finishConfirm')} confirmLabel={t('timer.finishJob')}
-        onCancel={() => setFinishOpen(false)} onConfirm={() => { void repos.punch.finish(job.id); setFinishOpen(false) }} />
+        onCancel={() => setFinishOpen(false)} onConfirm={() => { void guard.finishJob(job.id); setFinishOpen(false) }} />
       <PinCheckDialog open={delJob} requirePin title={t('jobs.deleteTitle')} message={t('jobs.deleteMessage')}
         onCancel={() => setDelJob(false)} onOk={async () => { setDelJob(false); await repos.jobs.remove(job.id); nav('/admin/jobs') }} />
       <ConfirmDialog open={!!delEntry} danger title={t('sessions.deleteTitle')} message={t('sessions.deleteMessage')} confirmLabel={t('common.delete')}

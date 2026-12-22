@@ -184,6 +184,33 @@ export function createPunchService(db: RotempoDB, clock: () => number = Date.now
       })
     },
 
+    /** The time outside the schedule of these sessions is overtime (asked when punching out late). */
+    async markOvertime(entryIds: string[]) {
+      const list = (await db.timeEntries.bulkGet(entryIds)).filter((e): e is TimeEntry => !!e && !e.deletedAt && !e.overtime)
+      if (!list.length) return
+      await run(list[0]!.jobId, 'manualEntry', async (r, t) => {
+        for (const e of list) await r.put('timeEntries', { ...e, overtime: true, updatedAt: t })
+      })
+    },
+
+    /**
+     * A punch out forgotten for one or more days: the open session becomes one session per day, the first
+     * one being the original. Without `endAt` they are still working that day. Undone in one step.
+     */
+    async splitForgotten(entryId: string, days: Array<{ startAt: number; endAt?: number; overtime?: boolean }>) {
+      const e = await db.timeEntries.get(entryId)
+      if (!e || e.deletedAt || e.endAt !== undefined || !days.length) return
+      await run(e.jobId, 'manualEntry', async (r, t) => {
+        for (const [i, d] of days.entries()) {
+          await r.put('timeEntries', {
+            ...e, ...(i ? { id: newId(), createdAt: t, source: 'manual' as const } : {}), startAt: d.startAt, endAt: d.endAt, updatedAt: t,
+            // Overtime of the punch in (a Saturday) belongs to that day only.
+            overtime: d.overtime || (i === 0 && e.overtime) || undefined,
+          })
+        }
+      })
+    },
+
     /** Put a job on hold with a reason: everyone on it is punched out and a waiting session opens. */
     async setWaiting(jobId: string, pauseReasonId: string, note?: string) {
       await run(jobId, 'pause', async (r, t) => {

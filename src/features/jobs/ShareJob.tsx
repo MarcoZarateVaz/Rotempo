@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { db } from '../../data/db'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { jobShareTextFile, buildJobShare, findMergeTarget, importJobShare, jobShareBytes, jobShareFileName, readJobShare, InvalidJobFileError, type JobImportResult, type JobSharePayload, type MergeTarget } from '../../data/jobShare'
+import { jobShareTextFile, buildJobShare, findMergeTarget, importJobShare, sameOrderJobs, jobShareBytes, jobShareFileName, readJobShare, InvalidJobFileError, type Difference, type JobImportResult, type JobSharePayload, type MergeTarget } from '../../data/jobShare'
 import { readFileBytes } from '../../ui/files'
 import { Button } from '../../ui/Button'
 import { Modal } from '../../ui/Modal'
@@ -13,6 +13,7 @@ import { useDevice } from '../../ui/useDevice'
 import { useNames } from '../../ui/useNames'
 import { usePdfShare } from '../reports/usePdfShare'
 import { canShareFile } from '../reports/exportJobPdf'
+import { punch } from '../punch/guard'
 import { markSent, useUnsent } from '../../data/sendState'
 import type { Job } from '../../domain/types'
 
@@ -26,6 +27,12 @@ export function ShareJobButton({ job, title }: { job: Job; title: string }) {
   const share = usePdfShare(title)
   const unsent = useUnsent().has(job.id)
   const sentAt = useRef(0)
+  // Still punched in here: the file only has the time until now, so it has to be sent again after punching out.
+  const stillIn = useLiveQuery(async () => !!owner && (await db.timeEntries.where('jobId').equals(job.id).toArray()).some((e) => !e.deletedAt && e.kind === 'work' && e.endAt === undefined && e.personId === owner.id), [job.id, owner?.id])
+  const send = async () => {
+    if (!share.ready && !(await punch.beforeSend(job.id))) return
+    share.run(build, () => markSent(job.id, sentAt.current))
+  }
   const build = async () => {
     sentAt.current = Date.now()
     const bytes = await jobShareBytes(await buildJobShare(db, job.id, tech ? owner?.name : undefined))
@@ -38,10 +45,11 @@ export function ShareJobButton({ job, title }: { job: Job; title: string }) {
   const [label, now] = tech ? [t('jobShare.toLead'), t('jobShare.toLeadNow')] : [t('jobShare.share'), t('jobShare.shareNow')]
   return (
     <>
-      <Button variant={share.ready || tech ? 'primary' : 'secondary'} disabled={share.busy} icon={share.busy ? SpinnerIcon : ShareIcon} onClick={() => share.run(build, () => markSent(job.id, sentAt.current))}>
+      <Button variant={share.ready || tech ? 'primary' : 'secondary'} disabled={share.busy} icon={share.busy ? SpinnerIcon : ShareIcon} onClick={() => void send()}>
         {share.ready ? now : label}
       </Button>
       {tech && unsent && <span className="chip chip-warn text-xs" data-testid="unsent-chip">{t('jobShare.unsent')}</span>}
+      {tech && stillIn && <p className="basis-full text-sm text-warn" data-testid="still-in">{t('jobShare.stillIn')}</p>}
       {share.failed && <span role="alert" className="text-sm text-alert">{t('jobShare.error')}</span>}
       {share.downloaded && <p role="status" className="notice basis-full text-sm" data-testid="share-downloaded">{t('jobShare.downloaded', { name: share.downloaded })}</p>}
     </>
@@ -60,6 +68,22 @@ const describe = (p: JobSharePayload, typeName: (r: Record<string, unknown>) => 
   return { from: p.from ?? people.join(', '), title, order: job.orderNumber, customer: String(find(p.catalogs.customers, job.customerId)?.name ?? ''), sessions: n('timeEntries'), photos: n('photos'), torque: n('torqueMeasurements'), stages: n('jobStages') }
 }
 
+/** What the technician changed (taken) and where the file and this phone disagree (kept as it is here). */
+function Differences({ r }: { r: JobImportResult }) {
+  const { t } = useTranslation()
+  const list = (a: Difference[], key: 'took' | 'kept') => a.map((d) => {
+    const name = t(`jobShare.field.${d.field}`)
+    return d.mine || d.theirs ? `${name} (${t(`jobShare.${key}`, { mine: d.mine || '—', theirs: d.theirs || '—' })})` : name
+  }).join(', ')
+  return (
+    <>
+      {r.changed.length > 0 && <p>{t('jobShare.changed', { fields: list(r.changed, 'took') })}</p>}
+      {r.conflicts.length > 0 && <p role="alert" className="text-warn">{t('jobShare.conflicts', { fields: list(r.conflicts, 'kept') })}</p>}
+      {r.extraPieces && <p role="alert" className="text-warn">{t('jobShare.extraPieces', { ...r.extraPieces })}</p>}
+    </>
+  )
+}
+
 /**
  * "Import job": reads a .rtjob, shows what it is and where it goes: joined to the same job when it is here
  * already (same job, or same order and model), or as a new job. The person can pick another job or "new".
@@ -74,6 +98,8 @@ export function ImportJobButton() {
   const [found, setFound] = useState<MergeTarget | undefined>()
   /** '' = new job; otherwise the id of the job it is joined to. */
   const [into, setInto] = useState('')
+  /** Same order but another type or model: maybe the same job written another way. */
+  const [similar, setSimilar] = useState<Job[]>([])
   const jobs = useLiveQuery(async () => (payload ? (await db.jobs.orderBy('receivedAt').reverse().toArray()).filter((j) => !j.deletedAt) : []), [payload])
   const [done, setDone] = useState<JobImportResult | null>(null)
   const [error, setError] = useState('')
@@ -111,6 +137,7 @@ export function ImportJobButton() {
       const p = await readJobShare(await readFileBytes(file))
       const target = await findMergeTarget(db, p)
       setFound(target)
+      setSimilar(target ? [] : await sameOrderJobs(db, p))
       setInto(target?.job.id ?? '')
       setPayload(p)
     } catch (e) {
@@ -154,6 +181,7 @@ export function ImportJobButton() {
             <p>{[t('jobShare.stages', { count: info.stages }), t('jobShare.sessions', { count: info.sessions }), t('jobShare.photos', { count: info.photos }), t('jobShare.readings', { count: info.torque })].join(' · ')}</p>
             <fieldset className="space-y-2 rounded-lg border border-border p-3">
               <legend className="px-1 font-semibold">{t('jobShare.where')}</legend>
+              {similar.length > 0 && <p role="alert" className="notice notice-warn">{t('jobShare.sameOrder', { order: similar[0]!.orderNumber, jobs: similar.map((j) => names.jobTitle(j)).join('; ') })}</p>}
               {found && (
                 <label className="flex min-h-11 items-start gap-2">
                   <input type="radio" name="into" className="mt-1 size-5" checked={into === found.job.id} onChange={() => setInto(found.job.id)} />
@@ -164,7 +192,7 @@ export function ImportJobButton() {
                 </label>
               )}
               <label className="flex min-h-11 items-start gap-2">
-                <input type="radio" name="into" className="mt-1 size-5" checked={!!into && into !== found?.job.id} onChange={() => setInto(jobs?.find((j) => j.id !== found?.job.id)?.id ?? '')} disabled={!jobs?.some((j) => j.id !== found?.job.id)} />
+                <input type="radio" name="into" className="mt-1 size-5" checked={!!into && into !== found?.job.id} onChange={() => setInto(similar[0]?.id ?? jobs?.find((j) => j.id !== found?.job.id)?.id ?? '')} disabled={!jobs?.some((j) => j.id !== found?.job.id)} />
                 <span className="flex-1">
                   <span>{t('jobShare.joinOther')}</span>
                   {!!into && into !== found?.job.id && (
@@ -222,7 +250,8 @@ export function ImportJobButton() {
                   {r ? (<>
                     <p>{r.merged ? t('jobShare.joined', { added: r.added, updated: r.updated }) : t('jobShare.addedNew')}</p>
                     {r.overlaps.length > 0 && <p className="text-warn">{t('jobShare.overlaps', { count: r.overlaps.length })} {r.overlaps.map((o) => `${o.person} · ${f.dateTime(o.startAt)}`).join('; ')}</p>}
-                    {r.conflicts.length > 0 && <p className="text-muted">{t('jobShare.conflicts', { fields: r.conflicts.map((k) => t(`jobShare.field.${k}`)).join(', ') })}</p>}
+                    <Differences r={r} />
+                    {r.sameOrder.length > 0 && <p className="text-warn">{t('jobShare.sameOrderDone', { order: d?.order })}</p>}
                     {r.newPeople.length > 0 && <p className="text-muted">{t('jobShare.newPeopleShort', { names: r.newPeople.join(', ') })}</p>}
                   </>) : <p className="text-alert">{d ? t('jobShare.importFailed') : t('jobShare.notAJob')}</p>}
                 </li>
@@ -246,7 +275,7 @@ export function ImportJobButton() {
                 <ul className="list-disc pl-5">{done.overlaps.map((o, i) => <li key={i}>{o.person} · {f.dateTime(o.startAt)}</li>)}</ul>
               </div>
             )}
-            {done.conflicts.length > 0 && <p className="text-muted">{t('jobShare.conflicts', { fields: done.conflicts.map((k) => t(`jobShare.field.${k}`)).join(', ') })}</p>}
+            <Differences r={done} />
             {done.newPeople.length > 0 && <p>{t('jobShare.newPeople', { count: done.newPeople.length, names: done.newPeople.join(', ') })}</p>}
             {done.closedSessions > 0 && <p className="text-muted">{t('jobShare.closed', { count: done.closedSessions })}</p>}
           </div>

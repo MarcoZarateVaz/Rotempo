@@ -58,6 +58,31 @@ describe('encrypted backup', () => {
     expect(await b.jobTypes.count()).toBe(3 + 0) // seeded types replaced by backup ones, no duplicates
   })
 
+  it('merging on a new phone where the owner already typed their name keeps one person and one of each list', async () => {
+    const a = await freshDb(), b = await freshDb()
+    const person = (id: string, name: string) => ({ id, createdAt: 1, updatedAt: 1, name, role: 'technician' as const, countsForStats: true, active: true })
+    const type = (await a.jobTypes.toArray()).find((x) => x.builtinKey === 'head')!
+    const stage = (await a.stageTemplates.toArray()).find((x) => x.builtinKey === 'assembly')!
+    await a.people.add(person('old', 'Marco'))
+    await a.models.add({ id: 'm', createdAt: 1, updatedAt: 1, jobTypeId: type.id, name: 'VP-730', active: true })
+    await a.jobs.add({ id: 'j', createdAt: 1, updatedAt: 1, jobTypeId: type.id, modelId: 'm', quantity: 1, status: 'in_progress', timingMode: 'stages', isRework: false, excludeFromStats: false, receivedAt: 1 })
+    await a.jobStages.add({ id: 's', createdAt: 1, updatedAt: 1, jobId: 'j', stageTemplateId: stage.id, order: 0, status: 'active', excludeFromStats: false })
+    await a.timeEntries.add({ id: 'e', createdAt: 1, updatedAt: 1, jobId: 'j', jobStageId: 's', personId: 'old', kind: 'work', startAt: 1_000, source: 'live' })
+    const file = await createBackup(a, 'contraseña-larga')
+    await b.people.add(person('new', 'marco'))
+    await b.timeEntries.add({ id: 'e2', createdAt: 1, updatedAt: 1, jobId: 'other', personId: 'new', kind: 'work', startAt: 5_000, source: 'live' })
+    const lists = { types: await b.jobTypes.count(), stages: await b.stageTemplates.count(), reasons: await b.pauseReasons.count(), configs: await b.stageConfigs.count() }
+    for (let i = 0; i < 2; i++) await restoreBackup(b, await readBackup(file, 'contraseña-larga'), 'merge')
+    expect((await b.people.toArray()).map((p) => p.id)).toEqual(['new'])
+    expect({ types: await b.jobTypes.count(), stages: await b.stageTemplates.count(), reasons: await b.pauseReasons.count(), configs: await b.stageConfigs.count() }).toEqual(lists)
+    // The old time is the owner's, and only the newest punch stays open.
+    expect(await b.timeEntries.get('e')).toMatchObject({ personId: 'new', endAt: 5_000 })
+    const job = (await b.jobs.get('j'))!
+    expect((await b.jobTypes.get(job.jobTypeId))?.builtinKey).toBe('head')
+    expect((await b.models.get('m'))?.jobTypeId).toBe(job.jobTypeId)
+    expect((await b.stageTemplates.get((await b.jobStages.get('s'))!.stageTemplateId))?.builtinKey).toBe('assembly')
+  })
+
   it('includes binary attachments (blobs)', async () => {
     const a = await freshDb()
     await a.table('settings').put({ ...(await a.settings.get('app'))!, notesBlob: new Blob([new Uint8Array([9, 8, 7])], { type: 'image/png' }) })

@@ -151,8 +151,22 @@ export interface Job extends BaseEntity {
    * the averages). Such a job is split into one job per model when the app opens (data/legacyGroups.ts).
    */
   extraGroups?: Array<{ id: string; jobTypeId: string; modelId?: string; quantity: number }>
+  /**
+   * What each phone's file said the last time it was joined here, by the job's id on that phone. Comparing the
+   * next file with it tells what that technician changed since, from what was changed here.
+   */
+  sources?: Record<string, JobSource>
   /** Ids of jobs from other phones that were joined into this one ("Enviar al líder", 1.40), so a re-send finds it. */
   mergedFrom?: string[]
+}
+
+export interface JobSource {
+  /** When that file was made. */
+  at: number
+  /** Job fields as they came, with this device's ids for type, model and customer. */
+  fields: Record<string, string | number | boolean | undefined>
+  /** Status of each stage, by its id here. */
+  stages: Record<string, JobStage['status']>
 }
 
 export interface JobItem extends BaseEntity {
@@ -166,6 +180,8 @@ export interface JobItem extends BaseEntity {
   /** Heads, "How they arrived": colour of spring 1 (free text) and number of lines on spring 2. */
   spring1Color?: string
   spring2Lines?: number
+  /** Ids of the same piece (same serial number) on other phones, joined into this one. */
+  mergedFrom?: string[]
 }
 
 export interface Customer extends BaseEntity {

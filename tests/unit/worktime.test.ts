@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addWorkTime, dailyHoursMs, effectiveMs, elapsedEffective, isOutsideSchedule, splitBySchedule } from '../../src/domain/worktime'
+import { addWorkTime, dailyHoursMs, effectiveMs, elapsedEffective, isOutsideSchedule, splitBySchedule, timerMs } from '../../src/domain/worktime'
 import { crewStats, personStageStats, stageStats, totalStats } from '../../src/domain/stats'
 import { buildTimesheet } from '../../src/domain/timesheet'
 import type { Job, JobStage, Person, TimeEntry, WorkSchedule } from '../../src/domain/types'
@@ -13,6 +13,14 @@ let n = 0
 const e = (p: Partial<TimeEntry>): TimeEntry => ({ id: `e${n++}`, createdAt: 0, updatedAt: 0, jobId: 'j', kind: 'work', startAt: 0, endAt: 0, source: 'manual', ...p })
 
 describe('work schedule', () => {
+  it('the running timer never shows the night of work left open', () => {
+    expect(timerMs({ startAt: at(5, 8) }, at(5, 12, 30), S)).toBe(4.5 * H) // Same day: plain time.
+    expect(timerMs({ startAt: at(5, 7) }, at(5, 21), S)).toBe(8 * H) // Left open past the shift.
+    expect(timerMs({ startAt: at(5, 8) }, at(7, 9, 30), S)).toBe(2.5 * H) // Two days later: today only.
+    expect(timerMs({ startAt: at(5, 8) }, at(10, 9), S)).toBe(0) // Saturday.
+    expect(timerMs({ startAt: at(5, 22), overtime: true }, at(6, 1), S)).toBe(3 * H) // Really working at night.
+  })
+
   it('a full day is 8 h', () => {
     expect(dailyHoursMs(S)).toBe(8 * H)
     expect(effectiveMs(e({ startAt: at(5, 7), endAt: at(5, 16) }), 0, S)).toBe(8 * H)

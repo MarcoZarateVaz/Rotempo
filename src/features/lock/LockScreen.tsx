@@ -10,6 +10,7 @@ import { biometricAvailable, verifyBiometric } from '../../security/webauthn'
 import { eraseAllData } from '../../data/maintenance'
 import { db } from '../../data/db'
 import { Logo } from '../../ui/Logo'
+import { LockLayer } from '../../ui/lockLayer'
 
 interface Props {
   /** Admin re-auth prompt instead of full lock. */
@@ -59,6 +60,7 @@ export function LockScreen({ admin, onCancel }: Props) {
   }
 
   return (
+    <LockLayer.Provider value>
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 bg-surface p-6" role="dialog" aria-modal="true" aria-label={t('pin.enter')}>
       <div className="absolute right-3 top-3"><LanguageSwitcher /></div>
       <Logo className="h-12" />
@@ -87,5 +89,6 @@ export function LockScreen({ admin, onCancel }: Props) {
         }}
       />
     </div>
+    </LockLayer.Provider>
   )
 }

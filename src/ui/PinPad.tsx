@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckIcon, DeleteKeyIcon } from './icons'
+import { useCovered } from './lockLayer'
 
 interface Props {
   value: string
@@ -20,6 +21,8 @@ export function PinPad({ value, onChange, onSubmit, maxLength = 8, disabled, lab
   // latest digits here so none is lost and Enter submits all of them. A `value` we sent
   // ourselves is just catching up; any other one (cleared after a wrong PIN) replaces ours.
   const latest = useRef(value)
+  // A keypad left open under the lock screen must not take the keys meant for the PIN.
+  const covered = useCovered()
   const sent = useRef<string[]>([])
   useEffect(() => {
     const i = sent.current.indexOf(value)
@@ -29,7 +32,7 @@ export function PinPad({ value, onChange, onSubmit, maxLength = 8, disabled, lab
   useEffect(() => {
     const emit = (v: string) => { latest.current = v; sent.current.push(v); onChange(v) }
     const onKey = (e: KeyboardEvent) => {
-      if (disabled) return
+      if (disabled || covered) return
       const v = latest.current
       if (/^\d$/.test(e.key) && v.length < maxLength) emit(v + e.key)
       else if (e.key === 'Backspace') emit(v.slice(0, -1))
@@ -41,7 +44,7 @@ export function PinPad({ value, onChange, onSubmit, maxLength = 8, disabled, lab
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [onChange, onSubmit, maxLength, disabled])
+  }, [onChange, onSubmit, maxLength, disabled, covered])
 
   const key = (content: ReactNode, action: () => void, aria: string, tone: 'digit' | 'fn' | 'ok' = 'digit') => (
     <button

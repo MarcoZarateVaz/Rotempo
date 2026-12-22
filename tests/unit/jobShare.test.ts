@@ -142,7 +142,7 @@ describe('sharing one job with another device', () => {
     const res = await importJobShare(lead, file)
     expect(res.merged).toBe(true)
     expect(res.overlaps).toEqual([{ person: 'Ana', startAt: day + 1_800_000 }])
-    expect(res.conflicts).toEqual(['greaseFilled'])
+    expect(res.conflicts.map((c) => c.field)).toEqual(['greaseFilled'])
     const job = (await lead.jobs.get(ana.jobId))!
     expect(job.greaseFilled).toBe(true)
     expect(job.notes).toBe('otra vez')
@@ -185,6 +185,134 @@ describe('sharing one job with another device', () => {
     expect(third.added).toBe(1)
     expect((await lead.timeEntries.where('jobId').equals(again.jobId).toArray()).filter((e) => !e.deletedAt)).toHaveLength(2)
     for (const x of [ana.db, lead]) await x.delete()
+  })
+})
+
+describe('what the technician corrects reaches the lead (1.41)', () => {
+  const day = new Date(2026, 11, 14, 8).getTime()
+  const setup = async () => {
+    const ana = await techPhone('Ana', day)
+    const lead = await freshDb()
+    const { jobId } = await importJobShare(lead, await send(ana.db, ana.jobId))
+    return { ana, lead, jobId, resend: async () => importJobShare(lead, await send(ana.db, ana.jobId)), done: async () => { await ana.db.delete(); await lead.delete() } }
+  }
+
+  it('a job sent again while still punched in brings the time worked since', async () => {
+    const x = await setup()
+    await x.ana.db.timeEntries.add({ id: 'open', createdAt: 5, updatedAt: 5, jobId: x.ana.jobId, jobStageId: x.ana.stageId, personId: x.ana.personId, kind: 'work', startAt: day + 7_200_000, source: 'live' })
+    const at = async (h: number) => { const f = await send(x.ana.db, x.ana.jobId); f.createdAt = day + h * 3_600_000; return f }
+    const ten = await at(4), noon = await at(6)
+    await importJobShare(x.lead, ten)
+    expect((await x.lead.timeEntries.get('open'))!.endAt).toBe(day + 4 * 3_600_000)
+    expect((await importJobShare(x.lead, noon)).updated).toBe(1)
+    expect((await x.lead.timeEntries.get('open'))!.endAt).toBe(day + 6 * 3_600_000)
+    // The older file again changes nothing, and neither does a new one once the lead corrected that time.
+    await importJobShare(x.lead, ten)
+    expect((await x.lead.timeEntries.get('open'))!.endAt).toBe(day + 6 * 3_600_000)
+    await x.lead.timeEntries.update('open', { endAt: day + 5 * 3_600_000, updatedAt: Date.now() })
+    await importJobShare(x.lead, await at(8))
+    expect((await x.lead.timeEntries.get('open'))!.endAt).toBe(day + 5 * 3_600_000)
+    await x.done()
+  })
+
+  it('takes a reopened stage, quantity, notes, customer and "waiting for parts"', async () => {
+    const x = await setup()
+    await x.ana.db.jobStages.update(x.ana.stageId, { status: 'done', updatedAt: 10 })
+    await x.ana.db.jobs.update(x.ana.jobId, { status: 'testing', updatedAt: 10 })
+    await x.resend()
+    expect((await x.lead.jobs.get(x.jobId))!.status).toBe('testing')
+    await x.ana.db.jobStages.update(x.ana.stageId, { status: 'active', updatedAt: 20 })
+    await x.ana.db.customers.add({ id: 'c1', createdAt: 1, updatedAt: 1, name: 'Acme' })
+    await x.ana.db.jobs.update(x.ana.jobId, { status: 'waiting_parts', quantity: 2, notes: 'falta un sello', customerId: 'c1', updatedAt: 20 })
+    const res = await x.resend()
+    const job = (await x.lead.jobs.get(x.jobId))!
+    expect(job).toMatchObject({ status: 'waiting_parts', quantity: 2, notes: 'falta un sello' })
+    expect((await x.lead.customers.get(job.customerId!))?.name).toBe('Acme')
+    expect((await x.lead.jobStages.get(x.ana.stageId))!.status).toBe('active')
+    expect(res.conflicts).toEqual([])
+    expect(res.changed).toContainEqual({ field: 'quantity', mine: '1', theirs: '2' })
+    // Nothing new: nothing changes, and what the lead edits here is not undone by the next file.
+    await x.lead.jobs.update(x.jobId, { quantity: 3 })
+    expect(await x.resend()).toMatchObject({ changed: [], conflicts: [] })
+    expect((await x.lead.jobs.get(x.jobId))!.quantity).toBe(3)
+    // Both changed it: the lead's value stays and it is reported.
+    await x.ana.db.jobs.update(x.ana.jobId, { quantity: 5, updatedAt: 30 })
+    expect((await x.resend()).conflicts).toEqual([{ field: 'quantity', mine: '3', theirs: '5' }])
+    await x.done()
+  })
+
+  it('an older file imported after a newer one takes nothing back', async () => {
+    const x = await setup()
+    const old = await send(x.ana.db, x.ana.jobId)
+    await x.ana.db.jobs.update(x.ana.jobId, { quantity: 4, updatedAt: 40 })
+    const now = await send(x.ana.db, x.ana.jobId)
+    now.createdAt = old.createdAt + 1000
+    await importJobShare(x.lead, now)
+    await importJobShare(x.lead, old)
+    expect((await x.lead.jobs.get(x.jobId))!.quantity).toBe(4)
+    await x.done()
+  })
+
+  it('a job joined with an earlier version (nothing remembered) also takes the newer change', async () => {
+    const x = await setup()
+    await x.lead.jobs.update(x.jobId, { sources: undefined, updatedAt: 2_000 })
+    await x.lead.jobStages.update(x.ana.stageId, { status: 'done', updatedAt: 2_000 })
+    await x.ana.db.jobs.update(x.ana.jobId, { quantity: 2, status: 'waiting_parts', updatedAt: 3_000 })
+    await x.ana.db.jobStages.update(x.ana.stageId, { status: 'active', updatedAt: 3_000 })
+    await x.resend()
+    expect(await x.lead.jobs.get(x.jobId)).toMatchObject({ quantity: 2, status: 'waiting_parts' })
+    expect((await x.lead.jobStages.get(x.ana.stageId))!.status).toBe('active')
+    await x.done()
+  })
+
+  it('one of several technicians cannot change the order of the joined job', async () => {
+    const x = await setup()
+    const luis = await techPhone('Luis', day + 7_200_000)
+    await importJobShare(x.lead, await send(luis.db, luis.jobId))
+    await x.ana.db.jobs.update(x.ana.jobId, { orderNumber: 'ORD-8', updatedAt: 50 })
+    expect((await x.resend()).conflicts).toEqual([{ field: 'orderNumber', mine: 'ORD-7', theirs: 'ORD-8' }])
+    expect((await x.lead.jobs.get(x.jobId))!.orderNumber).toBe('ORD-7')
+    await luis.db.delete(); await x.done()
+  })
+})
+
+describe('the same work typed differently on two phones (1.41)', () => {
+  const day = new Date(2026, 11, 14, 8).getTime()
+
+  it('joins VP 730 with vp-730 and José with Jose, and says so when the model really is another', async () => {
+    const jose = await techPhone('José', day), otro = await techPhone('Jose', day + 7_200_000), tres = await techPhone('Eva', day)
+    await jose.db.models.update('m-José', { name: 'VP 730' })
+    await otro.db.models.update('m-Jose', { name: 'vp-730' })
+    await tres.db.models.update('m-Eva', { name: 'VP 73.0' })
+    const lead = await freshDb()
+    const a = await importJobShare(lead, await send(jose.db, jose.jobId))
+    const b = await importJobShare(lead, await send(otro.db, otro.jobId))
+    expect(b).toMatchObject({ merged: true, jobId: a.jobId, newPeople: [], conflicts: [] })
+    expect(await lead.people.count()).toBe(1)
+    const c = await importJobShare(lead, await send(tres.db, tres.jobId))
+    expect(c).toMatchObject({ merged: false, sameOrder: [a.jobId] })
+    for (const x of [jose.db, otro.db, tres.db, lead]) await x.delete()
+  })
+
+  it('joins pieces by serial number, filling in what each one wrote, also when sent again', async () => {
+    const ana = await techPhone('Ana', day), luis = await techPhone('Luis', day + 7_200_000)
+    for (const x of [ana, luis]) await x.db.jobs.update(x.jobId, { quantity: 2 })
+    const item = (id: string, jobId: string, n: number, more: object) => ({ id, jobId, createdAt: n, updatedAt: n, ...more })
+    await ana.db.jobItems.bulkAdd([item('a1', ana.jobId, 1, { serialNumber: 'SN-1', arrivalSet: 40 }), item('a2', ana.jobId, 2, {})])
+    await luis.db.jobItems.bulkAdd([item('l1', luis.jobId, 1, { serialNumber: 'sn 1', arrivalReal: 35 }), item('l2', luis.jobId, 2, { serialNumber: 'SN-2' }), item('l3', luis.jobId, 3, {})])
+    const lead = await freshDb()
+    const { jobId } = await importJobShare(lead, await send(ana.db, ana.jobId))
+    const pieces = async () => (await lead.jobItems.where('jobId').equals(jobId).toArray()).filter((i) => !i.deletedAt).sort((x, y) => x.createdAt - y.createdAt)
+    expect((await importJobShare(lead, await send(luis.db, luis.jobId))).extraPieces).toBeUndefined()
+    expect(await pieces()).toMatchObject([{ id: 'a1', serialNumber: 'SN-1', arrivalSet: 40, arrivalReal: 35 }, { id: 'a2', serialNumber: 'SN-2' }])
+    // Luis corrects a serial and sends again: the same piece changes, none is added.
+    await luis.db.jobItems.update('l2', { serialNumber: 'SN-22', updatedAt: 99 })
+    await importJobShare(lead, await send(luis.db, luis.jobId))
+    expect((await pieces()).map((i) => i.serialNumber)).toEqual(['SN-1', 'SN-22'])
+    // A third one does not fit the quantity: it comes in and is pointed out.
+    await luis.db.jobItems.update('l3', { serialNumber: 'SN-3', updatedAt: 100 })
+    expect((await importJobShare(lead, await send(luis.db, luis.jobId))).extraPieces).toEqual({ total: 3, quantity: 2 })
+    for (const x of [ana.db, luis.db, lead]) await x.delete()
   })
 })
 

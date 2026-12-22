@@ -10,6 +10,7 @@ import { CheckCircleIcon, CheckIcon, ClockIcon, MoreIcon, NextIcon, PunchInIcon,
 import { useNames } from '../../ui/useNames'
 import { useDevice } from '../../ui/useDevice'
 import { PunchDialog } from './PunchDialog'
+import { punch as guard } from './guard'
 import { PunchOutDialog } from './PunchOutDialog'
 import { OvertimeDialog } from './OvertimeDialog'
 import { StageTimesDialog } from './StageTimesDialog'
@@ -58,7 +59,7 @@ export function StageActions({ jobId, stage, stages, here, people, suggestIn, on
   // Finishing (or skipping) punches its people out; offer to punch them into the next open stage.
   const close = async (as: 'done' | 'skipped') => {
     setMenu(false)
-    const left = as === 'done' ? await repos.punch.finishStage(jobId, stage.id) : await repos.punch.skipStage(jobId, stage.id)
+    const left = (await guard.closeStage(jobId, stage.id, as))?.left ?? []
     const next = stages.slice(i + 1).find((s) => !isComplete(s)) ?? stages.find((s) => s.id !== stage.id && !isComplete(s))
     if (!left.length || !next) return
     if (onFinished) onFinished(left, next.id)
@@ -71,12 +72,12 @@ export function StageActions({ jobId, stage, stages, here, people, suggestIn, on
   return (
     <>
       {!meHere && <Button mutates variant={suggestIn && !live ? 'go' : 'secondary'} icon={PunchInIcon} className={cls}
-        onClick={() => (me ? void repos.punch.punchIn([me], jobId, { stageId: stage.id }) : setPunch({ stageId: stage.id }))} aria-label={`${t('punch.in')}: ${name}`} title={t('punch.in')}>
+        onClick={() => (me ? void guard.in([me], jobId, { stageId: stage.id }) : setPunch({ stageId: stage.id }))} aria-label={`${t('punch.in')}: ${name}`} title={t('punch.in')}>
         <span>{t('punch.in')}</span>
       </Button>}
       {live && (
         <Button mutates variant="secondary" icon={PunchOutIcon} className={`${cls} text-alert`}
-          onClick={() => (me ? void repos.punch.punchOut([me]) : setOut(true))} aria-label={`${t('punch.out')}: ${name}`} title={t('punch.out')}>
+          onClick={() => (me ? void guard.out([me]) : setOut(true))} aria-label={`${t('punch.out')}: ${name}`} title={t('punch.out')}>
           <span>{t('punch.out')}</span>
         </Button>
       )}
@@ -105,7 +106,7 @@ export function StageActions({ jobId, stage, stages, here, people, suggestIn, on
         </div>
       </Modal>
       <ConfirmDialog open={del} danger title={t('punch.deleteStage')} message={t('punch.deleteStageMessage', { stage: name })} confirmLabel={t('common.delete')}
-        onCancel={() => setDel(false)} onConfirm={() => { setDel(false); void repos.punch.removeStage(jobId, stage.id) }} />
+        onCancel={() => setDel(false)} onConfirm={() => { setDel(false); void guard.removeStage(jobId, stage.id) }} />
       <PunchDialog open={!!punch} jobId={jobId} personIds={punch?.personIds} stageId={punch?.stageId}
         hint={punch?.next ? t('punch.continueHint') : undefined} onClose={() => setPunch(null)} />
       <OvertimeDialog open={extra} onClose={() => setExtra(false)} jobId={jobId} stageId={stage.id} stageName={name}

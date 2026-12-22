@@ -6,7 +6,7 @@ import { repos } from '../../data/repositories'
 import { isComplete } from '../../data/punchService'
 import type { Job, Person } from '../../domain/types'
 import { formatHours, startOfDay } from '../../domain/time'
-import { effectiveMs } from '../../domain/worktime'
+import { effectiveMs, timerMs, isForgotten } from '../../domain/worktime'
 import { useSettings } from '../../stores/settingsStore'
 import { useFormat, useNow, useWakeLock } from '../../ui/hooks'
 import { useNames } from '../../ui/useNames'
@@ -17,6 +17,7 @@ import {
   BackIcon, CameraIcon, CheckIcon, HourglassIcon, NextChevronIcon, PauseIcon, PlayIcon, PlusIcon, PrevIcon, UndoIcon, UsersIcon,
 } from '../../ui/icons'
 import { PauseDialog } from '../timer/PauseDialog'
+import { punch } from '../punch/guard'
 import { PhotoPicker } from '../photos/PhotoPicker'
 import { byStages, currentStage, nextStage, useControlData, useSelectedJob, type ControlData } from './useControl'
 
@@ -49,18 +50,18 @@ function useActions(owner: Person, data: ControlData, job: Job | undefined) {
   const toggle = () => {
     if (!job) return
     buzz()
-    if (working) void repos.punch.punchOut([owner.id])
-    else void repos.punch.punchIn([owner.id], job.id, stage ? { stageId: stage.id } : {})
+    if (working) void punch.out([owner.id])
+    else void punch.in([owner.id], job.id, stage ? { stageId: stage.id } : {})
   }
   /** Finish (or mark as done by someone else) and, if the owner was on it, keep their time running on the next stage. */
   const close = async (other: boolean) => {
     setAsk(null)
     if (!job) return
     buzz()
-    if (whole) { await repos.punch.finish(job.id); return }
+    if (whole) { await punch.finishJob(job.id); return }
     if (!stage) return
-    const left = other ? await repos.punch.markByOther(job.id, stage.id, who, next?.id) : await repos.punch.finishStage(job.id, stage.id)
-    if (left.includes(owner.id) && next) await repos.punch.punchIn([owner.id], job.id, { stageId: next.id })
+    const done = await punch.closeStage(job.id, stage.id, other ? { byOther: who, carryTo: next?.id } : 'done')
+    if (done?.left.includes(owner.id) && next) await punch.in([owner.id], job.id, { stageId: next.id, overtime: done.overtime })
   }
   const stageName = stage ? names.stage(stage.stageTemplateId) : ''
   const nextName = next ? names.stage(next.stageTemplateId) : ''
@@ -106,7 +107,7 @@ function useActions(owner: Person, data: ControlData, job: Job | undefined) {
         {ask?.kind === 'photo' && job && <PhotoPicker big links={{ jobId: job.id, jobStageId: stage?.id }} onAdded={() => setAsk(null)} />}
       </Modal>
       <PauseDialog open={ask?.kind === 'wait'} onClose={() => setAsk(null)}
-        onPause={(id, note) => { if (job) void repos.punch.setWaiting(job.id, id, note); setAsk(null) }} />
+        onPause={(id, note) => { if (job) void punch.wait(job.id, id, note); setAsk(null) }} />
     </>
   )
   return {
@@ -160,8 +161,9 @@ function Control({ owner, data, job, pick }: { owner: Person; data: ControlData;
   const now = useNow(1000)
   const a = useActions(owner, data, job)
   const today = useTodayOnJob(data, job?.id, now)
+  const schedule = useSettings((s) => s.settings.workSchedule)
   const undo = useLiveQuery(() => repos.punch.lastUndoable(), [data])
-  const touch = useRef<number | null>(null)
+  const touch = useRef<{ x: number; y: number } | null>(null)
   const i = job ? data.jobs.indexOf(job) : -1
   const go = (d: number) => { const n = data.jobs[(i + d + data.jobs.length) % data.jobs.length]; if (n) pick(n.id) }
   const waiting = job ? data.waiting.get(job.id) : undefined
@@ -186,16 +188,19 @@ function Control({ owner, data, job, pick }: { owner: Person; data: ControlData;
   }
   const stageIdx = a.stage ? a.stages.indexOf(a.stage) : -1
   const allDone = !a.whole && !a.stage
-  const sessionMs = a.working && data.mine ? now - data.mine.startAt : 0
+  const sessionMs = a.working && data.mine ? timerMs(data.mine, now, schedule) : 0
   const model = names.jobTitle(job)
 
   return (
     <section aria-label={t('quick.title')} className="mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-md flex-col gap-4 p-4 pb-8"
-      onTouchStart={(e) => { touch.current = e.touches[0]?.clientX ?? null }}
+      onTouchStart={(e) => { const p = e.touches[0]; touch.current = p && e.touches.length === 1 ? { x: p.clientX, y: p.clientY } : null }}
       onTouchEnd={(e) => {
-        const x0 = touch.current; touch.current = null
-        const dx = x0 === null ? 0 : (e.changedTouches[0]?.clientX ?? x0) - x0
-        if (Math.abs(dx) > 60 && data.jobs.length > 1) go(dx < 0 ? 1 : -1)
+        const from = touch.current, to = e.changedTouches[0]
+        touch.current = null
+        if (!from || !to || data.jobs.length < 2) return
+        const dx = to.clientX - from.x, dy = to.clientY - from.y
+        // Clearly sideways: scrolling with a slanted thumb must not change the job.
+        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2) go(dx < 0 ? 1 : -1)
       }}>
       {header}
 
@@ -227,10 +232,10 @@ function Control({ owner, data, job, pick }: { owner: Person; data: ControlData;
         <p className={`mt-2 inline-flex items-center gap-2 text-sm font-semibold ${waiting ? 'text-warn' : a.working ? 'text-ok' : 'text-muted'}`} role="status">
           <span aria-hidden className={`h-2.5 w-2.5 rounded-full ${waiting ? 'bg-accent' : a.working ? 'bg-ok motion-safe:animate-pulse' : 'border-2 border-steel'}`} />
           {waiting ? t('punch.waiting', { reason: names.reason(waiting.pauseReasonId) })
-            : a.working && data.mine ? t('quick.workingSince', { time: f.time(data.mine.startAt) })
+            : a.working && data.mine ? t('quick.workingSince', { time: isForgotten(data.mine, now) ? f.dateTime(data.mine.startAt) : f.time(data.mine.startAt) })
             : t('quick.stopped')}
         </p>
-        <p className={`readout mt-3 text-6xl font-bold tabular-nums tracking-tight ${a.working ? '' : 'text-muted'}`} data-testid="quick-timer"
+        <p className={`readout mt-3 whitespace-nowrap text-[min(3.75rem,16vw)] leading-none font-bold tabular-nums tracking-tight ${a.working ? '' : 'text-muted'}`} data-testid="quick-timer"
           aria-label={a.working ? t('quick.sessionTime', { time: clock(sessionMs) }) : undefined}>
           {clock(a.working ? sessionMs : today)}
         </p>
@@ -305,6 +310,7 @@ function Mini({ owner, data, job }: { owner: Person; data: ControlData; job: Job
   const now = useNow(1000)
   const a = useActions(owner, data, job)
   const today = useTodayOnJob(data, job.id, now)
+  const schedule = useSettings((s) => s.settings.workSchedule)
   const total = a.stages.length
   const done = a.stages.filter(isComplete).length
   const allDone = !a.whole && !a.stage
@@ -317,7 +323,7 @@ function Mini({ owner, data, job }: { owner: Person; data: ControlData; job: Job
           aria-label={`${t('quick.open')}: ${where}`}>
           <span className="w-full truncate text-sm font-semibold">{where}</span>
           <span className={`readout text-xs tabular-nums ${a.working ? 'text-ok' : 'text-muted'}`}>
-            {a.working && data.mine ? clock(now - data.mine.startAt) : `${t('quick.stopped')} · ${clock(today)}`}
+            {a.working && data.mine ? clock(timerMs(data.mine, now, schedule)) : `${t('quick.stopped')} · ${clock(today)}`}
           </span>
         </button>
         <Button variant="ghost" icon={CameraIcon} className="min-h-12 px-3" onClick={a.photo} aria-label={`${t('punch.photo')} · ${t('quick.title')}`} />
