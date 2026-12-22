@@ -1517,5 +1517,14 @@
     "ready": "All the stages of the order are done.",
     "finish": "Finish the order",
     "notStarted": "Not started"
+  },
+  "split": {
+    "title": "Split order",
+    "help": "Change the number of the piece that goes on another order.",
+    "keeps": "Each piece keeps its time, stages and photos. Those with the same number stay together.",
+    "apart": "It goes apart, as {{order}}.",
+    "noOrder": "It goes apart, without an order number. You can add it later.",
+    "together": "It stays together with: {{jobs}}",
+    "joins": "You already have order {{order}}: it joins it."
   }
 }

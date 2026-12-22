@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
@@ -15,15 +15,16 @@ export function OrderInput({ value, onChange, label, help }: { value: string; on
   const { t } = useTranslation()
   /** Digits typed past the 6: said out loud instead of dropped in silence. */
   const [extra, setExtra] = useState('')
+  const helpId = useId()
   return (
     <label className="label block">{label}
       <span className="mt-1 flex items-stretch">
         <span aria-hidden className="input flex w-auto items-center rounded-r-none border-r-0 bg-bar-2 font-mono font-bold">{WO_PREFIX}</span>
         <input className="input rounded-l-none font-mono tracking-widest" inputMode="numeric" autoComplete="off" placeholder="123456"
-          value={value} onChange={(e) => { onChange(woDigits(e.target.value)); setExtra(woExtraDigits(e.target.value)) }} aria-describedby="order-help" />
+          value={value} onChange={(e) => { onChange(woDigits(e.target.value)); setExtra(woExtraDigits(e.target.value)) }} aria-describedby={help ? helpId : undefined} />
       </span>
       {extra && <span role="alert" className="mt-1 block text-sm font-normal text-alert">{t('jobs.orderExtra', { digits: extra })}</span>}
-      <span id="order-help" className="mt-1 block text-xs font-normal text-muted">{help}</span>
+      {help && <span id={helpId} className="mt-1 block text-xs font-normal text-muted">{help}</span>}
     </label>
   )
 }

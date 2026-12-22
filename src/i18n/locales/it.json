@@ -1517,5 +1517,14 @@
     "ready": "Tutte le fasi dell'ordine sono fatte.",
     "finish": "Finisci l'ordine",
     "notStarted": "Non iniziato"
+  },
+  "split": {
+    "title": "Dividi ordine",
+    "help": "Cambia il numero del pezzo che va in un altro ordine.",
+    "keeps": "Ogni pezzo conserva tempo, fasi e foto. Quelli con lo stesso numero restano insieme.",
+    "apart": "Va a parte, come {{order}}.",
+    "noOrder": "Va a parte, senza numero d'ordine. Puoi aggiungerlo dopo.",
+    "together": "Resta insieme a: {{jobs}}",
+    "joins": "Hai già l'ordine {{order}}: si unisce a quello."
   }
 }

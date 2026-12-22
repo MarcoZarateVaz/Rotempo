@@ -1,6 +1,6 @@
 # Rotempo step-by-step guide
 
-_For anyone opening the app for the first time. Every step has an animation recorded from the real app with demo data._ · Guide for version 1.46.0
+_For anyone opening the app for the first time. Every step has an animation recorded from the real app with demo data._ · Guide for version 1.47.0
 
 **Rotempo** measures how long each rebuild of heads, spindles and grippers takes. **Each technician** uses it on **their own phone**: they **punch in** and **punch out** on each **stage** of the job (disassembly, cleaning, inspection…), take photos and write down torque, grease and how the pieces arrived.
 
@@ -105,7 +105,7 @@ The everyday taps with one finger, like a music player. It replaces nothing: My 
 <img src="../public/guia/gifs/en/14-control-rapido.gif" alt="Quick control" width="320">
 
 1. In **My time** tap **Quick control** (or the **mini control** at the bottom, which is on every screen).
-2. The job is at the top. With **◀ ▶** or a swipe you move between your jobs; the **2/3** at the top says which one you are on and how many there are. Finished ones not sent to the lead are together on the last card, as a list: send them all together or one by one. If the order has several kinds of piece, tap **Head**, **Spindle** or **Gripper** to turn the card.
+2. The job is at the top. With **◀ ▶** or a swipe you move between your jobs; the **2/3** at the top says which one you are on and how many there are. Finished ones not sent to the lead are together on the last card, as a list: send them all together or one by one. If the order has several kinds of piece, tap **Head**, **Spindle** or **Gripper** to turn the card. If it turns out to be two orders or more, tap **Split order** and give each piece its number: each one keeps its time.
 3. Tap the big **Punch in** button. The timer runs and below you see your time today on that job. The same button is **Punch out**.
 4. **Finish** asks once and takes you straight to the next stage, with your time running there.
 5. If someone else did the stage and you don't know their time, tap **Someone else did it** (you can say who). It is finished without adding time on your phone.

@@ -1,8 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { freshDb } from './helpers'
-import { joinJobs, orderFollowers, sameWork, setJobOrder } from '../../src/data/jobSet'
+import { joinJobs, orderFollowers, sameWork, setJobOrder, setJobOrders } from '../../src/data/jobSet'
 import { buildJobShare, importJobShare, jobShareBytes, readJobShare, sameModelJobs } from '../../src/data/jobShare'
+import { orderCards } from '../../src/domain/orderCards'
 import { createJobRepo } from '../../src/data/repositories/jobRepo'
 import type { RotempoDB } from '../../src/data/db'
 
@@ -107,5 +108,59 @@ describe('joining two jobs on the lead\'s phone', () => {
     await joinJobs(db, id, into.id)
     const open = (await db.timeEntries.toArray()).filter((e) => !e.deletedAt && e.endAt === undefined)
     expect(open.map((e) => e.jobId)).toEqual([into.id])
+  })
+})
+
+describe('one order that turned out to be several', () => {
+  const three = async () => {
+    const p = await phone('Ana', START, 'set')
+    await setJobOrder(p.db, p.id, 'WO-100001')
+    const base = (await p.db.jobs.get(p.id))!
+    const repo = createJobRepo(p.db)
+    const b = await repo.create({ ...base, modelId: undefined, quantity: 2 }), c = await repo.create({ ...base, modelId: undefined, quantity: 3 })
+    return { ...p, ids: [p.id, b.id, c.id] as [string, string, string] }
+  }
+  const cards = async (db: RotempoDB) => orderCards(await jobs(db)).map((x) => `${x[0]!.orderNumber ?? '-'} x${x.length}`).sort()
+
+  it('splits three pieces in two or in three orders, swaps numbers, and joins them again', async () => {
+    const { db, ids: [a, b, c] } = await three()
+    expect(await cards(db)).toEqual(['WO-100001 x3'])
+    await setJobOrders(db, new Map([[c, 'WO-100002']]))
+    expect(await cards(db)).toEqual(['WO-100001 x2', 'WO-100002 x1'])
+    await setJobOrders(db, new Map([[b, 'WO-100003']]))
+    expect(await cards(db)).toEqual(['WO-100001 x1', 'WO-100002 x1', 'WO-100003 x1'])
+    await setJobOrders(db, new Map([[b, 'WO-100002'], [c, 'WO-100003']]))
+    expect([(await db.jobs.get(b))!.orderNumber, (await db.jobs.get(c))!.orderNumber]).toEqual(['WO-100002', 'WO-100003'])
+    await setJobOrders(db, new Map([[b, 'WO-100001'], [c, 'WO-100001']]))
+    expect(await cards(db)).toEqual(['WO-100001 x3'])
+    expect((await db.jobs.get(a))!.orderNumber).toBe('WO-100001')
+  })
+
+  it('changes only the order: time and stages stay, also with someone punched in', async () => {
+    const { db, id } = await three()
+    await db.timeEntries.toCollection().modify((e) => { delete e.endAt })
+    const before = { job: (await db.jobs.get(id))!, stages: await db.jobStages.toArray(), entries: await db.timeEntries.toArray() }
+    await setJobOrders(db, new Map([[id, 'WO-100009']]))
+    expect(await db.jobStages.toArray()).toEqual(before.stages)
+    expect(await db.timeEntries.toArray()).toEqual(before.entries)
+    expect(await db.jobs.get(id)).toEqual({ ...before.job, orderNumber: 'WO-100009', updatedAt: expect.any(Number) as number })
+  })
+
+  it('can leave a piece without a number, apart from the rest, and give it one later', async () => {
+    const { db, ids: [, , c] } = await three()
+    await setJobOrders(db, new Map([[c, undefined]]))
+    expect(await cards(db)).toEqual(['- x1', 'WO-100001 x2'])
+    await setJobOrder(db, c, 'WO-100002')
+    expect(await cards(db)).toEqual(['WO-100001 x2', 'WO-100002 x1'])
+  })
+
+  it('reaches a lead who already had it with the old number, without repeating hours', async () => {
+    const p = await three(), lead = await freshDb()
+    await importJobShare(lead, await send(p))
+    await setJobOrders(p.db, new Map([[p.id, 'WO-100002']]))
+    const r = await importJobShare(lead, await send(p))
+    expect(r.conflicts).toEqual([])
+    expect((await jobs(lead)).map((j) => j.orderNumber)).toEqual(['WO-100002'])
+    expect(await hours(lead)).toBe(1)
   })
 })
