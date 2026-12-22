@@ -11,7 +11,7 @@ import { Button } from '../../ui/Button'
 import { Modal } from '../../ui/Modal'
 import { CameraIcon, CheckCircleIcon, FileIcon, HourglassIcon, PackageCheckIcon, PauseIcon, PlayIcon } from '../../ui/icons'
 import { byStages, currentStage, useControlData } from '../control/useControl'
-import { PhotoPicker } from '../photos/PhotoPicker'
+import { TakePhoto } from '../photos/PhotoPicker'
 import { PunchDialog } from '../punch/PunchDialog'
 import { PunchOutDialog } from '../punch/PunchOutDialog'
 import { punch } from '../punch/guard'
@@ -91,10 +91,7 @@ export function JobActions({ job, stages, crew, person, waiting, sides, onFinish
           <Link to={`/admin/jobs/${job.id}/report`} className="inline-flex min-h-11 items-center justify-center text-center text-sm text-muted underline underline-offset-4 hover:text-text">{t('jobs.pdfMore')}</Link>
         </div>
       </Modal>
-      <Modal open={photo} title={stage ? `${t('punch.photo')}: ${stageName}` : t('punch.jobPhoto')} onClose={() => setPhoto(false)}
-        footer={<Button onClick={() => setPhoto(false)}>{t('common.close')}</Button>}>
-        {photo && <PhotoPicker big links={{ jobId: job.id, jobStageId: closed ? undefined : stage?.id }} onAdded={() => setPhoto(false)} />}
-      </Modal>
+      {photo && <TakePhoto title={stage && !closed ? `${t('punch.photo')}: ${stageName}` : t('punch.jobPhoto')} links={{ jobId: job.id, jobStageId: closed ? undefined : stage?.id }} onClose={() => setPhoto(false)} />}
       <PunchDialog open={punchIn} jobId={job.id} stageId={stage?.id} onClose={() => setPunchIn(false)} />
       <PunchOutDialog people={punchOut ? crew.filter((e) => e.personId).map((e) => ({ id: e.personId!, name: person(e.personId), since: e.startAt })) : null} onClose={() => setPunchOut(false)} />
     </div>

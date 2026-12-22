@@ -23,13 +23,12 @@ import { isFinished } from '../../data/sendState'
 import { cardKey, orderCards } from '../../domain/orderCards'
 import { SideTabs, useJobHours, useSideName } from '../../features/jobs/OrderSides'
 import { FinishJobDialog } from '../../features/jobs/FinishJobDialog'
-import { Modal } from '../../ui/Modal'
 import { PauseDialog } from '../../features/timer/PauseDialog'
 import { PunchDialog } from '../../features/punch/PunchDialog'
 import { PunchOutDialog } from '../../features/punch/PunchOutDialog'
 import { punch as guard } from '../../features/punch/guard'
 import { SessionDialog } from '../../features/jobs/SessionDialog'
-import { PhotoPicker } from '../../features/photos/PhotoPicker'
+import { TakePhoto } from '../../features/photos/PhotoPicker'
 import { QuickAddPerson } from '../../features/people/QuickAddPerson'
 import { JobPdfButtons } from '../../features/reports/JobPdfButtons'
 import { StageActions } from '../../features/punch/StageActions'
@@ -171,9 +170,7 @@ function PunchBoard() {
       <PauseDialog open={!!waitFor} onClose={() => setWaitFor(null)}
         onPause={(id, note) => { if (waitFor) void guard.wait(waitFor, id, note); setWaitFor(null) }} />
       <FinishJobDialog jobId={finish?.id ?? null} onClose={() => setFinish(null)} />
-      <Modal open={!!photo} title={t('photos.addToStage')} onClose={() => setPhoto(null)} footer={<Button onClick={() => setPhoto(null)}>{t('common.close')}</Button>}>
-        {photo && <PhotoPicker big links={{ jobId: photo.jobId, jobStageId: photo.stageId }} onAdded={() => setPhoto(null)} />}
-      </Modal>
+      {photo && <TakePhoto title={t('photos.addToStage')} links={{ jobId: photo.jobId, jobStageId: photo.stageId }} onClose={() => setPhoto(null)} />}
     </section>
   )
 }

@@ -293,10 +293,13 @@ export function JobForm({ back }: { back?: string } = {}) {
         <span className="label">{t('jobs.notes')}</span>
         <textarea className="input mt-1 min-h-24 py-2" value={form.notes} onChange={(e) => set('notes', e.target.value)} />
       </label>
-      {error && <p role="alert" className="text-alert">{error}</p>}
-      <div className="flex justify-end gap-2">
-        <Button onClick={() => nav(-1)}>{t('common.cancel')}</Button>
-        <Button type="submit" variant="primary" mutates>{t('common.save')}</Button>
+      {/* Always in sight, however long the form is (1.50). */}
+      <div className="sticky bottom-0 z-20 -mx-4 space-y-2 border-t border-border bg-surface/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:mx-0 sm:rounded-t-xl sm:border-x">
+        {error && <p role="alert" className="text-alert">{error}</p>}
+        <div className="flex justify-end gap-2 max-sm:[&>button]:flex-1">
+          <Button className="min-h-12" onClick={() => nav(-1)}>{t('common.cancel')}</Button>
+          <Button type="submit" variant="primary" mutates className="min-h-12">{t('common.save')}</Button>
+        </div>
       </div>
       <Modal open={!!twin} title={t('jobs.twinTitle')} onClose={() => setTwin(null)}
         footer={<>

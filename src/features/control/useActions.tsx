@@ -13,7 +13,7 @@ import { CheckIcon, UsersIcon } from '../../ui/icons'
 import { PauseDialog } from '../timer/PauseDialog'
 import { punch } from '../punch/guard'
 import { LateEntryDialog } from './LateEntryDialog'
-import { PhotoPicker } from '../photos/PhotoPicker'
+import { TakePhoto } from '../photos/PhotoPicker'
 import { byStages, currentStage, nextStage, type ControlData } from './useControl'
 
 /** 01:24:36 */
@@ -46,6 +46,8 @@ export function useActions(owner: Person, data: ControlData, job: Job | undefine
   const away = !!job && data.mine?.jobId === job.id && stage?.id !== current?.id
   const working = !!job && data.mine?.jobId === job.id && !away
   const whole = !!job && !byStages(job, stages)
+  /** Somebody has worked on it; if not, it is "not started", not "paused". */
+  const started = !!job && (data.today.some((e) => e.jobId === job.id) || data.last.has(job.id) || job.status !== 'received')
   const people = useLiveQuery(async () => (await repos.people.list()).filter((p) => p.active && p.id !== owner.id), [owner.id])
 
   const show = (s?: JobStage) => setView(s ? { stageId: s.id, mine: mineKey } : null)
@@ -113,10 +115,7 @@ export function useActions(owner: Person, data: ControlData, job: Job | undefine
           <p className="text-sm text-muted">{t('quick.otherMerge')}</p>
         </div>
       </Sheet>
-      <Modal open={ask?.kind === 'photo'} title={stage ? `${t('punch.photo')}: ${stageName}` : t('punch.jobPhoto')} onClose={() => setAsk(null)}
-        footer={<Button big onClick={() => setAsk(null)}>{t('common.close')}</Button>}>
-        {ask?.kind === 'photo' && job && <PhotoPicker big links={{ jobId: job.id, jobStageId: stage?.id }} onAdded={() => setAsk(null)} />}
-      </Modal>
+      {ask?.kind === 'photo' && job && <TakePhoto title={stage ? `${t('punch.photo')}: ${stageName}` : t('punch.jobPhoto')} links={{ jobId: job.id, jobStageId: stage?.id }} onClose={() => setAsk(null)} />}
       {ask?.kind === 'late' && job && (
         <LateEntryDialog ownerId={owner.id} job={job} stageId={stage?.id} mine={working ? data.mine : undefined} today={data.today} jobs={data.jobs}
           where={[job.orderNumber || names.jobTitle(job), stageName].filter(Boolean).join(' · ')} onClose={() => setAsk(null)} />
@@ -126,7 +125,7 @@ export function useActions(owner: Person, data: ControlData, job: Job | undefine
     </>
   )
   return {
-    stages, stage, next, working, whole, dialogs, toggle, away, current, currentName, currentNo, show,
+    stages, stage, next, working, started, whole, dialogs, toggle, away, current, currentName, currentNo, show,
     prev: step(-1), following: step(1),
     finish: () => setAsk({ kind: 'finish' }),
     other: () => { setWho(''); setAsk({ kind: 'other' }) },

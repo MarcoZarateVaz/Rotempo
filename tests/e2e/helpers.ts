@@ -22,7 +22,7 @@ export async function completeSetup(page: Page, opts: { demo?: boolean; tech?: s
     await page.getByRole('textbox', { name: 'Tu nombre' }).fill(opts.tech)
     await page.getByRole('button', { name: 'Guardar' }).click()
   } else {
-    await page.getByRole('button', { name: /Soy líder de área/ }).click()
+    await page.getByRole('button', { name: /Soy líder/ }).click()
   }
   // typePin checks every digit landed (under load a key can be lost and the step never advances).
   await expect(page.getByRole('heading', { name: 'Crea tu PIN' })).toBeVisible()

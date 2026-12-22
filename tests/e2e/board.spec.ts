@@ -88,7 +88,7 @@ test('a photo taken from the board is confirmed with its comment before it is sa
   const card = page.getByRole('listitem').filter({ hasText: 'ORD-DEMO-100' })
   await card.getByRole('button', { name: 'Foto general del trabajo' }).click()
   const picker = page.getByRole('dialog', { name: 'Foto general del trabajo' }).or(page.getByRole('dialog', { name: 'Foto de la etapa actual' }))
-  await picker.getByTestId('photo-camera-input').setInputFiles({ name: 'board.png', mimeType: 'image/png', buffer: PNG })
+  await page.getByTestId('photo-camera-input').setInputFiles({ name: 'board.png', mimeType: 'image/png', buffer: PNG })
   const preview = page.getByRole('dialog', { name: '¿Usar esta foto?' })
   await preview.getByRole('textbox', { name: 'Comentario' }).fill('Llegó así (demo)')
   await preview.getByRole('button', { name: 'Confirmar' }).click()

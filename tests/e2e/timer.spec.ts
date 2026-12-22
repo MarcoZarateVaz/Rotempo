@@ -10,7 +10,7 @@ test('adds staff on an empty board', async ({ page }) => {
   await page.goto('./#/admin/people')
   await expect(page.getByRole('heading', { name: 'Personal' })).toBeVisible()
   await page.getByLabel('Nombre').first().fill('Jefe Prueba')
-  await page.getByLabel('Puesto').first().selectOption({ label: 'Jefe de área' })
+  await page.getByLabel('Puesto').first().selectOption({ label: 'Líder' })
   await page.getByRole('button', { name: 'Agregar persona' }).click()
   await expect(page.locator('input[value="Jefe Prueba"]')).toBeVisible()
 })

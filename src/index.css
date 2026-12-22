@@ -11,6 +11,8 @@
  * Components use the semantic tokens below, never raw hex values.
  */
 :root {
+  color-scheme: light; /* the browser's own parts: calendar icon, lists, scroll bars */
+  accent-color: var(--safety-yellow);
   --steel: #4a5561;
   --graphite: #171b21;
   --surface: #eceff2;        /* page */
@@ -41,6 +43,7 @@
   --series-other: #7a8590;
 }
 [data-theme="dark"] {
+  color-scheme: dark;
   --steel: #8d99a6;
   --graphite: #eef1f4;
   --surface: #0e1115;
@@ -70,8 +73,8 @@
 @theme inline {
   --font-sans: "Inter Variable", "Roboto", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, "Cascadia Mono", monospace;
-  /* Display serif for the health page headings: system fonts only, nothing downloaded. */
-  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  /* The smallest text in the app: 13 px, readable at arm's length on the bench (12 px before 1.50). */
+  --text-xs: 0.8125rem;
   --color-steel: var(--steel);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -129,7 +132,7 @@ body {
   }
   /* Small uppercase label used on panels and readouts (HMI style). */
   .eyebrow {
-    @apply text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-muted;
+    @apply text-xs font-semibold uppercase tracking-[0.06em] text-muted;
   }
   /* Numeric readouts: timers, gauges, counts. */
   .readout {

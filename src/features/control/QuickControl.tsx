@@ -210,7 +210,7 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
           {waiting ? t('punch.waiting', { reason: names.reason(waiting.pauseReasonId) })
             : a.away ? t('quick.runningOn', { n: a.currentNo, stage: a.currentName })
             : a.working && data.mine ? t('quick.workingSince', { time: isForgotten(data.mine, now, schedule) ? f.dateTime(data.mine.startAt) : f.time(data.mine.startAt) })
-            : t('quick.stopped')}
+            : a.started ? t('quick.stopped') : t('sides.notStarted')}
         </p>
         <p className={`readout mt-3 whitespace-nowrap text-[min(3.75rem,16vw)] leading-none font-bold tabular-nums tracking-tight ${running ? '' : 'text-muted'}`} data-testid="quick-timer"
           aria-label={running ? t('quick.sessionTime', { time: clock(sessionMs) }) : undefined}>
@@ -253,7 +253,7 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
       </div>
 
       <div className="grid grid-cols-3 gap-2">
-        <Button big variant="primary" icon={CameraIcon} onClick={a.photo}>{t('punch.photo')}</Button>
+        <Button big icon={CameraIcon} onClick={a.photo}>{t('punch.photo')}</Button>
         <Button big mutates icon={waiting ? PlayIcon : HourglassIcon} onClick={a.wait}>{waiting ? t('quick.endWait') : t('quick.wait')}</Button>
         <Button big mutates icon={UndoIcon} disabled={!undo} onClick={() => { a.show(); void repos.punch.undo() }}>{t('timer.undo')}</Button>
       </div>
@@ -376,7 +376,7 @@ function Mini({ owner, data, job }: { owner: Person; data: ControlData; job: Job
           aria-label={`${t('quick.open')}: ${where}`}>
           <span className="w-full truncate text-sm font-semibold">{where}</span>
           <span className={`readout text-xs tabular-nums ${a.working ? 'text-ok' : 'text-muted'}`}>
-            {a.working && data.mine ? clock(timerMs(data.mine, now, schedule)) : `${t('quick.stopped')} · ${clock(today)}`}
+            {a.working && data.mine ? clock(timerMs(data.mine, now, schedule)) : a.started ? `${t('quick.stopped')} · ${clock(today)}` : t('sides.notStarted')}
           </span>
         </button>
         <Button variant="ghost" icon={CameraIcon} className="min-h-12 px-3" onClick={a.photo} aria-label={`${t('punch.photo')} · ${t('quick.title')}`} />

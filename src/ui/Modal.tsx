@@ -41,7 +41,7 @@ export function Modal({ open, title, onClose, children, footer, wide, sheet }: P
         <div className="flex max-h-[85vh] flex-col">
           <h2 className="border-b border-border px-5 py-3.5 text-lg font-semibold tracking-tight">{title}</h2>
           <div className="overflow-y-auto px-5 py-4">{children}</div>
-          {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-border bg-surface/60 px-5 py-3">{footer}</div>}
+          {footer && <div className="flex flex-wrap justify-end gap-2 max-sm:[&>*]:grow max-sm:[&>*:not(.w-full)]:basis-[calc(50%-0.25rem)] border-t border-border bg-surface/60 px-5 py-3">{footer}</div>}
         </div>
       )}
     </dialog>

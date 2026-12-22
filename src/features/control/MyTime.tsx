@@ -198,7 +198,6 @@ function Current({ owner, data, sides, base, onManual, onUndo }: { owner: Person
   const elsewhere = data.mine && data.mine.jobId !== job.id ? data.jobs.find((j) => j.id === data.mine!.jobId) : undefined
   const finished = isFinished(job)
   const allDone = !a.whole && !a.stage
-  const started = data.today.some((e) => e.jobId === job.id) || data.last.has(job.id) || job.status !== 'received'
   const n = a.stage ? a.stages.indexOf(a.stage) + 1 : a.stages.length
   const left = sides.filter((j) => j.id !== job.id && !isFinished(j))
   const pick = (id: string) => { selectControlJob(id); setSide({ id, mine: mineJob }) }
@@ -212,7 +211,7 @@ function Current({ owner, data, sides, base, onManual, onUndo }: { owner: Person
             <span aria-hidden className={`h-2.5 w-2.5 shrink-0 rounded-full ${waiting ? 'bg-accent' : a.working ? 'bg-ok motion-safe:animate-pulse' : 'border-2 border-steel'}`} />
             {waiting ? t('punch.waiting', { reason: names.reason(waiting.pauseReasonId) })
               : a.working && data.mine ? t('quick.workingSince', { time: isForgotten(data.mine, now, schedule) ? f.dateTime(data.mine.startAt) : f.time(data.mine.startAt) })
-              : finished ? t(`status.${job.status}`) : started ? t('quick.stopped') : t('sides.notStarted')}
+              : finished ? t(`status.${job.status}`) : a.started ? t('quick.stopped') : t('sides.notStarted')}
             {a.working && data.mine?.overtime && <span className="chip chip-warn">{t('punch.overtimeTag')}</span>}
           </p>
           <ActionMenu title={[names.customer(job.customerId), job.orderNumber].filter(Boolean).join(' · ') || names.jobTitle(job)}>

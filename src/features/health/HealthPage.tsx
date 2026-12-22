@@ -118,10 +118,10 @@ export function HealthPage() {
       <div className="mb-4"><ShopTabs /></div>
       <header className="rise flex flex-wrap items-baseline justify-between gap-3" style={rise(0)}>
         <div>
-          <h1 className="flex items-center gap-2.5 font-serif text-3xl font-semibold leading-tight tracking-tight">
+          <h1 className="flex items-center gap-2.5 text-3xl font-semibold leading-tight tracking-tight">
             <HealthIcon size={26} strokeWidth={2.25} />{t('health.title')}
           </h1>
-          <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
+          <p className="mt-1 text-xs uppercase tracking-[0.06em] text-muted">
             {t('health.kicker', { jobs: rows.length, hours: f.number(Math.round(decimalHours(totalMH))) })} / {period ? t('stats.lastDays', { count: period }) : t('stats.allTime')}
           </p>
         </div>
@@ -136,9 +136,9 @@ export function HealthPage() {
       <section aria-label={t('health.kpiAria')} className="rise mt-6 grid grid-cols-2 border-y border-border lg:grid-cols-5" style={rise(0.12)}>
         {stats.map(([label, value, unit, sub], i) => (
           <div key={label} className={`py-4 pr-3 ${i % 2 ? 'pl-3' : ''} max-lg:[&:nth-child(n+3)]:border-t max-lg:border-border lg:pl-4 lg:first:pl-0 lg:[&+&]:border-l`}>
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">{label}</p>
-            <p className="mt-1.5 font-serif text-[2.1rem] leading-none tracking-tight tabular-nums">{value}{unit && <small className="ml-1 font-sans text-sm text-muted">{unit}</small>}</p>
-            <p className="mt-1.5 font-mono text-xs text-muted">{sub}</p>
+            <p className="text-xs uppercase tracking-[0.06em] text-muted">{label}</p>
+            <p className="mt-1.5 text-[2.1rem] leading-none tracking-tight tabular-nums">{value}{unit && <small className="ml-1 font-sans text-sm text-muted">{unit}</small>}</p>
+            <p className="mt-1.5 text-xs text-muted">{sub}</p>
           </div>
         ))}
       </section>
@@ -152,7 +152,7 @@ export function HealthPage() {
             <Pills label={t('jobs.type')} value={segment} onChange={setSegment}
               options={[['all', t('common.all')], ...groups.map((g): [string, ReactNode] => [g.id, <>{dot(g)}{g.name}</>])]} />
           </div>
-          <span className="font-mono text-[11px] text-muted">
+          <span className="text-xs text-muted">
             {segment === 'all' ? t('health.count', { count: plotted.length }) : t('health.countOf', { n: highlighted, total: plotted.length })}
           </span>
         </div>
@@ -190,8 +190,8 @@ export function HealthPage() {
                 onSelect={setSelected} onHover={(r, e) => setTip(r && e ? { r, x: e.clientX, y: e.clientY } : null)}
                 label={(r) => `${ref(r)}, ${title(r)}, ${t(`health.status.${r.status}`)}, ${pct(r.dev!)}`} />
             ) : <p className="py-10 text-center text-muted">{t('health.empty')}</p>}
-            <p className="text-center text-[11.5px] text-muted">{t('health.axis')}</p>
-            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-border pt-3 text-[12.5px] text-muted">
+            <p className="text-center text-xs text-muted">{t('health.axis')}</p>
+            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-border pt-3 text-xs text-muted">
               {groups.map((g) => <span key={g.id} className="inline-flex items-center gap-1.5">{dot(g)}{g.name}</span>)}
               <span className="inline-flex items-center gap-1.5 sm:ml-auto"><i aria-hidden className="h-2.5 w-2.5 rounded-full bg-muted" />{t('health.legendDone')}</span>
               <span className="inline-flex items-center gap-1.5"><i aria-hidden className="h-2.5 w-2.5 rounded-full border-2 border-muted" />{t('health.legendOpen')}</span>
@@ -206,7 +206,7 @@ export function HealthPage() {
       </section>
 
       <section className="rise mt-10" style={rise(0.38)} aria-labelledby="watch-h">
-        <h2 id="watch-h" className="font-serif text-xl font-semibold tracking-tight">{t('health.watch')}</h2>
+        <h2 id="watch-h" className="text-xl font-semibold tracking-tight">{t('health.watch')}</h2>
         <p className="mb-3 text-sm text-muted">{t('health.watchHelp')}</p>
         {!watch.length ? <p className="card text-muted">{t('health.watchEmpty')}</p> : (
           <ul className="border-t border-border">
@@ -235,7 +235,7 @@ export function HealthPage() {
 function Pills({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: Array<[string, ReactNode]> }) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap items-center gap-1">
-      <span className="mr-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">{label}</span>
+      <span className="mr-2 text-xs uppercase tracking-[0.06em] text-muted">{label}</span>
       {options.map(([id, node]) => (
         <button key={id} type="button" aria-pressed={value === id} onClick={() => onChange(id)}
           className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-[13.5px] transition-colors ${value === id ? 'border-border bg-surface-2 font-semibold text-text shadow-panel' : 'border-transparent text-muted hover:bg-surface-3 hover:text-text'}`}>
@@ -276,7 +276,7 @@ function Tooltip({ tip, title, reference, h }: { tip: { r: JobHealth; x: number;
   // On <body>: while the page's entrance animation runs, a transform on the page would move
   // anything position: fixed inside it.
   return createPortal(
-    <div ref={ref} role="tooltip" className="pointer-events-none fixed z-50 min-w-48 rounded-lg border border-border bg-surface-2 px-3 py-2 text-[12.5px] shadow-panel" style={pos}>
+    <div ref={ref} role="tooltip" className="pointer-events-none fixed z-50 min-w-48 rounded-lg border border-border bg-surface-2 px-3 py-2 text-xs shadow-panel" style={pos}>
       <div className="mb-1 flex items-center justify-between gap-3"><b className="font-mono">{reference}</b><StatusChip s={tip.r.status} /></div>
       <p className="mb-1">{title}</p>
       {row(t('health.perPiece'), h(tip.r.perPiece))}
@@ -304,7 +304,7 @@ function JobPanel({ row, onClose, title, reference, groupColor }: { row: JobHeal
   }, [row, onClose])
   const h = (ms: number) => formatHours(ms, f.locale)
   const max = row ? Math.max(1, ...row.stages.map((s) => Math.max(s.real, s.avg ?? 0))) * 1.1 : 1
-  const kv = (k: string, v: ReactNode) => <div className="bg-surface px-3 py-2.5"><dt className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted">{k}</dt><dd className="mt-0.5 font-mono text-base font-semibold">{v}</dd></div>
+  const kv = (k: string, v: ReactNode) => <div className="bg-surface px-3 py-2.5"><dt className="text-xs uppercase tracking-[0.12em] text-muted">{k}</dt><dd className="mt-0.5 font-mono text-base font-semibold">{v}</dd></div>
   // On <body>, like the tooltip: the page's entrance animation must not move the drawer.
   return createPortal(
     <>
@@ -314,8 +314,8 @@ function JobPanel({ row, onClose, title, reference, groupColor }: { row: JobHeal
         {row && (
           <>
             <Button variant="ghost" icon={XIcon} className="absolute right-3 top-3 px-2.5" onClick={onClose} aria-label={t('common.close')} />
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">{reference}</p>
-            <h3 id="panel-title" className="mt-1 font-serif text-2xl font-semibold tracking-tight">{title}</h3>
+            <p className="text-xs uppercase tracking-[0.06em] text-muted">{reference}</p>
+            <h3 id="panel-title" className="mt-1 text-2xl font-semibold tracking-tight">{title}</h3>
             <div className="mt-1 flex items-center gap-2"><StatusChip s={row.status} /><i aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: groupColor }} /></div>
             <dl className="my-5 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border">
               {kv(t('jobs.manHours'), h(row.manHours))}
@@ -343,7 +343,7 @@ function JobPanel({ row, onClose, title, reference, groupColor }: { row: JobHeal
             <h4 className="eyebrow mb-2 mt-5">{t('health.crew', { count: row.crew.length })}</h4>
             {row.crew.length ? (
               <div className="flex flex-wrap gap-1.5">
-                {row.crew.map((c) => <span key={c.personId ?? '-'} className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-[12.5px]">{people?.find((p) => p.id === c.personId)?.name ?? '—'} <span className="font-mono text-muted">{h(c.ms)}</span></span>)}
+                {row.crew.map((c) => <span key={c.personId ?? '-'} className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs">{people?.find((p) => p.id === c.personId)?.name ?? '—'} <span className="font-mono text-muted">{h(c.ms)}</span></span>)}
               </div>
             ) : <p className="text-sm text-muted">{t('punch.nobody')}</p>}
             <Link to={`/admin/jobs/${row.job.id}`} className="mt-6 inline-flex items-center gap-1.5 font-medium underline-offset-4 hover:underline">{t('health.openJob')}<ArrowIcon size={16} /></Link>

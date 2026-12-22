@@ -11,8 +11,10 @@ export function Layout() {
   const path = useLocation().pathname
   const view = useSettings((s) => s.settings.view)
   const update = useSettings((s) => s.update)
+  // Writing a job down: its own Save stays at the bottom.
+  const form = /\/(new|edit)$/.test(path)
   // A technician's phone: the mini control sits at the bottom of every screen but the two that already show the job with its big buttons.
-  const mini = useSettings((s) => s.settings.deviceRole === 'tech') && path !== '/work' && path !== '/work/control'
+  const mini = useSettings((s) => s.settings.deviceRole === 'tech') && path !== '/work' && path !== '/work/control' && !form
   // Remember the last view so the app reopens where the user left it.
   useEffect(() => {
     const current = path.startsWith('/admin') ? 'admin' : path.startsWith('/work') ? 'work' : null
@@ -22,7 +24,7 @@ export function Layout() {
     <div className="flex min-h-full flex-col">
       <TopBar />
       {/* overflow-x-clip hides the sideways slide of a page without breaking sticky bars. */}
-      <main className={`flex-1 overflow-x-clip ${mini ? 'pb-40' : 'pb-24'}`}>
+      <main className={`flex-1 overflow-x-clip ${mini ? 'pb-40' : form ? '' : 'pb-24'}`}>
         {/* These pages share one wrapper (the PIN check of AdminLayout); they animate inside it. */}
         <PageTransition id={isAdminPath(path) ? '/admin' : path}>
           <Outlet />
