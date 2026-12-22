@@ -359,7 +359,7 @@
     "noOrderSend": "The lead joins jobs by the order. If you have it now, add it before sending.",
     "pieceN": "Piece {{n}}",
     "addPiece": "Add another kind of piece",
-    "addPieceHelp": "Each kind is saved as its own job, with its own time and the same order.",
+    "addPieceHelp": "It all stays on one card, with the time of each kind kept apart.",
     "remove": "Remove",
     "removePiece": "Remove piece {{n}}",
     "pieceRepeated": "Two pieces have the same type and model. Keep one and add up the quantity.",
@@ -1482,5 +1482,19 @@
     "lastSent": "Last sent: {{date}}",
     "neverSent": "Has not sent any jobs yet",
     "going": "In progress: {{jobs}}"
+  },
+  "sides": {
+    "title": "Kinds of piece in the order",
+    "count_one": "{{count}} kind of piece",
+    "count_other": "{{count}} kinds of piece",
+    "done": "Order finished",
+    "total": "Order total",
+    "sentTogether": "It all goes together, in one send.",
+    "missing": "Still to do: {{sides}}",
+    "goTo": "Go on with {{side}}",
+    "waitAll": "When you finish everything, the whole order is sent to the lead.",
+    "ready": "All the stages of the order are done.",
+    "finish": "Finish the order",
+    "notStarted": "Not started"
   }
 }

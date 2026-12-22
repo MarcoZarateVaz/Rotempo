@@ -81,7 +81,7 @@ test('4 grippers and 4 heads without an order are two jobs, and the order added 
   await shot(page, '4-dos-piezas')
   await save(page)
   await expect(page).toHaveURL(/#\/admin\/jobs$/)
-  await expect(page.getByRole('main').getByText('Sin número de orden')).toHaveCount(2)
+  await expect(page.getByRole('main').getByText('Sin número de orden')).toHaveCount(1) // one card with both
   await shot(page, '5-dos-trabajos')
 
   await page.getByRole('main').getByRole('link', { name: /PK 775/ }).click()
@@ -96,7 +96,8 @@ test('4 grippers and 4 heads without an order are two jobs, and the order added 
   await dlg.getByRole('button', { name: 'Guardar' }).click()
   await expect(dlg).toBeHidden()
   await page.goto('./#/admin/jobs')
-  await expect(page.getByRole('main').getByText('WO-104777')).toHaveCount(2)
+  await expect(page.getByRole('main').getByText('WO-104777')).toHaveCount(1)
+  await expect(page.getByTestId('job-card').getByRole('link')).toHaveCount(2)
 })
 
 test('quick control: a job without its order says so and takes it there', async ({ page }) => {

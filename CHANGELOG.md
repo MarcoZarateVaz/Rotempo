@@ -3,8 +3,11 @@
 ## [1.43.0] - 2026-12-22 · Nuevo trabajo más fácil
 
 ### Nuevo
+- **Una sola tarjeta por orden de trabajo, con un lado para cada tipo de pieza** (cabezales, spindles, grippers…). Se toca un lado y la tarjeta se voltea: cada uno con sus etapas y su tiempo, y abajo el **total de la orden**. Aplica en Control rápido, Mi tiempo, la lista de trabajos y la página del trabajo, también si los tipos se crearon por separado con la misma orden.
+- **La orden se envía al líder una sola vez**, cuando todos sus tipos de pieza están terminados. El PDF de toda la orden sigue igual.
+- **Pasar a un compañero** pasa la orden completa en un solo código QR (los tipos que falta terminar). Un teléfono con 1.42 solo lee el primero: actualicen todos.
 - **La orden de trabajo ya no es obligatoria.** Se puede empezar sin ella y ponerla después con **Agregar orden**: en el trabajo, en Control rápido o al terminar, antes de enviar al líder.
-- **Varios tipos de pieza en un solo formulario** (4 grippers y 4 cabezales): **Agregar otro tipo de pieza**. Cada tipo queda como un trabajo con sus etapas y su propio tiempo, para no mezclar los promedios. La orden que se ponga en uno se pone también en los demás.
+- **Varios tipos de pieza en un solo formulario** (4 grippers y 4 cabezales): **Agregar otro tipo de pieza**. Cada tipo lleva sus etapas y su propio tiempo, para no mezclar los promedios. La orden que se ponga en uno se pone también en los demás.
 - **Buscador de modelos y clientes:** al tocar el campo sale todo lo registrado, se filtra al escribir (sin importar acentos, espacios ni guiones) y, si no está, **Crear** lo agrega.
 - **Teléfono del líder:** si a un trabajo que llegó sin orden se le pone una que ya tiene otro del mismo modelo, ofrece **Unir con este**. Los envíos que lleguen después caen en el trabajo unido, sin repetir horas.
 

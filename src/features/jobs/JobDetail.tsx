@@ -34,6 +34,7 @@ import { FinishJobDialog } from './FinishJobDialog'
 import { ShareJobButton } from './ShareJob'
 import { AddOrder } from './OrderNumber'
 import { SameWork } from './SameWork'
+import { SideTabs, useSides } from './OrderSides'
 import { OrderPdfButtons } from '../reports/OrderPdfButtons'
 import { useDevice } from '../../ui/useDevice'
 
@@ -52,6 +53,7 @@ export function JobDetail() {
     setTimeout(() => nav('/admin/jobs'), 0)
   }
   const f = useFormat()
+  const sides = useSides(useLiveQuery(() => db.jobs.get(id), [id]))
   const now = useNow(30_000)
   const names = useNames()
   const { tech } = useDevice()
@@ -114,6 +116,7 @@ export function JobDetail() {
 
   return (
     <div className="space-y-4">
+      {sides && sides.length > 1 && <SideTabs sides={sides} value={job.id} now={now} onPick={(x) => nav(`/admin/jobs/${x}`, { replace: true })} />}
       <div className="flex flex-wrap items-start gap-3">
         <div className="mr-auto">
           <h1 className="text-2xl font-bold">{names.jobTitle(job)}</h1>
@@ -168,7 +171,11 @@ export function JobDetail() {
           {data.undo && <Button mutates icon={UndoIcon} onClick={() => void repos.punch.undo()}>{t('timer.undo')}</Button>}
           {/* The status follows the punch actions; only shipping and reopening are set by hand. */}
           {job.status === 'done' && (
-            <Button mutates icon={PackageCheckIcon} onClick={() => void repos.jobs.update(job.id, { status: 'shipped', shippedAt: Date.now() })}>{t('jobs.markShipped')}</Button>
+            <Button mutates icon={PackageCheckIcon} onClick={() => void (async () => {
+              // The order goes to the warehouse together, once all of it is finished.
+              const all = sides?.every((j) => j.status === 'done' || j.status === 'shipped') ? sides.filter((j) => j.status === 'done') : [job]
+              for (const j of all) await repos.jobs.update(j.id, { status: 'shipped', shippedAt: Date.now() })
+            })()}>{t('jobs.markShipped')}</Button>
           )}
           {closed && (
             <Button mutates icon={ReopenIcon} onClick={() => void repos.jobs.update(job.id, { status: 'in_progress', closedAt: undefined, shippedAt: undefined })}>{t('jobs.reopen')}</Button>

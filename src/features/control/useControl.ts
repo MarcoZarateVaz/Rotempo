@@ -4,6 +4,7 @@ import { db } from '../../data/db'
 import { repos } from '../../data/repositories'
 import { isComplete } from '../../data/punchService'
 import type { Job, JobStage, TimeEntry } from '../../domain/types'
+import { orderCards } from '../../domain/orderCards'
 import { shiftDayStart } from '../../domain/schedule'
 import { useSettings } from '../../stores/settingsStore'
 
@@ -55,7 +56,7 @@ export function useSelectedJob(data: Pick<ControlData, 'jobs' | 'mine'> | null |
   // Punched in somewhere: the control follows that job.
   const mineJob = data?.mine?.jobId
   useEffect(() => { if (mineJob) pick(mineJob) }, [mineJob])
-  const job = data?.jobs.find((j) => j.id === sel) ?? data?.jobs.find((j) => j.id === mineJob) ?? data?.jobs[0]
+  const job = data?.jobs.find((j) => j.id === sel) ?? data?.jobs.find((j) => j.id === mineJob) ?? orderCards(data?.jobs ?? [])[0]?.[0]
   return [job, pick]
 }
 

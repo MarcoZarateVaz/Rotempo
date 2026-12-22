@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AddOrder } from './OrderNumber'
+import { useSides } from './OrderSides'
+import { cardKey } from '../../domain/orderCards'
 import { useNavigate } from 'react-router'
 import { db } from '../../data/db'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -38,7 +40,7 @@ function useSendJobs(jobs: Job[], title: string, onSent?: (how: 'shared' | 'down
     const files = []
     for (const j of jobs) files.push(await buildJobShare(db, j.id, who, tech && owner ? { id: owner.id, shift } : undefined))
     const bytes = files.length === 1 ? await jobShareBytes(files[0]!) : await jobShareBundleBytes(files)
-    const file = new File([bytes], files.length === 1 ? jobShareFileName(jobs[0]!, who) : jobShareBundleName(files.length, who), { type: 'application/octet-stream' })
+    const file = new File([bytes], files.length === 1 || new Set(jobs.map(cardKey)).size === 1 ? jobShareFileName(jobs[0]!, who) : jobShareBundleName(files.length, who), { type: 'application/octet-stream' })
     // Share sheets refuse .rtjob, and Android's says so only when sharing (canShare answers yes, then share fails):
     // it always goes as a text attachment. With no share sheet at all it is downloaded as .rtjob.
     const text = jobShareTextFile(bytes, file.name)
@@ -70,17 +72,20 @@ export function SendAfterFinish() {
   const [saved, setSaved] = useState('')
   const job = useLiveQuery(async () => (jobId ? await db.jobs.get(jobId) : undefined), [jobId])
   const close = () => { setSaved(''); useJustFinished.setState({ jobId: null }) }
-  const open = !!jobId && job?.id === jobId && isFinished(job)
+  const sides = useSides(job)
+  // One order, one send (1.43): with other kinds of piece still open, it waits for them.
+  const open = !!jobId && job?.id === jobId && isFinished(job) && !!sides?.some((j) => j.id === jobId) && sides.every(isFinished)
+  const jobs = sides?.filter((j) => j.id === jobId || unsentIds().has(j.id)) ?? []
   return (
     <Modal sheet open={open} title={saved ? t('jobShare.sentTitle') : t('jobShare.finishedTitle')} onClose={close}
       footer={saved ? <Button big className="w-full" onClick={close}>{t('common.close')}</Button> : open && <>
-        <SendToLeadButton big jobs={[job]} onSent={(how, file) => (how === 'downloaded' ? setSaved(file) : close())} />
+        <SendToLeadButton big jobs={jobs} onSent={(how, file) => (how === 'downloaded' ? setSaved(file) : close())} />
         <Button className="w-full" onClick={close}>{t('jobShare.later')}</Button>
       </>}>
       {open && (
         <div className="space-y-2">
           <p className={job.orderNumber ? 'font-mono text-xl font-bold tracking-tight' : 'text-lg font-semibold'}>{job.orderNumber || t('jobs.noOrder')}</p>
-          <p className="text-sm text-muted">{names.jobTitle(job)}</p>
+          {(jobs.length ? jobs : [job]).map((j) => <p key={j.id} className="text-sm text-muted">{names.jobTitle(j)}</p>)}
           {!job.orderNumber && !saved && <div className="space-y-1"><p className="text-sm">{t('jobs.noOrderSend')}</p><AddOrder job={job} /></div>}
           {saved ? <p role="status" className="notice text-sm" data-testid="share-downloaded">{t('jobShare.downloaded', { name: saved })}</p> : <p className="text-sm">{t('jobShare.finishedText')}</p>}
         </div>
@@ -97,7 +102,10 @@ export function SendAfterFinish() {
 export function ShareJobButton({ job, title }: { job: Job; title: string }) {
   const { t } = useTranslation()
   const { tech, owner } = useDevice()
-  const share = useSendJobs([job], title)
+  // The whole order once all of it is finished; before that, only this kind of piece.
+  const sides = useSides(job)
+  const whole = tech && !!sides?.length && sides.every(isFinished)
+  const share = useSendJobs(whole ? sides : [job], title)
   const unsent = useUnsent().has(job.id) && isFinished(job)
   // Still punched in here: the file only has the time until now, so it has to be sent again after punching out.
   const stillIn = useLiveQuery(async () => !!owner && (await db.timeEntries.where('jobId').equals(job.id).toArray()).some((e) => !e.deletedAt && e.kind === 'work' && e.endAt === undefined && e.personId === owner.id), [job.id, owner?.id])

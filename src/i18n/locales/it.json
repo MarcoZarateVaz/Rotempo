@@ -359,7 +359,7 @@
     "noOrderSend": "Il capo reparto unisce i lavori con l'ordine. Se ora ce l'hai, aggiungilo prima di inviare.",
     "pieceN": "Pezzo {{n}}",
     "addPiece": "Aggiungi un altro tipo di pezzo",
-    "addPieceHelp": "Ogni tipo si salva come lavoro a parte, con il suo tempo e lo stesso ordine.",
+    "addPieceHelp": "Tutto resta su una sola scheda, con il tempo di ogni tipo separato.",
     "remove": "Togli",
     "removePiece": "Togli pezzo {{n}}",
     "pieceRepeated": "Due pezzi hanno lo stesso tipo e modello. Lasciane uno e somma la quantità.",
@@ -1482,5 +1482,19 @@
     "lastSent": "Ultimo invio: {{date}}",
     "neverSent": "Non ha ancora inviato lavori",
     "going": "In corso: {{jobs}}"
+  },
+  "sides": {
+    "title": "Tipi di pezzo dell'ordine",
+    "count_one": "{{count}} tipo di pezzo",
+    "count_other": "{{count}} tipi di pezzo",
+    "done": "Ordine finito",
+    "total": "Totale dell'ordine",
+    "sentTogether": "Va tutto insieme, in un solo invio.",
+    "missing": "Manca: {{sides}}",
+    "goTo": "Continua con {{side}}",
+    "waitAll": "Quando finisci tutto, l'ordine va completo al capo reparto.",
+    "ready": "Tutte le fasi dell'ordine sono fatte.",
+    "finish": "Finisci l'ordine",
+    "notStarted": "Non iniziato"
   }
 }

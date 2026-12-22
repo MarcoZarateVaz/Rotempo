@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -19,7 +19,9 @@ import {
   AlertIcon, ArrowIcon, CameraIcon, CheckCircleIcon, CheckIcon, CollapseIcon, ExpandIcon, HourglassIcon, NextIcon, PauseIcon, PencilIcon, PlayIcon, PlusIcon,
   PunchInIcon, PunchOutIcon, QrIcon, SwitchIcon, UndoIcon, UsersIcon,
 } from '../../ui/icons'
-import { useToSend } from '../../data/sendState'
+import { isFinished, useToSend } from '../../data/sendState'
+import { cardKey, orderCards } from '../../domain/orderCards'
+import { SideTabs, useJobHours, useSideName } from '../../features/jobs/OrderSides'
 import { FinishJobDialog } from '../../features/jobs/FinishJobDialog'
 import { SendToLeadButton } from '../../features/jobs/ShareJob'
 import { Modal } from '../../ui/Modal'
@@ -80,11 +82,11 @@ export function WorkView() {
   const [photo, setPhoto] = useState<{ jobId: string; stageId?: string } | null>(null)
   const [personId, setPersonId] = useState(() => localStorage.getItem(PERSON_KEY) ?? '')
   const { tech, owner } = useDevice()
-  const toSend = useToSend(tech)
+  const finished = useToSend(tech)
   /** Name of the file saved when there was no share sheet: its card is gone, so it is said here. */
   const [saved, setSaved] = useState('')
   const nav = useNavigate()
-  const [pass, setPass] = useState<Job | null>(null)
+  const [pass, setPass] = useState<Job[] | null>(null)
   const [receive, setReceive] = useState(false)
   /** The job just received, when it stays on this screen. */
   const [received, setReceived] = useState('')
@@ -106,6 +108,11 @@ export function WorkView() {
   const undo = useLiveQuery(() => repos.punch.lastUndoable(), [data])
   if (!data) return null
 
+  // One card per order (1.43): what is finished waits on its card until the rest of the order is.
+  const openKeys = new Set(data.jobs.map(cardKey))
+  const toSend = finished.filter((j) => !openKeys.has(cardKey(j)) && !data.jobs.some((o) => o.id === j.id))
+  const partDone = finished.filter((j) => openKeys.has(cardKey(j)) && !data.jobs.some((o) => o.id === j.id))
+  const sendCards = orderCards(toSend)
   const from = shiftDayStart(now, schedule)
   const todayMs = (pid: string) => data.today.filter((e) => e.personId === pid)
     .reduce((a, e) => a + effectiveMs({ ...e, startAt: Math.max(e.startAt, from) }, now, schedule), 0)
@@ -173,22 +180,22 @@ export function WorkView() {
         </div>
         {saved && <p role="status" className="notice text-sm" data-testid="share-downloaded">{t('jobShare.downloaded', { name: saved })}</p>}
         {received && <p role="status" className="notice text-sm">{t('handoff.added', { order: received })}</p>}
-        {toSend.length > 1 && <SendToLeadButton jobs={toSend} label={t('jobShare.sendAll', { count: toSend.length })} onSent={(how, file) => setSaved(how === 'downloaded' ? file : '')} />}
+        {sendCards.length > 1 && <SendToLeadButton jobs={toSend} label={t('jobShare.sendAll', { count: sendCards.length })} onSent={(how, file) => setSaved(how === 'downloaded' ? file : '')} />}
         {!data.jobs.length && !toSend.length && <p className="card text-muted">{t('timer.noOpenJobs')}</p>}
         <ul className="grid gap-4 lg:grid-cols-2">
-          {toSend.map((j) => <ToSendCard key={j.id} job={j} onSaved={setSaved} />)}
-          {data.jobs.map((j) => {
+          {sendCards.map((c) => <ToSendCard key={c[0]!.id} jobs={c} onSaved={setSaved} />)}
+          {orderCards([...data.jobs, ...partDone]).map((sides) => <OrderCard key={cardKey(sides[0]!)} sides={sides} mine={owner ? openWork(owner.id)?.jobId : undefined} now={now}>{(j) => {
             const open = data.open.filter((e) => e.jobId === j.id)
             return (
               <JobCard key={j.id} job={j} stages={data.stages.get(j.id) ?? []} open={open} people={data.people} now={now}
                 work={data.jobWork.filter((e) => e.jobId === j.id)}
-                me={owner?.id} onPass={owner ? () => setPass(j) : undefined}
+                me={owner?.id} onPass={owner ? () => setPass(sides.filter((x) => !isFinished(x))) : undefined}
                 onIn={() => (owner ? void guard.in([owner.id], j.id) : setPunch({ jobId: j.id }))}
                 onOut={() => (owner ? void guard.out([owner.id]) : setOut(outList(open.filter((e) => e.kind === 'work'))))}
                 onWait={() => setWaitFor(j.id)} onFinish={() => setFinish(j)} onPhoto={(stageId) => setPhoto({ jobId: j.id, stageId })}
                 onTimes={(stageId, title) => setTimes({ jobId: j.id, stageId, title })} />
             )
-          })}
+          }}</OrderCard>)}
         </ul>
       </section>
 
@@ -198,7 +205,7 @@ export function WorkView() {
       <StageTimesDialog open={!!times} jobId={times?.jobId ?? ''} stageId={times?.stageId} title={times?.title ?? ''} onClose={() => setTimes(null)} />
       <PauseDialog open={!!waitFor} onClose={() => setWaitFor(null)}
         onPause={(id, note) => { if (waitFor) void guard.wait(waitFor, id, note); setWaitFor(null) }} />
-      <PassJobDialog job={pass} from={owner?.name ?? ''} onClose={() => setPass(null)} />
+      <PassJobDialog jobs={pass} from={owner?.name ?? ''} onClose={() => setPass(null)} />
       <ReceiveJobDialog open={receive} onClose={() => setReceive(false)}
         onAdded={(id) => {
           selectControlJob(id)
@@ -488,20 +495,59 @@ function TimesButton({ count, ms, label, onClick }: { count: number; ms: number;
   )
 }
 
-/** A finished job, among the open ones until it is sent to the lead (1.42, Joker). */
-function ToSendCard({ job, onSaved }: { job: Job; onSaved: (file: string) => void }) {
+/**
+ * A work order with several kinds of piece (1.43): one card, its sides always in sight, and under them the usual card of
+ * the side that was touched. An order with one kind of piece is just its card.
+ */
+function OrderCard({ sides, mine, now, children }: { sides: Job[]; /** Where the phone's owner is punched in. */ mine?: string; now: number; children: (job: Job) => ReactNode }) {
+  const { t } = useTranslation()
+  const f = useFormat()
+  const names = useNames()
+  const [picked, setPicked] = useState<{ id: string; from: string } | null>(null)
+  const hours = useJobHours(sides.length > 1 ? sides : NO_JOBS, now)
+  const name = useSideName(sides)
+  // Punching in on another side turns the card to it.
+  useEffect(() => { setPicked(null) }, [mine])
+  const job = sides.find((j) => j.id === picked?.id) ?? sides.find((j) => j.id === mine) ?? sides.find((j) => !isFinished(j)) ?? sides[0]!
+  if (sides.length < 2) return children(job)
+  const left = sides.filter((j) => !isFinished(j))
+  return (
+    <li className="flex flex-col gap-2 rounded-2xl border border-border-strong bg-surface p-2" data-testid="order-card">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 px-2 pt-1">
+        <p className="min-w-0 break-words text-lg font-bold">{names.customer(job.customerId) || t('jobs.noCustomer')}</p>
+        <p className="font-mono font-semibold">{job.orderNumber || <span className="font-sans font-normal text-muted">{t('jobs.noOrder')}</span>}</p>
+        <p className="w-full text-sm text-muted">{t('sides.total')}: <b className="tabular-nums text-text">{formatHours([...hours.values()].reduce((a, b) => a + b, 0), f.locale)}</b></p>
+      </div>
+      <SideTabs sides={sides} value={job.id} now={now} onPick={(id) => setPicked({ id, from: sides.findIndex((j) => j.id === id) > sides.indexOf(job) ? '90deg' : '-90deg' })} />
+      <ul key={picked?.id === job.id ? job.id : 'still'} className={picked?.id === job.id ? 'card-flip' : ''} style={picked ? { '--flip-from': picked.from } as CSSProperties : undefined}>
+        {isFinished(job) ? (
+          <li className="space-y-1 rounded-xl border border-border bg-surface-2 p-4">
+            <Link to={`/admin/jobs/${job.id}`} className="text-lg font-bold underline-offset-4 hover:underline">{names.jobTitle(job)}</Link>
+            <p className="text-sm text-muted">{t(`status.${job.status}`)} · {t('sides.missing', { sides: left.map(name).join(', ') })}</p>
+            <p className="text-sm text-muted">{t('sides.waitAll')}</p>
+          </li>
+        ) : children(job)}
+      </ul>
+    </li>
+  )
+}
+const NO_JOBS: Job[] = []
+
+/** A finished job or order, among the open ones until it is sent to the lead (1.42, Joker). */
+function ToSendCard({ jobs, onSaved }: { jobs: Job[]; onSaved: (file: string) => void }) {
   const { t } = useTranslation()
   const names = useNames()
+  const job = jobs[0]!
   return (
     <li className="flex flex-col overflow-hidden rounded-xl border border-accent/70 bg-surface-2 shadow-panel" data-testid="to-send">
       <div className="flex flex-1 flex-wrap items-start justify-between gap-2 p-4">
         <div className="min-w-0">
-          <Link to={`/admin/jobs/${job.id}`} className="break-words text-lg font-bold underline-offset-4 hover:underline">{names.jobTitle(job)}</Link>
+          {jobs.map((j) => <p key={j.id}><Link to={`/admin/jobs/${j.id}`} className="break-words text-lg font-bold underline-offset-4 hover:underline">{names.jobTitle(j)}</Link></p>)}
           <p className="text-sm text-muted">{job.orderNumber && <><span className="font-mono">{job.orderNumber}</span> · </>}{t(`status.${job.status}`)}</p>
         </div>
         <span className="chip chip-warn text-xs">{t('jobShare.unsent')}</span>
       </div>
-      <div className="border-t border-border p-3"><SendToLeadButton big jobs={[job]} onSent={(how, file) => onSaved(how === 'downloaded' ? file : '')} /></div>
+      <div className="border-t border-border p-3"><SendToLeadButton big jobs={jobs} onSent={(how, file) => onSaved(how === 'downloaded' ? file : '')} /></div>
     </li>
   )
 }

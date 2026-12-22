@@ -1,5 +1,7 @@
 import { AddOrder } from '../jobs/OrderNumber'
-import { useRef, useState, type ReactNode } from 'react'
+import { SideTabs, useJobHours, useSideName } from '../jobs/OrderSides'
+import { orderCards } from '../../domain/orderCards'
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -138,6 +140,7 @@ function useTodayOnJob(data: ControlData, jobId: string | undefined, now: number
 /**
  * Quick control for technicians (1.40): a full screen like a media player for the open jobs.
  * Swipe or ◀ ▶ to change job, like pages (2/3, 1.42): the open ones and then the finished ones not sent to the lead yet; one big button punches in and out; Finish, "Someone else did it",
+ * One page per work order (1.43): with several kinds of piece, each is a side of the card with its own stages and timer.
  * photo, waiting and undo at hand. It replaces nothing: the board and the job page still do it all.
  */
 export function QuickControlPage() {
@@ -146,8 +149,8 @@ export function QuickControlPage() {
   const data = useControlData(owner?.id)
   const toSend = useToSend(true)
   // Open ones first; a job just finished can be in both lists for a moment.
-  const pages = data ? [...data.jobs, ...toSend.filter((j) => !data.jobs.some((o) => o.id === j.id))] : []
-  const [job, pick] = useSelectedJob(data && { jobs: pages, mine: data.mine })
+  const all = data ? [...data.jobs, ...toSend.filter((j) => !data.jobs.some((o) => o.id === j.id))] : []
+  const [job, pick] = useSelectedJob(data && { jobs: all, mine: data.mine })
   useWakeLock(useSettings((s) => s.settings.wakeLock))
   if (owner === undefined || data === undefined) return null
   if (!owner || !data) {
@@ -157,10 +160,10 @@ export function QuickControlPage() {
       </section>
     )
   }
-  return <Control owner={owner} data={data} pages={pages} job={job} pick={pick} />
+  return <Control owner={owner} data={data} pages={orderCards(all)} job={job} pick={pick} />
 }
 
-function Control({ owner, data, pages, job, pick }: { owner: Person; data: ControlData; pages: Job[]; job?: Job; pick: (id: string) => void }) {
+function Control({ owner, data, pages, job, pick }: { owner: Person; data: ControlData; pages: Job[][]; job?: Job; pick: (id: string) => void }) {
   const { t } = useTranslation()
   const f = useFormat()
   const names = useNames()
@@ -171,10 +174,26 @@ function Control({ owner, data, pages, job, pick }: { owner: Person; data: Contr
   const schedule = useSettings((s) => s.settings.workSchedule)
   const undo = useLiveQuery(() => repos.punch.lastUndoable(), [data])
   const touch = useRef<{ x: number; y: number } | null>(null)
-  const i = job ? pages.indexOf(job) : -1
+  const i = job ? pages.findIndex((p) => p.some((j) => j.id === job.id)) : -1
+  const sides = pages[i] ?? []
+  const hours = useJobHours(sides, now)
+  const sideName = useSideName(sides)
+  /** Which way the card turns: towards the side touched. Unset = it was not turned, so nothing moves. */
+  const [flip, setFlip] = useState<{ id: string; from: string } | null>(null)
+  const turn = (id: string) => {
+    const at = (x?: string) => sides.findIndex((j) => j.id === x)
+    setSaved('')
+    setFlip({ id, from: at(id) > at(job?.id) ? '90deg' : '-90deg' })
+    pick(id)
+  }
   /** Name of the file saved when there was no share sheet: its page is gone, so it is said here. */
   const [saved, setSaved] = useState('')
-  const go = (d: number) => { const n = pages[(i + d + pages.length) % pages.length]; if (n) { setSaved(''); pick(n.id) } }
+  const go = (d: number) => {
+    const page = pages[(i + d + pages.length) % pages.length]
+    // The side they are working on, or the first one left to do.
+    const n = page?.find((j) => j.id === data.mine?.jobId) ?? page?.find((j) => !isFinished(j)) ?? page?.[0]
+    if (n) { setSaved(''); setFlip(null); pick(n.id) }
+  }
   const savedNote = saved && <p role="status" className="notice text-sm" data-testid="share-downloaded">{t('jobShare.downloaded', { name: saved })}</p>
   const waiting = job ? data.waiting.get(job.id) : undefined
   const busyElsewhere = data.mine && data.mine.jobId !== job?.id ? data.jobs.find((j) => j.id === data.mine!.jobId) : undefined
@@ -204,6 +223,12 @@ function Control({ owner, data, pages, job, pick }: { owner: Person; data: Contr
   const stageIdx = a.stage ? a.stages.indexOf(a.stage) : -1
   const allDone = !a.whole && !a.stage
   const finished = isFinished(job)
+  const several = sides.length > 1
+  /** Sides with something left to do, this one aside. */
+  const left = sides.filter((j) => j.id !== job.id && !isFinished(j))
+  const toDo = left.filter((j) => { const s = data.stages.get(j.id) ?? []; return !byStages(j, s) || s.some((x) => !isComplete(x)) })
+  const orderDone = several && sides.every(isFinished)
+  const finishOrder = async () => { for (const j of sides) if (!isFinished(j)) await punch.finishJob(j.id) }
   const sessionMs = a.working && data.mine ? timerMs(data.mine, now, schedule) : 0
   const model = names.jobTitle(job)
 
@@ -231,19 +256,42 @@ function Control({ owner, data, pages, job, pick }: { owner: Person; data: Contr
               {names.customer(job.customerId) || t('jobs.noCustomer')}
             </p>
           )}
-          <p className="truncate text-sm text-muted">{model}</p>
+          <p className="truncate text-sm text-muted">{orderDone ? t('sides.count', { count: sides.length }) : model}</p>
           {pages.length > 1 && (
             <p aria-hidden className="mt-1 flex justify-center gap-1">
-              {pages.map((j) => <span key={j.id} className={`h-1.5 rounded-full ${j.id === job.id ? 'w-4 bg-accent' : 'w-1.5 bg-border-strong'}`} />)}
+              {pages.map((p, n) => <span key={p[0]!.id} className={`h-1.5 rounded-full ${n === i ? 'w-4 bg-accent' : 'w-1.5 bg-border-strong'}`} />)}
             </p>
           )}
         </Link>
         <Button variant="ghost" icon={NextChevronIcon} className="min-h-14 px-2" disabled={pages.length < 2} onClick={() => go(1)} aria-label={t('quick.nextJob')} />
       </div>
 
+      {several && <SideTabs sides={sides} value={orderDone ? '' : job.id} onPick={turn} now={now} />}
       <AddOrder key={`order-${job.id}`} job={job} className="self-center" />
 
-      {finished ? (
+      <div key={flip?.id === job.id ? `flip-${job.id}` : 'still'} data-testid="side" style={flip?.id === job.id ? { '--flip-from': flip.from } as CSSProperties : undefined}
+        className={`flex flex-col gap-4 ${flip?.id === job.id ? 'card-flip' : ''}`}>
+      {orderDone ? (
+        <div className="space-y-5 pt-4 text-center" data-testid="quick-order-done">
+          <div className="space-y-3">
+            <p className="text-3xl font-bold tracking-tight">{t('sides.done')}</p>
+            <div>
+              <p className="text-sm text-muted">{t('sides.total')}</p>
+              <p className="readout text-3xl font-bold tabular-nums">{formatHours([...hours.values()].reduce((x, y) => x + y, 0), f.locale)}</p>
+            </div>
+            <p><span className="chip chip-warn">{t('jobShare.unsent')}</span></p>
+          </div>
+          <SendToLeadButton big jobs={sides} onSent={(how, file) => setSaved(how === 'downloaded' ? file : '')} />
+          <p className="text-sm text-muted">{t('sides.sentTogether')}</p>
+        </div>
+      ) : finished && several ? (
+        <div className="space-y-4 pt-4 text-center" data-testid="quick-side-done">
+          <p className="text-3xl font-bold tracking-tight">{t(`status.${job.status}`)}</p>
+          <p>{t('sides.missing', { sides: left.map(sideName).join(', ') })}</p>
+          {left.map((j) => <Button key={j.id} big variant="primary" className="w-full" onClick={() => turn(j.id)}>{t('sides.goTo', { side: sideName(j) })}</Button>)}
+          <p className="text-sm text-muted">{t('sides.waitAll')}</p>
+        </div>
+      ) : finished ? (
         <div className="space-y-5 pt-4 text-center" data-testid="quick-finished">
           <div className="space-y-3">
             <p className="text-3xl font-bold tracking-tight">{t(`status.${job.status}`)}</p>
@@ -268,7 +316,7 @@ function Control({ owner, data, pages, job, pick }: { owner: Person; data: Contr
           {clock(a.working ? sessionMs : today)}
         </p>
         <p className="mt-1 text-sm text-muted">{t('quick.todayOnJob', { hours: formatHours(today, f.locale) })}</p>
-        {busyElsewhere && <p className="mt-2 text-sm text-warn">{t('quick.busyElsewhere', { job: busyElsewhere.orderNumber || names.jobTitle(busyElsewhere) })}</p>}
+        {busyElsewhere && <p className="mt-2 text-sm text-warn">{t('quick.busyElsewhere', { job: (!sides.includes(busyElsewhere) && busyElsewhere.orderNumber) || names.jobTitle(busyElsewhere) })}</p>}
       </div>
 
       {/* Stage track: one segment per stage. */}
@@ -302,8 +350,16 @@ function Control({ owner, data, pages, job, pick }: { owner: Person; data: Contr
         <Button big mutates icon={UndoIcon} disabled={!undo} onClick={() => void repos.punch.undo()}>{t('timer.undo')}</Button>
       </div>
       </>)}
+      </div>
       {pages.length > 1 && <p className="text-center text-xs text-muted">{t('quick.swipeHint')}</p>}
-      {!finished && allDone && <p className="notice">{t('quick.allDoneHelp')} <Link to={`/admin/jobs/${job.id}`} className="underline">{t('quick.openJob')}</Link></p>}
+      {several && !finished && allDone && (
+        <div className="notice flex-col" data-testid="quick-side-ready">
+          <p>{toDo.length ? t('sides.missing', { sides: toDo.map(sideName).join(', ') }) : t('sides.ready')}</p>
+          {toDo.length ? toDo.map((j) => <Button key={j.id} big variant="primary" className="w-full" onClick={() => turn(j.id)}>{t('sides.goTo', { side: sideName(j) })}</Button>)
+            : <Button big mutates variant="go" icon={CheckIcon} className="w-full" onClick={() => void finishOrder()}>{t('sides.finish')}</Button>}
+        </div>
+      )}
+      {!several && !finished && allDone && <p className="notice">{t('quick.allDoneHelp')} <Link to={`/admin/jobs/${job.id}`} className="underline">{t('quick.openJob')}</Link></p>}
       {a.dialogs}
     </section>
   )
@@ -343,7 +399,9 @@ function Mini({ owner, data, job }: { owner: Person; data: ControlData; job: Job
   const total = a.stages.length
   const done = a.stages.filter(isComplete).length
   const allDone = !a.whole && !a.stage
-  const where = [job.orderNumber || names.jobTitle(job), a.stage ? names.stage(a.stage.stageTemplateId) : a.whole ? t('quick.wholeJob') : t('quick.allDone')].join(' · ')
+  // With several kinds of piece on the order, the number alone does not say which one this is.
+  const several = orderCards(data.jobs).some((c) => c.length > 1 && c.some((j) => j.id === job.id))
+  const where = [job.orderNumber || names.jobTitle(job), several && job.orderNumber ? names.jobType(job.jobTypeId) : '', a.stage ? names.stage(a.stage.stageTemplateId) : a.whole ? t('quick.wholeJob') : t('quick.allDone')].filter(Boolean).join(' · ')
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface-2/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgb(0_0_0/0.25)] backdrop-blur" data-testid="mini-control">
       {total > 0 && <div aria-hidden className="h-0.5 bg-border"><div className="h-full bg-accent" style={{ width: `${(done / total) * 100}%` }} /></div>}

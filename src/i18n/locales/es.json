@@ -359,7 +359,7 @@
     "noOrderSend": "El líder junta los trabajos por la orden. Si ya la tienes, agrégala antes de enviar.",
     "pieceN": "Pieza {{n}}",
     "addPiece": "Agregar otro tipo de pieza",
-    "addPieceHelp": "Cada tipo se guarda como un trabajo aparte, con su propio tiempo y la misma orden.",
+    "addPieceHelp": "Todo queda en una sola tarjeta, con el tiempo de cada tipo por separado.",
     "remove": "Quitar",
     "removePiece": "Quitar pieza {{n}}",
     "pieceRepeated": "Hay dos piezas con el mismo tipo y modelo. Déjalas en una sola y suma la cantidad.",
@@ -1482,5 +1482,19 @@
     "lastSent": "Último envío: {{date}}",
     "neverSent": "Todavía no ha enviado trabajos",
     "going": "En curso: {{jobs}}"
+  },
+  "sides": {
+    "title": "Tipos de pieza de la orden",
+    "count_one": "{{count}} tipo de pieza",
+    "count_other": "{{count}} tipos de pieza",
+    "done": "Orden terminada",
+    "total": "Total de la orden",
+    "sentTogether": "Va todo junto, en un solo envío.",
+    "missing": "Falta: {{sides}}",
+    "goTo": "Seguir con {{side}}",
+    "waitAll": "Cuando termines todo, la orden se envía completa al líder.",
+    "ready": "Ya están todas las etapas de la orden.",
+    "finish": "Terminar la orden",
+    "notStarted": "Sin empezar"
   }
 }

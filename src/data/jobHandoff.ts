@@ -33,7 +33,10 @@ export interface Handoff {
   received?: number
   testing?: true
   stages: StageCode[]
+  /** The other kinds of piece of the same order (1.43): order, customer and sender are the ones above. */
+  more?: Piece[]
 }
+type Piece = Omit<Handoff, 'from' | 'order' | 'customer' | 'more'>
 
 const CODE = { pending: 'p', active: 'a', skipped: 's', done: 'd' } as const
 const STATUS = { p: 'pending', a: 'active', s: 'skipped', d: 'done' } as const
@@ -65,6 +68,17 @@ export async function buildHandoff(db: RotempoDB, jobId: string, from: string): 
   }
 }
 
+/** Several kinds of piece of one order go in one code. */
+export async function buildOrderHandoff(db: RotempoDB, jobIds: string[], from: string): Promise<Handoff> {
+  const [first, ...rest] = await Promise.all(jobIds.map((id) => buildHandoff(db, id, from)))
+  if (!first) throw new Error('job-not-found')
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  return rest.length ? { ...first, more: rest.map(({ from: _f, order: _o, customer: _c, ...piece }) => piece) } : first
+}
+
+/** Each kind of piece as a hand-off of its own. */
+export const handoffPieces = ({ more = [], ...first }: Handoff): Handoff[] => [first, ...more.map((p) => ({ ...p, from: first.from, order: first.order, customer: first.customer }))]
+
 export const handoffText = (h: Handoff) => `${HEADER}\n${JSON.stringify(h)}`
 
 const optional = (v: unknown, type: 'string' | 'number' | 'boolean') => v === undefined || typeof v === type
@@ -75,11 +89,12 @@ export function readHandoff(text: string): Handoff | undefined {
   if (!s.startsWith(HEADER)) return undefined
   try {
     const h = JSON.parse(s.slice(HEADER.length)) as Handoff
-    const ok = typeof h.from === 'string' && typeof h.type === 'string' && !!h.type && Number.isInteger(h.qty) && h.qty > 0 &&
+    if (h.more !== undefined && !Array.isArray(h.more)) return undefined
+    const valid = (h: Handoff) => typeof h.from === 'string' && typeof h.type === 'string' && !!h.type && Number.isInteger(h.qty) && h.qty > 0 &&
       optional(h.order, 'string') && optional(h.customer, 'string') && optional(h.model, 'string') &&
       (h.received === undefined || Number.isFinite(h.received)) && Array.isArray(h.stages) &&
       h.stages.every((x) => Array.isArray(x) && typeof x[0] === 'string' && !!x[0] && Object.hasOwn(STATUS, x[1]) && optional(x[2] ?? undefined, 'string'))
-    return ok ? h : undefined
+    return handoffPieces(h).every(valid) ? h : undefined
   } catch { return undefined }
 }
 
@@ -123,8 +138,23 @@ function toShare(h: Handoff): JobSharePayload {
 /** The job this phone already has with the same order, type and model: it is not added twice. */
 export const alreadyHere = async (db: RotempoDB, h: Handoff): Promise<Job | undefined> => (await findMergeTarget(db, toShare(h)))?.job
 
-/** Adds the job to this phone, with its time at zero. Gives back its id, or the one it already had. */
+/** The same for each kind of piece: undefined where it is not here yet. */
+export const piecesHere = (db: RotempoDB, h: Handoff): Promise<Array<Job | undefined>> => Promise.all(handoffPieces(h).map((p) => alreadyHere(db, p)))
+
+/** Adds the job to this phone, with its time at zero: one per kind of piece, tied as one card. Gives back the first one's id. */
 export async function receiveHandoff(db: RotempoDB, h: Handoff): Promise<string> {
+  const ids: string[] = []
+  for (const p of handoffPieces(h)) ids.push(await receivePiece(db, p))
+  if (ids.length > 1) {
+    const setId = (await db.jobs.bulkGet(ids)).find((j) => j?.setId)?.setId ?? newId()
+    // createdAt +i keeps the sides in the order they came.
+    const t = Date.now()
+    for (const [i, id] of ids.entries()) await db.jobs.where('id').equals(id).modify((j) => { if (!j.setId) { j.setId = setId; j.createdAt = Math.max(j.createdAt, t + i) } })
+  }
+  return ids[0]!
+}
+
+async function receivePiece(db: RotempoDB, h: Handoff): Promise<string> {
   const here = await alreadyHere(db, h)
   if (here) return here.id
   const { jobId } = await importJobShare(db, toShare(h), null)

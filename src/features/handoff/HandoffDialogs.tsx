@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
-import { alreadyHere, buildHandoff, handoffFile, handoffText, progress, readHandoff, receiveHandoff, refName, type Handoff } from '../../data/jobHandoff'
+import { buildOrderHandoff, handoffFile, handoffPieces, piecesHere, handoffText, progress, readHandoff, receiveHandoff, refName, type Handoff } from '../../data/jobHandoff'
 import type { Job } from '../../domain/types'
 import { readFileBytes } from '../../ui/files'
 import { Button } from '../../ui/Button'
@@ -26,12 +26,14 @@ function JobId({ order, customer, title }: { order?: string; customer?: string; 
 }
 
 /** "Pasar a un compañero": the job's format as a QR code for the other phone to read, or as a file when they are not here. */
-export function PassJobDialog({ job, from, onClose }: { job: Job | null; from: string; onClose: () => void }) {
+export function PassJobDialog({ jobs, from, onClose }: { /** The kinds of piece of one order still open. */ jobs: Job[] | null; from: string; onClose: () => void }) {
   const { t } = useTranslation()
   const names = useNames()
+  const job = jobs?.[0]
+  const ids = jobs?.map((j) => j.id) ?? []
   const share = usePdfShare(t('handoff.pass'))
   // Built again whenever the job or its stages change, so the code always says where the job is now.
-  const h = useLiveQuery(async () => (job ? buildHandoff(db, job.id, from) : undefined), [job?.id, from])
+  const h = useLiveQuery(async () => (ids.length ? buildOrderHandoff(db, ids, from) : undefined), [ids.join(), from])
   const [qr, setQr] = useState('')
   const [failed, setFailed] = useState(false)
   useEffect(() => {
@@ -55,7 +57,7 @@ export function PassJobDialog({ job, from, onClose }: { job: Job | null; from: s
       </>}>
       {job && (
         <div className="space-y-3">
-          <JobId order={job.orderNumber} customer={names.customer(job.customerId)} title={names.jobTitle(job)} />
+          <JobId order={job.orderNumber} customer={names.customer(job.customerId)} title={jobs!.map((j) => names.jobTitle(j)).join(' + ')} />
           {failed ? <p role="alert" className="text-sm text-alert">{t('handoff.qrFailed')}</p>
             : qr ? <img src={qr} alt={t('handoff.qrAlt')} data-testid="handoff-qr" className="mx-auto aspect-square w-full max-w-72 rounded-lg bg-white" />
             : <div className="mx-auto aspect-square w-full max-w-72 rounded-lg bg-surface-3" />}
@@ -72,7 +74,10 @@ export function PassJobDialog({ job, from, onClose }: { job: Job | null; from: s
 /** What arrived, to check it is the right job before adding it. `onAdded` gets the job's id on this phone. */
 function Preview({ h, onAdded, onOpen, onClose }: { h: Handoff; onAdded: (id: string) => void; onOpen: (id: string) => void; onClose: () => void }) {
   const { t } = useTranslation()
-  const here = useLiveQuery(async () => (await alreadyHere(db, h)) ?? null, [h])
+  const found = useLiveQuery(async () => piecesHere(db, h), [h])
+  // Here already only when every kind of piece is.
+  const here = found && (found.every((j) => !!j) ? found[0]! : null)
+  const pieces = handoffPieces(h)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
   const label = (r: string, kind: 'jobTypes' | 'stages') => { const n = refName(r); return n.name ?? t(`seed.${kind}.${n.builtinKey}`) }
@@ -85,8 +90,8 @@ function Preview({ h, onAdded, onOpen, onClose }: { h: Handoff; onAdded: (id: st
   }
   return (
     <div className="space-y-3">
-      <JobId order={h.order} customer={h.customer} title={[label(h.type, 'jobTypes'), h.model].filter(Boolean).join(' · ') + (h.qty > 1 ? ` ×${h.qty}` : '')} />
-      {!h.whole && h.stages.length > 0 && (
+      <JobId order={h.order} customer={h.customer} title={pieces.map((p) => [label(p.type, 'jobTypes'), p.model].filter(Boolean).join(' · ') + (p.qty > 1 ? ` ×${p.qty}` : '')).join(' + ')} />
+      {pieces.length === 1 && !h.whole && h.stages.length > 0 && (
         <div className="rounded-lg border border-border p-3 text-sm">
           <p>{current < 0 ? t('quick.allDone') : <>{t('handoff.isOn', { n: current + 1 })} <b>{label(h.stages[current]![0], 'stages')}</b></>}</p>
           {[...by].map(([name, n]) => <p key={name} className="mt-1 text-muted">{t('handoff.doneBy', { count: n.length, stages: n.join(', '), name: name || t('quick.someone') })}</p>)}

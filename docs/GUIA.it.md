@@ -66,7 +66,7 @@ Il tecnico crea il lavoro quando gli tocca il pezzo. Se due tecnici lavorano lo 
 1. In **Il mio tempo**, tocca **Nuovo lavoro**.
 2. Scrivi le **6 cifre dell'ordine** (**WO-** c'è già) e il **cliente**. Non hai ancora l'ordine? Lascialo vuoto e aggiungilo dopo con **Aggiungi ordine**, nel lavoro o in Controllo rapido.
 3. Scegli il **tipo** (testa, spindle o gripper) e tocca **Modello**: esce tutto quello già registrato e si filtra mentre scrivi. Se non c'è, tocca **Crea**.
-4. Imposta quanti **pezzi** con **+** e **−**. Di più tipi, come 4 gripper e 4 teste? Tocca **Aggiungi un altro tipo di pezzo**: ognuno diventa un lavoro con il suo tempo. La data di arrivo è facoltativa.
+4. Imposta quanti **pezzi** con **+** e **−**. Di più tipi, come 4 gripper e 4 teste? Tocca **Aggiungi un altro tipo di pezzo**: tutto resta su una sola scheda, con un lato e un tempo per ogni tipo. La data di arrivo è facoltativa.
 5. Tocca **Salva**. Il lavoro compare in Il mio tempo con le sue fasi.
 6. Ci lavora anche un altro tecnico? Tocca **Passa a un collega** nel lavoro: esce un codice. Sull'altro telefono tocca **Ricevi**, inquadralo e **Aggiungi ai miei lavori**. Passa il formato, non le tue ore né le foto.
 
@@ -105,7 +105,7 @@ Le azioni di ogni giorno con un dito, come un lettore musicale. Non sostituisce 
 <img src="../public/guia/gifs/it/14-control-rapido.gif" alt="Controllo rapido" width="320">
 
 1. In **Il mio tempo** tocca **Controllo rapido** (o il **mini controllo** in basso, presente in tutte le schermate).
-2. In alto c'è il lavoro. Con **◀ ▶** o scorrendo passi tra i tuoi lavori; il **2/3** in alto dice a quale sei e quanti sono, compresi quelli finiti da inviare al capo reparto.
+2. In alto c'è il lavoro. Con **◀ ▶** o scorrendo passi tra i tuoi lavori; il **2/3** in alto dice a quale sei e quanti sono, compresi quelli finiti da inviare al capo reparto. Se l'ordine ha più tipi di pezzo, tocca **Testa**, **Mandrino** o **Gripper** per girare la scheda.
 3. Tocca il tasto grande **Entrata**. Il cronometro corre e sotto vedi quanto hai fatto oggi su quel lavoro. Lo stesso tasto è **Uscita**.
 4. **Finisci** chiede una volta e ti porta subito alla fase successiva, con il tempo che continua lì.
 5. Se la fase l'ha fatta un altro e non sai il suo tempo, tocca **L'ha fatto un altro** (puoi dire chi). Resta finita senza aggiungere tempo sul tuo telefono.
