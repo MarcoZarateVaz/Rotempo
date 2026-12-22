@@ -209,6 +209,11 @@ function Control({ owner, data, job, pick }: { owner: Person; data: ControlData;
         <Button variant="ghost" icon={PrevIcon} className="min-h-14 px-2" disabled={data.jobs.length < 2} onClick={() => go(-1)} aria-label={t('quick.prevJob')} />
         <Link to={`/admin/jobs/${job.id}`} className="min-w-0 flex-1 text-center" aria-live="polite">
           <p className="font-mono text-xl font-bold tracking-tight">{job.orderNumber || '—'}</p>
+          {names.ready && (
+            <p className={`break-words text-base font-semibold leading-snug ${job.customerId ? '' : 'text-muted'}`} data-testid="quick-customer">
+              {names.customer(job.customerId) || t('jobs.noCustomer')}
+            </p>
+          )}
           <p className="truncate text-sm text-muted">{model}</p>
           {data.jobs.length > 1 && (
             <p aria-hidden className="mt-1 flex justify-center gap-1">

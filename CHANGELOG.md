@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.41.1] - 2026-12-22 · Cliente en el control rápido
+
+### Nuevo
+- **Control rápido:** el nombre del cliente sale debajo del número de orden, completo aunque sea largo. Si el trabajo no tiene cliente, dice "Sin cliente".
+
 ## [1.41.0] - 2026-12-22 · Sin marcar salida
 
 Junta todo lo de las betas 1 a 4 (el detalle está abajo).
