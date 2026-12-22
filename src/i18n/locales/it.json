@@ -52,7 +52,23 @@
     "notPersisted": "Archiviazione persistente non concessa: il browser potrebbe eliminare dati se lo spazio è poco",
     "requestPersist": "Richiedi archiviazione persistente",
     "lowSpace": "Lo spazio su questo dispositivo sta finendo",
-    "version": "Versione {{version}}"
+    "version": "Versione {{version}}",
+    "group": {
+      "phone": "Questo telefono",
+      "backup": "Backup e dati",
+      "pin": "PIN e blocco",
+      "schedule": "Orario e festivi",
+      "measures": "Foto e coppia",
+      "reports": "Report ed Excel"
+    },
+    "groupHelp": {
+      "phone": "Tecnico o responsabile, lingua e tema.",
+      "backup": "Salvare una copia, ripristinarla e vedere lo spazio.",
+      "pin": "Cambiare il PIN e quando viene chiesto.",
+      "schedule": "Entrata, uscita, pranzo e giorni senza lavoro.",
+      "measures": "Qualità delle foto e valori di coppia.",
+      "reports": "Esportare tutto in Excel e intestazione del PDF."
+    }
   },
   "pwa": {
     "updateAvailable": "È disponibile un aggiornamento.",
@@ -1562,7 +1578,6 @@
   },
   "names": {
     "title": "Clienti e pezzi",
-    "open": "Modifica o elimina",
     "settingsHelp": "Correggi o elimina i nomi salvati su questo telefono.",
     "help": "Tocca un nome per correggerlo o eliminarlo. La modifica vale solo su questo telefono.",
     "models": "Modelli di pezzo",

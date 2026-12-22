@@ -45,7 +45,7 @@ test('asks for the PIN on open, waits after wrong attempts and keeps people punc
 
 test('changes the PIN only with the current one', async ({ page }) => {
   await completeSetup(page)
-  await page.goto('./#/admin/settings')
+  await page.goto('./#/admin/settings/pin')
   await page.getByRole('button', { name: 'Cambiar PIN' }).click()
   const dlg = page.getByRole('dialog')
   await dlg.getByLabel('PIN actual').fill('1111')
@@ -59,5 +59,5 @@ test('changes the PIN only with the current one', async ({ page }) => {
   await page.getByRole('button', { name: 'Bloquear ahora' }).click()
   await page.keyboard.type('97531')
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('heading', { name: 'Ajustes' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'PIN y bloqueo' })).toBeVisible()
 })

@@ -10,7 +10,7 @@ test.describe('app shell', () => {
       if (!url.startsWith(origin) && !url.startsWith('data:') && !url.startsWith('blob:')) external.push(url)
     })
     await completeSetup(page, { demo: true })
-    for (const path of ['work', 'admin', 'admin/jobs', 'admin/timesheet', 'admin/stats', 'admin/catalogs', 'admin/reports', 'admin/settings']) {
+    for (const path of ['work', 'admin', 'admin/jobs', 'admin/timesheet', 'admin/stats', 'admin/catalogs', 'admin/reports', 'admin/settings', 'admin/settings/phone', 'admin/settings/backup']) {
       await page.goto(`./#/${path}`)
       await page.waitForTimeout(300)
     }
@@ -27,7 +27,7 @@ test.describe('app shell', () => {
     await completeSetup(page)
     // Not in the top bar any more: it is chosen once, in Settings.
     await expect(page.getByRole('banner').getByRole('button', { name: 'it', exact: true })).toHaveCount(0)
-    await page.goto('./#/admin/settings')
+    await page.goto('./#/admin/settings/phone')
     await page.getByRole('button', { name: 'it', exact: true }).click()
     await expect(page.locator('html')).toHaveAttribute('lang', 'it')
     await page.goto('./#/work')
@@ -38,7 +38,7 @@ test.describe('app shell', () => {
     await completeSetup(page)
     const html = page.locator('html')
     await expect(html).toHaveAttribute('data-theme', 'dark')
-    await page.goto('./#/admin/settings')
+    await page.goto('./#/admin/settings/phone')
     await page.getByRole('group', { name: 'Tema' }).getByRole('button', { name: 'Claro' }).click()
     await expect(html).toHaveAttribute('data-theme', 'light')
   })

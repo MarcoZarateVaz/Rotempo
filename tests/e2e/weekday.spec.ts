@@ -22,7 +22,7 @@ test('date and date-time fields show the day of the week', async ({ page }, info
   await dlg.getByRole('button', { name: 'Cancelar' }).click()
 
   // A plain date field (holidays in Settings) too.
-  await page.goto('./#/admin/settings')
+  await page.goto('./#/admin/settings/schedule')
   const card = page.locator('section[aria-labelledby="work-h"]')
   const holiday = card.locator('input[type="date"]')
   await page.getByRole('heading', { name: 'Días festivos y cierres' }).click()

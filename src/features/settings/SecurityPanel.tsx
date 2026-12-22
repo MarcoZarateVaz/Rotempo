@@ -8,7 +8,6 @@ import { biometricAvailable, registerBiometric } from '../../security/webauthn'
 import type { LockTimeoutMin } from '../../domain/types'
 import { Button } from '../../ui/Button'
 import { Modal } from '../../ui/Modal'
-import { ShieldIcon } from '../../ui/icons'
 
 const TIMEOUTS: LockTimeoutMin[] = [5, 15, 30, 60, 120, 240, 480]
 
@@ -43,7 +42,8 @@ export function SecurityPanel() {
 
   return (
     <section className="card space-y-4" aria-labelledby="sec-h">
-      <h2 id="sec-h" className="flex items-center gap-2 font-semibold"><ShieldIcon /> {t('security.title')}</h2>
+      {/* The page's title already says it. */}
+      <h2 id="sec-h" className="sr-only">{t('security.title')}</h2>
 
       <label className="flex min-h-11 items-center justify-between gap-3">
         <span>{t('security.lockEnabled')}</span>

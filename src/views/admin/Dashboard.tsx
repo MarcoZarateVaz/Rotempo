@@ -59,7 +59,7 @@ export function Dashboard() {
       <ShopTabs />
       <h1 className="text-2xl font-bold tracking-tight">{t('shop.summary')}</h1>
       {due && (
-        <Link to="/admin/settings" role="alert" className="notice notice-warn card-link items-center">
+        <Link to="/admin/settings/backup" role="alert" className="notice notice-warn card-link items-center">
           <AlertIcon className="shrink-0 text-warn" /> {settings.lastBackupAt ? t('backup.reminderDue', { date: f.date(settings.lastBackupAt) }) : t('backup.reminderNever')}
         </Link>
       )}

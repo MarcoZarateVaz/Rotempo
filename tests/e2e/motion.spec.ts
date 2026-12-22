@@ -49,7 +49,7 @@ test('with "reduce motion" on, pages change without animating', async ({ page })
 
 test('the admin PIN screen covers the whole screen while the page animates in', async ({ page }) => {
   await completeSetup(page)
-  await page.goto('./#/admin/settings')
+  await page.goto('./#/admin/settings/pin')
   // Turning it on locks Admin at once; leave to Work from the lock screen.
   await page.getByRole('checkbox', { name: 'Pedir PIN al entrar a la vista administrativa' }).click()
   await page.getByRole('dialog', { name: 'Ingresa tu PIN' }).getByRole('button', { name: 'Cancelar' }).click()

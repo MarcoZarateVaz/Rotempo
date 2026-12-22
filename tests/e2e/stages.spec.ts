@@ -77,7 +77,7 @@ test('the job page in admin has the same punch actions as the board', async ({ p
 
 test('settings opens five sample PDFs to try Share without touching the data', async ({ page }) => {
   await completeSetup(page)
-  await page.goto('./#/admin/settings')
+  await page.goto('./#/admin/settings/backup')
   await page.getByRole('link', { name: 'Ver 5 ejemplos' }).click()
   await expect(page.getByRole('heading', { name: 'PDF de ejemplo' })).toBeVisible()
   const cards = page.getByRole('listitem').filter({ hasText: 'ORD-DEMO-' })

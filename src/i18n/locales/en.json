@@ -52,7 +52,23 @@
     "notPersisted": "Persistent storage not granted: the browser may delete data when space runs low",
     "requestPersist": "Request persistent storage",
     "lowSpace": "Storage on this device is running low",
-    "version": "Version {{version}}"
+    "version": "Version {{version}}",
+    "group": {
+      "phone": "This phone",
+      "backup": "Backup and data",
+      "pin": "PIN and lock",
+      "schedule": "Work hours and holidays",
+      "measures": "Photos and torque",
+      "reports": "Reports and Excel"
+    },
+    "groupHelp": {
+      "phone": "Technician or lead, language and theme.",
+      "backup": "Save a copy, restore it and see the space used.",
+      "pin": "Change the PIN and when it is asked for.",
+      "schedule": "Start, end, lunch and days off.",
+      "measures": "Photo quality and torque values.",
+      "reports": "Export everything to Excel, and the PDF header."
+    }
   },
   "pwa": {
     "updateAvailable": "An update is available.",
@@ -1562,7 +1578,6 @@
   },
   "names": {
     "title": "Customers and pieces",
-    "open": "Edit or delete",
     "settingsHelp": "Correct or delete the names saved on this phone.",
     "help": "Tap a name to correct or delete it. The change is only on this phone.",
     "models": "Piece models",

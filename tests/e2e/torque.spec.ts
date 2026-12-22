@@ -110,7 +110,7 @@ test('head torque with the torque wrench: one lb·ft value per head and a target
 test('the quick head torques are changed in Settings', async ({ page }) => {
   test.setTimeout(60_000)
   await completeSetup(page, { demo: true })
-  await page.goto('./#/admin/settings')
+  await page.goto('./#/admin/settings/measures')
   const card = page.locator('section', { has: page.getByRole('heading', { name: 'Torques rápidos de cabezales' }) })
   await card.getByRole('button', { name: 'Quitar 25 lb·ft' }).click()
   await card.getByLabel('Nuevo torque rápido (lb·ft)').fill('20')
@@ -123,7 +123,7 @@ test('the quick head torques are changed in Settings', async ({ page }) => {
   await panel.getByRole('button', { name: /Medir cabezales/ }).click()
   await expect(panel.getByRole('button', { name: '20', exact: true })).toBeVisible()
   await expect(panel.getByRole('button', { name: '25', exact: true })).toHaveCount(0)
-  await page.goto('./#/admin/settings')
+  await page.goto('./#/admin/settings/measures')
   await card.getByRole('button', { name: 'Volver a 10, 16 y 25' }).click()
   await expect(card.getByRole('listitem')).toHaveText([/10/, /16/, /25/])
 })
@@ -181,7 +181,7 @@ test('the machine limits are shown for reference and changed in Settings', async
   await expect(panel.locator('.text-alert')).toHaveCount(0)
   await expect(panel.getByText(/Torque limit 0.550/).last()).toBeVisible()
 
-  await page.goto('./#/admin/settings')
+  await page.goto('./#/admin/settings/measures')
   const card = page.locator('section', { has: page.getByRole('heading', { name: 'Límites de la máquina de prueba (spindles)' }) })
   await card.getByLabel('Torque limit (N·m)').fill('0.5')
   await card.getByLabel('Dev limit (N·m)').click()
@@ -201,7 +201,7 @@ test('the machine limits are shown for reference and changed in Settings', async
   const pdf = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Descargar PDF' }).first().click()
   expect((await pdf).suggestedFilename()).toMatch(/\.pdf$/)
-  await page.goto('./#/admin/settings')
+  await page.goto('./#/admin/settings/measures')
   await card.getByRole('button', { name: 'Volver a 0.550 y 0.070' }).click()
   await expect(card.getByLabel('Torque limit (N·m)')).toHaveValue('0.550')
   // A value that is too big to be a number is refused; the field goes back.

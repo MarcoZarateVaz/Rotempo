@@ -44,7 +44,7 @@ export function PinCheckDialog({ open, title, message, requirePin, onOk, onCance
           {noPin ? (
             <>
               <p role="alert" className="self-stretch text-alert">{t('pin.needed')}</p>
-              <Link to="/admin/settings" onClick={cancel} className={`${buttonBase} ${buttonSize()} ${buttonVariants.primary}`}>{t('nav.settings')}</Link>
+              <Link to="/admin/settings/pin" onClick={cancel} className={`${buttonBase} ${buttonSize()} ${buttonVariants.primary}`}>{t('nav.settings')}</Link>
             </>
           ) : (
             <>

@@ -56,7 +56,7 @@ test('shows the backup reminder and who has been punched in since yesterday, wit
 
 test('holidays and closures in the work schedule', async ({ page }) => {
   await completeSetup(page)
-  await page.goto('./#/admin/settings')
+  await page.goto('./#/admin/settings/schedule')
   // Closed at first; it stays open once opened.
   await expect(page.getByLabel('Fecha', { exact: true })).toBeHidden()
   await page.getByRole('heading', { name: 'Días festivos y cierres' }).click()

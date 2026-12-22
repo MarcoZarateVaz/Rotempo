@@ -58,7 +58,7 @@ export async function punchIn(page: Page, person: string) {
 }
 
 export async function loadDemo(page: Page) {
-  await page.goto('./#/admin/settings')
+  await page.goto('./#/admin/settings/backup')
   await page.getByRole('button', { name: 'Cargar datos de prueba' }).click()
   await page.getByRole('dialog').getByRole('textbox').fill('DEMO')
   // The app reloads itself after loading the demo data.

@@ -38,6 +38,7 @@ test("a technician's phone punches only its owner, in one tap per stage", async 
 
   // Settings says who uses the phone, and switches it to area lead and back.
   await nav.getByRole('link', { name: 'Ajustes' }).click()
+  await page.getByRole('link', { name: /^Este teléfono/ }).click()
   await expect(page.getByText('Técnico: Ana Técnica')).toBeVisible()
   await page.getByRole('button', { name: 'Cambiar técnico / líder' }).click()
   await page.getByRole('button', { name: /Soy líder de área/ }).click()

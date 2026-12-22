@@ -72,7 +72,7 @@ test('checklist, parts, PDF report, Excel, history and insights', async ({ page 
   // Excel (the change history lives on each job's page)
   // Excel lives in Settings since 1.40; the old address still leads there.
   await page.goto('./#/admin/reports')
-  await expect(page).toHaveURL(/#\/admin\/settings$/)
+  await expect(page).toHaveURL(/#\/admin\/settings\/reports$/)
   const [xlsx] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Descargar Excel/ }).click()])
   expect(xlsx.suggestedFilename()).toMatch(/\.xlsx$/)
   expect(readFileSync((await xlsx.path())!).subarray(0, 2).toString()).toBe('PK')

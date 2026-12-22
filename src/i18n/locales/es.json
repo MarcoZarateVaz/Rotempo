@@ -52,7 +52,23 @@
     "notPersisted": "Almacenamiento persistente no concedido: el navegador podría borrar datos si falta espacio",
     "requestPersist": "Solicitar almacenamiento persistente",
     "lowSpace": "Queda poco espacio en este dispositivo",
-    "version": "Versión {{version}}"
+    "version": "Versión {{version}}",
+    "group": {
+      "phone": "Este teléfono",
+      "backup": "Respaldo y datos",
+      "pin": "PIN y bloqueo",
+      "schedule": "Horario y feriados",
+      "measures": "Fotos y torque",
+      "reports": "Reportes y Excel"
+    },
+    "groupHelp": {
+      "phone": "Técnico o líder, idioma y tema.",
+      "backup": "Guardar una copia, restaurarla y ver el espacio.",
+      "pin": "Cambiar el PIN y cuándo lo pide.",
+      "schedule": "Entrada, salida, lunch y días sin trabajo.",
+      "measures": "Calidad de las fotos y valores de torque.",
+      "reports": "Bajar todo a Excel y el encabezado del PDF."
+    }
   },
   "pwa": {
     "updateAvailable": "Hay una actualización disponible.",
@@ -1562,7 +1578,6 @@
   },
   "names": {
     "title": "Clientes y piezas",
-    "open": "Editar o borrar",
     "settingsHelp": "Corrige o borra los nombres guardados en este teléfono.",
     "help": "Toca un nombre para corregirlo o borrarlo. El cambio es solo en este teléfono.",
     "models": "Modelos de pieza",
