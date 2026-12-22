@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.41.0-beta.2] - 2026-12-22 · Beta: ¿Saliste a las 4:00?
+
+### Cambiado
+- **Salida olvidada:** la app da por hecho que saliste al terminar el turno (4:00 p.m.) y ya no pide escribir la hora. Al abrir la app sale una sola ventana, **¿Saliste a las 4:00 p.m.?**, con una fila por cada día pendiente (antier, ayer, hoy), todas en **Sí**: con **Confirmar todos** quedan guardadas.
+  - En **No** se pone la hora real (después del turno cuenta como tiempo extra) o **No trabajé ese día**.
+  - El primer día cuenta desde la entrada real y los demás desde el inicio del turno. Hoy solo se pregunta cuando ya terminó el turno; antes sigue corriendo. Los días no laborales no salen.
+  - Si se cierra la ventana sin contestar, quedan a las 4:00 y se pueden corregir en los tiempos de la etapa.
+
 ## [1.41.0-beta.1] - 2026-12-22 · Beta: lo que falló en la prueba con usuarios imaginarios
 
 ### Corregido

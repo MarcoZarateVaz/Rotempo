@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { findByName, looseName } from '../../src/domain/names'
-import { isOffShift, lateMs, likelyOut } from '../../src/domain/worktime'
+import { isForgotten, isOffShift, lateMs, likelyOut, openDays } from '../../src/domain/worktime'
 import { defaultSettings } from '../../src/data/seed'
 import { woDigits, woExtraDigits } from '../../src/domain/workOrder'
 
@@ -33,6 +33,21 @@ describe('questions before a punch', () => {
     expect(likelyOut(at(21, 8), s)).toBe(at(21, 16))
     expect(likelyOut(at(21, 18), s)).toBeUndefined()
     expect(likelyOut(at(26, 8), s)).toBeUndefined()
+  })
+  it('lists the days a forgotten punch out left open', () => {
+    // In on Friday 8:00; Monday before and after the end of the shift, and before it starts. The weekend is left out.
+    const fri = at(18, 8)
+    const friday = { start: fri, end: at(18, 16) }
+    expect(openDays(fri, at(21, 6), s)).toEqual([friday])
+    expect(openDays(fri, at(21, 9), s)).toEqual([friday, { start: at(21, 7), running: true }])
+    expect(openDays(fri, at(21, 17), s)).toEqual([friday, { start: at(21, 7), end: at(21, 16) }])
+    expect(openDays(at(18, 18), at(19, 9), s)).toEqual([{ start: at(18, 18) }])
+    expect(openDays(fri, at(21, 9), { ...s, holidays: ['2026-12-21'] })).toEqual([friday])
+  })
+  it('working past midnight is not a forgotten punch out', () => {
+    expect(isForgotten({ startAt: at(21, 15) }, at(22, 0, 30))).toBe(false)
+    expect(isForgotten({ startAt: at(21, 15) }, at(22, 7))).toBe(true)
+    expect(isForgotten({ startAt: at(20, 7) }, at(22, 1))).toBe(true)
   })
   it('asks about late time only when it matters', () => {
     const e = { startAt: at(21, 15, 30) }

@@ -1359,17 +1359,28 @@
     "swipeHint": "Scorri ◀ ▶ per cambiare lavoro aperto"
   },
   "guard": {
-    "forgottenTitle": "A che ora sei uscito?",
-    "forgottenText": "{{name}}: l'entrata del {{time}} è ancora aperta. Inserisci l'ora reale di uscita per non contare giorni in più.",
     "suggested": "Proponiamo la fine di quel turno. Cambiala se sei uscito a un'altra ora.",
     "timeRequired": "Inserisci l'ora di uscita.",
-    "saveOut": "Salva uscita",
-    "stillWorking": "Non sono uscito: ho lavorato fino ad ora",
     "overtimeTitle": "È straordinario?",
     "overtimeInText": "Sei fuori dal turno ({{start}} - {{end}}).",
     "overtimeOutText": "{{name}}: {{hours}} sono fuori dal turno ({{start}} - {{end}}).",
     "overtimeHelp": "Se dici di no, quel tempo non viene contato.",
     "overtimeYes": "Sì, straordinario",
-    "overtimeNo": "No"
+    "overtimeNo": "No",
+    "daysTitle": "Sei uscito alle {{time}}?",
+    "daysIn": "Entrata: {{time}}",
+    "yes": "Sì, alle {{time}}",
+    "no": "No",
+    "leftAt": "A che ora sei uscito?",
+    "dayOff": "Quel giorno non ho lavorato",
+    "dayOffSet": "Quel giorno non hai lavorato",
+    "running": "Stai lavorando dalle {{time}}",
+    "total": "Totale: {{hours}}",
+    "confirmAll": "Conferma tutti",
+    "confirm": "Conferma",
+    "badTime": "Controlla l'ora: deve essere dopo l'entrata e non oltre adesso.",
+    "day0": "Oggi",
+    "day1": "Ieri",
+    "day2": "L'altro ieri"
   }
 }

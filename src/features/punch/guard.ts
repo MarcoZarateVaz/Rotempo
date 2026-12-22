@@ -3,21 +3,22 @@ import { repos } from '../../data/repositories'
 import type { PunchOptions } from '../../data/punchService'
 import type { TimeEntry } from '../../domain/types'
 import { MS_HOUR, startOfDay } from '../../domain/time'
-import { isForgotten, isOffShift, lateMs, likelyOut } from '../../domain/worktime'
+import { isForgotten, isOffShift, lateMs, openDays, type OpenDay } from '../../domain/worktime'
 import { useSettings } from '../../stores/settingsStore'
 
 /**
  * Questions before a punch, so time is never counted or dropped in silence:
- *  - the session has been open since an earlier day: when did they really leave?
+ *  - the session has been open since an earlier day: did they leave at the end of the shift each day?
  *  - punching in, or leaving, outside the shift: is it overtime? (without it that time counts nothing)
  * The buttons call `punch.*` from here instead of the service; <PunchGuard /> shows the questions.
  */
 export type Ask =
-  | { kind: 'forgotten'; entry: TimeEntry; suggested?: number }
+  | { kind: 'forgotten'; entry: TimeEntry; days: OpenDay[]; now: number }
   | { kind: 'overtimeIn' }
   | { kind: 'overtimeOut'; entry: TimeEntry; ms: number }
-/** forgotten: when they left, or 'working' if they never did. overtime: yes or no. null = cancelled. */
-export type Answer = number | 'working' | boolean | null
+export type WorkedDay = { startAt: number; endAt?: number; overtime?: boolean }
+/** forgotten: the days as they were (`closed`: the window was closed, so what was taken for granted stays). overtime: yes or no. null = cancelled. */
+export type Answer = { days: WorkedDay[]; closed?: boolean } | boolean | null
 
 interface GuardState {
   ask: Ask | null
@@ -39,33 +40,38 @@ let saidYes = 0
 const remembered = () => saidYes > 0 && Date.now() >= saidYes && Date.now() - saidYes < REMEMBER_MS && startOfDay(saidYes) === startOfDay(Date.now())
 
 interface Settled {
-  /** People whose forgotten session was closed at the time they gave. */
+  /** People whose forgotten session was settled and who are not working any more. */
   closed: string[]
   /** Whether the work they are leaving was overtime (undefined = nobody asked). */
   overtime?: boolean
 }
 
 /** Asks what is needed about sessions about to be closed at `at`. null = cancelled, so the punch must not go on. */
-async function settle(list: TimeEntry[], at = Date.now(), { forgotten = true, late = true } = {}): Promise<Settled | null> {
+async function settle(...args: Parameters<typeof settleEach>): Promise<Settled | null> {
+  settling++
+  try { return await settleEach(...args) } finally { settling-- }
+}
+let settling = 0
+async function settleEach(list: TimeEntry[], at = Date.now(), { forgotten = true, late = true } = {}): Promise<Settled | null> {
   const out: Settled = { closed: [] }
   for (const e of list) {
     if (e.kind !== 'work' || !e.personId) continue
-    let end = at
-    let left = false
     if (forgotten && isForgotten(e, at)) {
-      const a = await ask({ kind: 'forgotten', entry: e, suggested: likelyOut(e.startAt, schedule()) })
-      if (a === null) return null
-      if (typeof a === 'number') { end = a; left = true }
+      const a = await ask({ kind: 'forgotten', entry: e, days: openDays(e.startAt, at, schedule()), now: at })
+      if (!a || a === true) return null
+      await repos.punch.splitForgotten(e.id, a.days)
+      if (a.closed) return null
+      if (a.days.every((d) => d.endAt !== undefined)) out.closed.push(e.personId)
+      continue
     }
-    if (e.overtime && !left) out.overtime = true
-    const ms = late ? lateMs(e, end, schedule()) : 0
+    if (e.overtime) out.overtime = true
+    const ms = late ? lateMs(e, at, schedule()) : 0
     if (ms) {
-      const yes = !left && remembered() ? true : await ask({ kind: 'overtimeOut', entry: e, ms })
+      const yes = remembered() ? true : await ask({ kind: 'overtimeOut', entry: e, ms })
       if (yes === null) return null
-      if (yes) await repos.punch.markOvertime([e.id])
-      if (!left) { out.overtime = !!yes; if (yes) saidYes = Date.now() }
+      if (yes) { await repos.punch.markOvertime([e.id]); saidYes = Date.now() }
+      out.overtime = !!yes
     }
-    if (left) { await repos.punch.punchOut([e.personId], end); out.closed.push(e.personId) }
   }
   return out
 }
@@ -121,6 +127,12 @@ export const punch = {
   },
   async finishJob(jobId: string) {
     if (await settle(await openWork((e) => e.jobId === jobId))) await repos.punch.finish(jobId)
+  },
+  /** On opening the app: the days left open are confirmed at once, without waiting for the next punch. */
+  async review(personId: string) {
+    // An answer is still being saved: the session looks open for a moment more.
+    if (settling) return
+    await settle((await openWork((e) => e.personId === personId)).filter((e) => isForgotten(e, Date.now())), Date.now(), { late: false })
   },
   /** Before sending a job: a punch out forgotten on another day would send whole days of work. false = don't send. */
   async beforeSend(jobId: string): Promise<boolean> {

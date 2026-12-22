@@ -1359,17 +1359,28 @@
     "swipeHint": "Swipe ◀ ▶ to change open job"
   },
   "guard": {
-    "forgottenTitle": "What time did you leave?",
-    "forgottenText": "{{name}}: the punch in from {{time}} is still open. Enter the real time out so no extra days are counted.",
     "suggested": "We suggest the end of that shift. Change it if you left at another time.",
     "timeRequired": "Enter the time out.",
-    "saveOut": "Save time out",
-    "stillWorking": "I haven't left: I kept working until now",
     "overtimeTitle": "Is this overtime?",
     "overtimeInText": "You are outside the shift ({{start}} to {{end}}).",
     "overtimeOutText": "{{name}}: {{hours}} are outside the shift ({{start}} to {{end}}).",
     "overtimeHelp": "If you say no, that time is not counted.",
     "overtimeYes": "Yes, overtime",
-    "overtimeNo": "No"
+    "overtimeNo": "No",
+    "daysTitle": "Did you leave at {{time}}?",
+    "daysIn": "Punched in: {{time}}",
+    "yes": "Yes, at {{time}}",
+    "no": "No",
+    "leftAt": "What time did you leave?",
+    "dayOff": "I didn't work that day",
+    "dayOffSet": "You didn't work that day",
+    "running": "Still working since {{time}}",
+    "total": "Total: {{hours}}",
+    "confirmAll": "Confirm all",
+    "confirm": "Confirm",
+    "badTime": "Check the time: it must be after you came in and not later than now.",
+    "day0": "Today",
+    "day1": "Yesterday",
+    "day2": "Two days ago"
   }
 }

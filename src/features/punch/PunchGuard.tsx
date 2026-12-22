@@ -1,16 +1,20 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
-import { formatHours, fromLocalInput, toLocalInput } from '../../domain/time'
+import { formatHours, fromLocalInput, startOfDay, toLocalInput } from '../../domain/time'
+import { shiftEndOn } from '../../domain/schedule'
+import { effectiveMs, isForgotten, type OpenDay } from '../../domain/worktime'
+import { repos } from '../../data/repositories'
 import { useSettings } from '../../stores/settingsStore'
-import { useFormat } from '../../ui/hooks'
+import { useFormat, useNow } from '../../ui/hooks'
+import { useDevice } from '../../ui/useDevice'
+import { useCovered } from '../../ui/lockLayer'
 import { useNames } from '../../ui/useNames'
 import { Modal } from '../../ui/Modal'
 import { Button } from '../../ui/Button'
-import { PunchOutIcon, TimerIcon } from '../../ui/icons'
-import { WeekdayHint } from '../../ui/WeekdayHint'
-import { useGuard } from './guard'
+import { CheckIcon, TimerIcon } from '../../ui/icons'
+import { punch, useGuard, type Answer, type Ask, type WorkedDay } from './guard'
 
 /** The questions asked before a punch (see guard.ts). Mounted once, over any screen. */
 export function PunchGuard() {
@@ -19,46 +23,23 @@ export function PunchGuard() {
   const names = useNames()
   const shift = useSettings((s) => s.settings.workSchedule)
   const { ask, answer } = useGuard()
-  const [at, setAt] = useState('')
-  const [error, setError] = useState('')
   const entry = ask && ask.kind !== 'overtimeIn' ? ask.entry : undefined
   const info = useLiveQuery(async () => (entry ? { job: await db.jobs.get(entry.jobId), person: await db.people.get(entry.personId ?? '') } : undefined), [entry])
-  useEffect(() => {
-    setAt(ask?.kind === 'forgotten' && ask.suggested ? toLocalInput(ask.suggested) : '')
-    setError('')
-  }, [ask])
+  // A technician's phone: a punch out forgotten on an earlier day is asked as soon as the app is opened.
+  const { owner } = useDevice()
+  // Looks again every minute, and right after the PIN with the hour of that moment.
+  useNow(60_000)
+  const covered = useCovered()
+  const open = useLiveQuery(async () => (owner ? (await repos.punch.openEntries()).find((e) => e.kind === 'work' && e.personId === owner.id) : undefined), [owner?.id])
+  const pending = !!open && !covered && !ask && isForgotten(open, Date.now())
+  useEffect(() => { if (pending && owner) void punch.review(owner.id) }, [pending, owner])
 
-  const saveOut = () => {
-    const when = fromLocalInput(at)
-    if (!at || Number.isNaN(when)) return setError(t('guard.timeRequired'))
-    if (when > Date.now() + 60_000) return setError(t('punch.futureTime'))
-    if (when < entry!.startAt - 60_000) return setError(t('punch.beforeIn', { time: f.dateTime(entry!.startAt) }))
-    answer(when)
-  }
   const where = info?.job ? [names.jobTitle(info.job), info.job.orderNumber].filter(Boolean).join(' · ') : ''
   const hours = { start: shift.start, end: shift.end }
 
   return (
     <>
-      <Modal sheet open={ask?.kind === 'forgotten'} title={t('guard.forgottenTitle')} onClose={() => answer(null)}
-        footer={<>
-          <Button big onClick={() => answer(null)}>{t('common.cancel')}</Button>
-          <Button big variant="primary" icon={PunchOutIcon} onClick={saveOut}>{t('guard.saveOut')}</Button>
-        </>}>
-        {ask?.kind === 'forgotten' && (
-          <div className="space-y-4">
-            <p>{t('guard.forgottenText', { name: info?.person?.name ?? '', time: f.dateTime(ask.entry.startAt) })}</p>
-            {where && <p className="text-sm text-muted">{where}</p>}
-            <label className="label">{t('punch.outAt')}
-              <input type="datetime-local" className="input mt-1" value={at} min={toLocalInput(ask.entry.startAt)} max={toLocalInput(Date.now())} onChange={(e) => { setAt(e.target.value); setError('') }} />
-              <WeekdayHint value={at} />
-              {ask.suggested && <span className="mt-1 block text-xs font-normal">{t('guard.suggested')}</span>}
-            </label>
-            {error && <p role="alert" className="text-alert">{error}</p>}
-            <Button className="w-full" onClick={() => answer('working')}>{t('guard.stillWorking')}</Button>
-          </div>
-        )}
-      </Modal>
+      {ask?.kind === 'forgotten' && <DaysDialog key={ask.entry.id} ask={ask} job={where} answer={answer} />}
       <Modal sheet open={ask?.kind === 'overtimeIn' || ask?.kind === 'overtimeOut'} title={t('guard.overtimeTitle')} onClose={() => answer(null)}
         footer={<>
           <Button big onClick={() => answer(null)}>{t('common.cancel')}</Button>
@@ -71,5 +52,98 @@ export function PunchGuard() {
         </div>
       </Modal>
     </>
+  )
+}
+
+/** Yes = left at the end of the shift. `time` ("16:30") is used with No; `off` = did not work that day. */
+interface Row { yes: boolean; time: string; off?: boolean }
+
+/** "Did you leave at 4:00?", one row per day left open. All of them start as yes, so it is usually one tap. */
+function DaysDialog({ ask, job, answer }: { ask: Extract<Ask, { kind: 'forgotten' }>; job: string; answer: (a: Answer) => void }) {
+  const { t } = useTranslation()
+  const f = useFormat()
+  const shift = useSettings((s) => s.settings.workSchedule)
+  const { days, now, entry } = ask
+  const [rows, setRows] = useState<Row[]>(() => days.map((d) => ({ yes: d.end !== undefined || !!d.running, time: '' })))
+  const [tried, setTried] = useState(false)
+  const set = (i: number, r: Partial<Row>) => setRows((all) => all.map((x, k) => (k === i ? { ...x, ...r } : x)))
+  const hour = (at: number) => new Date(at).toLocaleTimeString(f.locale, { hour: 'numeric', minute: '2-digit' })
+
+  /** The day as answered; null = did not work, undefined = the time is missing or impossible. */
+  const worked = (d: OpenDay, r: Row): WorkedDay | null | undefined => {
+    if (d.running) return { startAt: d.start }
+    if (r.off) return null
+    if (r.yes) return { startAt: d.start, endAt: d.end }
+    const endAt = r.time ? fromLocalInput(`${toLocalInput(d.start).slice(0, 10)}T${r.time}`) : NaN
+    if (Number.isNaN(endAt) || endAt <= d.start || endAt > now + 60_000) return undefined
+    // Past the end of the shift it is overtime: they said so themselves, no need to ask again.
+    return { startAt: d.start, endAt, ...(endAt > shiftEndOn(d.start, shift) ? { overtime: true } : {}) }
+  }
+  const result = days.map((d, i) => worked(d, rows[i]!))
+  const ms = (w: WorkedDay | null | undefined, i: number) => (w ? effectiveMs({ ...w, overtime: w.overtime || (i === 0 && entry.overtime) }, now, shift) : 0)
+  const allYes = rows.every((r) => r.yes && !r.off)
+  const asked = days.filter((d) => !d.running).length
+
+  const save = () => {
+    if (result.some((w) => w === undefined)) return setTried(true)
+    answer({ days: result.filter((w): w is WorkedDay => !!w) })
+  }
+  // Closed without answering: the end of the shift is taken for granted. Coming in after it, only the punch in is known.
+  const dismiss = () => answer({ closed: true, days: days.map((d) => ({ startAt: d.start, endAt: d.running ? undefined : d.end ?? d.start })) })
+
+  const dayName = (at: number) => {
+    const ago = Math.round((startOfDay(now) - startOfDay(at)) / 86_400_000)
+    if (ago <= 2) return t(`guard.day${ago}`)
+    const w = new Date(at).toLocaleDateString(f.locale, { weekday: 'long' })
+    return w.charAt(0).toUpperCase() + w.slice(1)
+  }
+  const choice = (on: boolean, tone: string, label: ReactNode, onClick: () => void) => (
+    <button type="button" aria-pressed={on} onClick={onClick}
+      className={`flex min-h-12 items-center justify-center gap-1.5 rounded-lg border px-2 font-semibold ${on ? tone : 'border-border bg-surface-3 text-text'}`}>{on && <CheckIcon size={16} aria-hidden />}{label}</button>
+  )
+  const end = hour(shiftEndOn(now, shift))
+  return (
+    <Modal sheet open title={t('guard.daysTitle', { time: end })} onClose={dismiss}
+      footer={<Button big variant={allYes ? 'go' : 'primary'} icon={CheckIcon} className="w-full" onClick={save}>{allYes ? t(asked > 1 ? 'guard.confirmAll' : 'guard.confirm') : t('common.save')}</Button>}>
+      <div className="space-y-3">
+        <p className="text-sm text-muted">{job && <>{job}<br /></>}{t('guard.daysIn', { time: f.dateTime(entry.startAt) })}</p>
+        <ul className="space-y-2">
+          {days.map((d, i) => {
+            const r = rows[i]!
+            const w = result[i]
+            return (
+              <li key={d.start} className="rounded-xl border border-border p-3">
+                <div className="flex items-baseline justify-between gap-2">
+                  <p><b className="font-semibold">{dayName(d.start)}</b> <span className="text-sm text-muted">{f.weekday(d.start)}</span></p>
+                  <span className="readout shrink-0 text-sm">{w === undefined ? '—' : formatHours(ms(w, i), f.locale)}</span>
+                </div>
+                {d.running ? (
+                  <p className="mt-1.5 flex items-center gap-2 text-sm font-medium text-ok"><span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-ok" />{t('guard.running', { time: hour(d.start) })}</p>
+                ) : (
+                  <div role="group" aria-label={dayName(d.start)}>
+                    {d.end !== undefined && (
+                      <div className="mt-2 grid grid-cols-[2fr_1fr] gap-2">
+                        {choice(r.yes && !r.off, 'border-transparent bg-ok text-on-ok', t('guard.yes', { time: hour(d.end) }), () => set(i, { yes: true, off: false }))}
+                        {choice(!r.yes || !!r.off, 'border-transparent bg-accent text-on-accent', t('guard.no'), () => set(i, { yes: false, off: false }))}
+                      </div>
+                    )}
+                    {!r.yes && !r.off && (
+                      <label className="label mt-2 block">{t('guard.leftAt')}
+                        <input type="time" className="input mt-1" value={r.time} onChange={(e) => set(i, { time: e.target.value })} />
+                      </label>
+                    )}
+                    {!r.yes && !r.off && (r.time || tried) && w === undefined && <p role="alert" className="mt-1 text-sm text-alert">{t(r.time ? 'guard.badTime' : 'guard.timeRequired')}</p>}
+                    {/* The first day has a real punch in, so they did work. */}
+                    {!r.yes && i > 0 && (r.off ? <p className="mt-2 text-sm font-medium">{t('guard.dayOffSet')}</p>
+                      : <button type="button" className="min-h-11 text-sm underline underline-offset-4" onClick={() => set(i, { off: true })}>{t('guard.dayOff')}</button>)}
+                  </div>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+        <p className="text-right font-semibold">{t('guard.total', { hours: formatHours(result.reduce((a, w, i) => a + ms(w, i), 0), f.locale) })}</p>
+      </div>
+    </Modal>
   )
 }

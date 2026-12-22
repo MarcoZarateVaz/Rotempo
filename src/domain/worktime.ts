@@ -1,6 +1,6 @@
 import type { TimeEntry, WorkSchedule } from './types'
 import { addDays, startOfDay, MS_MIN } from './time'
-import { isWorkDay } from './schedule'
+import { isWorkDay, shiftEndOn, shiftStartOn } from './schedule'
 
 /**
  * Working-time arithmetic. Only time inside the schedule (work days, start–end,
@@ -87,13 +87,45 @@ export const EARLY_GRACE_MS = 30 * MS_MIN
 export const LATE_GRACE_MS = 30 * MS_MIN
 /** Longer than this it is not one stretch of work but a forgotten punch out. */
 const MAX_STRETCH_MS = 16 * 60 * MS_MIN
+/** Before this hour, someone in since last evening is just working late, not back the next day. */
+const NIGHT_END_MS = 5 * 60 * MS_MIN
 
 /** Punching in at `t` would count nothing unless it is overtime (a bit early for the shift is fine). */
 export const isOffShift = (t: number, s: WorkSchedule) =>
   isOutsideSchedule(t, s) && !(dayWindows(t, s)[0] && t < dayWindows(t, s)[0]![0] && isWorkDay(t, s) && t >= dayWindows(t, s)[0]![0] - EARLY_GRACE_MS)
 
 /** Still open since an earlier day (at `now`): most likely the punch out was forgotten. */
-export const isForgotten = (e: Pick<TimeEntry, 'startAt'>, now: number) => startOfDay(e.startAt) < startOfDay(now)
+export const isForgotten = (e: Pick<TimeEntry, 'startAt'>, now: number) =>
+  startOfDay(e.startAt) < startOfDay(now) && !(now < startOfDay(now) + NIGHT_END_MS && now - e.startAt <= MAX_STRETCH_MS)
+
+/** One day of a session left open since an earlier day. */
+export interface OpenDay {
+  /** The real punch in on the first day; the start of the shift on the others. */
+  start: number
+  /** The end of that day's shift, taken for granted. Unset when they came in after it: only they know. */
+  end?: number
+  /** Today, with the shift still going on: still working, nothing to ask. */
+  running?: boolean
+}
+
+/**
+ * The days a forgotten punch out left to confirm (Joker, 1.41): everyone is taken to have left at the end of the
+ * shift every day and come back at its start. Days off are left out, except the one of the punch in itself.
+ */
+export function openDays(startAt: number, now: number, s: WorkSchedule): OpenDay[] {
+  const today = startOfDay(now)
+  const out: OpenDay[] = []
+  for (let d = startOfDay(startAt); d <= today; d = addDays(d, 1)) {
+    const first = d === startOfDay(startAt)
+    if (!first && !isWorkDay(d, s)) continue
+    const start = first ? startAt : shiftStartOn(d, s)
+    const end = shiftEndOn(d, s)
+    if (d === today && now < end) {
+      if (now > start) out.push({ start, running: true })
+    } else out.push(end > start ? { start, end } : { start })
+  }
+  return out
+}
 
 /** When someone who forgot to punch out probably left: the end of that day's shift, if they came in during it. */
 export function likelyOut(startAt: number, s: WorkSchedule): number | undefined {
