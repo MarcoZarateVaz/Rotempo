@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { repos } from '../../data/repositories'
 import { fromLocalInput, toLocalInput } from '../../domain/time'
 import { useFormat } from '../../ui/hooks'
 import { Modal } from '../../ui/Modal'
 import { Button } from '../../ui/Button'
 import { PunchOutIcon } from '../../ui/icons'
 import { WeekdayHint } from '../../ui/WeekdayHint'
+import { useSettings } from '../../stores/settingsStore'
+import { isForgotten, likelyOut } from '../../domain/worktime'
+import { punch } from './guard'
 
 interface Props {
   /** People to punch out with their names and when they punched in; null closes the dialog. */
@@ -23,22 +25,26 @@ export function PunchOutDialog({ people, onClose }: Props) {
   const [initialAt, setInitialAt] = useState('')
   const [error, setError] = useState('')
   const open = !!people?.length
+  const since = Math.max(0, ...(people ?? []).map((p) => p.since))
+  const schedule = useSettings((s) => s.settings.workSchedule)
+  // In since an earlier day: propose the end of that shift instead of now, or days would be counted.
+  const forgotten = open && isForgotten({ startAt: since }, Date.now())
+  const suggested = forgotten ? likelyOut(since, schedule) : undefined
   useEffect(() => {
     if (!open) return
     const nowInput = toLocalInput(Date.now())
-    setAt(nowInput)
-    setInitialAt(nowInput)
+    setAt(forgotten ? (suggested ? toLocalInput(suggested) : '') : nowInput)
+    setInitialAt(forgotten ? '' : nowInput)
     setError('')
-  }, [open])
-  const since = Math.max(0, ...(people ?? []).map((p) => p.since))
+  }, [open, forgotten, suggested])
 
   const save = async () => {
     if (!people?.length) return
+    if (forgotten && !at) return setError(t('guard.timeRequired'))
     const when = !at || at === initialAt ? Date.now() : fromLocalInput(at)
     if (Number.isNaN(when) || when > Date.now() + 60_000) return setError(t('punch.futureTime'))
     if (when < since - 60_000) return setError(t('punch.beforeIn', { time: f.dateTime(since) }))
-    await repos.punch.punchOut(people.map((p) => p.id), when)
-    onClose()
+    if (await punch.outAt(people.map((p) => p.id), when)) onClose()
   }
 
   return (
@@ -56,7 +62,7 @@ export function PunchOutDialog({ people, onClose }: Props) {
         <label className="label">{t('punch.outAt')}
           <input type="datetime-local" className="input mt-1" value={at} max={toLocalInput(Date.now())} onChange={(e) => setAt(e.target.value)} />
             <WeekdayHint value={at} />
-          <span className="mt-1 block text-xs font-normal">{t('punch.atHelp')}</span>
+          <span className="mt-1 block text-xs font-normal">{forgotten ? t(suggested ? 'guard.suggested' : 'guard.timeRequired') : t('punch.atHelp')}</span>
         </label>
         {error && <p role="alert" className="text-alert">{error}</p>}
       </div>

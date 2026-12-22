@@ -9,6 +9,9 @@ export const WO_DIGITS = 6
 /** Just the digits someone typed, at most 6 ("wo-10 4172" -> "104172"). */
 export const woDigits = (s: string) => s.replace(/\D/g, '').slice(0, WO_DIGITS)
 
+/** Digits typed past the 6 that fit, so the form can say they were left out. */
+export const woExtraDigits = (s: string) => s.replace(/\D/g, '').slice(WO_DIGITS)
+
 export const isWorkOrderDigits = (d: string) => new RegExp(`^\\d{${WO_DIGITS}}$`).test(d)
 
 /**

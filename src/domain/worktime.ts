@@ -1,6 +1,6 @@
 import type { TimeEntry, WorkSchedule } from './types'
 import { addDays, startOfDay, MS_MIN } from './time'
-import { isWorkDay } from './schedule'
+import { isWorkDay, shiftEndOn, shiftStartOn } from './schedule'
 
 /**
  * Working-time arithmetic. Only time inside the schedule (work days, start–end,
@@ -81,6 +81,68 @@ export function isOutsideSchedule(t: number, s: WorkSchedule): boolean {
   return !(m && t >= m[0] && t < m[1])
 }
 
+/** Punching in up to this long before the shift is just being early: nothing to ask. */
+export const EARLY_GRACE_MS = 30 * MS_MIN
+/** Time after the shift shorter than this is just putting things away: nothing to ask. */
+export const LATE_GRACE_MS = 30 * MS_MIN
+/** Longer than this it is not one stretch of work but a forgotten punch out. */
+const MAX_STRETCH_MS = 16 * 60 * MS_MIN
+/** Before this hour, someone in since last evening is just working late, not back the next day. */
+const NIGHT_END_MS = 5 * 60 * MS_MIN
+
+/** Punching in at `t` would count nothing unless it is overtime (a bit early for the shift is fine). */
+export const isOffShift = (t: number, s: WorkSchedule) =>
+  isOutsideSchedule(t, s) && !(dayWindows(t, s)[0] && t < dayWindows(t, s)[0]![0] && isWorkDay(t, s) && t >= dayWindows(t, s)[0]![0] - EARLY_GRACE_MS)
+
+/** Still open since an earlier day (at `now`): most likely the punch out was forgotten. */
+export const isForgotten = (e: Pick<TimeEntry, 'startAt'>, now: number) =>
+  startOfDay(e.startAt) < startOfDay(now) && !(now < startOfDay(now) + NIGHT_END_MS && now - e.startAt <= MAX_STRETCH_MS)
+
+/** One day of a session left open since an earlier day. */
+export interface OpenDay {
+  /** The real punch in on the first day; the start of the shift on the others. */
+  start: number
+  /** The end of that day's shift, taken for granted. Unset when they came in after it: only they know. */
+  end?: number
+  /** Today, with the shift still going on: still working, nothing to ask. */
+  running?: boolean
+}
+
+/**
+ * The days a forgotten punch out left to confirm (Joker, 1.41): everyone is taken to have left at the end of the
+ * shift every day and come back at its start. Days off are left out, except the one of the punch in itself.
+ */
+export function openDays(startAt: number, now: number, s: WorkSchedule): OpenDay[] {
+  const today = startOfDay(now)
+  const out: OpenDay[] = []
+  for (let d = startOfDay(startAt); d <= today; d = addDays(d, 1)) {
+    const first = d === startOfDay(startAt)
+    if (!first && !isWorkDay(d, s)) continue
+    const start = first ? startAt : shiftStartOn(d, s)
+    const end = shiftEndOn(d, s)
+    if (d === today && now < end) {
+      if (now > start) out.push({ start, running: true })
+    } else out.push(end > start ? { start, end } : { start })
+  }
+  return out
+}
+
+/** When someone who forgot to punch out probably left: the end of that day's shift, if they came in during it. */
+export function likelyOut(startAt: number, s: WorkSchedule): number | undefined {
+  const last = dayWindows(startAt, s).at(-1)
+  return last && startAt < last[1] ? last[1] : undefined
+}
+
+/**
+ * Time of a session that would be dropped if it ends at `endAt`: worth asking whether it was overtime.
+ * 0 when there is nothing to ask (already overtime, asked when punching in, a few minutes, or days on end).
+ */
+export function lateMs(e: Pick<TimeEntry, 'startAt' | 'overtime'>, endAt: number, s: WorkSchedule): number {
+  if (e.overtime || isOffShift(e.startAt, s) || endAt - e.startAt > MAX_STRETCH_MS) return 0
+  const { outside } = splitBySchedule(e.startAt, endAt, s)
+  return outside >= LATE_GRACE_MS ? outside : 0
+}
+
 /** End time after adding `ms` of ordinary work from `start`, walking the schedule windows. */
 export function addWorkTime(start: number, ms: number, s: WorkSchedule): number {
   if (ms <= 0) return start
@@ -120,6 +182,18 @@ export function entryWork(e: Pick<TimeEntry, 'startAt' | 'endAt' | 'overtime' | 
 export const effectiveMs = (e: Pick<TimeEntry, 'startAt' | 'endAt' | 'overtime' | 'deletedAt'>, now: number, s?: WorkSchedule) => {
   const w = entryWork(e, now, s)
   return w.ordinary + w.extra
+}
+
+/**
+ * What the running timer shows: the plain time since the punch in, except when the work was just left open
+ * (since another day, or past the end of the shift): then only what counts today, so it never shows the night.
+ */
+export function timerMs(e: Pick<TimeEntry, 'startAt' | 'overtime'>, now: number, s: WorkSchedule): number {
+  const today = startOfDay(now)
+  const end = shiftEndOn(now, s)
+  const leftOpen = isForgotten(e, now) || (!e.overtime && isWorkDay(now, s) && e.startAt < end && now > end)
+  // Overtime is of the day it was punched in, not of the ones after.
+  return leftOpen ? entryWork({ startAt: Math.max(e.startAt, today) }, now, s).ordinary : now - e.startAt
 }
 
 export function sumWork(entries: TimeEntry[], now: number, s: WorkSchedule | undefined, pred: (e: TimeEntry) => boolean = () => true): WorkMs {

@@ -4,19 +4,20 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { repos } from '../../data/repositories'
 import type { DeviceRole } from '../../domain/types'
 import { useSettings } from '../../stores/settingsStore'
+import { findByName } from '../../domain/names'
 import { Button } from '../../ui/Button'
 import { UsersIcon, WrenchIcon } from '../../ui/icons'
 
 /**
  * Saves who uses this phone. A technician's name is matched with the people already on
- * the phone (same name, any case) or added as a technician, and becomes the phone's owner.
+ * the phone (same name; case and accents don't count) or added as a technician, and becomes the phone's owner.
  */
 export async function saveDevice(role: DeviceRole, name?: string) {
   const update = useSettings.getState().update
   if (role === 'lead') return update({ deviceRole: 'lead', dataMode: 'company' })
   const clean = (name ?? '').trim()
   const people = await repos.people.list()
-  const same = people.find((p) => p.name.trim().toLocaleLowerCase() === clean.toLocaleLowerCase())
+  const same = findByName(people, clean)
   const owner = same ?? (await repos.people.create(clean, 'technician'))
   if (same && !same.active) await repos.people.update(same.id, { active: true })
   await update({ deviceRole: 'tech', ownerPersonId: owner.id, dataMode: 'company' })

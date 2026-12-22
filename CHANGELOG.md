@@ -1,5 +1,54 @@
 # Changelog
 
+## [1.41.0] - 2026-12-22 · Sin marcar salida
+
+Junta todo lo de las betas 1 a 4 (el detalle está abajo).
+
+- **Ya no hace falta marcar la salida.** Un trabajo que se deja abierto cuenta el horario laboral de cada día (7:00 a 4:00, menos la comida).
+- **Una sola pregunta al día** en el teléfono del técnico: ¿Sigues trabajando en esto? Con **Corregir** se cambia un día que fue distinto.
+- **Tiempo extra:** al entrar o salir fuera del turno la app pregunta si es extra.
+- **Enviar al líder:** las correcciones del técnico y el tiempo que siguió corriendo llegan al enviar otra vez; si los dos cambiaron lo mismo, se avisa.
+- Corregido: PIN tapado por una ventana abierta, personas, modelos y piezas repetidos, trabajos repetidos, y el control rápido que cambiaba de trabajo sin querer.
+
+## [1.41.0-beta.4] - 2026-12-22 · Beta: sin marcar salida
+
+### Cambiado
+- **Ya no hace falta marcar la salida todos los días.** Un trabajo que se deja abierto cuenta solo el horario laboral de cada día (de 7:00 a 4:00, menos la comida), aunque no se abra la app.
+- **Una sola pregunta al día:** ¿Sigues trabajando en esto? Ya no pregunta ¿Saliste a las 4:00 p.m.?; los días anteriores quedan con salida a las 4:00 y la ventana lo dice en una línea, con **Corregir** por si un día fue distinto.
+- El cronómetro de un trabajo que quedó abierto muestra solo lo que cuenta hoy, no la noche.
+- Si se cierra sin contestar, el trabajo abierto sigue corriendo. En sábado o después del turno no pregunta nada.
+- Al marcar salida, cambiar de trabajo o enviar, los días anteriores también se cierran a las 4:00 sin preguntar. Solo pregunta la hora si la entrada fue después del turno, porque esa salida no se puede suponer.
+
+## [1.41.0-beta.3] - 2026-12-22 · Beta: ¿Sigues trabajando en esto?
+
+### Nuevo
+- **Pregunta de cada mañana** (teléfono del técnico): la primera vez que se abre la app en un día laboral, después del PIN, muestra el último trabajo y etapa y pregunta **¿Sigues trabajando en esto?**
+  - **Sí, sigo en esto** marca la entrada desde el inicio del turno (7:00); con **Cambiar hora** se corrige. **No, voy a otra etapa o trabajo** lleva a Mi tiempo. **Hoy no estoy trabajando** no cuenta nada.
+  - Si quedó una salida olvidada, sale en la misma ventana, arriba: ¿Saliste a las 4:00 p.m.?
+  - No sale si ya hay una entrada ese día, si el trabajo terminó o está en espera, después del turno, ni en días no laborales. Si se cierra sin contestar, no cuenta el día y vuelve a preguntar la próxima vez que se abra la app.
+
+## [1.41.0-beta.2] - 2026-12-22 · Beta: ¿Saliste a las 4:00?
+
+### Cambiado
+- **Salida olvidada:** la app da por hecho que saliste al terminar el turno (4:00 p.m.) y ya no pide escribir la hora. Al abrir la app sale una sola ventana, **¿Saliste a las 4:00 p.m.?**, con una fila por cada día pendiente (antier, ayer, hoy), todas en **Sí**: con **Confirmar todos** quedan guardadas.
+  - En **No** se pone la hora real (después del turno cuenta como tiempo extra) o **No trabajé ese día**.
+  - El primer día cuenta desde la entrada real y los demás desde el inicio del turno. Hoy solo se pregunta cuando ya terminó el turno; antes sigue corriendo. Los días no laborales no salen.
+  - Si se cierra la ventana sin contestar, quedan a las 4:00 y se pueden corregir en los tiempos de la etapa.
+
+## [1.41.0-beta.1] - 2026-12-22 · Beta: lo que falló en la prueba con usuarios imaginarios
+
+### Corregido
+- **PIN tapado:** si la app se bloqueaba con una ventana abierta (foto, captura manual, Terminar), la ventana quedaba encima del teclado y no se podía entrar. Ahora la ventana se guarda al bloquear y vuelve, con lo que habías escrito, después del PIN.
+- **Salida olvidada:** si la entrada es de otro día, al marcar salida, terminar, cambiar de trabajo, poner en espera o enviar, la app pregunta **¿A qué hora saliste?** y propone el fin de ese turno. Antes contaba los días completos. El control rápido ya dice de qué día es la entrada.
+- **Fuera del turno:** al entrar (más de 30 minutos antes, después del turno, o en día no laboral) o al salir 30 minutos o más después del turno, pregunta **¿Es tiempo extra?** Antes ese tiempo no contaba y no avisaba.
+- **Enviar al líder con la entrada abierta:** cada envío alarga el tiempo que ya tenía el líder, y el técnico ve un aviso para volver a enviarlo cuando salga.
+- **Correcciones del técnico:** cantidad, notas, cliente, orden, modelo, estado (por ejemplo, espera por partes) y etapas reabiertas ya llegan al líder cuando se envía otra vez. Lo que el líder cambió en su teléfono se queda; si los dos cambiaron lo mismo, se avisa con los dos valores.
+- **Respaldo > Combinar** en un teléfono nuevo ya no deja dos personas con el mismo nombre ni repite tipos, etapas, modelos o clientes.
+- **Piezas:** al juntar trabajos, la misma serie es la misma pieza (antes salía dos veces). Avisa si quedan más piezas que la cantidad.
+- **Nombres parecidos:** VP 730, VP-730 y VP730 son el mismo modelo, y José y Jose la misma persona. Si la orden ya existe con otro tipo o modelo, la importación lo dice.
+- **Trabajo repetido:** al crear uno con la misma orden y modelo, la app ofrece abrir el que ya está.
+- **Control rápido:** solo cambia de trabajo si deslizas de lado, y el cronómetro cabe con la letra grande. Los números de más en la orden se avisan en vez de quitarse en silencio.
+
 ## [1.40.2] - 2026-12-22
 
 ### Corregido

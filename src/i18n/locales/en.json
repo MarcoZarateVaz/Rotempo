@@ -342,7 +342,13 @@
     "receivedHelp": "Leave it empty if nobody knows when it arrived.",
     "orderFormat": "Type the 6 digits of the work order (WO-123456).",
     "orderHelp": "Always WO- and 6 digits. The lead joins everyone's jobs by this number.",
-    "orderOld": "This order was saved before as \"{{order}}\". Type the 6 digits to make it a WO- number, or leave it empty to keep it."
+    "orderOld": "This order was saved before as \"{{order}}\". Type the 6 digits to make it a WO- number, or leave it empty to keep it.",
+    "orderExtra": "The order has 6 digits. Not taken: {{digits}}",
+    "twinTitle": "That job already exists",
+    "twinText": "You already have {{job}} ({{status}}). Open it, or create another one like it?",
+    "twinOpen": "Open the existing one",
+    "twinCreate": "Create another",
+    "willUse": "Uses “{{name}}”, already in the list."
   },
   "sessions": {
     "count_one": "{{count}} session",
@@ -1219,7 +1225,7 @@
     "foundOrder": "same order and model",
     "joinOther": "Join to another job",
     "asNew": "Add as a new job",
-    "joinHelp": "Only what is new comes in: sessions, photos and readings already here are not repeated, and the ones changed on the other phone are updated. The job details you already have don't change.",
+    "joinHelp": "What is new comes in, and what the technician changed since their last file; nothing is repeated. What you changed here stays, and you are told if both of you changed the same thing.",
     "joinedTitle": "Job joined",
     "joined": "Done. New: {{added}} · Updated: {{updated}}.",
     "overlaps_one": "Check this session: the same person already had time at that hour. It may be repeated.",
@@ -1231,7 +1237,12 @@
       "torqueTestNote": "Torque test conditions",
       "greaseFilled": "Grease",
       "torqueMode": "Torque measuring method",
-      "torqueTarget": "Test torque"
+      "torqueTarget": "Test torque",
+      "quantity": "Quantity",
+      "customerId": "Customer",
+      "orderNumber": "Order",
+      "model": "Type or model",
+      "status": "Status"
     },
     "sentBy": "Sent by:",
     "batchTitle": "Import {{count}} files",
@@ -1244,7 +1255,14 @@
     "unsent": "Not sent to the lead",
     "unsentNotice_one": "1 job has changes not sent to the lead:",
     "unsentNotice_other": "{{count}} jobs have changes not sent to the lead:",
-    "downloaded": "This device did not open its share menu, so it saved the file \"{{name}}\" to Downloads. Send it as an attachment by email, WhatsApp or Drive."
+    "downloaded": "This device did not open its share menu, so it saved the file \"{{name}}\" to Downloads. Send it as an attachment by email, WhatsApp or Drive.",
+    "stillIn": "You are still punched in on this job: your time until now is sent. Send it again after you punch out.",
+    "changed": "Changed by the technician: {{fields}}.",
+    "took": "{{mine}} to {{theirs}}",
+    "kept": "here {{mine}}, in the file {{theirs}}",
+    "sameOrder": "You already have order {{order}} with another type or model: {{jobs}}. If it is the same job, choose “Join to another job”.",
+    "sameOrderDone": "You already had order {{order}} with another type or model. If it is the same job, import this file by itself and choose “Join to another job”.",
+    "extraPieces": "Check the pieces: {{total}} are written down and the quantity is {{quantity}}."
   },
   "device": {
     "title": "This phone: technician or area lead",
@@ -1339,5 +1357,39 @@
     "wait": "On hold",
     "endWait": "End hold",
     "swipeHint": "Swipe ◀ ▶ to change open job"
+  },
+  "guard": {
+    "suggested": "We suggest the end of that shift. Change it if you left at another time.",
+    "timeRequired": "Enter the time out.",
+    "overtimeTitle": "Is this overtime?",
+    "overtimeInText": "You are outside the shift ({{start}} to {{end}}).",
+    "overtimeOutText": "{{name}}: {{hours}} are outside the shift ({{start}} to {{end}}).",
+    "overtimeHelp": "If you say no, that time is not counted.",
+    "overtimeYes": "Yes, overtime",
+    "overtimeNo": "No",
+    "daysTitle": "Did you leave at {{time}}?",
+    "daysIn": "Punched in: {{time}}",
+    "yes": "Yes, at {{time}}",
+    "no": "No",
+    "leftAt": "What time did you leave?",
+    "dayOff": "I didn't work that day",
+    "dayOffSet": "You didn't work that day",
+    "running": "Still working since {{time}}",
+    "total": "Total: {{hours}}",
+    "confirmAll": "Confirm all",
+    "confirm": "Confirm",
+    "badTime": "Check the time: it must be after you came in and not later than now.",
+    "day0": "Today",
+    "day1": "Yesterday",
+    "day2": "Two days ago",
+    "stillOn": "Still working on this?",
+    "stillYes": "Yes, still on this",
+    "stillOther": "No, another stage or job",
+    "stillOff": "I'm not working today",
+    "todayIn": "Punch in:",
+    "changeTime": "Change time",
+    "badIn": "Check the time in: it can't be later than now.",
+    "assumed": "{{days}}: left at {{time}}",
+    "fix": "Correct"
   }
 }
