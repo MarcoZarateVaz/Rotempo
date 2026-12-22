@@ -515,6 +515,7 @@
     "holidaysHelp": "A holiday is not a work day: anyone left punched in adds no time that day. Only overtime added by hand counts. The company's days are already here; the 2027 ones can be changed.",
     "holidayDate": "Date",
     "addHoliday": "Add day",
+    "nextHoliday": "Next: {{day}}",
     "pastHolidays": "Days already past ({{n}})",
     "holidayNames": {
       "goodFriday": "Good Friday",

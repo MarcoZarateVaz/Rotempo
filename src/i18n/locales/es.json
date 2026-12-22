@@ -515,6 +515,7 @@
     "holidaysHelp": "Un festivo no cuenta como día laboral: el tiempo de quien quedó marcado no suma ese día. Solo cuenta si se agrega como tiempo extra. Ya vienen los días de la empresa; los de 2027 se pueden cambiar.",
     "holidayDate": "Fecha",
     "addHoliday": "Agregar día",
+    "nextHoliday": "Próximo: {{day}}",
     "pastHolidays": "Días que ya pasaron ({{n}})",
     "holidayNames": {
       "goodFriday": "Viernes Santo",

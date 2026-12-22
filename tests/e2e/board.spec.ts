@@ -58,6 +58,11 @@ test('shows the backup reminder and who has been punched in since yesterday, wit
 test('holidays and closures in the work schedule', async ({ page }) => {
   await completeSetup(page)
   await page.goto('./#/admin/settings')
+  // Closed at first; it stays open once opened.
+  await expect(page.getByLabel('Fecha', { exact: true })).toBeHidden()
+  await page.getByRole('heading', { name: 'Días festivos y cierres' }).click()
+  // Open, the long names still fit in the card.
+  expect(await page.locator('section[aria-labelledby="work-h"]').evaluate((e) => e.getBoundingClientRect().right <= document.documentElement.clientWidth)).toBe(true)
   await page.getByLabel('Fecha', { exact: true }).fill('2027-12-27')
   await page.getByRole('button', { name: 'Agregar día' }).click()
   const chip = page.getByRole('button', { name: /^Borrar: .*27 (de )?dic (de )?2027/ })
@@ -73,6 +78,8 @@ test('holidays and closures in the work schedule', async ({ page }) => {
   await expect(christmas).toHaveCount(0)
   await chip.click()
   await expect(chip).toHaveCount(0)
+  await page.getByRole('heading', { name: 'Días festivos y cierres' }).click()
+  await expect(page.getByLabel('Fecha', { exact: true })).toBeHidden()
 })
 
 test('a photo taken from the board is confirmed with its comment before it is saved', async ({ page }) => {
