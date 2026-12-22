@@ -30,7 +30,7 @@ export function Layout() {
           <Outlet />
         </PageTransition>
       </main>
-      <PwaBanner lift={mini} />
+      <PwaBanner lift={mini || form} />
       {mini && <MiniControl />}
     </div>
   )
