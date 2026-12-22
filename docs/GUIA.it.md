@@ -1,6 +1,6 @@
 # Guida passo passo di Rotempo
 
-_Per chi apre l'app per la prima volta. Ogni passo ha un'animazione registrata dall'app vera con dati di prova._ · Guida per la versione 1.45.0
+_Per chi apre l'app per la prima volta. Ogni passo ha un'animazione registrata dall'app vera con dati di prova._ · Guida per la versione 1.46.0
 
 **Rotempo** misura quanto dura ogni ricostruzione di teste, spindle e gripper. **Ogni tecnico** la usa sul **proprio telefono**: registra **entrata** e **uscita** in ogni **fase** del lavoro (smontaggio, pulizia, ispezione…), scatta foto e annota coppia, grasso e come sono arrivati i pezzi.
 
@@ -110,7 +110,8 @@ Le azioni di ogni giorno con un dito, come un lettore musicale. Non sostituisce 
 4. **Finisci** chiede una volta e ti porta subito alla fase successiva, con il tempo che continua lì.
 5. Se la fase l'ha fatta un altro e non sai il suo tempo, tocca **L'ha fatto un altro** (puoi dire chi). Resta finita senza aggiungere tempo sul tuo telefono.
 6. Anche **Foto**, **In attesa** e **Annulla** sono a portata di mano.
-7. Hai dimenticato l'entrata? In fondo c'è **Ho dimenticato l'entrata**: inserisci l'ora in cui hai iniziato e il tempo conta da lì. Se sei già dentro, lo stesso tasto dice **Correggi ora di entrata**.
+7. Con le **frecce ◀ ▶** ai lati della fase vedi le altre. Stai solo guardando: il tuo tempo non si sposta finché non tocchi **Entrata** nella fase sullo schermo.
+8. Hai dimenticato l'entrata? In fondo c'è **Ho dimenticato l'entrata**: inserisci l'ora in cui hai iniziato e il tempo conta da lì. Se sei già dentro, lo stesso tasto dice **Correggi ora di entrata**.
 
 > **Consiglio:** Con "L'ha fatto un altro", se quella persona invia il suo tempo al capo reparto, conta il tempo reale. Se nessuno lo invia, risulta "nessun tempo registrato" e non abbassa le medie. Saltare una fase resta nel menu ⋯.
 

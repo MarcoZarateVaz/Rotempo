@@ -8,7 +8,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { repos } from '../../data/repositories'
 import { isComplete } from '../../data/punchService'
 import { isFinished, useToSend } from '../../data/sendState'
-import type { Job, Person } from '../../domain/types'
+import type { Job, JobStage, Person } from '../../domain/types'
 import { formatHours } from '../../domain/time'
 import { shiftDayStart } from '../../domain/schedule'
 import { effectiveMs, timerMs, isForgotten } from '../../domain/worktime'
@@ -43,16 +43,25 @@ type Ask = { kind: 'finish' | 'other' | 'photo' | 'wait' | 'late' } | null
  * The same actions as the board's stage buttons; they only ask one confirmation.
  */
 function useActions(owner: Person, data: ControlData, job: Job | undefined) {
+  /** The stage picked with ◀ ▶ (1.46). Looking moves no time, and any punch brings the control back to the stage they are on. */
+  const [view, setView] = useState<{ stageId: string; mine: string } | null>(null)
+  const mineKey = data.mine ? `${data.mine.id}:${data.mine.jobStageId}` : ''
   const { t } = useTranslation()
   const names = useNames()
   const [ask, setAsk] = useState<Ask>(null)
   const [who, setWho] = useState('')
   const stages = job ? data.stages.get(job.id) ?? [] : []
-  const stage = job ? currentStage(job, stages, data.mine) : undefined
+  const current = job ? currentStage(job, stages, data.mine, data.last.get(job.id)) : undefined
+  const stage = (current && view?.mine === mineKey && stages.find((s) => s.id === view.stageId)) || current
   const next = stage ? nextStage(stages, stage) : undefined
-  const working = !!job && data.mine?.jobId === job.id
+  /** Their time runs on another stage of this job than the one on screen. */
+  const away = !!job && data.mine?.jobId === job.id && stage?.id !== current?.id
+  const working = !!job && data.mine?.jobId === job.id && !away
   const whole = !!job && !byStages(job, stages)
   const people = useLiveQuery(async () => (await repos.people.list()).filter((p) => p.active && p.id !== owner.id), [owner.id])
+
+  const show = (s?: JobStage) => setView(s ? { stageId: s.id, mine: mineKey } : null)
+  const step = (d: number) => stage && stages[stages.indexOf(stage) + d]
 
   const toggle = () => {
     if (!job) return
@@ -68,22 +77,29 @@ function useActions(owner: Person, data: ControlData, job: Job | undefined) {
     if (whole) { await punch.finishJob(job.id); return }
     if (!stage) return
     const done = await punch.closeStage(job.id, stage.id, other ? { byOther: who, carryTo: next?.id } : 'done')
+    // Stay with the order they were following; with their time running on another stage, back to that one.
+    if (done && !working) show(away ? undefined : next)
     if (done?.left.includes(owner.id) && next) await punch.in([owner.id], job.id, { stageId: next.id, overtime: done.overtime })
   }
   const stageName = stage ? names.stage(stage.stageTemplateId) : ''
   const nextName = next ? names.stage(next.stageTemplateId) : ''
   const nextNo = next ? stages.indexOf(next) + 1 : 0
 
+  const currentName = current ? names.stage(current.stageTemplateId) : ''
+  const currentNo = current ? stages.indexOf(current) + 1 : 0
+  const nextText = away ? t('quick.staysRunning', { n: currentNo, stage: currentName })
+    : working ? t('quick.nextRunning', { n: nextNo, stage: nextName }) : t('quick.nextStopped', { n: nextNo, stage: nextName })
+
   const confirmText = whole ? t('quick.finishJobText')
     : !next ? t('quick.lastStageText')
-    : working ? t('quick.nextRunning', { n: nextNo, stage: nextName }) : t('quick.nextStopped', { n: nextNo, stage: nextName })
+    : nextText
 
   const dialogs = (
     <>
       <Sheet open={ask?.kind === 'finish'} title={whole ? t('quick.finishJobTitle') : t('quick.finishTitle', { stage: stageName })} onClose={() => setAsk(null)}
         footer={<>
           <Button big onClick={() => setAsk(null)}>{t('common.cancel')}</Button>
-          <Button big mutates variant="go" icon={CheckIcon} onClick={() => void close(false)}>{next && !whole ? t('quick.finishAndGo') : t('punch.finishShort')}</Button>
+          <Button big mutates variant="go" icon={CheckIcon} onClick={() => void close(false)}>{next && !whole && !away ? t('quick.finishAndGo') : t('punch.finishShort')}</Button>
         </>}>
         <p>{confirmText}</p>
       </Sheet>
@@ -105,7 +121,7 @@ function useActions(owner: Person, data: ControlData, job: Job | undefined) {
               ))}
             </div>
           </div>
-          {next && <p className="text-sm text-muted">{working ? t('quick.nextRunning', { n: nextNo, stage: nextName }) : t('quick.nextStopped', { n: nextNo, stage: nextName })}</p>}
+          {next && <p className="text-sm text-muted">{nextText}</p>}
           <p className="text-sm text-muted">{t('quick.otherMerge')}</p>
         </div>
       </Sheet>
@@ -122,7 +138,8 @@ function useActions(owner: Person, data: ControlData, job: Job | undefined) {
     </>
   )
   return {
-    stages, stage, next, working, whole, dialogs, toggle,
+    stages, stage, next, working, whole, dialogs, toggle, away, current, currentName, currentNo, show,
+    prev: step(-1), following: step(1),
     finish: () => setAsk({ kind: 'finish' }),
     other: () => { setWho(''); setAsk({ kind: 'other' }) },
     photo: () => setAsk({ kind: 'photo' }),
@@ -147,7 +164,7 @@ function useTodayOnJob(data: ControlData, jobId: string | undefined, now: number
  * Quick control for technicians (1.40): a full screen like a media player for the open jobs.
  * Swipe or ◀ ▶ to change job, like pages (2/3, 1.42): the open ones and then one page with the finished ones not sent to the lead yet; one big button punches in and out; Finish, "Someone else did it",
  * One page per work order (1.43): with several kinds of piece, each is a side of the card with its own stages and timer.
- * photo, waiting and undo at hand. It replaces nothing: the board and the job page still do it all.
+ * photo, waiting and undo at hand. ◀ ▶ beside the stage (1.46) look at the others without moving any time. It replaces nothing: the board and the job page still do it all.
  */
 export function QuickControlPage() {
   const { t } = useTranslation()
@@ -194,6 +211,7 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
   const turn = (id: string) => {
     const at = (x?: string) => sides.findIndex((j) => j.id === x)
     setSaved('')
+    a.show()
     setFlip({ id, from: at(id) > at(job?.id) ? '90deg' : '-90deg' })
     pick(id)
   }
@@ -203,7 +221,7 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
     const page = pages[(i + d + pages.length) % pages.length]
     // The side they are working on, or the first one left to do.
     const n = page?.find((j) => j.id === data.mine?.jobId) ?? page?.find((j) => !isFinished(j)) ?? page?.[0]
-    if (n) { setSaved(''); setFlip(null); pick(n.id) }
+    if (n) { a.show(); setSaved(''); setFlip(null); pick(n.id) }
   }
   const savedNote = saved && <p role="status" className="notice text-sm" data-testid="share-downloaded">{t('jobShare.downloaded', { name: saved })}</p>
   const waiting = job ? data.waiting.get(job.id) : undefined
@@ -239,8 +257,13 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
   const left = sides.filter((j) => j.id !== job.id && !isFinished(j))
   const toDo = left.filter((j) => { const s = data.stages.get(j.id) ?? []; return !byStages(j, s) || s.some((x) => !isComplete(x)) })
   const finishOrder = async () => { for (const j of sides) if (!isFinished(j)) await punch.finishJob(j.id) }
-  const sessionMs = a.working && data.mine ? timerMs(data.mine, now, schedule) : 0
+  /** Their time runs on this job, on the stage shown or on another one. */
+  const running = a.working || a.away
+  const complete = !!a.stage && isComplete(a.stage)
+  const sessionMs = running && data.mine ? timerMs(data.mine, now, schedule) : 0
   const model = names.jobTitle(job)
+  const stageName = a.stage ? names.stage(a.stage.stageTemplateId) : ''
+  const stageState = (s: JobStage) => (s.status === 'done' && s.byOther ? t('quick.byOtherDone', { name: s.byOther.name || t('quick.someone') }) : t(`stageStatus.${s.status}`))
 
   return (
     <section aria-label={t('quick.title')} className="mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-md flex-col gap-4 p-4 pb-8"
@@ -302,54 +325,70 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
       ) : (<>
       {/* Stage, state and timer. */}
       <div className="text-center">
+        {/* ◀ ▶ look at the other stages; at the top, so they stay under the thumb when a name takes two lines. */}
+        <div className="flex items-start gap-2">
+        {a.stage && <StageArrow icon={PrevIcon} label={t('quick.prevStage')} onClick={a.prev && (() => a.show(a.prev))} />}
+        <div className="min-w-0 flex-1" aria-live="polite">
         <p className="eyebrow">{a.whole ? t('quick.wholeJob') : allDone ? t('quick.allDone') : t('quick.stageOf', { n: stageIdx + 1, total: a.stages.length })}</p>
-        {a.stage && <p className="mt-1 text-3xl font-bold tracking-tight" data-testid="quick-stage">{names.stage(a.stage.stageTemplateId)}</p>}
-        <p className={`mt-2 inline-flex items-center gap-2 text-sm font-semibold ${waiting ? 'text-warn' : a.working ? 'text-ok' : 'text-muted'}`} role="status">
-          <span aria-hidden className={`h-2.5 w-2.5 rounded-full ${waiting ? 'bg-accent' : a.working ? 'bg-ok motion-safe:animate-pulse' : 'border-2 border-steel'}`} />
+        {a.stage && <p className={`mt-1 font-bold tracking-tight break-words hyphens-auto ${stageName.length > 14 ? 'text-xl' : 'text-3xl max-[359px]:text-2xl'}`} data-testid="quick-stage">{stageName}</p>}
+        {complete && <p className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-muted" data-testid="quick-stage-done"><CheckIcon size={16} aria-hidden />{stageState(a.stage!)}</p>}
+        </div>
+        {a.stage && <StageArrow icon={NextChevronIcon} label={t('quick.nextStage')} onClick={a.following && (() => a.show(a.following))} />}
+        </div>
+        <p className={`mt-2 inline-flex items-center gap-2 text-sm font-semibold ${waiting ? 'text-warn' : running ? 'text-ok' : 'text-muted'}`} role="status">
+          <span aria-hidden className={`h-2.5 w-2.5 rounded-full ${waiting ? 'bg-accent' : running ? 'bg-ok motion-safe:animate-pulse' : 'border-2 border-steel'}`} />
           {waiting ? t('punch.waiting', { reason: names.reason(waiting.pauseReasonId) })
+            : a.away ? t('quick.runningOn', { n: a.currentNo, stage: a.currentName })
             : a.working && data.mine ? t('quick.workingSince', { time: isForgotten(data.mine, now, schedule) ? f.dateTime(data.mine.startAt) : f.time(data.mine.startAt) })
             : t('quick.stopped')}
         </p>
-        <p className={`readout mt-3 whitespace-nowrap text-[min(3.75rem,16vw)] leading-none font-bold tabular-nums tracking-tight ${a.working ? '' : 'text-muted'}`} data-testid="quick-timer"
-          aria-label={a.working ? t('quick.sessionTime', { time: clock(sessionMs) }) : undefined}>
-          {clock(a.working ? sessionMs : today)}
+        <p className={`readout mt-3 whitespace-nowrap text-[min(3.75rem,16vw)] leading-none font-bold tabular-nums tracking-tight ${running ? '' : 'text-muted'}`} data-testid="quick-timer"
+          aria-label={running ? t('quick.sessionTime', { time: clock(sessionMs) }) : undefined}>
+          {clock(running ? sessionMs : today)}
         </p>
         <p className="mt-1 text-sm text-muted">{t('quick.todayOnJob', { hours: formatHours(today, f.locale) })}</p>
         {busyElsewhere && <p className="mt-2 text-sm text-warn">{t('quick.busyElsewhere', { job: (!sides.includes(busyElsewhere) && busyElsewhere.orderNumber) || names.jobTitle(busyElsewhere) })}</p>}
+        {complete && <p className="mt-2 text-sm text-warn">{t('quick.reopens')}</p>}
+        {a.away && (
+          <>
+            {!complete && <p className="mt-2 text-sm text-warn">{t('quick.movesHere')}</p>}
+            <Button className="mt-2" onClick={() => a.show()}>{t('quick.backTo', { stage: a.currentName })}</Button>
+          </>
+        )}
       </div>
 
       {/* Stage track: one segment per stage. */}
       {!a.whole && (
         <ol aria-label={t('punch.stagesOf', { job: names.jobTitle(job) })} className="flex gap-1">
           {a.stages.map((s) => {
-            const cls = s.id === a.stage?.id ? (a.working ? 'bg-ok' : 'bg-accent')
+            const cls = running && s.id === a.current?.id ? 'bg-ok' : s.id === a.stage?.id ? 'bg-accent'
               : s.status === 'done' && s.byOther ? 'bg-steel/50 bg-[repeating-linear-gradient(45deg,transparent_0_3px,rgb(0_0_0/0.25)_3px_6px)]'
               : isComplete(s) ? 'bg-steel' : 'bg-border'
-            const label = `${names.stage(s.stageTemplateId)}: ${s.status === 'done' && s.byOther ? t('quick.byOtherDone', { name: s.byOther.name || t('quick.someone') }) : t(`stageStatus.${s.status}`)}`
-            return <li key={s.id} title={label} aria-label={label} className={`h-2.5 flex-1 rounded-full ${cls}`} />
+            const label = `${names.stage(s.stageTemplateId)}: ${stageState(s)}`
+            return <li key={s.id} aria-current={s.id === a.stage?.id ? 'step' : undefined} title={label} aria-label={label} className={`h-2.5 flex-1 rounded-full ${cls}`} />
           })}
         </ol>
       )}
 
       {/* Main buttons, like a player: Someone else did it · In/Out · Finish. */}
       <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center justify-items-center gap-3">
-        <RoundButton label={t('quick.other')} icon={UsersIcon} disabled={a.whole || !a.stage} onClick={a.other} />
+        <RoundButton label={t('quick.other')} icon={UsersIcon} disabled={a.whole || !a.stage || complete} onClick={a.other} />
         <button type="button" onClick={a.toggle} disabled={allDone}
           aria-label={a.working ? `${t('punch.out')}: ${owner.name}` : `${t('punch.in')}: ${owner.name}`}
           className={`flex h-32 w-32 flex-col items-center justify-center gap-1 rounded-full text-lg font-bold shadow-lg transition active:scale-95 disabled:opacity-40 motion-reduce:transform-none ${a.working ? 'bg-accent text-on-accent' : 'bg-ok text-on-ok'}`}>
           {a.working ? <PauseIcon size={40} aria-hidden /> : <PlayIcon size={40} aria-hidden />}
           <span>{a.working ? t('punch.out') : t('punch.in')}</span>
         </button>
-        <RoundButton label={a.whole ? t('timer.finishJob') : t('punch.finishShort')} icon={CheckIcon} disabled={allDone} onClick={a.finish} />
+        <RoundButton label={a.whole ? t('timer.finishJob') : t('punch.finishShort')} icon={CheckIcon} disabled={allDone || complete} onClick={a.finish} />
       </div>
 
       <div className="grid grid-cols-3 gap-2">
         <Button big variant="primary" icon={CameraIcon} onClick={a.photo}>{t('punch.photo')}</Button>
         <Button big mutates icon={waiting ? PlayIcon : HourglassIcon} onClick={a.wait}>{waiting ? t('quick.endWait') : t('quick.wait')}</Button>
-        <Button big mutates icon={UndoIcon} disabled={!undo} onClick={() => void repos.punch.undo()}>{t('timer.undo')}</Button>
+        <Button big mutates icon={UndoIcon} disabled={!undo} onClick={() => { a.show(); void repos.punch.undo() }}>{t('timer.undo')}</Button>
       </div>
       {/* Seldom needed, so small and last (Joker, 1.45): a punch in they forgot. Left open since another day, the morning question sees to it. */}
-      {!allDone && !(a.working && data.mine && isForgotten(data.mine, now, schedule)) && (
+      {!allDone && !(running && data.mine && isForgotten(data.mine, now, schedule)) && (
         <Button mutates variant="ghost" icon={ClockIcon} className="self-center font-normal text-muted" onClick={a.late}>{t(a.working ? 'lateIn.fixTitle' : 'lateIn.open')}</Button>
       )}
       </>)}
@@ -409,6 +448,16 @@ function ToSendList({ cards, now, onSent }: { cards: Job[][]; now: number; /** `
         label={cards.length > 1 ? t('quick.sendAll', { count: cards.length }) : undefined} onSent={sent} />
       <p className="text-center text-sm text-muted">{t('quick.sentLeaves', { count: cards.length })}</p>
     </div>
+  )
+}
+
+/** ◀ or ▶ beside the stage; off at the first and the last one. */
+function StageArrow({ label, icon: Icon, onClick }: { label: string; icon: typeof CheckIcon; onClick?: () => void }) {
+  return (
+    <button type="button" onClick={onClick} disabled={!onClick} aria-label={label}
+      className="grid h-14 w-14 shrink-0 place-items-center rounded-full border border-border bg-surface-2 shadow-panel active:scale-95 disabled:opacity-30 motion-reduce:transform-none">
+      <Icon size={26} aria-hidden />
+    </button>
   )
 }
 
