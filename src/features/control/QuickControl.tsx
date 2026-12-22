@@ -1,3 +1,4 @@
+import { AddOrder } from '../jobs/OrderNumber'
 import { useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
@@ -224,7 +225,7 @@ function Control({ owner, data, pages, job, pick }: { owner: Person; data: Contr
       <div className="flex items-center gap-2 rounded-2xl border border-border bg-surface-2 p-2 shadow-panel">
         <Button variant="ghost" icon={PrevIcon} className="min-h-14 px-2" disabled={pages.length < 2} onClick={() => go(-1)} aria-label={t('quick.prevJob')} />
         <Link to={`/admin/jobs/${job.id}`} className="min-w-0 flex-1 text-center" aria-live="polite">
-          <p className="font-mono text-xl font-bold tracking-tight">{job.orderNumber || '—'}</p>
+          <p className={job.orderNumber ? 'font-mono text-xl font-bold tracking-tight' : 'text-base text-muted'}>{job.orderNumber || t('jobs.noOrder')}</p>
           {names.ready && (
             <p className={`break-words text-base font-semibold leading-snug ${job.customerId ? '' : 'text-muted'}`} data-testid="quick-customer">
               {names.customer(job.customerId) || t('jobs.noCustomer')}
@@ -239,6 +240,8 @@ function Control({ owner, data, pages, job, pick }: { owner: Person; data: Contr
         </Link>
         <Button variant="ghost" icon={NextChevronIcon} className="min-h-14 px-2" disabled={pages.length < 2} onClick={() => go(1)} aria-label={t('quick.nextJob')} />
       </div>
+
+      <AddOrder key={`order-${job.id}`} job={job} className="self-center" />
 
       {finished ? (
         <div className="space-y-5 pt-4 text-center" data-testid="quick-finished">

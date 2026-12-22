@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.43.0] - 2026-12-22 · Nuevo trabajo más fácil
+
+### Nuevo
+- **La orden de trabajo ya no es obligatoria.** Se puede empezar sin ella y ponerla después con **Agregar orden**: en el trabajo, en Control rápido o al terminar, antes de enviar al líder.
+- **Varios tipos de pieza en un solo formulario** (4 grippers y 4 cabezales): **Agregar otro tipo de pieza**. Cada tipo queda como un trabajo con sus etapas y su propio tiempo, para no mezclar los promedios. La orden que se ponga en uno se pone también en los demás.
+- **Buscador de modelos y clientes:** al tocar el campo sale todo lo registrado, se filtra al escribir (sin importar acentos, espacios ni guiones) y, si no está, **Crear** lo agrega.
+- **Teléfono del líder:** si a un trabajo que llegó sin orden se le pone una que ya tiene otro del mismo modelo, ofrece **Unir con este**. Los envíos que lleguen después caen en el trabajo unido, sin repetir horas.
+
+### Cambiado
+- Al importar un trabajo sin orden, la app avisa y muestra los trabajos abiertos del mismo modelo.
+- Si un trabajo unido de varios teléfonos no tenía orden, toma la primera que llegue de cualquiera.
+
 ## [1.42.0] - 2026-12-22 · Equipos y pasar trabajos
 
 Junta las betas 1 y 2 (el detalle está abajo).

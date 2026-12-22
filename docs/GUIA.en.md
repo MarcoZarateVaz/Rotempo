@@ -1,6 +1,6 @@
 # Rotempo step-by-step guide
 
-_For anyone opening the app for the first time. Every step has an animation recorded from the real app with demo data._ · Guide for version 1.42.0
+_For anyone opening the app for the first time. Every step has an animation recorded from the real app with demo data._ · Guide for version 1.43.0
 
 **Rotempo** measures how long each rebuild of heads, spindles and grippers takes. **Each technician** uses it on **their own phone**: they **punch in** and **punch out** on each **stage** of the job (disassembly, cleaning, inspection…), take photos and write down torque, grease and how the pieces arrived.
 
@@ -64,13 +64,13 @@ The technician creates the job when they get the piece. If two technicians work 
 <img src="../public/guia/gifs/en/02-nuevo-trabajo.gif" alt="Create a job" width="320">
 
 1. In **My time**, tap **New job**.
-2. Type the **6 digits of the order** (**WO-** is already there) and the **customer**.
-3. Pick the **type** (head, spindle or gripper) and type the **model**. One job per model.
-4. Set how many **pieces** with **+** and **−**. The arrival date is optional.
+2. Type the **6 digits of the order** (**WO-** is already there) and the **customer**. No order yet? Leave it empty and add it later with **Add order**, on the job or in Quick control.
+3. Pick the **type** (head, spindle or gripper) and tap **Model**: everything already saved comes up, and typing filters it. If it isn't there, tap **Create**.
+4. Set how many **pieces** with **+** and **−**. Several kinds, like 4 grippers and 4 heads? Tap **Add another kind of piece**: each one becomes a job with its own time. The arrival date is optional.
 5. Tap **Save**. The job shows up in My time with its stages.
 6. Is another technician working on it too? Tap **Pass to a coworker** on the job: a code comes up. On the other phone tap **Receive**, point the camera at it and **Add to my jobs**. The format goes, not your hours or photos.
 
-> **Tip:** The order is always WO- and 6 digits; spell the model like your coworkers: the lead joins the files by order and model.
+> **Tip:** The order is always WO- and 6 digits. Add it before sending: the lead joins the files by order and model.
 
 ## 3. Punch in and out
 

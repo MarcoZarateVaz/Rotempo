@@ -32,6 +32,8 @@ import { PhotoGallery } from '../photos/PhotoGallery'
 import { JobPdfButtons } from '../reports/JobPdfButtons'
 import { FinishJobDialog } from './FinishJobDialog'
 import { ShareJobButton } from './ShareJob'
+import { AddOrder } from './OrderNumber'
+import { SameWork } from './SameWork'
 import { OrderPdfButtons } from '../reports/OrderPdfButtons'
 import { useDevice } from '../../ui/useDevice'
 
@@ -116,9 +118,9 @@ export function JobDetail() {
         <div className="mr-auto">
           <h1 className="text-2xl font-bold">{names.jobTitle(job)}</h1>
           <p className="text-muted">
-            {[job.orderNumber, names.customer(job.customerId), job.receivedUnknown ? '' : t('jobs.receivedOn', { date: f.date(job.receivedAt) })].filter(Boolean).join(' · ')}
+            {[job.orderNumber || t('jobs.noOrder'), names.customer(job.customerId), job.receivedUnknown ? '' : t('jobs.receivedOn', { date: f.date(job.receivedAt) })].filter(Boolean).join(' · ')}
           </p>
-          <div className="mt-2"><StatusBadge job={job} now={now} /></div>
+          <div className="mt-2 flex flex-wrap items-center gap-2"><StatusBadge job={job} now={now} /><AddOrder job={job} /></div>
           {partsDone.length > 0 && <p className="mt-1 text-sm" data-testid="parts-done">{t('jobs.partsDone', { names: new Intl.ListFormat(f.locale).format(partsDone) })}</p>}
         </div>
         {/* 1.40 (S3): three actions in sight; sharing the file, duplicating and deleting live in the ⋯ menu. */}
@@ -141,6 +143,8 @@ export function JobDetail() {
           <Link to={`/admin/jobs/${job.id}/report`} className="inline-flex min-h-11 basis-full items-center text-sm text-muted underline underline-offset-4 hover:text-text">{t('jobs.pdfMore')}</Link>
         </div>
       </div>
+
+      <SameWork job={job} />
 
       {/* Same punch actions as the work board. */}
       <section className="card space-y-3" aria-label={t('work.title')}>

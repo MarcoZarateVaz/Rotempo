@@ -151,6 +151,8 @@ export interface JobImportResult {
   part?: { name: string; stages: number; others: string[] }
   /** It came in as a new job, but these jobs here have the same order (with another type or model). */
   sameOrder: string[]
+  /** It has an order now, and another job here is the same order, type and model: they can be joined (see jobSet.ts). */
+  twin?: string
 }
 type Span = [start: number, end: number]
 /** One field that differs: `mine` is what this device had and `theirs` what the file says, when they are short enough to show. */
@@ -260,6 +262,17 @@ export async function findMergeTarget(db: RotempoDB, payload: JobSharePayload): 
   return job ? { job, by: 'order' } : undefined
 }
 
+/** For a file that came without an order: open jobs here of the same type and model, which may be the same work (1.43). */
+export async function sameModelJobs(db: RotempoDB, payload: JobSharePayload): Promise<Job[]> {
+  const incoming = decodeValue(payload.job) as Job
+  if (orderKey(incoming.orderNumber)) return []
+  const map = await matchCatalogs(db, decodeCatalogs(payload))
+  const typeId = map.jobTypes.get(incoming.jobTypeId)
+  const modelId = incoming.modelId ? map.models.get(incoming.modelId) : undefined
+  if (!typeId || !modelId) return []
+  return live(await db.jobs.toArray()).filter((j) => !isClosed(j.status) && j.jobTypeId === typeId && j.modelId === modelId)
+}
+
 /** Jobs here with the same order number as the file, whatever their type or model: the same work written another way? */
 export async function sameOrderJobs(db: RotempoDB, payload: JobSharePayload): Promise<Job[]> {
   const key = orderKey(str(payload.job.orderNumber))
@@ -348,9 +361,13 @@ export async function importJobShare(db: RotempoDB, payload: JobSharePayload, in
       }
       for (const k of JOB_FIELDS) await compare(k, cur[k], job[k], () => { (next as unknown as Row)[k] = job[k] })
       await compare('customerId', cur.customerId, str(job.customerId) ? map.customers.get(job.customerId!) : undefined, () => { next.customerId = map.customers.get(job.customerId ?? '') })
+      if (job.setId && !cur.setId) next.setId = job.setId
+      // Started without its order (1.43): whichever phone writes it down first gives it to the joined job.
+      const noOrder = !orderKey(cur.orderNumber) && !stale && !!orderKey(job.orderNumber)
+      if (noOrder) next.orderNumber = job.orderNumber
       // Order and model say which job this is: with several phones joined here, one of them can't change it for all.
       if (base || alone) {
-        await compare('orderNumber', cur.orderNumber, job.orderNumber, () => { next.orderNumber = job.orderNumber }, alone)
+        if (!noOrder) await compare('orderNumber', cur.orderNumber, job.orderNumber, () => { next.orderNumber = job.orderNumber }, alone)
         await compare('model', modelKey(cur.jobTypeId, cur.modelId), modelKey(typeId(job.jobTypeId), modelId(job.modelId)), () => { next.jobTypeId = typeId(job.jobTypeId)!; next.modelId = modelId(job.modelId) }, alone)
       }
       // Finished by its sender: whether the job is, is seen at the end, with everything in.
@@ -572,6 +589,10 @@ export async function importJobShare(db: RotempoDB, payload: JobSharePayload, in
           if (target) result.changed.push({ field: 'status' })
         }
       }
+    }
+    if (after && orderKey(after.orderNumber)) {
+      const twin = live(await db.jobs.toArray()).find((j) => j.id !== jobId && orderKey(j.orderNumber) === orderKey(after.orderNumber) && modelKey(j.jobTypeId, j.modelId) === modelKey(after.jobTypeId, after.modelId))
+      if (twin) result.twin = twin.id
     }
     if (before && isClosed(before.status)) {
       const ms = (await worked(jobId)) - before.ms
