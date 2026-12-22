@@ -294,3 +294,20 @@ test('a night shift: in at 22:00, still in after midnight, and the next night it
   await morning(page).getByRole('button', { name: 'Sí, sigo en esto' }).click()
   await expect.poll(() => range(page)).toEqual([[first, at(16, 6).getTime()], [at(16, 22).getTime(), undefined]])
 })
+
+test('a job left open over a company holiday skips it, and punching in that day asks about overtime', async ({ page }) => {
+  await start(page, at(23, 10)) // Wednesday; the 24th and 25th are company holidays
+  await inOut(page, 'Entrada').click()
+  await expect(inOut(page, 'Salida')).toBeVisible()
+  await openAt(page, at(28, 9))
+  await morning(page).getByRole('button', { name: 'Sí, sigo en esto' }).click()
+  await expect(morning(page)).toBeHidden()
+  const first = (await range(page))[0]![0]!
+  await expect.poll(() => range(page)).toEqual([[first, at(23, 16).getTime()], [at(28, 7).getTime(), undefined]])
+  await inOut(page, 'Salida').click()
+  await expect(inOut(page, 'Entrada')).toBeVisible()
+  await openAt(page, at(31, 9))
+  if (await morning(page).isVisible()) await morning(page).getByRole('button', { name: /^No/ }).click()
+  await inOut(page, 'Entrada').click()
+  await expect(overtimeQuestion(page)).toBeVisible()
+})

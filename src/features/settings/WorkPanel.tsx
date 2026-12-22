@@ -3,7 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { useSettings } from '../../stores/settingsStore'
 import { useFormat } from '../../ui/hooks'
 import { dailyHoursMs } from '../../domain/worktime'
+import { holidayName } from '../../domain/companyHolidays'
+import { localDayKey } from '../../domain/schedule'
 import { formatHours } from '../../domain/time'
+import { Collapsible } from '../../ui/Collapsible'
 import { Button } from '../../ui/Button'
 import { PlusIcon, XIcon } from '../../ui/icons'
 import { WeekdayHint } from '../../ui/WeekdayHint'
@@ -28,6 +31,30 @@ export function WorkPanel() {
     const [y, m, d] = key.split('-').map(Number)
     return new Date(y!, m! - 1, d!).toLocaleDateString(f.locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
   }
+  const today = localDayKey(Date.now())
+  const coming = holidays.filter((h) => h >= today)
+  const past = holidays.filter((h) => h < today)
+  const years = [...new Set(coming.map((h) => h.slice(0, 4)))]
+  const dayLabel = (h: string) => {
+    const name = holidayName(h)
+    return name ? `${fmtDay(h)} · ${t(`schedule.holidayNames.${name}`)}` : fmtDay(h)
+  }
+  const dayList = (days: string[]) => (
+    <ul className="flex flex-wrap gap-2">
+      {days.map((h) => {
+        const label = dayLabel(h)
+        return (
+          <li key={h} className="chip chip-neutral max-w-full gap-1 whitespace-normal pr-0.5">
+            {label}
+            <button type="button" className="grid min-h-8 min-w-8 place-items-center rounded hover:bg-surface-3"
+              aria-label={`${t('common.delete')}: ${label}`} onClick={() => setS({ holidays: holidays.filter((x) => x !== h) })}>
+              <XIcon size={14} aria-hidden />
+            </button>
+          </li>
+        )
+      })}
+    </ul>
+  )
   const dayName = (d: number) => new Date(2024, 0, d === 0 ? 7 : d).toLocaleDateString(f.locale, { weekday: 'short' })
   return (
     <section className="card space-y-4" aria-labelledby="work-h">
@@ -52,8 +79,9 @@ export function WorkPanel() {
           </label>
         ))}
       </div>
-      <fieldset className="space-y-2">
-        <legend className="label mb-1">{t('schedule.holidays')}</legend>
+      <Collapsible id="settings.holidays" title={t('schedule.holidays')} className="rounded-lg border border-border px-3 py-1"
+        summary={coming[0] && t('schedule.nextHoliday', { day: dayLabel(coming[0]) })}>
+        <div className="min-w-0 space-y-2 pb-2">
         <p className="text-sm text-muted">{t('schedule.holidaysHelp')}</p>
         <div className="flex flex-wrap items-end gap-2">
           <label className="label">{t('schedule.holidayDate')}
@@ -62,20 +90,20 @@ export function WorkPanel() {
           </label>
           <Button icon={PlusIcon} disabled={!holiday} onClick={addHoliday}>{t('schedule.addHoliday')}</Button>
         </div>
-        {holidays.length > 0 && (
-          <ul className="flex flex-wrap gap-2">
-            {holidays.map((h) => (
-              <li key={h} className="chip chip-neutral gap-1 pr-0.5">
-                {fmtDay(h)}
-                <button type="button" className="grid min-h-8 min-w-8 place-items-center rounded hover:bg-surface-3"
-                  aria-label={`${t('common.delete')}: ${fmtDay(h)}`} onClick={() => setS({ holidays: holidays.filter((x) => x !== h) })}>
-                  <XIcon size={14} aria-hidden />
-                </button>
-              </li>
-            ))}
-          </ul>
+        {years.map((y) => (
+          <div key={y} className="space-y-1">
+            <h3 className="label">{y}</h3>
+            {dayList(coming.filter((h) => h.startsWith(y)))}
+          </div>
+        ))}
+        {past.length > 0 && (
+          <details>
+            <summary className="min-h-11 cursor-pointer content-center text-sm text-muted">{t('schedule.pastHolidays', { n: past.length })}</summary>
+            {dayList(past)}
+          </details>
         )}
-      </fieldset>
+        </div>
+      </Collapsible>
       <label className="flex min-h-11 items-center justify-between gap-3">
         <span>{t('schedule.wakeLock')}</span>
         <input type="checkbox" className="h-6 w-6" checked={settings.wakeLock} onChange={(e) => void update({ wakeLock: e.target.checked })} />

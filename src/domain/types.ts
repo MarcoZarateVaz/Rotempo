@@ -74,6 +74,8 @@ export interface Settings {
   ownerPersonId?: string
   /** 1.39: the grease filling stage was added to the jobs that were open (done once per device). */
   greaseStageOpenJobs?: boolean
+  /** 1.48: the company's holidays (2026 list and the same days of 2027) were added to the work schedule once. */
+  companyHolidays2027?: boolean
   updatedAt: number
 }
 
