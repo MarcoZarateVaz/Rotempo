@@ -1243,7 +1243,8 @@
     "newPeopleShort": "New person on this phone, inactive: {{names}}",
     "unsent": "Not sent to the lead",
     "unsentNotice_one": "1 job has changes not sent to the lead:",
-    "unsentNotice_other": "{{count}} jobs have changes not sent to the lead:"
+    "unsentNotice_other": "{{count}} jobs have changes not sent to the lead:",
+    "downloaded": "This device did not open its share menu, so it saved the file \"{{name}}\" to Downloads. Send it as an attachment by email, WhatsApp or Drive."
   },
   "device": {
     "title": "This phone: technician or area lead",

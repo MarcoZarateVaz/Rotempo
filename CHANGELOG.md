@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.40.1] - 2026-12-22
+
+### Corregido
+- **Enviar al líder** no abría nada en el teléfono ni en Windows: el menú para compartir no acepta archivos .rtjob, así que el archivo se guardaba sin avisar en Descargas. Ahora se manda como adjunto de texto (`…rtjob.txt`), que sí abre el menú de compartir (correo, WhatsApp, Drive, Bluetooth…). El líder lo importa igual que antes. Si un dispositivo no tiene menú para compartir, la app guarda el archivo y dice dónde quedó.
+
 ## [1.40.0] - 2026-12-22 · Un teléfono por técnico
 
 Versión oficial con todo lo probado en la beta (1.40.0-beta.1 a beta.26; el detalle de cada paso está abajo).

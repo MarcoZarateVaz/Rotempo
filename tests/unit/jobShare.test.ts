@@ -187,3 +187,18 @@ describe('sharing one job with another device', () => {
     for (const x of [ana.db, lead]) await x.delete()
   })
 })
+
+describe('sending through a share sheet that refuses .rtjob', () => {
+  it('the .rtjob.txt form (base64 text) reads back as the same job', async () => {
+    const { jobShareTextFile } = await import('../../src/data/jobShare')
+    const ana = await techPhone('Ana', new Date(2026, 11, 14, 8).getTime())
+    const bytes = await jobShareBytes(await buildJobShare(ana.db, ana.jobId, 'Ana'))
+    const file = jobShareTextFile(bytes, 'rotempo-trabajo-WO-100001-Ana.rtjob')
+    expect(file.name).toBe('rotempo-trabajo-WO-100001-Ana.rtjob.txt')
+    expect(file.type).toBe('text/plain')
+    const back = await readJobShare(new Uint8Array(await file.arrayBuffer()))
+    expect(back.job.id).toBe(ana.jobId)
+    expect(back.from).toBe('Ana')
+    await expect(readJobShare(new TextEncoder().encode('hola') as Uint8Array<ArrayBuffer>)).rejects.toBeInstanceOf(InvalidJobFileError)
+  })
+})

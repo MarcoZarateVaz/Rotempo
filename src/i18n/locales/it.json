@@ -1243,7 +1243,8 @@
     "newPeopleShort": "Persona nuova su questo telefono, inattiva: {{names}}",
     "unsent": "Non inviato al capo",
     "unsentNotice_one": "1 lavoro ha modifiche non inviate al capo:",
-    "unsentNotice_other": "{{count}} lavori hanno modifiche non inviate al capo:"
+    "unsentNotice_other": "{{count}} lavori hanno modifiche non inviate al capo:",
+    "downloaded": "Questo dispositivo non ha aperto il menu di condivisione, quindi ha salvato il file «{{name}}» in Download. Invialo come allegato via email, WhatsApp o Drive."
   },
   "device": {
     "title": "Questo telefono: tecnico o capo area",

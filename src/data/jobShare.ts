@@ -1,4 +1,5 @@
 import type { RotempoDB } from './db'
+import { fromB64, toB64 } from '../security/crypto'
 import { newId } from './ids'
 import { audit } from './audit'
 import { decodeValue, encodeValue, gunzip, gzip } from './backup'
@@ -76,11 +77,27 @@ export async function jobShareBytes(payload: JobSharePayload): Promise<Uint8Arra
   return gzip(new TextEncoder().encode(JSON.stringify(payload)))
 }
 
-/** Reads an .rtjob file. A backup (.rtbk) or any other file is refused with InvalidJobFileError. */
+/**
+ * Phones and computers only open their share sheet (mail, WhatsApp, Drive, Bluetooth…) for known kinds of
+ * file, and .rtjob is not one of them: the browser just saved it to Downloads, silently (Joker, 1.40.0).
+ * The same file goes as a text attachment instead (".rtjob.txt": a header line and the bytes in base64),
+ * which every share sheet takes. Import reads both.
+ */
+const TEXT_HEADER = 'ROTEMPO-RTJOB-B64'
+export function jobShareTextFile(bytes: Uint8Array<ArrayBuffer>, name: string): File {
+  return new File([`${TEXT_HEADER}\n${toB64(bytes)}\n`], `${name}.txt`, { type: 'text/plain' })
+}
+const fromText = (bytes: Uint8Array<ArrayBuffer>): Uint8Array<ArrayBuffer> => {
+  const head = new TextDecoder().decode(bytes.subarray(0, TEXT_HEADER.length + 3)).replace(/^\uFEFF/, '')
+  if (!head.startsWith(TEXT_HEADER)) return bytes
+  return fromB64(new TextDecoder().decode(bytes).replace(/^\uFEFF/, '').slice(TEXT_HEADER.length).replace(/\s+/g, ''))
+}
+
+/** Reads an .rtjob file (or its .rtjob.txt form). A backup (.rtbk) or any other file is refused with InvalidJobFileError. */
 export async function readJobShare(bytes: Uint8Array<ArrayBuffer>): Promise<JobSharePayload> {
   let p: JobSharePayload
   try {
-    p = JSON.parse(new TextDecoder().decode(await gunzip(bytes))) as JobSharePayload
+    p = JSON.parse(new TextDecoder().decode(await gunzip(fromText(bytes)))) as JobSharePayload
   } catch { throw new InvalidJobFileError() }
   if (p?.app !== 'rotempo' || p.kind !== 'job' || !p.job?.id || typeof p.tables !== 'object' || typeof p.catalogs !== 'object') throw new InvalidJobFileError()
   return p

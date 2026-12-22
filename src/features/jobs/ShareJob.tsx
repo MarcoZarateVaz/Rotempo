@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { db } from '../../data/db'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { buildJobShare, findMergeTarget, importJobShare, jobShareBytes, jobShareFileName, readJobShare, InvalidJobFileError, type JobImportResult, type JobSharePayload, type MergeTarget } from '../../data/jobShare'
+import { jobShareTextFile, buildJobShare, findMergeTarget, importJobShare, jobShareBytes, jobShareFileName, readJobShare, InvalidJobFileError, type JobImportResult, type JobSharePayload, type MergeTarget } from '../../data/jobShare'
 import { readFileBytes } from '../../ui/files'
 import { Button } from '../../ui/Button'
 import { Modal } from '../../ui/Modal'
@@ -12,6 +12,7 @@ import { useFormat } from '../../ui/hooks'
 import { useDevice } from '../../ui/useDevice'
 import { useNames } from '../../ui/useNames'
 import { usePdfShare } from '../reports/usePdfShare'
+import { canShareFile } from '../reports/exportJobPdf'
 import { markSent, useUnsent } from '../../data/sendState'
 import type { Job } from '../../domain/types'
 
@@ -28,7 +29,11 @@ export function ShareJobButton({ job, title }: { job: Job; title: string }) {
   const build = async () => {
     sentAt.current = Date.now()
     const bytes = await jobShareBytes(await buildJobShare(db, job.id, tech ? owner?.name : undefined))
-    return new File([bytes], jobShareFileName(job, tech ? owner?.name : undefined), { type: 'application/octet-stream' })
+    const file = new File([bytes], jobShareFileName(job, tech ? owner?.name : undefined), { type: 'application/octet-stream' })
+    // A share sheet that refuses .rtjob takes it as a text attachment; with no share sheet at all it is downloaded as is.
+    if (canShareFile(file)) return file
+    const text = jobShareTextFile(bytes, file.name)
+    return canShareFile(text) ? text : file
   }
   const [label, now] = tech ? [t('jobShare.toLead'), t('jobShare.toLeadNow')] : [t('jobShare.share'), t('jobShare.shareNow')]
   return (
@@ -38,6 +43,7 @@ export function ShareJobButton({ job, title }: { job: Job; title: string }) {
       </Button>
       {tech && unsent && <span className="chip chip-warn text-xs" data-testid="unsent-chip">{t('jobShare.unsent')}</span>}
       {share.failed && <span role="alert" className="text-sm text-alert">{t('jobShare.error')}</span>}
+      {share.downloaded && <p role="status" className="notice basis-full text-sm" data-testid="share-downloaded">{t('jobShare.downloaded', { name: share.downloaded })}</p>}
     </>
   )
 }

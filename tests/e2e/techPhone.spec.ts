@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { writeFileSync } from 'node:fs'
 import { completeSetup, unlockIfNeeded } from './helpers.ts'
 
 test("a technician's phone punches only its owner, in one tap per stage", async ({ page }) => {
@@ -173,4 +174,54 @@ test('the work order is always WO- and 6 digits', async ({ page }) => {
   await expect(order).toHaveValue('123456')
   await page.getByRole('button', { name: 'Guardar' }).click()
   await expect(page.getByRole('listitem').filter({ hasText: 'WO-123456' }).first()).toBeVisible()
+})
+
+test("Send to the lead opens the share sheet as a text attachment where .rtjob is refused, and the lead imports it", async ({ browser, page }) => {
+  test.setTimeout(120_000)
+  // Like Chrome on Android and Windows: the share sheet takes text files, not .rtjob.
+  await page.addInitScript(() => {
+    const w = window as unknown as { __shared?: Array<{ name: string; type: string; text: string }> }
+    w.__shared = []
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: (d: { files?: File[] }) => !!d.files?.every((f) => f.name.endsWith('.txt')) })
+    Object.defineProperty(navigator, 'share', { configurable: true, value: async (d: { files: File[] }) => { for (const f of d.files) w.__shared!.push({ name: f.name, type: f.type, text: await f.text() }) } })
+  })
+  await completeSetup(page, { tech: 'Ana' })
+  await page.getByRole('link', { name: 'Nuevo trabajo' }).click()
+  await page.getByLabel('Número de orden').fill('100240')
+  await page.getByLabel('Modelo', { exact: true }).fill('Modelo Texto')
+  await page.getByRole('button', { name: 'Guardar' }).click()
+  await page.getByRole('link', { name: 'Trabajos' }).first().click()
+  await page.getByRole('link', { name: /WO-100240/ }).click()
+  await page.getByRole('button', { name: 'Enviar al líder' }).click()
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __shared: unknown[] }).__shared.length)).toBe(1)
+  const shared = await page.evaluate(() => (window as unknown as { __shared: Array<{ name: string; type: string; text: string }> }).__shared[0]!)
+  expect(shared.name).toBe('rotempo-trabajo-WO-100240-Ana.rtjob.txt')
+  expect(shared.type).toBe('text/plain')
+  await expect(page.getByTestId('share-downloaded')).toHaveCount(0)
+
+  const leadCtx = await browser.newContext({ baseURL: test.info().project.use.baseURL, serviceWorkers: 'block' })
+  const lead = await leadCtx.newPage()
+  await completeSetup(lead)
+  await lead.goto('./#/admin/jobs')
+  const path = test.info().outputPath(shared.name)
+  writeFileSync(path, shared.text)
+  await lead.getByLabel('Importar trabajo').setInputFiles(path)
+  const dlg = lead.getByRole('dialog', { name: 'Importar un trabajo compartido' })
+  await expect(dlg.getByText('WO-100240')).toBeVisible()
+  await dlg.getByRole('button', { name: 'Agregar trabajo' }).click()
+  await expect(lead.getByRole('dialog', { name: 'Trabajo agregado' })).toBeVisible()
+  await leadCtx.close()
+})
+
+test("with no share sheet, Send to the lead downloads the file and says where it went", async ({ page }) => {
+  await page.addInitScript(() => { Object.defineProperty(navigator, 'share', { configurable: true, value: undefined }) })
+  await completeSetup(page, { tech: 'Ana' })
+  await page.getByRole('link', { name: 'Nuevo trabajo' }).click()
+  await page.getByLabel('Número de orden').fill('100241')
+  await page.getByLabel('Modelo', { exact: true }).fill('Modelo Descarga')
+  await page.getByRole('button', { name: 'Guardar' }).click()
+  await page.getByRole('link', { name: 'Trabajos' }).first().click()
+  await page.getByRole('link', { name: /WO-100241/ }).click()
+  await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Enviar al líder' }).click()])
+  await expect(page.getByTestId('share-downloaded')).toContainText('rotempo-trabajo-WO-100241-Ana.rtjob')
 })
