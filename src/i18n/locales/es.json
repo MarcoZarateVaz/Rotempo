@@ -1381,6 +1381,14 @@
     "badTime": "Revisa la hora: debe ser después de tu entrada y no puede ser más tarde que ahora.",
     "day0": "Hoy",
     "day1": "Ayer",
-    "day2": "Antier"
+    "day2": "Antier",
+    "goodMorning": "Buenos días, {{name}}",
+    "stillOn": "¿Sigues trabajando en esto?",
+    "stillYes": "Sí, sigo en esto",
+    "stillOther": "No, voy a otra etapa o trabajo",
+    "stillOff": "Hoy no estoy trabajando",
+    "todayIn": "Entrada:",
+    "changeTime": "Cambiar hora",
+    "badIn": "Revisa la hora de entrada: no puede ser más tarde que ahora."
   }
 }

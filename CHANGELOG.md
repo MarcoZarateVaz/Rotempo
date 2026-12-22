@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.41.0-beta.3] - 2026-12-22 · Beta: ¿Sigues trabajando en esto?
+
+### Nuevo
+- **Pregunta de cada mañana** (teléfono del técnico): la primera vez que se abre la app en un día laboral, después del PIN, muestra el último trabajo y etapa y pregunta **¿Sigues trabajando en esto?**
+  - **Sí, sigo en esto** marca la entrada desde el inicio del turno (7:00); con **Cambiar hora** se corrige. **No, voy a otra etapa o trabajo** lleva a Mi tiempo. **Hoy no estoy trabajando** no cuenta nada.
+  - Si quedó una salida olvidada, sale en la misma ventana, arriba: ¿Saliste a las 4:00 p.m.?
+  - No sale si ya hay una entrada ese día, si el trabajo terminó o está en espera, después del turno, ni en días no laborales. Si se cierra sin contestar, no cuenta el día y vuelve a preguntar la próxima vez que se abra la app.
+
 ## [1.41.0-beta.2] - 2026-12-22 · Beta: ¿Saliste a las 4:00?
 
 ### Cambiado

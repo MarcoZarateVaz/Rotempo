@@ -1381,6 +1381,14 @@
     "badTime": "Check the time: it must be after you came in and not later than now.",
     "day0": "Today",
     "day1": "Yesterday",
-    "day2": "Two days ago"
+    "day2": "Two days ago",
+    "goodMorning": "Good morning, {{name}}",
+    "stillOn": "Still working on this?",
+    "stillYes": "Yes, still on this",
+    "stillOther": "No, another stage or job",
+    "stillOff": "I'm not working today",
+    "todayIn": "Punch in:",
+    "changeTime": "Change time",
+    "badIn": "Check the time in: it can't be later than now."
   }
 }

@@ -1381,6 +1381,14 @@
     "badTime": "Controlla l'ora: deve essere dopo l'entrata e non oltre adesso.",
     "day0": "Oggi",
     "day1": "Ieri",
-    "day2": "L'altro ieri"
+    "day2": "L'altro ieri",
+    "goodMorning": "Buongiorno, {{name}}",
+    "stillOn": "Stai ancora lavorando su questo?",
+    "stillYes": "Sì, continuo su questo",
+    "stillOther": "No, un'altra fase o lavoro",
+    "stillOff": "Oggi non lavoro",
+    "todayIn": "Entrata:",
+    "changeTime": "Cambia ora",
+    "badIn": "Controlla l'ora di entrata: non può essere oltre adesso."
   }
 }
