@@ -3,13 +3,8 @@
     "name": "Rotempo"
   },
   "nav": {
-    "work": "Work",
-    "admin": "Admin",
-    "dashboard": "Dashboard",
     "jobs": "Jobs",
     "settings": "Settings",
-    "switchToWork": "Go to Work view",
-    "switchToAdmin": "Go to Admin view",
     "timesheet": "Timesheet",
     "stats": "Averages",
     "catalogs": "Catalogs",
@@ -17,7 +12,11 @@
     "people": "Staff",
     "health": "Shop health",
     "myTime": "My time",
-    "more": "More"
+    "more": "More",
+    "hours": "Hours",
+    "shop": "Shop",
+    "board": "Board",
+    "main": "Menu"
   },
   "lang": {
     "label": "Language",
@@ -28,8 +27,7 @@
   "theme": {
     "label": "Theme",
     "light": "Light",
-    "dark": "Dark",
-    "toggle": "Toggle light/dark theme"
+    "dark": "Dark"
   },
   "work": {
     "title": "Punch board",
@@ -1569,5 +1567,12 @@
     "joinJobs_other": "Joining them moves the {{count}} jobs of “{{from}}” to “{{into}}”.",
     "joinFinal": "They can't be separated afterwards.",
     "join": "Join"
+  },
+  "more": {
+    "people": "Who works in the shop and their role.",
+    "catalogs": "Job types, stages, models and customers.",
+    "board": "Punch someone in or out from this phone.",
+    "trash": "Deleted jobs you can still restore.",
+    "settings": "Theme, language, backup, schedule, Excel and more."
   }
 }

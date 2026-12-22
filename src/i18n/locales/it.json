@@ -3,13 +3,8 @@
     "name": "Rotempo"
   },
   "nav": {
-    "work": "Lavoro",
-    "admin": "Amministrazione",
-    "dashboard": "Cruscotto",
     "jobs": "Lavori",
     "settings": "Impostazioni",
-    "switchToWork": "Vai alla vista Lavoro",
-    "switchToAdmin": "Vai alla vista Amministrativa",
     "timesheet": "Foglio ore",
     "stats": "Medie",
     "catalogs": "Cataloghi",
@@ -17,7 +12,11 @@
     "people": "Personale",
     "health": "Salute officina",
     "myTime": "Il mio tempo",
-    "more": "Altro"
+    "more": "Altro",
+    "hours": "Ore",
+    "shop": "Officina",
+    "board": "Bacheca",
+    "main": "Menu"
   },
   "lang": {
     "label": "Lingua",
@@ -28,8 +27,7 @@
   "theme": {
     "label": "Tema",
     "light": "Chiaro",
-    "dark": "Scuro",
-    "toggle": "Cambia tema chiaro/scuro"
+    "dark": "Scuro"
   },
   "work": {
     "title": "Bacheca timbrature",
@@ -1569,5 +1567,12 @@
     "joinJobs_other": "Unendoli, i {{count}} lavori di «{{from}}» passano a «{{into}}».",
     "joinFinal": "Dopo non si possono separare.",
     "join": "Unisci"
+  },
+  "more": {
+    "people": "Chi lavora in officina e il suo ruolo.",
+    "catalogs": "Tipi di lavoro, fasi, modelli e clienti.",
+    "board": "Timbrare l'entrata o l'uscita di qualcuno da questo telefono.",
+    "trash": "Lavori eliminati che puoi ancora ripristinare.",
+    "settings": "Tema, lingua, backup, orario, Excel e altro."
   }
 }

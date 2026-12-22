@@ -23,7 +23,7 @@ export function Layout() {
       <TopBar />
       {/* overflow-x-clip hides the sideways slide of a page without breaking sticky bars. */}
       <main className={`flex-1 overflow-x-clip ${mini ? 'pb-40' : 'pb-24'}`}>
-        {/* Admin keeps one wrapper so its tab strip stays put; its pages animate inside it. */}
+        {/* These pages share one wrapper (the PIN check of AdminLayout); they animate inside it. */}
         <PageTransition id={isAdminPath(path) ? '/admin' : path}>
           <Outlet />
         </PageTransition>

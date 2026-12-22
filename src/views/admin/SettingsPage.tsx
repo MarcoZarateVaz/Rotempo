@@ -12,6 +12,7 @@ import { WorkPanel } from '../../features/settings/WorkPanel'
 import { PhotoSettingsPanel } from '../../features/settings/PhotoSettingsPanel'
 import { TorqueLimitsPanel, TorqueSettingsPanel } from '../../features/settings/TorqueSettingsPanel'
 import { LanguageSwitcher } from '../../ui/LanguageSwitcher'
+import { ThemeSwitcher } from '../../ui/ThemeSwitcher'
 import { GuideLink } from '../../ui/GuideLink'
 import { DevicePanel } from '../../features/device/DevicePanel'
 import { ExcelExport, ReportHeader } from '../../features/reports/ReportsPage'
@@ -42,6 +43,11 @@ export function SettingsPage() {
       <section className="card flex flex-wrap items-center gap-3" aria-labelledby="lang-h">
         <h2 id="lang-h" className="mr-auto font-semibold">{t('lang.label')}</h2>
         <LanguageSwitcher />
+      </section>
+
+      <section className="card flex flex-wrap items-center gap-3" aria-labelledby="theme-h">
+        <h2 id="theme-h" className="mr-auto font-semibold">{t('theme.label')}</h2>
+        <ThemeSwitcher />
       </section>
 
       <section className="card flex flex-wrap items-center gap-3" aria-labelledby="guide-h">

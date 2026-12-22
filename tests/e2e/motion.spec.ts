@@ -2,23 +2,25 @@ import { expect, test, type Page } from '@playwright/test'
 import { completeSetup } from './helpers.ts'
 
 const pageAnimation = (page: Page) =>
-  page.locator('main [data-page-motion], main .page-fwd, main .page-back, main .page-fade, main .page-zoom').last()
+  page.locator('main [data-page-motion], main .page-fwd, main .page-back, main .page-fade').last()
 
 test('changing pages animates the new page from the side it comes from', async ({ page }) => {
   await completeSetup(page)
   await page.goto('./#/admin/jobs')
   await expect(page.getByRole('heading', { name: 'Trabajos', level: 1 })).toBeVisible()
-  await page.getByRole('navigation').getByRole('link', { name: 'Ajustes' }).click()
+  const menu = page.getByRole('navigation', { name: 'Menú' })
+  await menu.getByRole('link', { name: 'Más' }).click()
   await expect(pageAnimation(page)).toHaveClass('page-fwd')
-  await page.getByRole('navigation', { name: 'Administración' }).getByRole('link', { name: 'Salud del taller' }).click()
-  await expect(pageAnimation(page)).toHaveClass('page-back')
-  await page.getByRole('banner').getByRole('link', { name: 'Trabajo', exact: true }).click()
-  await expect(pageAnimation(page)).toHaveClass('page-zoom')
+  await page.getByRole('list', { name: 'Más' }).getByRole('link', { name: /^Ajustes/ }).click()
+  await expect(page).toHaveURL(/#\/admin\/settings$/)
+  await expect(pageAnimation(page)).toHaveClass('page-fwd')
+  await expect(menu.getByRole('link', { name: 'Más' })).toHaveAttribute('aria-current', 'page')
   // Browser Back and Forward: Back comes from the left, Forward from the right again.
   // (Links, not page.goto: a typed-in hash has no history index, like a hand-edited URL.)
-  await page.getByRole('banner').getByRole('link', { name: 'Administración', exact: true }).click()
+  await menu.getByRole('link', { name: 'Taller' }).click()
   await expect(page).toHaveURL(/#\/admin$/)
-  await page.getByRole('navigation').getByRole('link', { name: 'Trabajos' }).click()
+  await expect(pageAnimation(page)).toHaveClass('page-back')
+  await menu.getByRole('link', { name: 'Trabajos' }).click()
   await expect(page).toHaveURL(/#\/admin\/jobs$/)
   await page.getByRole('link', { name: 'Nuevo trabajo' }).click()
   await expect(page).toHaveURL(/#\/admin\/jobs\/new$/)
@@ -35,8 +37,8 @@ test('with "reduce motion" on, pages change without animating', async ({ page })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await completeSetup(page)
   await page.goto('./#/admin/jobs')
-  await page.getByRole('navigation').getByRole('link', { name: 'Ajustes' }).click()
-  await expect(page.getByRole('heading', { name: 'Ajustes', level: 1 })).toBeVisible()
+  await page.getByRole('navigation').getByRole('link', { name: 'Más' }).click()
+  await expect(page.getByRole('heading', { name: 'Más', level: 1 })).toBeVisible()
   const wrapper = page.locator('main .page-fwd')
   await expect(wrapper).toHaveCount(1)
   // Neither the page nor its blocks move.
@@ -56,7 +58,7 @@ test('the admin PIN screen covers the whole screen while the page animates in', 
   const cdp = await page.context().newCDPSession(page)
   await cdp.send('Animation.enable')
   await cdp.send('Animation.setPlaybackRate', { playbackRate: 0 })
-  await page.getByRole('banner').getByRole('link', { name: 'Administración', exact: true }).click()
+  await page.getByRole('banner').getByRole('link', { name: 'Trabajos', exact: true }).click()
   const lock = page.getByRole('dialog', { name: 'Ingresa tu PIN' })
   await expect(lock).toBeVisible()
   const box = (await lock.boundingBox())!

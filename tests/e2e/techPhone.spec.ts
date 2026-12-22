@@ -27,11 +27,11 @@ test("a technician's phone punches only its owner, in one tap per stage", async 
   await page.getByRole('button', { name: 'Salida: Ana Técnica' }).click()
   await expect(page.getByText(/Fuera · Toca Entrada/)).toBeVisible()
 
-  // The Jobs side shows only jobs, hours and settings.
+  // The menu has their time, jobs, hours and settings, and nothing of the shop.
   await page.getByRole('link', { name: 'Trabajos' }).first().click()
   await expect(page).toHaveURL(/#\/admin\/jobs$/)
-  const nav = page.getByRole('navigation', { name: 'Administración' })
-  await expect(nav.getByRole('link')).toHaveCount(3)
+  const nav = page.getByRole('navigation', { name: 'Menú' })
+  await expect(nav.getByRole('link')).toHaveText(['Mi tiempo', 'Trabajos', 'Horas', 'Ajustes'])
   await page.goto('./#/admin/health')
   await expect(page).toHaveURL(/#\/admin\/jobs$/)
 
@@ -41,13 +41,13 @@ test("a technician's phone punches only its owner, in one tap per stage", async 
   await page.getByRole('button', { name: 'Cambiar técnico / líder' }).click()
   await page.getByRole('button', { name: /Soy líder de área/ }).click()
   await expect(page.getByText('Líder de área', { exact: true })).toBeVisible()
-  await expect(nav.getByRole('link')).toHaveCount(6)
+  await expect(nav.getByRole('link')).toHaveText(['Trabajos', 'Horas', 'Taller', 'Más'])
   await page.getByRole('button', { name: 'Cambiar técnico / líder' }).click()
   await page.getByRole('button', { name: /Soy técnico/ }).click()
   await page.getByLabel('Tu nombre').fill('Ana Técnica')
   await page.getByRole('button', { name: 'Guardar' }).click()
   await expect(page.getByText('Técnico: Ana Técnica')).toBeVisible()
-  await expect(nav.getByRole('link')).toHaveCount(3)
+  await expect(nav.getByRole('link')).toHaveText(['Mi tiempo', 'Trabajos', 'Horas', 'Ajustes'])
 })
 
 test("two technicians send the same order to the lead and it becomes one job", async ({ browser, page }) => {

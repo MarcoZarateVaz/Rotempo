@@ -38,7 +38,8 @@ test.describe('app shell', () => {
     await completeSetup(page)
     const html = page.locator('html')
     await expect(html).toHaveAttribute('data-theme', 'dark')
-    await page.getByRole('button', { name: 'Cambiar tema claro/oscuro' }).click()
+    await page.goto('./#/admin/settings')
+    await page.getByRole('group', { name: 'Tema' }).getByRole('button', { name: 'Claro' }).click()
     await expect(html).toHaveAttribute('data-theme', 'light')
   })
 

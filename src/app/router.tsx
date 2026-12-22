@@ -36,6 +36,7 @@ export const router = createHashRouter([
         element: <AdminLayout />,
         children: [
           { index: true, lazy: page('Dashboard', () => import('../views/admin/Dashboard')) },
+          { path: 'more', lazy: page('MorePage', () => import('../views/admin/MorePage')) },
           { path: 'jobs', lazy: page('JobsList', () => import('../features/jobs/JobsList')) },
           { path: 'jobs/new', lazy: page('JobForm', () => import('../features/jobs/JobForm')) },
           { path: 'jobs/trash', lazy: page('TrashPage', () => import('../features/jobs/TrashPage')) },

@@ -3,13 +3,8 @@
     "name": "Rotempo"
   },
   "nav": {
-    "work": "Trabajo",
-    "admin": "Administración",
-    "dashboard": "Tablero",
     "jobs": "Trabajos",
     "settings": "Ajustes",
-    "switchToWork": "Ir a vista Trabajo",
-    "switchToAdmin": "Ir a vista Administrativa",
     "timesheet": "Hoja de horas",
     "stats": "Promedios",
     "catalogs": "Catálogos",
@@ -17,7 +12,11 @@
     "people": "Personal",
     "health": "Salud del taller",
     "myTime": "Mi tiempo",
-    "more": "Más"
+    "more": "Más",
+    "hours": "Horas",
+    "shop": "Taller",
+    "board": "Tablero",
+    "main": "Menú"
   },
   "lang": {
     "label": "Idioma",
@@ -28,8 +27,7 @@
   "theme": {
     "label": "Tema",
     "light": "Claro",
-    "dark": "Oscuro",
-    "toggle": "Cambiar tema claro/oscuro"
+    "dark": "Oscuro"
   },
   "work": {
     "title": "Tablero de punch",
@@ -1569,5 +1567,12 @@
     "joinJobs_other": "Al unirlos, los {{count}} trabajos de «{{from}}» pasan a «{{into}}».",
     "joinFinal": "No se pueden separar después.",
     "join": "Unir"
+  },
+  "more": {
+    "people": "Quién trabaja en el taller y su papel.",
+    "catalogs": "Tipos de trabajo, etapas, modelos y clientes.",
+    "board": "Marcar la entrada y salida de alguien desde este teléfono.",
+    "trash": "Trabajos borrados que todavía puedes restaurar.",
+    "settings": "Tema, idioma, respaldo, horario, Excel y más."
   }
 }
