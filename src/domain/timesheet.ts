@@ -1,5 +1,6 @@
 import type { TimeEntry, WorkSchedule } from './types'
-import { splitByDay } from './time'
+import { addDays, dayKey, splitByDay } from './time'
+import { isOvernight, shiftDay, shiftDayStart, shiftStartOn } from './schedule'
 import { entryWork, waitingMs } from './worktime'
 
 export interface TimesheetRow {
@@ -15,6 +16,22 @@ export interface TimesheetRow {
   lastEnd: number
 }
 
+/** One piece of [start, end) per calendar day, or per shift when it is a night one (its hours go to the day it starts). */
+function pieces(start: number, end: number, s?: WorkSchedule): Array<{ day: string; start: number; end: number }> {
+  const out: Array<{ day: string; start: number; end: number }> = []
+  if (!s || !isOvernight(s)) {
+    let at = start
+    for (const p of splitByDay(start, end)) { out.push({ day: p.day, start: at, end: at + p.ms }); at += p.ms }
+    return out
+  }
+  for (let d = shiftDay(start, s), at = start; at < end; d = addDays(d, 1)) {
+    const next = Math.min(end, shiftDayStart(shiftStartOn(addDays(d, 1), s), s))
+    out.push({ day: dayKey(d), start: at, end: next })
+    at = next
+  }
+  return out
+}
+
 /**
  * Hours per day, person and job between [from, to). Sessions crossing midnight are split.
  * With a schedule, only time inside it counts (plus overtime-marked sessions as extra).
@@ -24,18 +41,21 @@ export function buildTimesheet(entries: TimeEntry[], from: number, to: number, n
   const rows = new Map<string, TimesheetRow>()
   for (const e of entries) {
     if (e.deletedAt) continue
-    const s = Math.max(e.startAt, from)
-    const end = Math.min(e.endAt ?? now, to)
+    const shift = schedule && (e.shift ?? schedule)
+    // The week of a night shift runs from the first shift that starts in it to the end of the last one.
+    const own = (t: number) => (shift && isOvernight(shift) ? shiftDayStart(shiftStartOn(t, shift), shift) : t)
+    const s = Math.max(e.startAt, own(from))
+    const end = Math.min(e.endAt ?? now, own(to))
     if (end <= s) continue
     if (e.kind === 'pause' && !isWaiting(e)) continue
-    for (const piece of splitByDay(s, end)) {
-      const pStart = Math.max(s, new Date(`${piece.day}T00:00`).getTime())
-      const pEnd = Math.min(end, pStart + piece.ms)
+    for (const piece of pieces(s, end, shift)) {
+      const pStart = piece.start
+      const pEnd = piece.end
       let work = 0
       let extra = 0
       let wait = 0
       if (e.kind === 'work') {
-        const w = entryWork({ startAt: pStart, endAt: pEnd, overtime: e.overtime }, now, schedule)
+        const w = entryWork({ startAt: pStart, endAt: pEnd, overtime: e.overtime, shift }, now, schedule)
         work = w.ordinary + w.extra
         extra = w.extra
       } else wait = waitingMs({ startAt: pStart, endAt: pEnd }, now, schedule)

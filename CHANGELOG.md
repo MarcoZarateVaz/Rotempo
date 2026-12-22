@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.42.0-beta.1] - 2026-12-22 · Beta: equipos
+
+Arregla las 8 fallas y agrega las 5 mejoras de la prueba con 4 equipos.
+
+### Cambiado
+- **El trabajo se envía al líder cuando se termina, no cada día.** Al tocar Terminar trabajo sale **Enviar al líder**. Si se deja para después, el trabajo se queda en Abiertos con la etiqueta **Falta enviar al líder** hasta que se envía. Un trabajo en curso ya no avisa nada.
+- **Terminar es por persona:** en el teléfono del líder el trabajo se cierra cuando no quedan etapas y todos los que lo enviaron terminaron. Mientras tanto dice quién ya terminó su parte. Si quedan etapas sin empezar, el técnico elige con un toque **Terminé todo el trabajo** o **Solo terminé mi parte**.
+
+### Nuevo
+- **Equipo** (Hoja de horas del líder): la semana de todos, horas por día y último envío de cada quien.
+- **Enviar los terminados juntos:** con dos o más, un botón los manda en un solo archivo.
+- **No vine esos días:** en la pregunta de la mañana, cuando hubo días completos sin abrir la app.
+- **Enviar avance al equipo:** el líder regresa el trabajo a los técnicos con las etapas y horas de todos.
+- **Equipo por persona** (opcional, en Personal) para filtrar.
+
+### Corregido
+- Lo que el líder corrige o borra en un tiempo se queda, aunque el técnico envíe otra vez. La importación dice qué hora traía el archivo.
+- Avisa cuando entran horas a un trabajo que ya estaba terminado o entregado a almacén.
+- Las horas de cada técnico se cuentan con su propio turno, no con el del teléfono del líder.
+- Los turnos que cruzan la medianoche (22:00 a 6:00) ya cuentan, y cada noche queda en el día en que empieza.
+- Dos personas con el mismo nombre en teléfonos distintos ya no se juntan solas: la app pregunta si es la misma.
+- Combinar los respaldos de dos líderes ya no deja dos veces la misma orden y modelo.
+
 ## [1.41.1] - 2026-12-22 · Cliente en el control rápido
 
 ### Nuevo

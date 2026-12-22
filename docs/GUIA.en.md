@@ -1,10 +1,10 @@
 # Rotempo step-by-step guide
 
-_For anyone opening the app for the first time. Every step has an animation recorded from the real app with demo data._ · Guide for version 1.40.0
+_For anyone opening the app for the first time. Every step has an animation recorded from the real app with demo data._ · Guide for version 1.42.0-beta.1
 
 **Rotempo** measures how long each rebuild of heads, spindles and grippers takes. **Each technician** uses it on **their own phone**: they **punch in** and **punch out** on each **stage** of the job (disassembly, cleaning, inspection…), take photos and write down torque, grease and how the pieces arrived.
 
-When they finish (or at the end of the day), the technician taps **Send to lead**. The **area lead** does not punch: they import everyone's files and the app joins them into **one job per order and model**, with its **PDF**.
+When they finish a job, the technician taps **Send to lead**. The **area lead** does not punch: they import everyone's files and the app joins them into **one job per order and model**, with its **PDF**.
 
 It works **offline** and keeps everything **only on that phone**. There are no accounts and no cloud: that is why sending to the lead and the weekly **backup** (step 13) matter.
 
@@ -157,12 +157,12 @@ Your time lives on your phone until you send it. The lead only sees what you sen
 
 <img src="../public/guia/gifs/en/08-enviar-al-lider.gif" alt="Send to the lead" width="320">
 
-1. My time warns: **"1 job has changes not sent to the lead"**. Tap the job.
+1. When you finish a job (**Finish job**), the app offers to send it. If you leave it for later, it stays among the open ones with the tag **Not sent to the lead yet**.
 2. Tap **Send to lead**. An **.rtjob** file with your name is made.
 3. Send it to the lead by **email** or **Drive**.
-4. The notice goes away. If you work on it again it comes back: send it again. The lead only gets what is new, with no duplicates.
+4. The job moves to finished. If you correct something later the tag comes back: send it again. The lead only gets what is new, with no duplicates.
 
-> **Tip:** Send at the end of each day, or when you finish the job.
+> **Tip:** No need to send every day. With several finished jobs, one button sends them together.
 
 ## 10. Your timesheet
 

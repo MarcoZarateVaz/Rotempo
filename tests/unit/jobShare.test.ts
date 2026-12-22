@@ -149,7 +149,7 @@ describe('sharing one job with another device', () => {
     for (const x of [ana.db, twin.db, lead]) await x.delete()
   })
 
-  it('a technician who finishes the job closes it on the lead\'s phone too; stages done by different people make it ready for testing', async () => {
+  it('the job closes on the lead\'s phone when everyone who sent it has finished (1.42); stages done by different people make it ready for testing', async () => {
     const ana = await techPhone('Ana', Date.UTC(2026, 11, 14, 14))
     const beto = await techPhone('Beto', Date.UTC(2026, 11, 15, 14))
     const lead = await freshDb()
@@ -160,14 +160,18 @@ describe('sharing one job with another device', () => {
     await beto.db.jobStages.update(beto.stageId, { status: 'done', updatedAt: 5_000 })
     await importJobShare(lead, await send(beto.db, beto.jobId))
     expect((await lead.jobs.get(res.jobId))?.status).toBe('testing')
-    // Then he taps Terminar: done, with its close time.
+    // Then he taps Terminar: his part is done, and Ana's is not.
     await beto.db.jobs.update(beto.jobId, { status: 'done', closedAt: 9_000, updatedAt: 9_000 })
-    await importJobShare(lead, await send(beto.db, beto.jobId))
-    const job = (await lead.jobs.get(res.jobId))!
-    expect(job.status).toBe('done')
-    expect(job.closedAt).toBe(9_000)
-    // An older file never moves it back.
+    expect((await importJobShare(lead, await send(beto.db, beto.jobId))).part).toMatchObject({ stages: 0 })
+    expect((await lead.jobs.get(res.jobId))?.status).toBe('testing')
+    // Ana finishes too: done, with its close time.
+    const older = await send(ana.db, ana.jobId)
+    await ana.db.jobs.update(ana.jobId, { status: 'done', closedAt: 9_000, updatedAt: 9_000 })
     await importJobShare(lead, await send(ana.db, ana.jobId))
+    expect(await lead.jobs.get(res.jobId)).toMatchObject({ status: 'done', closedAt: 9_000 })
+    // An older file never moves it back.
+    older.createdAt -= 1_000
+    await importJobShare(lead, older)
     expect((await lead.jobs.get(res.jobId))?.status).toBe('done')
     for (const x of [ana.db, beto.db, lead]) await x.delete()
   })

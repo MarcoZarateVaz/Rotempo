@@ -64,12 +64,12 @@ UI = {
 INTRO = {
     'es': [
         '**Rotempo** mide cuánto tarda cada reconstrucción de cabezales, spindles y grippers. **Cada técnico** la usa en **su propio teléfono**: marca su **entrada** y **salida** en cada **etapa** del trabajo (desarmado, limpieza, inspección…), toma fotos y anota torque, grasa y cómo llegaron las piezas.',
-        'Cuando termina (o al final del día), el técnico toca **Enviar al líder**. El **líder de área** no marca tiempo: importa los archivos de todos y la app los junta en **un solo trabajo por orden y modelo**, con su **PDF**.',
+        'Cuando termina un trabajo, el técnico toca **Enviar al líder**. El **líder de área** no marca tiempo: importa los archivos de todos y la app los junta en **un solo trabajo por orden y modelo**, con su **PDF**.',
         'Funciona **sin internet** y guarda todo **solo en ese teléfono**. No hay cuentas ni nube: por eso importan el envío al líder y el **respaldo** semanal (paso 13).',
     ],
     'en': [
         '**Rotempo** measures how long each rebuild of heads, spindles and grippers takes. **Each technician** uses it on **their own phone**: they **punch in** and **punch out** on each **stage** of the job (disassembly, cleaning, inspection…), take photos and write down torque, grease and how the pieces arrived.',
-        'When they finish (or at the end of the day), the technician taps **Send to lead**. The **area lead** does not punch: they import everyone\'s files and the app joins them into **one job per order and model**, with its **PDF**.',
+        'When they finish a job, the technician taps **Send to lead**. The **area lead** does not punch: they import everyone\'s files and the app joins them into **one job per order and model**, with its **PDF**.',
         'It works **offline** and keeps everything **only on that phone**. There are no accounts and no cloud: that is why sending to the lead and the weekly **backup** (step 13) matter.',
     ],
     'it': [
@@ -270,23 +270,23 @@ SECTIONS = [
     }),
     ('enviar', '08-enviar-al-lider', 1, {
         'es': ('Enviar al líder', 'Tu tiempo vive en tu teléfono hasta que lo envías. El líder solo ve lo que le mandas.', [
-            'Mi tiempo avisa: **"1 trabajo tiene cambios sin enviar al líder"**. Toca el trabajo.',
+            'Al terminar un trabajo (**Terminar trabajo**), la app ofrece enviarlo. Si lo dejas para después, se queda entre los abiertos con la etiqueta **Falta enviar al líder**.',
             'Toca **Enviar al líder**. Se crea un archivo **.rtjob** con tu nombre.',
             'Mándalo al líder por **correo** o **Drive**.',
-            'El aviso se quita. Si vuelves a trabajar en él, sale otra vez: envíalo de nuevo. El líder solo recibe lo nuevo, sin duplicar.',
-        ], 'Envía al final de cada día, o cuando termines el trabajo.'),
+            'El trabajo pasa a terminados. Si después le corriges algo, la etiqueta sale otra vez: envíalo de nuevo. El líder solo recibe lo nuevo, sin duplicar.',
+        ], 'No hace falta enviar todos los días. Si tienes varios terminados, un solo botón los manda juntos.'),
         'en': ('Send to the lead', 'Your time lives on your phone until you send it. The lead only sees what you send.', [
-            'My time warns: **"1 job has changes not sent to the lead"**. Tap the job.',
+            'When you finish a job (**Finish job**), the app offers to send it. If you leave it for later, it stays among the open ones with the tag **Not sent to the lead yet**.',
             'Tap **Send to lead**. An **.rtjob** file with your name is made.',
             'Send it to the lead by **email** or **Drive**.',
-            'The notice goes away. If you work on it again it comes back: send it again. The lead only gets what is new, with no duplicates.',
-        ], 'Send at the end of each day, or when you finish the job.'),
+            'The job moves to finished. If you correct something later the tag comes back: send it again. The lead only gets what is new, with no duplicates.',
+        ], 'No need to send every day. With several finished jobs, one button sends them together.'),
         'it': ('Inviare al capo reparto', 'Il tuo tempo resta sul tuo telefono finché non lo invii. Il capo reparto vede solo quello che mandi.', [
-            'Il mio tempo avvisa: **"1 lavoro ha modifiche non inviate"**. Tocca il lavoro.',
+            "Quando finisci un lavoro, l'app propone di inviarlo. Se lo lasci per dopo, resta tra gli aperti con l'etichetta **Da inviare al capo**.",
             'Tocca **Invia al capo reparto**. Si crea un file **.rtjob** con il tuo nome.',
             'Mandalo al capo reparto via **email** o **Drive**.',
-            "L'avviso sparisce. Se ci lavori di nuovo torna: invialo di nuovo. Il capo reparto riceve solo le novità, senza doppioni.",
-        ], 'Invia a fine giornata, o quando finisci il lavoro.'),
+            "Il lavoro passa tra i finiti. Se poi correggi qualcosa, l'etichetta torna: invialo di nuovo. Il capo reparto riceve solo le novità, senza doppioni.",
+        ], 'Non serve inviare ogni giorno. Con più lavori finiti, un solo pulsante li manda insieme.'),
     }),
     ('hoja-de-horas', '09-hoja-de-horas', 1, {
         'es': ('Tu hoja de horas', 'Para revisar cuánto trabajaste en la semana.', [

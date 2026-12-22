@@ -1,10 +1,10 @@
 # Guía paso a paso de Rotempo
 
-_Para quien abre la app por primera vez. Cada paso trae una animación grabada de la app real con datos de prueba._ · Guía para la versión 1.40.0
+_Para quien abre la app por primera vez. Cada paso trae una animación grabada de la app real con datos de prueba._ · Guía para la versión 1.42.0-beta.1
 
 **Rotempo** mide cuánto tarda cada reconstrucción de cabezales, spindles y grippers. **Cada técnico** la usa en **su propio teléfono**: marca su **entrada** y **salida** en cada **etapa** del trabajo (desarmado, limpieza, inspección…), toma fotos y anota torque, grasa y cómo llegaron las piezas.
 
-Cuando termina (o al final del día), el técnico toca **Enviar al líder**. El **líder de área** no marca tiempo: importa los archivos de todos y la app los junta en **un solo trabajo por orden y modelo**, con su **PDF**.
+Cuando termina un trabajo, el técnico toca **Enviar al líder**. El **líder de área** no marca tiempo: importa los archivos de todos y la app los junta en **un solo trabajo por orden y modelo**, con su **PDF**.
 
 Funciona **sin internet** y guarda todo **solo en ese teléfono**. No hay cuentas ni nube: por eso importan el envío al líder y el **respaldo** semanal (paso 13).
 
@@ -157,12 +157,12 @@ Tu tiempo vive en tu teléfono hasta que lo envías. El líder solo ve lo que le
 
 <img src="../public/guia/gifs/es/08-enviar-al-lider.gif" alt="Enviar al líder" width="320">
 
-1. Mi tiempo avisa: **"1 trabajo tiene cambios sin enviar al líder"**. Toca el trabajo.
+1. Al terminar un trabajo (**Terminar trabajo**), la app ofrece enviarlo. Si lo dejas para después, se queda entre los abiertos con la etiqueta **Falta enviar al líder**.
 2. Toca **Enviar al líder**. Se crea un archivo **.rtjob** con tu nombre.
 3. Mándalo al líder por **correo** o **Drive**.
-4. El aviso se quita. Si vuelves a trabajar en él, sale otra vez: envíalo de nuevo. El líder solo recibe lo nuevo, sin duplicar.
+4. El trabajo pasa a terminados. Si después le corriges algo, la etiqueta sale otra vez: envíalo de nuevo. El líder solo recibe lo nuevo, sin duplicar.
 
-> **Consejo:** Envía al final de cada día, o cuando termines el trabajo.
+> **Consejo:** No hace falta enviar todos los días. Si tienes varios terminados, un solo botón los manda juntos.
 
 ## 10. Tu hoja de horas
 

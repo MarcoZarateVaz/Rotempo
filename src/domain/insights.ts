@@ -30,7 +30,7 @@ export function weeklyWork(entries: TimeEntry[], now: number, weeks = 8, schedul
       if (e.deletedAt || e.kind !== 'work') continue
       const s = Math.max(e.startAt, from)
       const f = Math.min(e.endAt ?? now, to)
-      if (f > s) ms += effectiveMs({ startAt: s, endAt: f, overtime: e.overtime }, now, schedule)
+      if (f > s) ms += effectiveMs({ startAt: s, endAt: f, overtime: e.overtime, shift: e.shift }, now, schedule)
     }
     out.push({ key: String(from), value: ms })
   }

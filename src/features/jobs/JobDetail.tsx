@@ -30,6 +30,7 @@ import { PauseDialog } from '../timer/PauseDialog'
 import { PinCheckDialog } from '../lock/PinCheckDialog'
 import { PhotoGallery } from '../photos/PhotoGallery'
 import { JobPdfButtons } from '../reports/JobPdfButtons'
+import { FinishJobDialog } from './FinishJobDialog'
 import { ShareJobButton } from './ShareJob'
 import { OrderPdfButtons } from '../reports/OrderPdfButtons'
 import { useDevice } from '../../ui/useDevice'
@@ -86,6 +87,8 @@ export function JobDetail() {
   const waiting = open.find((e) => e.kind === 'pause')
   const cur = stages.find((s) => s.status === 'active') ?? stages.find((s) => s.status === 'pending')
   const closed = job.status === 'done' || job.status === 'shipped'
+  /** Technicians who finished their part of a job that is still open here (1.42). */
+  const partsDone = closed ? [] : [...new Set(Object.values(job.sources ?? {}).filter((s) => s.who && (s.fields.status === 'done' || s.fields.status === 'shipped')).map((s) => s.who!))]
   const person = (pid?: string) => people.find((p) => p.id === pid)?.name ?? '—'
   const isWork = (e: TimeEntry) => e.kind === 'work'
   const work = sumWork(entries, now, schedule, isWork)
@@ -116,6 +119,7 @@ export function JobDetail() {
             {[job.orderNumber, names.customer(job.customerId), job.receivedUnknown ? '' : t('jobs.receivedOn', { date: f.date(job.receivedAt) })].filter(Boolean).join(' · ')}
           </p>
           <div className="mt-2"><StatusBadge job={job} now={now} /></div>
+          {partsDone.length > 0 && <p className="mt-1 text-sm" data-testid="parts-done">{t('jobs.partsDone', { names: new Intl.ListFormat(f.locale).format(partsDone) })}</p>}
         </div>
         {/* 1.40 (S3): three actions in sight; sharing the file, duplicating and deleting live in the ⋯ menu. */}
         <div className="flex flex-wrap gap-2">
@@ -321,8 +325,7 @@ export function JobDetail() {
       <PunchDialog open={punchOpen} jobId={job.id} onClose={() => setPunchOpen(false)} />
       <PunchOutDialog people={outOpen ? crew.filter((e) => e.personId).map((e) => ({ id: e.personId!, name: person(e.personId), since: e.startAt })) : null} onClose={() => setOutOpen(false)} />
       <PauseDialog open={waitOpen} onClose={() => setWaitOpen(false)} onPause={(rid, note) => { void guard.wait(job.id, rid, note); setWaitOpen(false) }} />
-      <ConfirmDialog open={finishOpen} title={t('timer.finishJob')} message={t('timer.finishConfirm')} confirmLabel={t('timer.finishJob')}
-        onCancel={() => setFinishOpen(false)} onConfirm={() => { void guard.finishJob(job.id); setFinishOpen(false) }} />
+      <FinishJobDialog jobId={finishOpen ? job.id : null} onClose={() => setFinishOpen(false)} />
       <PinCheckDialog open={delJob} requirePin title={t('jobs.deleteTitle')} message={t('jobs.deleteMessage')}
         onCancel={() => setDelJob(false)} onOk={async () => { setDelJob(false); await repos.jobs.remove(job.id); nav('/admin/jobs') }} />
       <ConfirmDialog open={!!delEntry} danger title={t('sessions.deleteTitle')} message={t('sessions.deleteMessage')} confirmLabel={t('common.delete')}

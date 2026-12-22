@@ -95,13 +95,15 @@ export function SessionDialog({ open, jobId, entry, stageId: presetStage, onClos
       const d0 = fromLocalInput(`${day}T00:00`)
       if (!ms || ms < MS_MIN || Number.isNaN(d0)) return setError(t('sessions.invalid'))
       // Start at the shift start of that day (or the next work day) and follow the schedule.
-      const first = dayWindows(d0, schedule)[0]
+      // On the lead's phone, with the shift of whoever it is.
+      const shift = (who[0] && (await db.people.get(who[0]))?.shift) || schedule
+      const first = dayWindows(d0, shift)[0]
       if (first) {
         s = first[0]
-        e = addWorkTime(s, ms, schedule)
+        e = addWorkTime(s, ms, shift)
       } else {
         // Not a work day: the time only counts as overtime.
-        const [h = '7', m = '0'] = schedule.start.split(':')
+        const [h = '7', m = '0'] = shift.start.split(':')
         s = startOfDay(d0) + (Number(h) * 60 + Number(m)) * MS_MIN
         e = s + ms
         forceOvertime = true

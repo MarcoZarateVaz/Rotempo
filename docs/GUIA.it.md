@@ -1,6 +1,6 @@
 # Guida passo passo di Rotempo
 
-_Per chi apre l'app per la prima volta. Ogni passo ha un'animazione registrata dall'app vera con dati di prova._ · Guida per la versione 1.40.0
+_Per chi apre l'app per la prima volta. Ogni passo ha un'animazione registrata dall'app vera con dati di prova._ · Guida per la versione 1.42.0-beta.1
 
 **Rotempo** misura quanto dura ogni ricostruzione di teste, spindle e gripper. **Ogni tecnico** la usa sul **proprio telefono**: registra **entrata** e **uscita** in ogni **fase** del lavoro (smontaggio, pulizia, ispezione…), scatta foto e annota coppia, grasso e come sono arrivati i pezzi.
 
@@ -157,12 +157,12 @@ Il tuo tempo resta sul tuo telefono finché non lo invii. Il capo reparto vede s
 
 <img src="../public/guia/gifs/it/08-enviar-al-lider.gif" alt="Inviare al capo reparto" width="320">
 
-1. Il mio tempo avvisa: **"1 lavoro ha modifiche non inviate"**. Tocca il lavoro.
+1. Quando finisci un lavoro, l'app propone di inviarlo. Se lo lasci per dopo, resta tra gli aperti con l'etichetta **Da inviare al capo**.
 2. Tocca **Invia al capo reparto**. Si crea un file **.rtjob** con il tuo nome.
 3. Mandalo al capo reparto via **email** o **Drive**.
-4. L'avviso sparisce. Se ci lavori di nuovo torna: invialo di nuovo. Il capo reparto riceve solo le novità, senza doppioni.
+4. Il lavoro passa tra i finiti. Se poi correggi qualcosa, l'etichetta torna: invialo di nuovo. Il capo reparto riceve solo le novità, senza doppioni.
 
-> **Consiglio:** Invia a fine giornata, o quando finisci il lavoro.
+> **Consiglio:** Non serve inviare ogni giorno. Con più lavori finiti, un solo pulsante li manda insieme.
 
 ## 10. Il tuo foglio ore
 
