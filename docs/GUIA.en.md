@@ -1,6 +1,6 @@
 # Rotempo step-by-step guide
 
-_For anyone opening the app for the first time. Every step has an animation recorded from the real app with demo data._ · Guide for version 1.42.0
+_For anyone opening the app for the first time. Every step has an animation recorded from the real app with demo data._ · Guide for version 1.43.0
 
 **Rotempo** measures how long each rebuild of heads, spindles and grippers takes. **Each technician** uses it on **their own phone**: they **punch in** and **punch out** on each **stage** of the job (disassembly, cleaning, inspection…), take photos and write down torque, grease and how the pieces arrived.
 
@@ -64,13 +64,13 @@ The technician creates the job when they get the piece. If two technicians work 
 <img src="../public/guia/gifs/en/02-nuevo-trabajo.gif" alt="Create a job" width="320">
 
 1. In **My time**, tap **New job**.
-2. Type the **6 digits of the order** (**WO-** is already there) and the **customer**.
-3. Pick the **type** (head, spindle or gripper) and type the **model**. One job per model.
-4. Set how many **pieces** with **+** and **−**. The arrival date is optional.
+2. Type the **6 digits of the order** (**WO-** is already there) and the **customer**. No order yet? Leave it empty and add it later with **Add order**, on the job or in Quick control.
+3. Pick the **type** (head, spindle or gripper) and tap **Model**: everything already saved comes up, and typing filters it. If it isn't there, tap **Create**.
+4. Set how many **pieces** with **+** and **−**. Several kinds, like 4 grippers and 4 heads? Tap **Add another kind of piece**: it all stays on one card, with a side and a time for each kind. The arrival date is optional.
 5. Tap **Save**. The job shows up in My time with its stages.
 6. Is another technician working on it too? Tap **Pass to a coworker** on the job: a code comes up. On the other phone tap **Receive**, point the camera at it and **Add to my jobs**. The format goes, not your hours or photos.
 
-> **Tip:** The order is always WO- and 6 digits; spell the model like your coworkers: the lead joins the files by order and model.
+> **Tip:** The order is always WO- and 6 digits. Add it before sending: the lead joins the files by order and model.
 
 ## 3. Punch in and out
 
@@ -105,7 +105,7 @@ The everyday taps with one finger, like a music player. It replaces nothing: My 
 <img src="../public/guia/gifs/en/14-control-rapido.gif" alt="Quick control" width="320">
 
 1. In **My time** tap **Quick control** (or the **mini control** at the bottom, which is on every screen).
-2. The job is at the top. With **◀ ▶** or a swipe you move between your jobs; the **2/3** at the top says which one you are on and how many there are, finished ones not sent to the lead included.
+2. The job is at the top. With **◀ ▶** or a swipe you move between your jobs; the **2/3** at the top says which one you are on and how many there are, finished ones not sent to the lead included. If the order has several kinds of piece, tap **Head**, **Spindle** or **Gripper** to turn the card.
 3. Tap the big **Punch in** button. The timer runs and below you see your time today on that job. The same button is **Punch out**.
 4. **Finish** asks once and takes you straight to the next stage, with your time running there.
 5. If someone else did the stage and you don't know their time, tap **Someone else did it** (you can say who). It is finished without adding time on your phone.

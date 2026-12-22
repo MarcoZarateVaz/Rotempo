@@ -1,9 +1,12 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { AddOrder } from './OrderNumber'
+import { useSides } from './OrderSides'
+import { cardKey } from '../../domain/orderCards'
 import { useNavigate } from 'react-router'
 import { db } from '../../data/db'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { jobShareTextFile, buildJobShare, findMergeTarget, importJobShare, sameOrderJobs, jobShareBundleBytes, jobShareBundleName, jobShareBytes, jobShareFileName, nameDoubts, readJobShares, InvalidJobFileError, type NameDoubt, type PeopleAnswers, type Difference, type JobImportResult, type JobSharePayload, type MergeTarget } from '../../data/jobShare'
+import { jobShareTextFile, buildJobShare, findMergeTarget, importJobShare, sameModelJobs, sameOrderJobs, jobShareBundleBytes, jobShareBundleName, jobShareBytes, jobShareFileName, nameDoubts, readJobShares, InvalidJobFileError, type NameDoubt, type PeopleAnswers, type Difference, type JobImportResult, type JobSharePayload, type MergeTarget } from '../../data/jobShare'
 import { readFileBytes } from '../../ui/files'
 import { Button } from '../../ui/Button'
 import { Modal } from '../../ui/Modal'
@@ -37,7 +40,7 @@ function useSendJobs(jobs: Job[], title: string, onSent?: (how: 'shared' | 'down
     const files = []
     for (const j of jobs) files.push(await buildJobShare(db, j.id, who, tech && owner ? { id: owner.id, shift } : undefined))
     const bytes = files.length === 1 ? await jobShareBytes(files[0]!) : await jobShareBundleBytes(files)
-    const file = new File([bytes], files.length === 1 ? jobShareFileName(jobs[0]!, who) : jobShareBundleName(files.length, who), { type: 'application/octet-stream' })
+    const file = new File([bytes], files.length === 1 || new Set(jobs.map(cardKey)).size === 1 ? jobShareFileName(jobs[0]!, who) : jobShareBundleName(files.length, who), { type: 'application/octet-stream' })
     // Share sheets refuse .rtjob, and Android's says so only when sharing (canShare answers yes, then share fails):
     // it always goes as a text attachment. With no share sheet at all it is downloaded as .rtjob.
     const text = jobShareTextFile(bytes, file.name)
@@ -69,17 +72,21 @@ export function SendAfterFinish() {
   const [saved, setSaved] = useState('')
   const job = useLiveQuery(async () => (jobId ? await db.jobs.get(jobId) : undefined), [jobId])
   const close = () => { setSaved(''); useJustFinished.setState({ jobId: null }) }
-  const open = !!jobId && job?.id === jobId && isFinished(job)
+  const sides = useSides(job)
+  // One order, one send (1.43): with other kinds of piece still open, it waits for them.
+  const open = !!jobId && job?.id === jobId && isFinished(job) && !!sides?.some((j) => j.id === jobId) && sides.every(isFinished)
+  const jobs = sides?.filter((j) => j.id === jobId || unsentIds().has(j.id)) ?? []
   return (
     <Modal sheet open={open} title={saved ? t('jobShare.sentTitle') : t('jobShare.finishedTitle')} onClose={close}
       footer={saved ? <Button big className="w-full" onClick={close}>{t('common.close')}</Button> : open && <>
-        <SendToLeadButton big jobs={[job]} onSent={(how, file) => (how === 'downloaded' ? setSaved(file) : close())} />
+        <SendToLeadButton big jobs={jobs} onSent={(how, file) => (how === 'downloaded' ? setSaved(file) : close())} />
         <Button className="w-full" onClick={close}>{t('jobShare.later')}</Button>
       </>}>
       {open && (
         <div className="space-y-2">
-          <p className="font-mono text-xl font-bold tracking-tight">{job.orderNumber || '—'}</p>
-          <p className="text-sm text-muted">{names.jobTitle(job)}</p>
+          <p className={job.orderNumber ? 'font-mono text-xl font-bold tracking-tight' : 'text-lg font-semibold'}>{job.orderNumber || t('jobs.noOrder')}</p>
+          {(jobs.length ? jobs : [job]).map((j) => <p key={j.id} className="text-sm text-muted">{names.jobTitle(j)}</p>)}
+          {!job.orderNumber && !saved && <div className="space-y-1"><p className="text-sm">{t('jobs.noOrderSend')}</p><AddOrder job={job} /></div>}
           {saved ? <p role="status" className="notice text-sm" data-testid="share-downloaded">{t('jobShare.downloaded', { name: saved })}</p> : <p className="text-sm">{t('jobShare.finishedText')}</p>}
         </div>
       )}
@@ -95,7 +102,10 @@ export function SendAfterFinish() {
 export function ShareJobButton({ job, title }: { job: Job; title: string }) {
   const { t } = useTranslation()
   const { tech, owner } = useDevice()
-  const share = useSendJobs([job], title)
+  // The whole order once all of it is finished; before that, only this kind of piece.
+  const sides = useSides(job)
+  const whole = tech && !!sides?.length && sides.every(isFinished)
+  const share = useSendJobs(whole ? sides : [job], title)
   const unsent = useUnsent().has(job.id) && isFinished(job)
   // Still punched in here: the file only has the time until now, so it has to be sent again after punching out.
   const stillIn = useLiveQuery(async () => !!owner && (await db.timeEntries.where('jobId').equals(job.id).toArray()).some((e) => !e.deletedAt && e.kind === 'work' && e.endAt === undefined && e.personId === owner.id), [job.id, owner?.id])
@@ -152,6 +162,7 @@ function Differences({ r }: { r: JobImportResult }) {
       )}
       {r.changed.length > 0 && <p>{t(tech ? 'jobShare.changedByLead' : 'jobShare.changed', { fields: list(r.changed, 'took') })}</p>}
       {r.conflicts.length > 0 && <p role="alert" className="text-warn">{t('jobShare.conflicts', { fields: list(r.conflicts, 'kept') })}</p>}
+      {r.twin && <p role="alert" className="text-warn">{t('jobShare.twin')}</p>}
       {r.extraPieces && <p role="alert" className="text-warn">{t('jobShare.extraPieces', { ...r.extraPieces })}</p>}
     </>
   )
@@ -255,7 +266,7 @@ export function ImportJobButton() {
       await ask([p])
       const target = await findMergeTarget(db, p)
       setFound(target)
-      setSimilar(target ? [] : await sameOrderJobs(db, p))
+      setSimilar(target ? [] : p.job.orderNumber ? await sameOrderJobs(db, p) : await sameModelJobs(db, p))
       setInto(target?.job.id ?? '')
       setPayload(p)
     } catch (e) {
@@ -302,7 +313,7 @@ export function ImportJobButton() {
             <WhoIsWho doubts={doubts} answers={answers} onChange={setAnswers} />
             <fieldset className="space-y-2 rounded-lg border border-border p-3">
               <legend className="px-1 font-semibold">{t('jobShare.where')}</legend>
-              {similar.length > 0 && <p role="alert" className="notice notice-warn">{t('jobShare.sameOrder', { order: similar[0]!.orderNumber, jobs: similar.map((j) => names.jobTitle(j)).join('; ') })}</p>}
+              {similar.length > 0 && <p role="alert" className="notice notice-warn">{payload.job.orderNumber ? t('jobShare.sameOrder', { order: similar[0]!.orderNumber, jobs: similar.map((j) => names.jobTitle(j)).join('; ') }) : t('jobShare.noOrderSimilar', { jobs: similar.map((j) => [names.jobTitle(j), j.orderNumber || names.customer(j.customerId)].filter(Boolean).join(' · ')).join('; ') })}</p>}
               {found && (
                 <label className="flex min-h-11 items-start gap-2">
                   <input type="radio" name="into" className="mt-1 size-5" checked={into === found.job.id} onChange={() => setInto(found.job.id)} />
@@ -373,6 +384,7 @@ export function ImportJobButton() {
                     <p>{r.merged ? t('jobShare.joined', { added: r.added, updated: r.updated }) : t('jobShare.addedNew')}</p>
                     {r.overlaps.length > 0 && <p className="text-warn">{t('jobShare.overlaps', { count: r.overlaps.length })} {r.overlaps.map((o) => `${o.person} · ${f.dateTime(o.startAt)}`).join('; ')}</p>}
                     <Differences r={r} />
+                    {!r.merged && !d?.order && <p className="text-warn">{t('jobShare.noOrderDone')}</p>}
                     {r.sameOrder.length > 0 && <p className="text-warn">{t('jobShare.sameOrderDone', { order: d?.order })}</p>}
                     {r.newPeople.length > 0 && <p className="text-muted">{t('jobShare.newPeopleShort', { names: r.newPeople.join(', ') })}</p>}
                   </>) : <p className="text-alert">{d ? t('jobShare.importFailed') : t('jobShare.notAJob')}</p>}

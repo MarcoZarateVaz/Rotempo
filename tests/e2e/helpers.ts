@@ -50,7 +50,8 @@ export async function pickJob(dlg: Locator, order = 'ORD-DEMO-100') {
 export async function punchIn(page: Page, person: string) {
   await page.getByRole('combobox', { name: 'Persona' }).selectOption({ label: person })
   await page.getByRole('button', { name: `Entrada: ${person}` }).click()
-  const dlg = page.getByRole('dialog')
+  // By name: after the shift the overtime question opens on top of it.
+  const dlg = page.getByRole('dialog', { name: 'Marcar entrada' })
   await pickJob(dlg)
   await dlg.getByRole('button', { name: 'Entrada' }).click()
   await expect(dlg).toBeHidden()

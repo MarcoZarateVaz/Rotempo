@@ -1,4 +1,6 @@
 import { QuantityInput } from '../../ui/QuantityInput'
+import { Combobox } from '../../ui/Combobox'
+import { PlusIcon, TrashIcon } from '../../ui/icons'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
@@ -17,16 +19,24 @@ import { formatHours } from '../../domain/time'
 import { useFormat } from '../../ui/hooks'
 import { WeekdayHint } from '../../ui/WeekdayHint'
 import { Modal } from '../../ui/Modal'
-import { exactName, findByName } from '../../domain/names'
-import { WO_PREFIX, isWorkOrderDigits, normalizeOrder, woDigits, woExtraDigits } from '../../domain/workOrder'
+import { exactName, findByName, looseName } from '../../domain/names'
+import { WO_PREFIX, isWorkOrderDigits, normalizeOrder, woDigits } from '../../domain/workOrder'
+import { setJobOrder } from '../../data/jobSet'
+import { OrderFollowers, OrderInput } from './OrderNumber'
 
 export const STATUSES: JobStatus[] = ['received', 'in_progress', 'waiting_parts', 'testing', 'done', 'shipped']
+
+/** One kind of piece of the job being written down: 4 grippers, 4 heads… */
+interface Piece { key: string; jobTypeId: string; modelName: string; quantity: number; items: JobItem[] }
+const newPiece = (jobTypeId = ''): Piece => ({ key: newId(), jobTypeId, modelName: '', quantity: 1, items: [] })
 
 /**
  * Create or edit a job. Everything is typed in by the user; nothing is invented.
  * `?from=<jobId>` starts a new job as a copy of another (type, model, quantity, timing,
  * customer and notes; never its order, serial numbers or dates). `back` is where to go
  * after saving a new job (the punch board when it was opened from there).
+ * Several kinds of piece (1.43): each is saved as a job of its own, with its own stages and time, under the same order
+ * and customer (see data/jobSet.ts). One job for all of them existed in 1.28 and mixed up the averages per model.
  * The status is not edited here: it follows the punch actions (see the job page).
  */
 export function JobForm({ back }: { back?: string } = {}) {
@@ -47,51 +57,67 @@ export function JobForm({ back }: { back?: string } = {}) {
   const statsInput = useLiveQuery(async (): Promise<StatsInput> => ({ jobs: await db.jobs.toArray(), stages: [], entries: await db.timeEntries.toArray() }), [])
 
   const [form, setForm] = useState({
-    jobTypeId: '', modelName: '', quantity: 1, timingMode: 'stages' as TimingMode, status: 'received' as JobStatus,
+    timingMode: 'stages' as TimingMode, status: 'received' as JobStatus,
     notes: '', receivedAt: '', isRework: false, excludeFromStats: false,
     customerName: '', orderNumber: '',
   })
-  const [items, setItems] = useState<JobItem[]>([])
+  const [pieces, setPieces] = useState<Piece[]>(() => [newPiece()])
+  const setPiece = (key: string, patch: Partial<Piece>) => setPieces((a) => a.map((p) => (p.key === key ? { ...p, ...patch } : p)))
+  const setFirst = (patch: Partial<Piece>) => setPieces((a) => a.map((p, i) => (i === 0 ? { ...p, ...patch } : p)))
   const [error, setError] = useState('')
-  /** Digits typed past the 6 of the order: said out loud instead of dropped in silence. */
-  const [extra, setExtra] = useState('')
   /** Jobs already here with the same order, type and model as the new one. */
   const [twin, setTwin] = useState<Job | null>(null)
 
   useEffect(() => {
-    if (existing) setForm((s) => ({
-      ...s, jobTypeId: existing.jobTypeId, modelName: names.model(existing.modelId), quantity: existing.quantity, timingMode: existing.timingMode,
+    if (!existing) return
+    setFirst({ jobTypeId: existing.jobTypeId, modelName: names.model(existing.modelId), quantity: existing.quantity })
+    setForm((s) => ({
+      ...s, timingMode: existing.timingMode,
       status: existing.status, notes: existing.notes ?? '', receivedAt: existing.receivedUnknown ? '' : toLocalInput(existing.receivedAt),
       isRework: existing.isRework, excludeFromStats: existing.excludeFromStats,
       customerName: names.customer(existing.customerId), orderNumber: woDigits(normalizeOrder(existing.orderNumber)?.startsWith(WO_PREFIX) ? existing.orderNumber! : ''),
     }))
   }, [existing, names.ready])
   useEffect(() => {
-    if (source && !source.deletedAt) setForm((s) => ({
-      ...s, jobTypeId: source.jobTypeId, modelName: names.model(source.modelId), quantity: source.quantity, timingMode: source.timingMode,
+    if (!source || source.deletedAt) return
+    setFirst({ jobTypeId: source.jobTypeId, modelName: names.model(source.modelId), quantity: source.quantity })
+    setForm((s) => ({
+      ...s, timingMode: source.timingMode,
       notes: source.notes ?? '', customerName: names.customer(source.customerId),
     }))
   }, [source, names.ready])
-  useEffect(() => { if (existingItems?.length) setItems(existingItems) }, [existingItems])
-  useEffect(() => { if (!form.jobTypeId && types?.[0]) setForm((s) => ({ ...s, jobTypeId: types[0]!.id })) }, [types, form.jobTypeId])
+  useEffect(() => { if (existingItems?.length) setFirst({ items: existingItems }) }, [existingItems])
+  const first = pieces[0]!
+  useEffect(() => { if (!first.jobTypeId && types?.[0]) setFirst({ jobTypeId: types[0].id }) }, [types, first.jobTypeId])
 
   const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => setForm((s) => ({ ...s, [k]: v }))
-  const typeModels = models?.filter((m) => m.jobTypeId === form.jobTypeId) ?? []
+  const modelsOf = (typeId: string) => models?.filter((m) => m.jobTypeId === typeId) ?? []
   // Accents, spaces and dashes don't count: "VP 730" is the "VP-730" already in the list.
-  const pickedModel = findByName(typeModels, form.modelName)
+  const modelOf = (p: Piece) => findByName(modelsOf(p.jobTypeId), p.modelName)
   const pickedCustomer = findByName(customers ?? [], form.customerName)
-  const est = statsInput && form.jobTypeId ? estimate(statsInput, form.jobTypeId, pickedModel?.id, form.quantity) : null
+  const estimateOf = (p: Piece) => (statsInput && p.jobTypeId ? estimate(statsInput, p.jobTypeId, modelOf(p)?.id, p.quantity) : null)
+  /** Orders typed before the WO- rule: left as they are while the field is empty. */
+  const oldOrder = existing?.orderNumber && !normalizeOrder(existing.orderNumber)?.startsWith(WO_PREFIX) ? existing.orderNumber : undefined
+  const addPiece = () => {
+    // The next kind of piece is most likely of a type not written down yet.
+    const free = types?.find((x) => !pieces.some((p) => p.jobTypeId === x.id)) ?? types?.[0]
+    setPieces((a) => [...a, newPiece(free?.id)])
+  }
 
   const save = async (evenIfRepeated = false) => {
     setError('')
     setTwin(null)
-    if (!form.jobTypeId) return setError(t('jobs.typeRequired'))
-    if (form.quantity < 1) return setError(t('jobs.quantityInvalid'))
-    // Always WO- and 6 digits. An old job saved before the rule may keep its order as it was.
-    const keepOld = !!existing && !form.orderNumber && !normalizeOrder(existing.orderNumber)?.startsWith(WO_PREFIX)
-    if (!keepOld && !isWorkOrderDigits(form.orderNumber)) return setError(t('jobs.orderFormat'))
-    if (!existing && !evenIfRepeated) {
-      const same = (await db.jobs.toArray()).find((j) => !j.deletedAt && normalizeOrder(j.orderNumber) === `${WO_PREFIX}${form.orderNumber}` && j.jobTypeId === form.jobTypeId && (j.modelId ?? undefined) === pickedModel?.id && (!form.modelName.trim() || !!pickedModel))
+    if (pieces.some((p) => !p.jobTypeId)) return setError(t('jobs.typeRequired'))
+    if (pieces.some((p) => p.quantity < 1)) return setError(t('jobs.quantityInvalid'))
+    const kinds = pieces.map((p) => `${p.jobTypeId}|${looseName(p.modelName)}`)
+    if (new Set(kinds).size < kinds.length) return setError(t('jobs.pieceRepeated'))
+    // Optional (1.43), but always WO- and 6 digits when it is there.
+    if (form.orderNumber && !isWorkOrderDigits(form.orderNumber)) return setError(t('jobs.orderFormat'))
+    const orderNumber = form.orderNumber ? `${WO_PREFIX}${form.orderNumber}` : oldOrder
+    const added = existing ? pieces.slice(1) : pieces
+    if (!evenIfRepeated && form.orderNumber) {
+      const here = (await db.jobs.toArray()).filter((j) => !j.deletedAt && j.id !== existing?.id && normalizeOrder(j.orderNumber) === orderNumber)
+      const same = here.find((j) => added.some((p) => j.jobTypeId === p.jobTypeId && (j.modelId ?? undefined) === modelOf(p)?.id && (!p.modelName.trim() || !!modelOf(p))))
       if (same) return setTwin(same)
     }
     const t0 = now()
@@ -99,35 +125,40 @@ export function JobForm({ back }: { back?: string } = {}) {
     const typed = Number.isFinite(typedAt) ? typedAt : undefined
     // 1.40 (S9): one field each. A name that is already in the list is that one (case, accents, spaces and dashes ignored);
     // a new name is added. The same spelling on every phone is what lets the lead join the jobs.
-    let modelId = pickedModel?.id
-    if (form.modelName.trim() && !modelId) {
-      modelId = newId()
-      await db.models.add({ id: modelId, createdAt: t0, updatedAt: t0, jobTypeId: form.jobTypeId, name: form.modelName.trim(), active: true })
+    const modelIdOf = async (p: Piece) => {
+      const known = modelOf(p)?.id
+      if (known || !p.modelName.trim()) return known
+      const modelId = newId()
+      await db.models.add({ id: modelId, createdAt: t0, updatedAt: t0, jobTypeId: p.jobTypeId, name: p.modelName.trim(), active: true })
+      return modelId
     }
     let customerId = pickedCustomer?.id
     if (form.customerName.trim() && !customerId) {
       customerId = newId()
       await db.customers.add({ id: customerId, createdAt: t0, updatedAt: t0, name: form.customerName.trim() })
     }
-    const data: Omit<Job, 'id' | 'createdAt' | 'updatedAt'> = {
-      jobTypeId: form.jobTypeId, modelId, quantity: form.quantity, timingMode: form.timingMode, status: form.status,
+    const setId = existing?.setId ?? (pieces.length > 1 ? newId() : undefined)
+    const dataOf = async (p: Piece): Promise<Omit<Job, 'id' | 'createdAt' | 'updatedAt'>> => ({
+      jobTypeId: p.jobTypeId, modelId: await modelIdOf(p), quantity: p.quantity, timingMode: form.timingMode, status: 'received',
       notes: form.notes || undefined,
       // 1.40: the arrival date is optional. Empty = not known; the creation time is kept only for sorting.
-      receivedAt: typed ?? [existing?.receivedAt, t0].find((x): x is number => Number.isFinite(x))!,
+      receivedAt: typed ?? t0,
       receivedUnknown: typed === undefined ? true : undefined,
       isRework: form.isRework, excludeFromStats: form.excludeFromStats,
       // Order and customer are kept in both modes; serial numbers only in company mode.
-      customerId, orderNumber: keepOld ? existing.orderNumber : `${WO_PREFIX}${form.orderNumber}`,
-    }
-    const cleanItems = company ? items.filter((i) => i.serialNumber?.trim() || i.position?.trim() || i.arrivalSet !== undefined || i.arrivalReal !== undefined || !!i.spring1Color || i.spring2Lines !== undefined) : []
+      customerId, orderNumber, setId,
+    })
+    const itemsOf = (p: Piece) => (company ? p.items.filter((i) => i.serialNumber?.trim() || i.position?.trim() || i.arrivalSet !== undefined || i.arrivalReal !== undefined || !!i.spring1Color || i.spring2Lines !== undefined) : [])
     if (existing) {
-      await repos.jobs.update(existing.id, data)
-      if (company) await repos.jobs.saveItems(existing.id, cleanItems.map((i) => ({ ...i, jobId: existing.id })))
-      nav(`/admin/jobs/${existing.id}`)
-    } else {
-      const job = await repos.jobs.create(data, cleanItems.map((i) => ({ serialNumber: i.serialNumber, position: i.position })))
-      nav(back ?? `/admin/jobs/${job.id}`)
+      // The order goes to the jobs written down with this one too.
+      await setJobOrder(db, existing.id, orderNumber)
+      await repos.jobs.update(existing.id, { ...(await dataOf(first)), status: form.status, receivedAt: typed ?? [existing.receivedAt, t0].find((x) => Number.isFinite(x))! })
+      if (company) await repos.jobs.saveItems(existing.id, itemsOf(first).map((i) => ({ ...i, jobId: existing.id })))
     }
+    const created: Job[] = []
+    for (const p of added) created.push(await repos.jobs.create(await dataOf(p), itemsOf(p).map((i) => ({ serialNumber: i.serialNumber, position: i.position }))))
+    if (added.length && pieces.length > 1) nav(back ?? '/admin/jobs')
+    else nav(existing ? `/admin/jobs/${existing.id}` : back ?? `/admin/jobs/${created[0]!.id}`)
   }
 
   if (id && existing === undefined) return null
@@ -135,33 +166,67 @@ export function JobForm({ back }: { back?: string } = {}) {
     <form className="mx-auto max-w-2xl space-y-4" onSubmit={(e) => { e.preventDefault(); void save() }}>
       <h1 className="text-2xl font-bold">{existing ? t('jobs.edit') : source ? t('jobs.duplicateTitle') : t('jobs.new')}</h1>
       <div className="card grid gap-4 sm:grid-cols-2">
-        <label className="label sm:col-span-2">{t('jobs.orderNumber')}
-          <span className="mt-1 flex items-stretch">
-            <span aria-hidden className="input flex w-auto items-center rounded-r-none border-r-0 bg-bar-2 font-mono font-bold">{WO_PREFIX}</span>
-            <input className="input rounded-l-none font-mono tracking-widest" inputMode="numeric" autoComplete="off" placeholder="123456"
-              value={form.orderNumber} onChange={(e) => { set('orderNumber', woDigits(e.target.value)); setExtra(woExtraDigits(e.target.value)) }} aria-describedby="order-help" />
-          </span>
-          {extra && <span role="alert" className="mt-1 block text-sm font-normal text-alert">{t('jobs.orderExtra', { digits: extra })}</span>}
-          <span id="order-help" className="mt-1 block text-xs font-normal text-muted">
-            {existing?.orderNumber && !normalizeOrder(existing.orderNumber)?.startsWith(WO_PREFIX) ? t('jobs.orderOld', { order: existing.orderNumber }) : t('jobs.orderHelp')}
-          </span>
-        </label>
-        <label className="label sm:col-span-2">{t('jobs.customer')}
-          <input className="input mt-1" list="job-customers" value={form.customerName} onChange={(e) => set('customerName', e.target.value)} placeholder={t('jobs.pickOrType')} />
-          <datalist id="job-customers">{customers?.map((c) => <option key={c.id} value={c.name} />)}</datalist>
-          <NameHint typed={form.customerName} found={pickedCustomer?.name} />
-        </label>
-        <label className="label">{t('jobs.type')}
-          <select className="input mt-1" value={form.jobTypeId} onChange={(e) => set('jobTypeId', e.target.value)}>
-            {types?.map((x) => <option key={x.id} value={x.id}>{names.jobType(x.id)}</option>)}
-          </select>
-        </label>
-        <label className="label">{t('jobs.model')}
-          <input className="input mt-1" list="job-models" value={form.modelName} onChange={(e) => set('modelName', e.target.value)} placeholder={t('jobs.pickOrType')} />
-          <datalist id="job-models">{typeModels.map((m) => <option key={m.id} value={m.name} />)}</datalist>
-          <NameHint typed={form.modelName} found={pickedModel?.name} />
-        </label>
-        <QuantityInput label={t('jobs.quantity')} value={form.quantity} onChange={(n) => set('quantity', n)} />
+        <div className="space-y-2 sm:col-span-2">
+          <OrderInput label={t('jobs.orderOptional')} value={form.orderNumber} onChange={(v) => set('orderNumber', v)}
+            help={oldOrder ? t('jobs.orderOld', { order: oldOrder }) : t('jobs.orderHelp')} />
+          {existing && <OrderFollowers job={existing} />}
+        </div>
+        <div className="sm:col-span-2">
+          <Combobox label={t('jobs.customer')} value={form.customerName} onChange={(v) => set('customerName', v)}
+            names={customers?.map((c) => c.name) ?? []} empty={t('jobs.noCustomersYet')} help={<NameHint typed={form.customerName} found={pickedCustomer?.name} />} />
+        </div>
+      </div>
+
+      {pieces.map((p, i) => {
+        const est = estimateOf(p)
+        const type = types?.find((x) => x.id === p.jobTypeId)
+        return (
+          <section key={p.key} className="card grid gap-4 sm:grid-cols-2" aria-label={t('jobs.pieceN', { n: i + 1 })} data-testid="piece">
+            {pieces.length > 1 && (
+              <div className="flex items-center justify-between gap-2 sm:col-span-2">
+                <h2 className="font-semibold">{t('jobs.pieceN', { n: i + 1 })}</h2>
+                {(i > 0 || !existing) && <Button variant="ghost" icon={TrashIcon} onClick={() => setPieces((a) => a.filter((x) => x.key !== p.key))} aria-label={t('jobs.removePiece', { n: i + 1 })}>{t('jobs.remove')}</Button>}
+              </div>
+            )}
+            <label className="label">{t('jobs.type')}
+              <select className="input mt-1" value={p.jobTypeId} onChange={(e) => setPiece(p.key, { jobTypeId: e.target.value })}>
+                {types?.map((x) => <option key={x.id} value={x.id}>{names.jobType(x.id)}</option>)}
+              </select>
+            </label>
+            <Combobox label={t('jobs.model')} value={p.modelName} onChange={(v) => setPiece(p.key, { modelName: v })}
+              names={modelsOf(p.jobTypeId).map((m) => m.name)} empty={t('jobs.noModelsYet', { type: names.jobType(p.jobTypeId) })}
+              help={<NameHint typed={p.modelName} found={modelOf(p)?.name} />} />
+            <QuantityInput label={t('jobs.quantity')} value={p.quantity} onChange={(n) => setPiece(p.key, { quantity: n })} />
+            {est && est.source !== 'none' && (
+              <p className="rounded-lg border border-border p-3 text-sm sm:col-span-2">
+                {t('stats.estimateLine', { estimate: formatHours(est.estimate, f.locale), low: formatHours(est.low, f.locale), high: formatHours(est.high, f.locale), n: est.basedOn })}
+              </p>
+            )}
+            {/* Heads: serials go in "How they arrived" on the job page, not when creating it (1.40, Joker). */}
+            {company && !isHeadType(type) && (
+              <div className="sm:col-span-2">
+                <p className="label">{t('jobs.items')}</p>
+                {Array.from({ length: Math.max(p.quantity, p.items.length) }, (_, n) => {
+                  const it = p.items[n] ?? { id: `${p.key}-${n}`, createdAt: now(), updatedAt: now(), jobId: existing?.id ?? '' }
+                  return (
+                    <div key={it.id} className="mt-2 grid grid-cols-[2rem_1fr] items-center gap-2">
+                      <span className="text-sm text-muted">{n + 1}</span>
+                      <input className="input" placeholder={t('jobs.serial')} aria-label={`${t('jobs.serial')} ${n + 1}`} value={it.serialNumber ?? ''}
+                        onChange={(e) => { const items = [...p.items]; items[n] = { ...it, serialNumber: e.target.value }; setPiece(p.key, { items }) }} />
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </section>
+        )
+      })}
+      <div className="space-y-1">
+        <Button icon={PlusIcon} className="w-full" onClick={addPiece}>{t('jobs.addPiece')}</Button>
+        <p className="px-1 text-xs text-muted">{t('jobs.addPieceHelp')}</p>
+      </div>
+
+      <div className="card grid gap-4 sm:grid-cols-2">
         <label className="label">{t('jobs.receivedAt')}
           <input type="datetime-local" className="input mt-1" value={form.receivedAt} onChange={(e) => set('receivedAt', e.target.value)} />
             <WeekdayHint value={form.receivedAt} />
@@ -192,32 +257,7 @@ export function JobForm({ back }: { back?: string } = {}) {
         </div>
           </div>
         </details>
-        {est && est.source !== 'none' && (
-          <p className="rounded-lg border border-border p-3 text-sm sm:col-span-2">
-            {t('stats.estimateLine', { estimate: formatHours(est.estimate, f.locale), low: formatHours(est.low, f.locale), high: formatHours(est.high, f.locale), n: est.basedOn })}
-          </p>
-        )}
       </div>
-
-      {/* Heads: serials go in "How they arrived" on the job page, not when creating it (1.40, Joker). */}
-      {company && !isHeadType(types?.find((x) => x.id === form.jobTypeId)) && (
-        <div className="card grid gap-4 sm:grid-cols-2">
-          <h2 className="font-semibold sm:col-span-2">{t('jobs.companyData')}</h2>
-          <div className="sm:col-span-2">
-            <p className="label">{t('jobs.items')}</p>
-            {Array.from({ length: Math.max(form.quantity, items.length) }, (_, i) => {
-              const it = items[i] ?? { id: newId(), createdAt: now(), updatedAt: now(), jobId: existing?.id ?? '' }
-              const upd = (patch: Partial<JobItem>) => setItems((arr) => { const c = [...arr]; c[i] = { ...it, ...patch }; return c })
-              return (
-                <div key={it.id} className="mt-2 grid grid-cols-[2rem_1fr] items-center gap-2">
-                  <span className="text-sm text-muted">{i + 1}</span>
-                  <input className="input" placeholder={t('jobs.serial')} aria-label={`${t('jobs.serial')} ${i + 1}`} value={it.serialNumber ?? ''} onChange={(e) => upd({ serialNumber: e.target.value })} />
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      )}
 
       <label className="card block">
         <span className="label">{t('jobs.notes')}</span>

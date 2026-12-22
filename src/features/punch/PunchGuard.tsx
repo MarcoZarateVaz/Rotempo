@@ -150,7 +150,7 @@ function DaysDialog({ ask, job, answer }: { ask: Extract<Ask, { kind: 'forgotten
       <div className="space-y-3">
         {resume && (
           <div className="rounded-xl border border-border p-3" data-testid="resume">
-            <p className="font-mono text-xl font-bold tracking-tight">{resume.job.orderNumber || '—'}</p>
+            <p className="font-mono text-xl font-bold tracking-tight">{resume.job.orderNumber || t('jobs.noOrder')}</p>
             <p className="text-sm text-muted">{names.jobTitle(resume.job)}</p>
             <p className="mt-1.5 text-lg font-semibold">{resume.stage ? `${t('quick.stageOf', { n: resume.n, total: resume.total })} · ${names.stage(resume.stage.stageTemplateId)}` : t('quick.wholeJob')}</p>
             <div className="mt-2 border-t border-border pt-2">

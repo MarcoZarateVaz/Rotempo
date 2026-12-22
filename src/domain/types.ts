@@ -134,7 +134,10 @@ export interface Job extends BaseEntity {
   shippedAt?: number
   /** Company mode only */
   customerId?: string
+  /** 1.43: optional again (Joker): work often starts before the order is known, and it is added later. */
   orderNumber?: string
+  /** 1.43: jobs written down together (4 grippers and 4 heads of one order) share it. See data/jobSet.ts. */
+  setId?: string
   /** Free text with the torque test settings (program, speed, load…), as written on the sheet. */
   torqueTestNote?: string
   /** How new rows are taken by default: 'machine' (N·m) or 'wrench' (lb·ft). Unset = by job type. Rows keep their own. */
