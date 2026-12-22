@@ -28,7 +28,7 @@ export function PunchOutDialog({ people, onClose }: Props) {
   const since = Math.max(0, ...(people ?? []).map((p) => p.since))
   const schedule = useSettings((s) => s.settings.workSchedule)
   // In since an earlier day: propose the end of that shift instead of now, or days would be counted.
-  const forgotten = open && isForgotten({ startAt: since }, Date.now())
+  const forgotten = open && isForgotten({ startAt: since }, Date.now(), schedule)
   const suggested = forgotten ? likelyOut(since, schedule) : undefined
   useEffect(() => {
     if (!open) return

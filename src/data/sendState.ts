@@ -1,11 +1,17 @@
 import { useSyncExternalStore } from 'react'
-import type { RotempoDB } from './db'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { db, type RotempoDB } from './db'
+import type { Job } from '../domain/types'
 
 /**
  * "Not sent to the lead yet" (1.40, Joker): on a technician's phone, which jobs changed after the last
  * "Send to the lead". Kept on this device only (localStorage): when each job last changed here, and when it
  * was last sent. Changes are seen through database hooks, so every screen that saves anything counts.
+ *
+ * Since 1.42 (Joker) a job is sent once, when the technician finishes it: only finished jobs are pending, and they
+ * stay with the open ones until they are sent.
  */
+export const isFinished = (j: Pick<Job, 'status'>) => j.status === 'done' || j.status === 'shipped'
 const PREFIX = `rotempo${__APP_CHANNEL__ === 'beta' ? '-beta' : ''}.`
 const CHANGED = `${PREFIX}jobChanged`
 const SENT = `${PREFIX}jobSent`
@@ -52,6 +58,13 @@ export const lastSentAt = (jobId: string): number | undefined => read(SENT)[jobI
 export function useUnsent(): Set<string> {
   return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, unsentIds)
 }
+
+/** Finished jobs the lead does not have yet (or not as they are now), the first finished first. */
+export function useToSend(tech: boolean): Job[] {
+  const ids = useUnsent()
+  return useLiveQuery(async () => (tech ? (await db.jobs.bulkGet([...ids])).filter((j): j is Job => !!j && !j.deletedAt && isFinished(j)).sort((a, b) => (a.closedAt ?? 0) - (b.closedAt ?? 0)) : []), [ids, tech]) ?? NONE
+}
+const NONE: Job[] = []
 
 const JOB_TABLES = ['jobItems', 'jobStages', 'timeEntries', 'photos', 'parts', 'torqueMeasurements', 'checklistResults', 'itemSheets', 'laserMarks', 'approvals'] as const
 

@@ -1,6 +1,6 @@
 import type { TimeEntry, WorkSchedule } from './types'
 import { addDays, startOfDay, MS_MIN } from './time'
-import { isWorkDay, shiftEndOn, shiftStartOn } from './schedule'
+import { isOvernight, isWorkDay, shiftDay, shiftDayStart, shiftEndOn, shiftStartOn } from './schedule'
 
 /**
  * Working-time arithmetic. Only time inside the schedule (work days, start–end,
@@ -22,22 +22,23 @@ const overlap = (a0: number, a1: number, b0: number, b1: number) => Math.max(0, 
 export function mealWindow(day: number, s: WorkSchedule): [number, number] | null {
   if (!isWorkDay(day, s)) return null
   const d0 = startOfDay(day)
-  const st = d0 + hm(s.start) * MS_MIN
-  const en = d0 + hm(s.end) * MS_MIN
-  const ms = d0 + hm(s.mealStart) * MS_MIN
-  const me = d0 + hm(s.mealEnd) * MS_MIN
+  const st = shiftStartOn(day, s)
+  const en = shiftEndOn(day, s)
+  // On a night shift the break can fall after midnight.
+  const at = (v?: string) => (isOvernight(s) && hm(v) < hm(s.start) ? addDays(d0, 1) : d0) + hm(v) * MS_MIN
+  const ms = at(s.mealStart)
+  const me = at(s.mealEnd)
   if (Number.isNaN(ms) || Number.isNaN(me) || me <= ms) return null
   const a = Math.max(ms, st)
   const b = Math.min(me, en)
   return b > a ? [a, b] : null
 }
 
-/** Ordinary work windows of the day containing `day` (meal removed). */
+/** Ordinary work windows of the shift that starts on the day containing `day` (meal removed). */
 export function dayWindows(day: number, s: WorkSchedule): Array<[number, number]> {
   if (!isWorkDay(day, s)) return []
-  const d0 = startOfDay(day)
-  const st = d0 + hm(s.start) * MS_MIN
-  const en = d0 + hm(s.end) * MS_MIN
+  const st = shiftStartOn(day, s)
+  const en = shiftEndOn(day, s)
   if (Number.isNaN(st) || Number.isNaN(en) || en <= st) return []
   const meal = mealWindow(day, s)
   if (!meal) return [[st, en]]
@@ -66,7 +67,8 @@ export function splitBySchedule(start: number, end: number, s: WorkSchedule): Sc
   if (end <= start) return { inside: 0, meal: 0, outside: 0 }
   let inside = 0
   let meal = 0
-  for (let d = startOfDay(start); d < end; d = addDays(d, 1)) {
+  // Last night's shift may still be going on at `start`.
+  for (let d = addDays(startOfDay(start), isOvernight(s) ? -1 : 0); d < end; d = addDays(d, 1)) {
     for (const [a, b] of dayWindows(d, s)) inside += overlap(start, end, a, b)
     const m = mealWindow(d, s)
     if (m) meal += overlap(start, end, m[0], m[1])
@@ -76,8 +78,9 @@ export function splitBySchedule(start: number, end: number, s: WorkSchedule): Sc
 
 /** True when `t` falls outside the ordinary schedule (the meal break counts as inside). */
 export function isOutsideSchedule(t: number, s: WorkSchedule): boolean {
-  if (dayWindows(t, s).some(([a, b]) => t >= a && t < b)) return false
-  const m = mealWindow(t, s)
+  const day = shiftDay(t, s)
+  if (dayWindows(day, s).some(([a, b]) => t >= a && t < b)) return false
+  const m = mealWindow(day, s)
   return !(m && t >= m[0] && t < m[1])
 }
 
@@ -91,12 +94,14 @@ const MAX_STRETCH_MS = 16 * 60 * MS_MIN
 const NIGHT_END_MS = 5 * 60 * MS_MIN
 
 /** Punching in at `t` would count nothing unless it is overtime (a bit early for the shift is fine). */
-export const isOffShift = (t: number, s: WorkSchedule) =>
-  isOutsideSchedule(t, s) && !(dayWindows(t, s)[0] && t < dayWindows(t, s)[0]![0] && isWorkDay(t, s) && t >= dayWindows(t, s)[0]![0] - EARLY_GRACE_MS)
+export const isOffShift = (t: number, s: WorkSchedule) => {
+  const first = dayWindows(shiftDay(t, s), s)[0]
+  return isOutsideSchedule(t, s) && !(first && t < first[0] && t >= first[0] - EARLY_GRACE_MS)
+}
 
 /** Still open since an earlier day (at `now`): most likely the punch out was forgotten. */
-export const isForgotten = (e: Pick<TimeEntry, 'startAt'>, now: number) =>
-  startOfDay(e.startAt) < startOfDay(now) && !(now < startOfDay(now) + NIGHT_END_MS && now - e.startAt <= MAX_STRETCH_MS)
+export const isForgotten = (e: Pick<TimeEntry, 'startAt'>, now: number, s?: WorkSchedule) =>
+  s && isOvernight(s) ? shiftDay(e.startAt, s) < shiftDay(now, s) : startOfDay(e.startAt) < startOfDay(now) && !(now < startOfDay(now) + NIGHT_END_MS && now - e.startAt <= MAX_STRETCH_MS)
 
 /** One day of a session left open since an earlier day. */
 export interface OpenDay {
@@ -113,10 +118,11 @@ export interface OpenDay {
  * shift every day and come back at its start. Days off are left out, except the one of the punch in itself.
  */
 export function openDays(startAt: number, now: number, s: WorkSchedule): OpenDay[] {
-  const today = startOfDay(now)
+  const today = shiftDay(now, s)
+  const first0 = shiftDay(startAt, s)
   const out: OpenDay[] = []
-  for (let d = startOfDay(startAt); d <= today; d = addDays(d, 1)) {
-    const first = d === startOfDay(startAt)
+  for (let d = first0; d <= today; d = addDays(d, 1)) {
+    const first = d === first0
     if (!first && !isWorkDay(d, s)) continue
     const start = first ? startAt : shiftStartOn(d, s)
     const end = shiftEndOn(d, s)
@@ -129,7 +135,7 @@ export function openDays(startAt: number, now: number, s: WorkSchedule): OpenDay
 
 /** When someone who forgot to punch out probably left: the end of that day's shift, if they came in during it. */
 export function likelyOut(startAt: number, s: WorkSchedule): number | undefined {
-  const last = dayWindows(startAt, s).at(-1)
+  const last = dayWindows(shiftDay(startAt, s), s).at(-1)
   return last && startAt < last[1] ? last[1] : undefined
 }
 
@@ -147,7 +153,7 @@ export function lateMs(e: Pick<TimeEntry, 'startAt' | 'overtime'>, endAt: number
 export function addWorkTime(start: number, ms: number, s: WorkSchedule): number {
   if (ms <= 0) return start
   let left = ms
-  let d = startOfDay(start)
+  let d = addDays(startOfDay(start), isOvernight(s) ? -1 : 0)
   for (let guard = 0; guard < 800; guard++, d = addDays(d, 1)) {
     for (const [a, b] of dayWindows(d, s)) {
       const from = Math.max(a, start)
@@ -160,6 +166,9 @@ export function addWorkTime(start: number, ms: number, s: WorkSchedule): number 
   return start + ms
 }
 
+/** What is needed of a session to count it. */
+type Counted = Pick<TimeEntry, 'startAt' | 'endAt' | 'overtime' | 'deletedAt' | 'shift'>
+
 export interface WorkMs {
   ordinary: number
   extra: number
@@ -169,17 +178,18 @@ const end = (e: Pick<TimeEntry, 'startAt' | 'endAt'>, now: number) => Math.max(e
 
 /**
  * Countable time of one session. Without a schedule (tests, legacy callers) the
- * raw duration counts as ordinary time.
+ * raw duration counts as ordinary time. Time that came from a phone with its own shift
+ * is counted with that shift (1.42), not with this device's.
  */
-export function entryWork(e: Pick<TimeEntry, 'startAt' | 'endAt' | 'overtime' | 'deletedAt'>, now: number, s?: WorkSchedule): WorkMs {
+export function entryWork(e: Counted, now: number, s?: WorkSchedule): WorkMs {
   if (e.deletedAt) return { ordinary: 0, extra: 0 }
   const fin = end(e, now)
   if (!s) return { ordinary: fin - e.startAt, extra: 0 }
-  const sp = splitBySchedule(e.startAt, fin, s)
+  const sp = splitBySchedule(e.startAt, fin, e.shift ?? s)
   return { ordinary: sp.inside, extra: e.overtime ? sp.outside : 0 }
 }
 
-export const effectiveMs = (e: Pick<TimeEntry, 'startAt' | 'endAt' | 'overtime' | 'deletedAt'>, now: number, s?: WorkSchedule) => {
+export const effectiveMs = (e: Counted, now: number, s?: WorkSchedule) => {
   const w = entryWork(e, now, s)
   return w.ordinary + w.extra
 }
@@ -189,11 +199,11 @@ export const effectiveMs = (e: Pick<TimeEntry, 'startAt' | 'endAt' | 'overtime' 
  * (since another day, or past the end of the shift): then only what counts today, so it never shows the night.
  */
 export function timerMs(e: Pick<TimeEntry, 'startAt' | 'overtime'>, now: number, s: WorkSchedule): number {
-  const today = startOfDay(now)
-  const end = shiftEndOn(now, s)
-  const leftOpen = isForgotten(e, now) || (!e.overtime && isWorkDay(now, s) && e.startAt < end && now > end)
+  const today = shiftDay(now, s)
+  const end = shiftEndOn(today, s)
+  const leftOpen = isForgotten(e, now, s) || (!e.overtime && isWorkDay(today, s) && e.startAt < end && now > end)
   // Overtime is of the day it was punched in, not of the ones after.
-  return leftOpen ? entryWork({ startAt: Math.max(e.startAt, today) }, now, s).ordinary : now - e.startAt
+  return leftOpen ? entryWork({ startAt: Math.max(e.startAt, shiftDayStart(now, s)) }, now, s).ordinary : now - e.startAt
 }
 
 export function sumWork(entries: TimeEntry[], now: number, s: WorkSchedule | undefined, pred: (e: TimeEntry) => boolean = () => true): WorkMs {
@@ -233,12 +243,25 @@ function union(intervals: Array<[number, number]>): Array<[number, number]> {
  */
 export function elapsedEffective(entries: TimeEntry[], now: number, s?: WorkSchedule): number {
   const live = entries.filter((e) => !e.deletedAt)
-  const all = union(live.map((e) => [e.startAt, end(e, now)]))
-  if (!s) return all.reduce((a, [x, y]) => a + y - x, 0)
-  let total = 0
-  for (const [a, b] of all) total += splitBySchedule(a, b, s).inside
-  for (const [a, b] of union(live.filter((e) => e.overtime).map((e) => [e.startAt, end(e, now)]))) total += splitBySchedule(a, b, s).outside
-  return total
+  const total = (list: Array<[number, number]>) => union(list).reduce((a, [x, y]) => a + y - x, 0)
+  if (!s) return total(live.map((e) => [e.startAt, end(e, now)]))
+  return total(live.flatMap((e) => counted(e, end(e, now), e.shift ?? s)))
+}
+
+/** The stretches of a session that count: inside its shift, and what is outside too if it is overtime (never the meal). */
+function counted(e: Counted, fin: number, s: WorkSchedule): Array<[number, number]> {
+  const out: Array<[number, number]> = []
+  let from = e.startAt
+  for (let d = addDays(startOfDay(e.startAt), isOvernight(s) ? -1 : 0); d < fin; d = addDays(d, 1)) {
+    if (!e.overtime) { for (const [a, b] of dayWindows(d, s)) out.push([Math.max(a, e.startAt), Math.min(b, fin)]); continue }
+    const m = mealWindow(d, s)
+    if (!m || m[1] <= from) continue
+    if (m[0] >= fin) break
+    out.push([from, m[0]])
+    from = m[1]
+  }
+  if (e.overtime) out.push([from, fin])
+  return out
 }
 
 export interface DaySegment {
@@ -256,28 +279,30 @@ export interface DaySegment {
  * punched in on Monday 8:00 and out on Wednesday 11:00 gives Monday 8:00–16:00,
  * Tuesday 7:00–16:00 and Wednesday 7:00–11:00: the first piece keeps the real
  * punch in, the last one the real punch out, and the days in between follow the
- * shift. Overtime sessions are cut at midnight instead, since their time outside
- * the shift counts. Days with nothing to count (weekends, holidays) are left out,
+ * shift. Overtime sessions are cut at midnight instead (between two shifts, on a night
+ * shift), since their time outside the shift counts. Days with nothing to count (weekends, holidays) are left out,
  * unless the whole session counts nothing, which then stays as one piece.
  * Stored punches are not touched.
  */
-export function splitEntryByDay(e: Pick<TimeEntry, 'startAt' | 'endAt' | 'overtime' | 'deletedAt'>, now: number, s?: WorkSchedule): DaySegment[] {
+export function splitEntryByDay(e: Counted, now: number, shop?: WorkSchedule): DaySegment[] {
+  const s = shop && (e.shift ?? shop)
   const fin = end(e, now)
   const whole = (): DaySegment[] => [{ from: e.startAt, to: fin, ms: effectiveMs(e, now, s), last: true }]
-  if (e.deletedAt || !s || startOfDay(e.startAt) === startOfDay(fin)) return whole()
+  if (e.deletedAt || !s || shiftDay(e.startAt, s) === shiftDay(fin, s)) return whole()
   const out: DaySegment[] = []
-  for (let d = startOfDay(e.startAt); d < fin; d = addDays(d, 1)) {
-    const next = addDays(d, 1)
-    const first = d === startOfDay(e.startAt)
-    const lastDay = next > fin
+  const day0 = shiftDay(e.startAt, s)
+  const lastD = shiftDay(fin, s)
+  for (let d = day0; d <= lastD; d = addDays(d, 1)) {
+    const first = d === day0
+    const lastDay = d === lastD
     let a: number
     let b: number
     if (e.overtime) {
-      a = Math.max(e.startAt, d)
-      b = Math.min(fin, next)
+      a = Math.max(e.startAt, shiftDayStart(shiftStartOn(d, s), s))
+      b = Math.min(fin, shiftDayStart(shiftStartOn(addDays(d, 1), s), s))
     } else {
-      const st = d + hm(s.start) * MS_MIN
-      const en = d + hm(s.end) * MS_MIN
+      const st = shiftStartOn(d, s)
+      const en = shiftEndOn(d, s)
       a = first ? e.startAt : st
       b = lastDay ? fin : en
       if (Number.isNaN(a) || Number.isNaN(b)) continue

@@ -3,7 +3,7 @@ import { db } from '../../data/db'
 import { repos } from '../../data/repositories'
 import { isComplete } from '../../data/punchService'
 import { dayKey } from '../../domain/time'
-import { isWorkDay, shiftEndOn, shiftStartOn } from '../../domain/schedule'
+import { isOvernight, isWorkDay, shiftDay, shiftDayStart, shiftEndOn, shiftStartOn } from '../../domain/schedule'
 import type { PunchOptions } from '../../data/punchService'
 import type { Job, JobStage, TimeEntry } from '../../domain/types'
 import { MS_HOUR, startOfDay } from '../../domain/time'
@@ -45,6 +45,9 @@ interface GuardState {
 }
 export const useGuard = create<GuardState>(() => ({ ask: null, answer: () => undefined }))
 
+/** The job just finished on a technician's phone, to offer sending it to the lead right away (1.42). */
+export const useJustFinished = create<{ jobId: string | null }>(() => ({ jobId: null }))
+
 /** One question at a time: a second tap while one is open does nothing. */
 const ask = (q: Ask) => new Promise<Answer>((resolve) => {
   if (useGuard.getState().ask) return resolve(null)
@@ -78,8 +81,8 @@ async function settleEach(list: TimeEntry[], at = Date.now(), { forgotten = true
   const out: Settled = { closed: [] }
   for (const e of list) {
     if (e.kind !== 'work' || !e.personId) continue
-    if (forgotten && isForgotten(e, at)) {
-      const days = openDays(e.startAt, at, schedule())
+    if (forgotten && isForgotten(e, at, e.shift ?? schedule())) {
+      const days = openDays(e.startAt, at, e.shift ?? schedule())
       let worked: WorkedDay[] = days.map((d) => ({ startAt: d.start, endAt: d.end }))
       if (days.some(hourUnknown)) {
         const a = await ask({ kind: 'forgotten', entry: e, days, now: at })
@@ -92,7 +95,7 @@ async function settleEach(list: TimeEntry[], at = Date.now(), { forgotten = true
       continue
     }
     if (e.overtime) out.overtime = true
-    const ms = late ? lateMs(e, at, schedule()) : 0
+    const ms = late ? lateMs(e, at, e.shift ?? schedule()) : 0
     if (ms) {
       const yes = remembered() ? true : await ask({ kind: 'overtimeOut', entry: e, ms })
       if (yes === null) return null
@@ -107,28 +110,31 @@ const openWork = async (pred: (e: TimeEntry) => boolean) => (await repos.punch.o
 
 /** "Still working on this?" is asked once a day: the day it was answered, on this phone. */
 const ASKED_KEY = `rotempo${__APP_CHANNEL__ === 'beta' ? '-beta' : ''}.morningAsked`
-const askedToday = () => { try { return localStorage.getItem(ASKED_KEY) === dayKey(Date.now()) } catch { return false } }
-const markAsked = () => { try { localStorage.setItem(ASKED_KEY, dayKey(Date.now())) } catch { /* private mode: it asks again */ } }
+const askedToday = () => { try { return localStorage.getItem(ASKED_KEY) === dayKey(shiftDay(Date.now(), schedule())) } catch { return false } }
+const markAsked = () => { try { localStorage.setItem(ASKED_KEY, dayKey(shiftDay(Date.now(), schedule()))) } catch { /* private mode: it asks again */ } }
 /** Closed without answering: not asked again until the app is opened (or unlocked) again. */
 let putOff = false
 
 /** The job and stage to go on with today, or nothing when the question makes no sense. */
 async function resumeToday(personId: string, now: number, forgotten?: TimeEntry): Promise<Resume | undefined> {
   const s = schedule()
-  if (putOff || !isWorkDay(now, s) || now >= shiftEndOn(now, s) || now < startOfDay(now) + 5 * MS_HOUR) return undefined
+  const today = shiftDay(now, s)
+  // Not in the small hours; for a night shift, not until it is about to start.
+  const early = isOvernight(s) ? shiftStartOn(today, s) - 2 * MS_HOUR : today + 5 * MS_HOUR
+  if (putOff || !isWorkDay(today, s) || now >= shiftEndOn(today, s) || now < early) return undefined
   let last = forgotten
   if (!last) {
     if (askedToday()) return undefined
     const all = (await db.timeEntries.where('personId').equals(personId).toArray()).filter((e) => !e.deletedAt && e.kind === 'work')
     // Already punched in today, or still in.
-    if (all.some((e) => (e.endAt ?? Infinity) > startOfDay(now))) return undefined
+    if (all.some((e) => (e.endAt ?? Infinity) > shiftDayStart(now, s))) return undefined
     last = all.sort((a, b) => b.startAt - a.startAt)[0]
   }
   const job = last && (await db.jobs.get(last.jobId))
   if (!last || !job || job.deletedAt || job.status === 'done' || job.status === 'shipped') return undefined
   // On hold: there is nothing to go on with until it is taken off.
   if ((await repos.punch.openEntries()).some((e) => e.jobId === job.id && e.kind === 'pause')) return undefined
-  const from = Math.min(now, shiftStartOn(now, s))
+  const from = Math.min(now, shiftStartOn(today, s))
   if (job.timingMode !== 'stages') return { job, n: 0, total: 0, from }
   const stages = (await db.jobStages.where('jobId').equals(job.id).sortBy('order')).filter((x) => !x.deletedAt)
   if (!stages.length) return { job, n: 0, total: 0, from }
@@ -184,8 +190,10 @@ export const punch = {
   async wait(jobId: string, reasonId: string, note?: string) {
     if (await settle(await openWork((e) => e.jobId === jobId))) await repos.punch.setWaiting(jobId, reasonId, note)
   },
-  async finishJob(jobId: string) {
-    if (await settle(await openWork((e) => e.jobId === jobId))) await repos.punch.finish(jobId)
+  async finishJob(jobId: string, whole = false) {
+    if (!(await settle(await openWork((e) => e.jobId === jobId)))) return
+    await repos.punch.finish(jobId, whole)
+    if (useSettings.getState().settings.deviceRole === 'tech') useJustFinished.setState({ jobId })
   },
   /** The app is locked or was put away: what was closed without answering may be asked again. */
   reopened() { putOff = false },
@@ -199,7 +207,7 @@ export const punch = {
     settling++
     try {
       const now = Date.now()
-      const entry = (await openWork((e) => e.personId === personId)).find((e) => isForgotten(e, now))
+      const entry = (await openWork((e) => e.personId === personId)).find((e) => isForgotten(e, now, schedule()))
       const resume = await resumeToday(personId, now, entry)
       if (!resume) return
       const days = entry ? openDays(entry.startAt, now, schedule()).filter((d) => !d.running) : []

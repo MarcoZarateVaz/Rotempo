@@ -102,27 +102,56 @@ test("two technicians send the same order to the lead and it becomes one job", a
   await other.close(); await leadCtx.close()
 })
 
-test("a technician's phone reminds which jobs have changes not sent to the lead", async ({ page }) => {
+test("a technician's phone reminds which jobs are finished and not sent to the lead", async ({ page }) => {
   await completeSetup(page, { tech: 'Ana Técnica' })
-  await page.getByRole('link', { name: 'Nuevo trabajo' }).click()
-  await page.getByLabel('Número de orden').fill('100199')
-  await page.getByLabel('Modelo', { exact: true }).fill('Modelo P')
-  await page.getByRole('button', { name: 'Guardar' }).click()
-  const notice = page.getByTestId('unsent-notice')
-  await expect(notice).toContainText('1 trabajo tiene cambios sin enviar al líder')
-  await notice.getByRole('link', { name: /WO-100199/ }).click()
-  await expect(page.getByTestId('unsent-chip')).toBeVisible()
-  // Sending it clears the reminder.
-  await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Enviar al líder' }).click()])
-  await expect(page.getByTestId('unsent-chip')).toHaveCount(0)
-  await page.goto('./#/work')
-  await expect(notice).toHaveCount(0)
-  // Working on it again makes it pending again.
-  const card = page.getByRole('listitem').filter({ hasText: 'WO-100199' }).first()
-  await card.getByRole('button', { name: /^Entrada: / }).first().click()
-  await expect(notice).toContainText('WO-100199')
+  const create = async (order: string) => {
+    await page.goto('./#/work')
+    await page.getByRole('link', { name: 'Nuevo trabajo' }).click()
+    await page.getByLabel('Número de orden').fill(order)
+    await page.getByLabel('Modelo', { exact: true }).fill('Modelo P')
+    await page.getByRole('button', { name: 'Guardar' }).click()
+    await expect(page.getByRole('listitem').filter({ hasText: `WO-${order}` }).first()).toBeVisible()
+  }
+  const finish = async (order: string) => {
+    await page.goto('./#/work')
+    await page.getByRole('listitem').filter({ hasText: `WO-${order}` }).first().getByRole('button', { name: 'Terminar trabajo' }).click()
+    await page.getByRole('dialog', { name: 'Terminar trabajo' }).getByRole('button', { name: 'Terminé todo el trabajo' }).click()
+  }
+  const done = page.getByRole('dialog', { name: 'Trabajo terminado' })
+  const card = (order: string) => page.getByTestId('job-card').filter({ hasText: `WO-${order}` })
+  await create('100199')
+  // Going on: nothing to remind.
+  await expect(page.getByTestId('to-send')).toHaveCount(0)
   await page.goto('./#/admin/jobs')
-  await expect(page.getByTestId('job-card').filter({ hasText: 'WO-100199' }).getByText('Sin enviar al líder')).toBeVisible()
+  await expect(card('100199')).toBeVisible()
+  await expect(page.getByText('Falta enviar al líder')).toHaveCount(0)
+  // Finished and left for later: it stays with the open ones, tagged.
+  await finish('100199')
+  await expect(done).toContainText('WO-100199')
+  await done.getByRole('button', { name: 'Después' }).click()
+  await expect(page.getByTestId('to-send')).toContainText('WO-100199')
+  await page.goto('./#/admin/jobs')
+  await expect(card('100199').getByText('Falta enviar al líder')).toBeVisible()
+  await card('100199').click()
+  await expect(page.getByTestId('unsent-chip')).toBeVisible()
+  // A second one: both go in one file.
+  await create('100198')
+  await finish('100198')
+  await done.getByRole('button', { name: 'Después' }).click()
+  await expect(page.getByTestId('to-send')).toHaveCount(2)
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Enviar los 2 terminados al líder' }).click()])
+  expect(file.suggestedFilename()).toBe('rotempo-2-trabajos-Ana_T_cnica.rtjob')
+  await expect(page.getByTestId('to-send')).toHaveCount(0)
+  await expect(page.getByTestId('share-downloaded')).toContainText('rotempo-2-trabajos')
+  await page.goto('./#/admin/jobs')
+  await expect(page.getByText('0 trabajos')).toBeVisible()
+  // Sent right after finishing.
+  await create('100197')
+  await finish('100197')
+  await Promise.all([page.waitForEvent('download'), done.getByRole('button', { name: 'Enviar al líder' }).click()])
+  await expect(page.getByRole('dialog', { name: 'Archivo guardado' })).toContainText('WO-100197')
+  await page.getByRole('dialog').getByRole('button', { name: 'Cerrar' }).click()
+  await expect(page.getByTestId('to-send')).toHaveCount(0)
 })
 
 test('a phone that had the app before asks once who uses it, right on the home screen', async ({ page }) => {

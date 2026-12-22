@@ -167,6 +167,14 @@ export interface JobSource {
   fields: Record<string, string | number | boolean | undefined>
   /** Status of each stage, by its id here. */
   stages: Record<string, JobStage['status']>
+  /**
+   * Each session of that file, by its id here (1.42): `u` is its updatedAt as it was left here, so a different one now
+   * means it was corrected or deleted on this device; `v` is what the file said.
+   */
+  times?: Record<string, { u: number; v: string }>
+  /** Who sent it: name, and person here (1.42). */
+  who?: string
+  personId?: string
 }
 
 export interface JobItem extends BaseEntity {
@@ -214,6 +222,15 @@ export interface Person extends BaseEntity {
   /** Hours count toward individual and team averages (default: technicians only). */
   countsForStats: boolean
   active: boolean
+  /** Team they are in, free text (1.42): only to filter by. */
+  team?: string
+  /** Their own shift, as their phone last sent it (1.42). Unset = the shift of this device. */
+  shift?: WorkSchedule
+  /**
+   * Ids this person has on other phones (1.42). Two people can have the same name: a file from a phone not in the
+   * list is asked about ("¿Es el mismo Juan?") instead of being joined by name.
+   */
+  phoneIds?: string[]
 }
 
 /**
@@ -236,6 +253,8 @@ export interface TimeEntry extends BaseEntity {
   /** Time outside the schedule counts as overtime instead of being dropped. */
   overtime?: boolean
   note?: string
+  /** Shift this time is counted with, when it came from a phone with its own (1.42). Unset = the shift of this device. */
+  shift?: WorkSchedule
 }
 
 export interface TimerEvent extends BaseEntity {

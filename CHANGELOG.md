@@ -1,5 +1,43 @@
 # Changelog
 
+## [1.42.0-beta.1] - 2026-12-22 · Beta: equipos
+
+Arregla las 8 fallas y agrega las 5 mejoras de la prueba con 4 equipos.
+
+### Cambiado
+- **El trabajo se envía al líder cuando se termina, no cada día.** Al tocar Terminar trabajo sale **Enviar al líder**. Si se deja para después, el trabajo se queda en Abiertos con la etiqueta **Falta enviar al líder** hasta que se envía. Un trabajo en curso ya no avisa nada.
+- **Terminar es por persona:** en el teléfono del líder el trabajo se cierra cuando no quedan etapas y todos los que lo enviaron terminaron. Mientras tanto dice quién ya terminó su parte. Si quedan etapas sin empezar, el técnico elige con un toque **Terminé todo el trabajo** o **Solo terminé mi parte**.
+
+### Nuevo
+- **Equipo** (Hoja de horas del líder): la semana de todos, horas por día y último envío de cada quien.
+- **Enviar los terminados juntos:** con dos o más, un botón los manda en un solo archivo.
+- **No vine esos días:** en la pregunta de la mañana, cuando hubo días completos sin abrir la app.
+- **Enviar avance al equipo:** el líder regresa el trabajo a los técnicos con las etapas y horas de todos.
+- **Equipo por persona** (opcional, en Personal) para filtrar.
+
+### Corregido
+- Lo que el líder corrige o borra en un tiempo se queda, aunque el técnico envíe otra vez. La importación dice qué hora traía el archivo.
+- Avisa cuando entran horas a un trabajo que ya estaba terminado o entregado a almacén.
+- Las horas de cada técnico se cuentan con su propio turno, no con el del teléfono del líder.
+- Los turnos que cruzan la medianoche (22:00 a 6:00) ya cuentan, y cada noche queda en el día en que empieza.
+- Dos personas con el mismo nombre en teléfonos distintos ya no se juntan solas: la app pregunta si es la misma.
+- Combinar los respaldos de dos líderes ya no deja dos veces la misma orden y modelo.
+
+## [1.41.1] - 2026-12-22 · Cliente en el control rápido
+
+### Nuevo
+- **Control rápido:** el nombre del cliente sale debajo del número de orden, completo aunque sea largo. Si el trabajo no tiene cliente, dice "Sin cliente".
+
+## [1.41.0] - 2026-12-22 · Sin marcar salida
+
+Junta todo lo de las betas 1 a 4 (el detalle está abajo).
+
+- **Ya no hace falta marcar la salida.** Un trabajo que se deja abierto cuenta el horario laboral de cada día (7:00 a 4:00, menos la comida).
+- **Una sola pregunta al día** en el teléfono del técnico: ¿Sigues trabajando en esto? Con **Corregir** se cambia un día que fue distinto.
+- **Tiempo extra:** al entrar o salir fuera del turno la app pregunta si es extra.
+- **Enviar al líder:** las correcciones del técnico y el tiempo que siguió corriendo llegan al enviar otra vez; si los dos cambiaron lo mismo, se avisa.
+- Corregido: PIN tapado por una ventana abierta, personas, modelos y piezas repetidos, trabajos repetidos, y el control rápido que cambiaba de trabajo sin querer.
+
 ## [1.41.0-beta.4] - 2026-12-22 · Beta: sin marcar salida
 
 ### Cambiado

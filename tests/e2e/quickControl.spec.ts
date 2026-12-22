@@ -1,11 +1,12 @@
 import { expect, test, type Page } from '@playwright/test'
 import { completeSetup, openSection } from './helpers.ts'
 
-const newJob = async (page: Page, order: string, model: string) => {
+const newJob = async (page: Page, order: string, model: string, customer?: string) => {
   await page.goto('./#/work')
   await page.getByRole('link', { name: 'Nuevo trabajo' }).click()
   await page.getByLabel('Número de orden').fill(order)
   await page.getByLabel('Modelo', { exact: true }).fill(model)
+  if (customer) await page.getByLabel('Cliente', { exact: true }).fill(customer)
   await page.getByRole('button', { name: 'Guardar' }).click()
   await expect(page.getByRole('listitem').filter({ hasText: `WO-${order}` }).first()).toBeVisible()
 }
@@ -66,7 +67,7 @@ test('quick control: punch in, finish and go on, "someone else did it", mini bar
 
 test('quick control: ◀ ▶ changes between open jobs', async ({ page }) => {
   await completeSetup(page, { tech: 'Beto Técnico' })
-  await newJob(page, '100231', 'Modelo Uno')
+  await newJob(page, '100231', 'Modelo Uno', 'Embotelladora del Norte de Baja California')
   await newJob(page, '100232', 'Modelo Dos')
   await page.goto('./#/work/control')
   const order = page.getByRole('link', { name: /WO-1002/ })
@@ -75,4 +76,12 @@ test('quick control: ◀ ▶ changes between open jobs', async ({ page }) => {
   await expect(order).not.toContainText(a)
   await page.getByRole('button', { name: 'Trabajo anterior' }).click()
   await expect(order).toContainText(a)
+
+  // The customer goes with the job on screen.
+  const customer = page.getByTestId('quick-customer')
+  if (!a.endsWith('231')) await page.getByRole('button', { name: 'Trabajo siguiente' }).click()
+  await expect(order).toContainText('WO-100231')
+  await expect(customer).toHaveText('Embotelladora del Norte de Baja California')
+  await page.getByRole('button', { name: 'Trabajo siguiente' }).click()
+  await expect(customer).toHaveText('Sin cliente')
 })

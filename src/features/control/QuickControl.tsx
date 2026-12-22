@@ -5,7 +5,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { repos } from '../../data/repositories'
 import { isComplete } from '../../data/punchService'
 import type { Job, Person } from '../../domain/types'
-import { formatHours, startOfDay } from '../../domain/time'
+import { formatHours } from '../../domain/time'
+import { shiftDayStart } from '../../domain/schedule'
 import { effectiveMs, timerMs, isForgotten } from '../../domain/worktime'
 import { useSettings } from '../../stores/settingsStore'
 import { useFormat, useNow, useWakeLock } from '../../ui/hooks'
@@ -127,7 +128,7 @@ function Sheet({ open, title, onClose, footer, children }: { open: boolean; titl
 /** Today's time of the owner on a job (inside the work schedule, as everywhere). */
 function useTodayOnJob(data: ControlData, jobId: string | undefined, now: number) {
   const schedule = useSettings((s) => s.settings.workSchedule)
-  const from = startOfDay(now)
+  const from = shiftDayStart(now, schedule)
   return data.today.filter((e) => e.jobId === jobId).reduce((a, e) => a + effectiveMs({ ...e, startAt: Math.max(e.startAt, from) }, now, schedule), 0)
 }
 
@@ -209,6 +210,11 @@ function Control({ owner, data, job, pick }: { owner: Person; data: ControlData;
         <Button variant="ghost" icon={PrevIcon} className="min-h-14 px-2" disabled={data.jobs.length < 2} onClick={() => go(-1)} aria-label={t('quick.prevJob')} />
         <Link to={`/admin/jobs/${job.id}`} className="min-w-0 flex-1 text-center" aria-live="polite">
           <p className="font-mono text-xl font-bold tracking-tight">{job.orderNumber || '—'}</p>
+          {names.ready && (
+            <p className={`break-words text-base font-semibold leading-snug ${job.customerId ? '' : 'text-muted'}`} data-testid="quick-customer">
+              {names.customer(job.customerId) || t('jobs.noCustomer')}
+            </p>
+          )}
           <p className="truncate text-sm text-muted">{model}</p>
           {data.jobs.length > 1 && (
             <p aria-hidden className="mt-1 flex justify-center gap-1">
@@ -227,7 +233,7 @@ function Control({ owner, data, job, pick }: { owner: Person; data: ControlData;
         <p className={`mt-2 inline-flex items-center gap-2 text-sm font-semibold ${waiting ? 'text-warn' : a.working ? 'text-ok' : 'text-muted'}`} role="status">
           <span aria-hidden className={`h-2.5 w-2.5 rounded-full ${waiting ? 'bg-accent' : a.working ? 'bg-ok motion-safe:animate-pulse' : 'border-2 border-steel'}`} />
           {waiting ? t('punch.waiting', { reason: names.reason(waiting.pauseReasonId) })
-            : a.working && data.mine ? t('quick.workingSince', { time: isForgotten(data.mine, now) ? f.dateTime(data.mine.startAt) : f.time(data.mine.startAt) })
+            : a.working && data.mine ? t('quick.workingSince', { time: isForgotten(data.mine, now, schedule) ? f.dateTime(data.mine.startAt) : f.time(data.mine.startAt) })
             : t('quick.stopped')}
         </p>
         <p className={`readout mt-3 whitespace-nowrap text-[min(3.75rem,16vw)] leading-none font-bold tabular-nums tracking-tight ${a.working ? '' : 'text-muted'}`} data-testid="quick-timer"

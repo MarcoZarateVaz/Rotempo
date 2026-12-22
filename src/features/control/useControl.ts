@@ -4,7 +4,8 @@ import { db } from '../../data/db'
 import { repos } from '../../data/repositories'
 import { isComplete } from '../../data/punchService'
 import type { Job, JobStage, TimeEntry } from '../../domain/types'
-import { startOfDay } from '../../domain/time'
+import { shiftDayStart } from '../../domain/schedule'
+import { useSettings } from '../../stores/settingsStore'
 
 export interface ControlData {
   /** Open jobs, newest first (a stable order, so swiping does not jump around). */
@@ -20,6 +21,7 @@ export interface ControlData {
 
 /** What the quick control shows on a technician's phone: only the phone's owner. */
 export function useControlData(ownerId?: string): ControlData | null | undefined {
+  const schedule = useSettings((s) => s.settings.workSchedule)
   return useLiveQuery(async (): Promise<ControlData | null> => {
     if (!ownerId) return null
     const jobs = (await db.jobs.toArray())
@@ -28,7 +30,7 @@ export function useControlData(ownerId?: string): ControlData | null | undefined
     const stages = new Map<string, JobStage[]>()
     for (const j of jobs) stages.set(j.id, (await db.jobStages.where('jobId').equals(j.id).sortBy('order')).filter((s) => !s.deletedAt))
     const open = await repos.punch.openEntries()
-    const from = startOfDay(Date.now())
+    const from = shiftDayStart(Date.now(), schedule)
     const today = (await db.timeEntries.where('personId').equals(ownerId).toArray())
       .filter((e) => !e.deletedAt && e.kind === 'work' && (e.endAt ?? Date.now()) > from)
     return {
@@ -38,7 +40,7 @@ export function useControlData(ownerId?: string): ControlData | null | undefined
       waiting: new Map(open.filter((e) => e.kind === 'pause').map((e) => [e.jobId, e])),
       today,
     }
-  }, [ownerId])
+  }, [ownerId, schedule])
 }
 
 const KEY = 'rotempo.controlJob'

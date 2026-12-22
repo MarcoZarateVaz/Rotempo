@@ -239,6 +239,7 @@ test('only a sideways swipe changes the job, and the timer fits with large text'
   await page.goto('./#/work/control')
   const order = page.getByRole('link', { name: /WO-10050/ })
   await expect(order).toBeVisible()
+  await expect(order).toContainText('VP-730') // the names load after the number
   const before = await order.innerText()
   const swipe = (dx: number, dy: number) => page.getByRole('region', { name: 'Control rápido' }).evaluate((el, [x, y]) => {
     const t = (cx: number, cy: number) => new Touch({ identifier: 1, target: el, clientX: cx, clientY: cy })
@@ -254,4 +255,42 @@ test('only a sideways swipe changes the job, and the timer fits with large text'
   const box = (await page.getByTestId('quick-timer').boundingBox())!
   const text = await page.getByTestId('quick-timer').evaluate((el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width })
   expect(text).toBeLessThanOrEqual(box.width)
+})
+
+test('days without coming in: one tap in the morning question', async ({ page }) => {
+  await start(page, at(15, 8)) // Tuesday
+  await inOut(page, 'Entrada').click()
+  await expect(inOut(page, 'Salida')).toBeVisible()
+  const first = (await range(page))[0]![0]!
+  await openAt(page, at(18, 9)) // Friday
+  await morning(page).getByRole('button', { name: /^No vine esos días/ }).click()
+  await expect(page.getByTestId('away')).toContainText('No viniste: antier y ayer')
+  await morning(page).getByRole('button', { name: 'Sí, sigo en esto' }).click()
+  await expect.poll(() => range(page)).toEqual([[first, at(15, 16).getTime()], [at(18, 7).getTime(), undefined]])
+})
+
+test('a night shift: in at 22:00, still in after midnight, and the next night it asks for that one', async ({ page }) => {
+  await start(page, at(15, 21, 50)) // Tuesday
+  await page.goto('./#/admin/settings')
+  await page.evaluate(() => new Promise<void>((resolve) => {
+    const open = indexedDB.open('rotempo')
+    open.onsuccess = () => {
+      const s = open.result.transaction('settings', 'readwrite').objectStore('settings')
+      const r = s.get('app')
+      r.onsuccess = () => { s.put({ ...r.result, workSchedule: { workDays: [1, 2, 3, 4, 5], start: '22:00', end: '06:00', mealStart: '02:00', mealEnd: '03:00' } }).onsuccess = () => resolve() }
+    }
+  }))
+  await openAt(page, at(15, 21, 55))
+  await page.goto('./#/work/control')
+  await inOut(page, 'Entrada').click()
+  await expect(inOut(page, 'Salida')).toBeVisible()
+  const first = (await range(page))[0]![0]!
+  await openAt(page, at(16, 3))
+  await expect(inOut(page, 'Salida')).toBeVisible()
+  await expect(morning(page)).toBeHidden()
+  await openAt(page, at(16, 21, 50))
+  await expect(morning(page)).toContainText('Ayer: salida a las 6:00')
+  await openAt(page, at(16, 22, 5))
+  await morning(page).getByRole('button', { name: 'Sí, sigo en esto' }).click()
+  await expect.poll(() => range(page)).toEqual([[first, at(16, 6).getTime()], [at(16, 22).getTime(), undefined]])
 })

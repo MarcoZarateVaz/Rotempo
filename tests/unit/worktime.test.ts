@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addWorkTime, dailyHoursMs, effectiveMs, elapsedEffective, isOutsideSchedule, splitBySchedule, timerMs } from '../../src/domain/worktime'
+import { addWorkTime, dailyHoursMs, effectiveMs, elapsedEffective, isForgotten, isOffShift, isOutsideSchedule, lateMs, likelyOut, openDays, splitBySchedule, splitEntryByDay, timerMs } from '../../src/domain/worktime'
 import { crewStats, personStageStats, stageStats, totalStats } from '../../src/domain/stats'
 import { buildTimesheet } from '../../src/domain/timesheet'
 import type { Job, JobStage, Person, TimeEntry, WorkSchedule } from '../../src/domain/types'
@@ -127,5 +127,35 @@ describe('averages by person, team, type and model', () => {
     const two = { ...input, jobs: [job('j1', { quantity: 2 })], stages: [stage('s1', 'j1')], entries: [input.entries[0]!] }
     expect(totalStats(two, {})).toMatchObject({ mean: H })
     expect(M).toBe(60_000)
+  })
+})
+
+describe('a shift that crosses midnight (1.42)', () => {
+  const N: WorkSchedule = { workDays: [1, 2, 3, 4, 5], start: '22:00', end: '06:00', mealStart: '02:00', mealEnd: '02:30' }
+  const t = (d: number, h: number, m = 0) => new Date(2026, 11, 14 + d, h, m).getTime() // the 14th is a Monday
+  const H = 3_600_000
+
+  it('counts its hours, on the night it starts', () => {
+    expect(dailyHoursMs(N)).toBe(7.5 * H)
+    expect(effectiveMs({ startAt: t(0, 22), endAt: t(1, 6) }, 0, N)).toBe(7.5 * H)
+    expect(effectiveMs({ startAt: t(1, 3), endAt: t(1, 5) }, 0, N)).toBe(2 * H)
+    // Friday night is worked until Saturday morning; Sunday night is not.
+    expect(effectiveMs({ startAt: t(4, 22), endAt: t(5, 6) }, 0, N)).toBe(7.5 * H)
+    expect(effectiveMs({ startAt: t(6, 22), endAt: t(7, 6) }, 0, N)).toBe(0)
+    expect(elapsedEffective([{ startAt: t(0, 22), endAt: t(1, 6) } as TimeEntry, { startAt: t(0, 23), endAt: t(1, 8), overtime: true } as TimeEntry], 0, N)).toBe(9.5 * H)
+  })
+
+  it('knows when they are in the shift, late, or forgot to punch out', () => {
+    expect(isOffShift(t(1, 3), N)).toBe(false)
+    expect(isOffShift(t(0, 21, 45), N)).toBe(false)
+    expect(isOffShift(t(1, 10), N)).toBe(true)
+    expect(lateMs({ startAt: t(0, 22) }, t(1, 8), N)).toBe(2 * H)
+    expect(isForgotten({ startAt: t(0, 22) }, t(1, 7), N)).toBe(false)
+    expect(isForgotten({ startAt: t(0, 22) }, t(1, 21), N)).toBe(true)
+    expect(openDays(t(0, 22, 10), t(2, 23), N)).toEqual([
+      { start: t(0, 22, 10), end: t(1, 6) }, { start: t(1, 22), end: t(2, 6) }, { start: t(2, 22), running: true },
+    ])
+    expect(likelyOut(t(1, 1), N)).toBe(t(1, 6))
+    expect(splitEntryByDay({ startAt: t(0, 22), endAt: t(2, 1) }, 0, N).map((p) => [p.from, p.to, p.ms / H])).toEqual([[t(0, 22), t(1, 6), 7.5], [t(1, 22), t(2, 1), 3]])
   })
 })

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { NextChevronIcon, PrevIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
 import { addDays, dayKey, startOfWeek, formatHours } from '../../domain/time'
@@ -10,6 +10,7 @@ import { useSettings } from '../../stores/settingsStore'
 import { useFormat, useNow } from '../../ui/hooks'
 import { useNames } from '../../ui/useNames'
 import { Button } from '../../ui/Button'
+import { HoursTabs } from '../team/HoursTabs'
 
 /**
  * Weekly hours of ONE person (1.40, Joker: "por persona"): one card per day with the jobs they worked,
@@ -23,12 +24,14 @@ export function TimesheetPage() {
   const names = useNames()
   const now = useNow(30_000)
   const schedule = useSettings((s) => s.settings.workSchedule)
-  const [weekStart, setWeekStart] = useState(() => startOfWeek(Date.now()))
+  // From the team's week: that person, that week.
+  const [search] = useSearchParams()
+  const [weekStart, setWeekStart] = useState(() => startOfWeek(Number(search.get('week')) || Date.now()))
   const owner = useSettings((s) => (s.settings.deviceRole === 'tech' ? s.settings.ownerPersonId : undefined))
-  const [picked, setPicked] = useState('')
+  const [picked, setPicked] = useState(() => search.get('person') ?? '')
   const weekEnd = addDays(weekStart, 7)
   const data = useLiveQuery(async () => ({
-    entries: (await db.timeEntries.where('startAt').below(weekEnd).toArray()).filter((e) => !e.deletedAt && e.kind === 'work' && (e.endAt ?? Date.now()) > weekStart),
+    entries: (await db.timeEntries.where('startAt').below(addDays(weekEnd, 1)).toArray()).filter((e) => !e.deletedAt && e.kind === 'work' && (e.endAt ?? Date.now()) > weekStart),
     jobs: await db.jobs.toArray(),
     people: (await db.people.toArray()).filter((p) => !p.deletedAt).sort((a, b) => a.name.localeCompare(b.name)),
   }), [weekStart, weekEnd])
@@ -47,6 +50,7 @@ export function TimesheetPage() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold tracking-tight">{t('timesheet.title')}</h1>
+      {!owner && <HoursTabs />}
       <div className="flex flex-wrap items-center gap-2">
         <Button className="px-2.5" onClick={() => setWeekStart(addDays(weekStart, -7))} aria-label={t('timesheet.prev')}><PrevIcon /></Button>
         <span className="flex-1 text-center text-sm font-medium sm:flex-none sm:min-w-48">{f.weekday(weekStart)} – {f.weekday(addDays(weekStart, 6))}</span>

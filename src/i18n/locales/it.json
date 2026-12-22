@@ -261,7 +261,11 @@
     "undo": "Annulla azione",
     "noOpenJobs": "Nessun lavoro aperto.",
     "openJobs": "Lavori aperti",
-    "pauseNote": "Nota (facoltativa)"
+    "pauseNote": "Nota (facoltativa)",
+    "finishWhole": "Ho finito tutto il lavoro",
+    "finishPart": "Ho finito solo la mia parte",
+    "finishLeft_one": "1 fase non è stata iniziata. Non serve, o la fa qualcun altro?",
+    "finishLeft_other": "{{count}} fasi non sono state iniziate. Non servono, o le fa qualcun altro?"
   },
   "jobs": {
     "new": "Nuovo lavoro",
@@ -348,7 +352,8 @@
     "twinText": "Hai già {{job}} ({{status}}). Vuoi aprirlo o crearne un altro uguale?",
     "twinOpen": "Apri quello esistente",
     "twinCreate": "Creane un altro",
-    "willUse": "Si usa «{{name}}», già in elenco."
+    "willUse": "Si usa «{{name}}», già in elenco.",
+    "partsDone": "Hanno finito la loro parte: {{names}}"
   },
   "sessions": {
     "count_one": "{{count}} sessione",
@@ -907,7 +912,10 @@
     "none": "Nessun membro del personale.",
     "nameRequired": "Scrivi il nome.",
     "deleteTitle": "Rimuovi persona",
-    "deleteMessage": "Non appare più sulla bacheca. Le ore passate restano nello storico e nelle medie."
+    "deleteMessage": "Non appare più sulla bacheca. Le ore passate restano nello storico e nelle medie.",
+    "team": "Squadra",
+    "teamHint": "Squadra (facoltativa)",
+    "shift": "Il suo turno: {{start}} - {{end}}"
   },
   "punch": {
     "subtitle": "Registra entrata e uscita di ognuno in ogni fase, tutte le volte che serve. Conta solo il tempo dentro l'orario; lo straordinario si aggiunge a mano in ogni fase.",
@@ -1252,9 +1260,7 @@
     "addedNew": "Aggiunto come lavoro nuovo.",
     "notAJob": "non è un lavoro di Rotempo (.rtjob).",
     "newPeopleShort": "Persona nuova su questo telefono, inattiva: {{names}}",
-    "unsent": "Non inviato al capo",
-    "unsentNotice_one": "1 lavoro ha modifiche non inviate al capo:",
-    "unsentNotice_other": "{{count}} lavori hanno modifiche non inviate al capo:",
+    "unsent": "Da inviare al capo",
     "downloaded": "Questo dispositivo non ha aperto il menu di condivisione, quindi ha salvato il file «{{name}}» in Download. Invialo come allegato via email, WhatsApp o Drive.",
     "stillIn": "Hai ancora l'entrata aperta su questo lavoro: viene inviato il tuo tempo fino ad ora. Invialo di nuovo dopo l'uscita.",
     "changed": "Modificato dal tecnico: {{fields}}.",
@@ -1262,7 +1268,31 @@
     "kept": "qui {{mine}}, nel file {{theirs}}",
     "sameOrder": "Hai già l'ordine {{order}} con un altro tipo o modello: {{jobs}}. Se è lo stesso lavoro, scegli «Unisci a un altro lavoro».",
     "sameOrderDone": "Avevi già l'ordine {{order}} con un altro tipo o modello. Se è lo stesso lavoro, importa questo file da solo e scegli «Unisci a un altro lavoro».",
-    "extraPieces": "Controlla i pezzi: ne risultano {{total}} annotati e la quantità è {{quantity}}."
+    "extraPieces": "Controlla i pezzi: ne risultano {{total}} annotati e la quantità è {{quantity}}.",
+    "giveBack": "Invia avanzamento al team",
+    "giveBackHelp": "Restituisce il lavoro ai tecnici con le fasi e le ore di tutti.",
+    "finishedTitle": "Lavoro finito",
+    "finishedText": "Invialo al capo reparto perché veda le tue ore. Se lo lasci per dopo, resta in Aperti.",
+    "later": "Dopo",
+    "sentTitle": "File salvato",
+    "sendAll": "Invia i {{count}} finiti al capo",
+    "late": {
+      "done": "Questo lavoro era già finito e sono entrate {{hours}}.",
+      "shipped": "Questo lavoro era già consegnato al magazzino e sono entrate {{hours}}."
+    },
+    "part": "{{name}} ha finito la sua parte. Il lavoro resta aperto.",
+    "partStages_one": "Manca 1 fase.",
+    "partStages_other": "Mancano {{count}} fasi.",
+    "partOthers": "Non hanno finito: {{names}}.",
+    "keptTimes_one": "Hai corretto questo tempo e il file ne aveva un altro. Resta il tuo:",
+    "keptTimes_other": "Hai corretto questi tempi e il file ne aveva altri. Restano i tuoi:",
+    "deletedTime": "eliminato",
+    "changedByLead": "Modificato dal capo reparto: {{fields}}.",
+    "sameWho": "È la stessa persona ({{name}})?",
+    "sameWhoHelp": "Hai già {{name}}, e questo file arriva da un altro telefono.",
+    "sameYes": "Sì, ha cambiato telefono",
+    "sameNo": "No, è un'altra persona",
+    "otherName": "Nome per distinguerla"
   },
   "device": {
     "title": "Questo telefono: tecnico o capo area",
@@ -1390,6 +1420,17 @@
     "changeTime": "Cambia ora",
     "badIn": "Controlla l'ora di entrata: non può essere oltre adesso.",
     "assumed": "{{days}}: uscita alle {{time}}",
-    "fix": "Correggi"
+    "fix": "Correggi",
+    "away_one": "Quel giorno non c'ero ({{days}})",
+    "away_other": "Quei giorni non c'ero ({{days}})",
+    "awaySet": "Non c'eri: {{days}}"
+  },
+  "team": {
+    "title": "Squadra",
+    "help": "Ogni tecnico invia un lavoro quando lo finisce, quindi le ore arrivano allora. Un giorno vuoto non vuol dire che manchi qualcosa.",
+    "none": "Ancora nessun tecnico con ore o file ricevuti.",
+    "lastSent": "Ultimo invio: {{date}}",
+    "neverSent": "Non ha ancora inviato lavori",
+    "going": "In corso: {{jobs}}"
   }
 }

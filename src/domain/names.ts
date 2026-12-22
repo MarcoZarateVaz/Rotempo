@@ -14,3 +14,8 @@ export function findByName<T>(list: readonly T[], name: unknown, get: (x: T) => 
   if (!exactName(name)) return undefined
   return list.find((x) => exactName(get(x)) === exactName(name)) ?? list.find((x) => !!exactName(get(x)) && looseName(get(x)) === looseName(name))
 }
+
+/** The same person, known by id: their id here, or one they have on another phone (see Person.phoneIds). Names don't count. */
+export function knownPerson<T extends { id: string; phoneIds?: string[] }>(list: readonly T[], p: { id: string; phoneIds?: string[] }): T | undefined {
+  return list.find((x) => x.id === p.id) ?? list.find((x) => x.phoneIds?.includes(p.id) || p.phoneIds?.includes(x.id) || x.phoneIds?.some((i) => p.phoneIds?.includes(i)))
+}

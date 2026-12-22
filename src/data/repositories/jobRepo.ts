@@ -163,17 +163,21 @@ export const createEntryRepo = (db: RotempoDB) => ({
     if (data.endAt !== undefined && data.endAt <= data.startAt) throw new Error('end-before-start')
     const t = now()
     const e: TimeEntry = { ...data, source: 'manual', id: newId(), createdAt: t, updatedAt: t }
-    await db.transaction('rw', [db.timeEntries, db.auditLog], async () => {
+    await db.transaction('rw', [db.timeEntries, db.people, db.auditLog], async () => {
+      const shift = data.personId && (await db.people.get(data.personId))?.shift
+      if (shift) e.shift = shift
       await db.timeEntries.add(e)
       await audit(db, 'timeEntry', e.id, 'create', undefined, e)
     })
     return e
   },
   async update(id: string, patch: Partial<TimeEntry>) {
-    await db.transaction('rw', [db.timeEntries, db.auditLog, db.timerEvents], async () => {
+    await db.transaction('rw', [db.timeEntries, db.people, db.auditLog, db.timerEvents], async () => {
       const before = await db.timeEntries.get(id)
       if (!before) return
       const after = { ...before, ...patch, id, updatedAt: now() }
+      // Given to someone else: counted with that person's shift.
+      if (after.personId !== before.personId) after.shift = after.personId ? (await db.people.get(after.personId))?.shift : undefined
       if (after.endAt !== undefined && after.endAt <= after.startAt) throw new Error('end-before-start')
       // A person can only be punched in one place at a time.
       if (after.kind === 'work' && after.endAt === undefined && after.personId) {
