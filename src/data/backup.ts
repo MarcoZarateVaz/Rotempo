@@ -1,6 +1,9 @@
 import type { RotempoDB } from './db'
 import { oneOpenPerPerson } from './oneOpen'
-import { findByName } from '../domain/names'
+import { findByName, knownPerson } from '../domain/names'
+import { orderKey } from '../domain/workOrder'
+import type { Job } from '../domain/types'
+import { importJobShare, JOB_SHARE_FORMAT, OWNED, type JobSharePayload } from './jobShare'
 import { decryptWithPassword, encryptWithPassword, fromB64, InvalidBackupError, toB64 } from '../security/crypto'
 
 /** Tables never written to a backup file: the PIN stays on its own device. */
@@ -108,7 +111,11 @@ async function matchLists(db: RotempoDB, tables: BackupPayload['tables']): Promi
     out[name] = ((tables[name] ?? []) as AnyRow[]).map(point).filter((r) => {
       if (r.deletedAt || here.some((l) => l.id === r.id)) return true
       const list = name === 'models' ? here.filter((l) => l.jobTypeId === r.jobTypeId) : here
-      const same = (r.builtinKey ? list.find((l) => l.builtinKey === r.builtinKey) : undefined) ?? findByName(list, r.name)
+      const phones = (x: AnyRow) => ((x.phoneIds as string[] | undefined) ?? []).length > 0
+      const known = name === 'people' ? (knownPerson(list as Array<AnyRow & { phoneIds?: string[] }>, r as AnyRow & { phoneIds?: string[] })) : undefined
+      // Two people whose time comes from different phones are two people, also with the same name.
+      const named = name === 'people' && phones(r) ? list.filter((l) => !phones(l)) : list
+      const same = known ?? (r.builtinKey ? list.find((l) => l.builtinKey === r.builtinKey) : undefined) ?? findByName(named, r.name)
       if (!same) return true
       map.set(r.id, same.id)
       return false
@@ -125,6 +132,48 @@ async function matchLists(db: RotempoDB, tables: BackupPayload['tables']): Promi
   return out
 }
 
+/**
+ * Jobs of the backup that are already here as another job (same order, type and model, other id), taken out of its
+ * tables with everything that hangs from them, to be joined afterwards.
+ */
+async function takeTwins(db: RotempoDB, payload: BackupPayload) {
+  const here = (await db.jobs.toArray()).filter((j) => !j.deletedAt)
+  const jobs = (payload.tables.jobs ?? []) as unknown as Job[]
+  const key = (j: Job) => `${orderKey(j.orderNumber)}|${j.jobTypeId}|${j.modelId ?? ''}`
+  const into = new Map<string, string>()
+  for (const j of jobs) {
+    if (j.deletedAt || !orderKey(j.orderNumber) || here.some((h) => h.id === j.id) || (await db.jobs.get(j.id))) continue
+    const same = here.find((h) => h.mergedFrom?.includes(j.id) || j.mergedFrom?.includes(h.id) || key(h) === key(j))
+    if (same) into.set(j.id, same.id)
+  }
+  const tables = { ...payload.tables }
+  if (!into.size) return { tables, twins: [] }
+  const rows = (name: string) => (tables[name] ?? []) as Array<{ id: string; jobId?: string }>
+  const twins = jobs.filter((j) => into.has(j.id)).map((j) => ({
+    into: into.get(j.id)!,
+    job: {
+      format: JOB_SHARE_FORMAT, app: 'rotempo', kind: 'job', createdAt: payload.createdAt, schemaVersion: payload.schemaVersion, job: j,
+      tables: Object.fromEntries(OWNED.map((n) => [n, rows(n).filter((r) => r.jobId === j.id)])), catalogs: {},
+    } as unknown as JobSharePayload,
+  }))
+  tables.jobs = jobs.filter((j) => !into.has(j.id))
+  for (const n of OWNED) if (tables[n]) tables[n] = rows(n).filter((r) => !into.has(r.jobId ?? ''))
+  return { tables, twins }
+}
+
+/** Joins one of them. Its lists are all here already, so they match by id; what it remembers of each phone comes along. */
+async function joinTwin(db: RotempoDB, into: string, job: JobSharePayload) {
+  const lists = ['jobTypes', 'models', 'customers', 'stageTemplates', 'pauseReasons', 'people', 'checklistTemplates'] as const
+  job.catalogs = Object.fromEntries(await Promise.all(lists.map(async (n) => [n, ((await db.table(n).toArray()) as AnyRow[]).filter((r) => !r.deletedAt).map((r) => ({ ...r, attachments: undefined }))]))) as JobSharePayload['catalogs']
+  const theirs = job.job as unknown as Job
+  const { jobId } = await importJobShare(db, job, into)
+  const now = (await db.jobs.get(jobId))!
+  await db.jobs.update(jobId, {
+    mergedFrom: [...new Set([...(now.mergedFrom ?? []), ...(theirs.mergedFrom ?? [])])].filter((id) => id !== jobId),
+    sources: { ...theirs.sources, ...now.sources },
+  })
+}
+
 export type RestoreMode = 'replace' | 'merge'
 
 /**
@@ -134,12 +183,20 @@ export type RestoreMode = 'replace' | 'merge'
  *    updatedAt). Records share UUIDs across devices, so nothing is duplicated; what each device makes by itself
  *    (the built-in lists, and the person, model or customer typed on a new phone) is matched by key or name.
  * Local device settings (language, theme, lock) are kept when merging.
+ * Two leads' backups can hold the same work as two jobs (same order, type and model): they are joined into one,
+ * as "Importar trabajo" does (1.42). Returns how many were joined.
  */
-export async function restoreBackup(db: RotempoDB, payload: BackupPayload, mode: RestoreMode): Promise<void> {
+export async function restoreBackup(db: RotempoDB, payload: BackupPayload, mode: RestoreMode): Promise<number> {
+  let twins: Array<{ into: string; job: JobSharePayload }> = []
   // A table the file doesn't carry (photos in a data-only backup) is left as it is, even when replacing.
   const tables = db.tables.filter((t) => !EXCLUDED.has(t.name) && t.name in payload.tables)
   await db.transaction('rw', tables, async () => {
-    if (mode === 'merge') payload = { ...payload, tables: await matchLists(db, payload.tables) }
+    if (mode === 'merge') {
+      payload = { ...payload, tables: await matchLists(db, payload.tables) }
+      const split = await takeTwins(db, payload)
+      twins = split.twins
+      payload = { ...payload, tables: split.tables }
+    }
     for (const table of tables) {
       const incoming = (payload.tables[table.name] ?? []).map(decodeValue) as Array<{ id: string; updatedAt?: number; at?: number }>
       if (mode === 'replace') {
@@ -166,8 +223,10 @@ export async function restoreBackup(db: RotempoDB, payload: BackupPayload, mode:
       if (toPut.length) await table.bulkPut(toPut)
     }
   })
+  for (const { into, job } of twins) await joinTwin(db, into, job)
   // Merging a backup can bring back a session left open in it while another one is open here.
   await oneOpenPerPerson(db)
+  return twins.length
 }
 
 export const backupFileName = (date = new Date(), photos = true) =>

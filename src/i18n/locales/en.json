@@ -261,7 +261,11 @@
     "undo": "Undo",
     "noOpenJobs": "No open jobs.",
     "openJobs": "Open jobs",
-    "pauseNote": "Note (optional)"
+    "pauseNote": "Note (optional)",
+    "finishWhole": "The whole job is done",
+    "finishPart": "Only my part is done",
+    "finishLeft_one": "1 stage has not been started. Is it not needed, or is someone else doing it?",
+    "finishLeft_other": "{{count}} stages have not been started. Are they not needed, or is someone else doing them?"
   },
   "jobs": {
     "new": "New job",
@@ -348,7 +352,8 @@
     "twinText": "You already have {{job}} ({{status}}). Open it, or create another one like it?",
     "twinOpen": "Open the existing one",
     "twinCreate": "Create another",
-    "willUse": "Uses “{{name}}”, already in the list."
+    "willUse": "Uses “{{name}}”, already in the list.",
+    "partsDone": "Finished their part: {{names}}"
   },
   "sessions": {
     "count_one": "{{count}} session",
@@ -907,7 +912,10 @@
     "none": "No staff yet.",
     "nameRequired": "Enter the name.",
     "deleteTitle": "Remove person",
-    "deleteMessage": "They no longer appear on the board. Their past hours stay in the history and the averages."
+    "deleteMessage": "They no longer appear on the board. Their past hours stay in the history and the averages.",
+    "team": "Team",
+    "teamHint": "Team (optional)",
+    "shift": "Their shift: {{start}} to {{end}}"
   },
   "punch": {
     "subtitle": "Punch each person in and out of each stage, as often as needed. Only time inside the schedule counts; overtime is added by hand on each stage.",
@@ -1252,9 +1260,7 @@
     "addedNew": "Added as a new job.",
     "notAJob": "is not a Rotempo job (.rtjob).",
     "newPeopleShort": "New person on this phone, inactive: {{names}}",
-    "unsent": "Not sent to the lead",
-    "unsentNotice_one": "1 job has changes not sent to the lead:",
-    "unsentNotice_other": "{{count}} jobs have changes not sent to the lead:",
+    "unsent": "Not sent to the lead yet",
     "downloaded": "This device did not open its share menu, so it saved the file \"{{name}}\" to Downloads. Send it as an attachment by email, WhatsApp or Drive.",
     "stillIn": "You are still punched in on this job: your time until now is sent. Send it again after you punch out.",
     "changed": "Changed by the technician: {{fields}}.",
@@ -1262,7 +1268,31 @@
     "kept": "here {{mine}}, in the file {{theirs}}",
     "sameOrder": "You already have order {{order}} with another type or model: {{jobs}}. If it is the same job, choose “Join to another job”.",
     "sameOrderDone": "You already had order {{order}} with another type or model. If it is the same job, import this file by itself and choose “Join to another job”.",
-    "extraPieces": "Check the pieces: {{total}} are written down and the quantity is {{quantity}}."
+    "extraPieces": "Check the pieces: {{total}} are written down and the quantity is {{quantity}}.",
+    "giveBack": "Send progress to the team",
+    "giveBackHelp": "Gives the job back to the technicians with everyone's stages and hours.",
+    "finishedTitle": "Job finished",
+    "finishedText": "Send it to the lead so they see your hours. If you leave it for later, it stays in Open.",
+    "later": "Later",
+    "sentTitle": "File saved",
+    "sendAll": "Send the {{count}} finished jobs to the lead",
+    "late": {
+      "done": "This job was already finished and {{hours}} came in.",
+      "shipped": "This job was already delivered to the warehouse and {{hours}} came in."
+    },
+    "part": "{{name}} finished their part. The job stays open.",
+    "partStages_one": "1 stage left.",
+    "partStages_other": "{{count}} stages left.",
+    "partOthers": "Not finished: {{names}}.",
+    "keptTimes_one": "You corrected this time and the file had another. Yours stays:",
+    "keptTimes_other": "You corrected these times and the file had others. Yours stay:",
+    "deletedTime": "deleted",
+    "changedByLead": "Changed by the lead: {{fields}}.",
+    "sameWho": "Is it the same {{name}}?",
+    "sameWhoHelp": "You already have {{name}}, and this file comes from another phone.",
+    "sameYes": "Yes, they changed phones",
+    "sameNo": "No, someone else",
+    "otherName": "Name to tell them apart"
   },
   "device": {
     "title": "This phone: technician or area lead",
@@ -1320,6 +1350,33 @@
     "otherLines": "Another number",
     "pickLines": "Pick"
   },
+  "handoff": {
+    "pass": "Pass to a coworker",
+    "howTo": "Your coworker taps Receive on their phone and points at this code.",
+    "without": "Your hours and photos are not included.",
+    "sendFile": "Not here: send a file",
+    "downloaded": "The file was saved in Downloads: {{name}}. Your coworker opens it with Receive > Open file.",
+    "qrAlt": "QR code with the job format",
+    "qrFailed": "The code could not be made. Send the file instead.",
+    "noOrder": "No order number",
+    "receive": "Receive",
+    "receiveTitle": "Receive a job",
+    "scanHelp": "Point at the code on your coworker's phone.",
+    "openFile": "Open file",
+    "wrongCode": "That code is not a Rotempo job. On the other phone: Pass to a coworker.",
+    "wrongFile": "That file is not a job format. If it is a full job (.rtjob), open it in Jobs > Import job.",
+    "noCamera": "This phone does not allow the camera here. Ask for the file and open it with Open file.",
+    "cameraDenied": "The camera is not allowed. Turn it on in the browser, or ask for the file and open it with Open file.",
+    "from": "{{name}} is passing you a job",
+    "isOn": "It is on stage {{n}}:",
+    "doneBy_one": "Stage {{stages}} was already done by {{name}}.",
+    "doneBy_other": "Stages {{stages}} were already done by {{name}}.",
+    "zero": "Your time starts at zero.",
+    "add": "Add to my jobs",
+    "already": "You already have this job on your phone. It is not added again.",
+    "added": "{{order}} is now in your jobs.",
+    "theJob": "The job"
+  },
   "quick": {
     "title": "Quick control",
     "open": "Open quick control",
@@ -1356,7 +1413,8 @@
     "noTime": "no time recorded",
     "wait": "On hold",
     "endWait": "End hold",
-    "swipeHint": "Swipe ◀ ▶ to change open job"
+    "sentLeaves": "Once you send it, it leaves the count.",
+    "swipeHint": "Swipe ◀ ▶ to change job"
   },
   "guard": {
     "suggested": "We suggest the end of that shift. Change it if you left at another time.",
@@ -1390,6 +1448,17 @@
     "changeTime": "Change time",
     "badIn": "Check the time in: it can't be later than now.",
     "assumed": "{{days}}: left at {{time}}",
-    "fix": "Correct"
+    "fix": "Correct",
+    "away_one": "I wasn't in that day ({{days}})",
+    "away_other": "I wasn't in those days ({{days}})",
+    "awaySet": "You weren't in: {{days}}"
+  },
+  "team": {
+    "title": "Team",
+    "help": "Each technician sends a job when they finish it, so hours arrive then. An empty day does not mean something is missing.",
+    "none": "No technicians with hours or files received yet.",
+    "lastSent": "Last sent: {{date}}",
+    "neverSent": "Has not sent any jobs yet",
+    "going": "In progress: {{jobs}}"
   }
 }

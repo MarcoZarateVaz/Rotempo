@@ -64,12 +64,12 @@ UI = {
 INTRO = {
     'es': [
         '**Rotempo** mide cuánto tarda cada reconstrucción de cabezales, spindles y grippers. **Cada técnico** la usa en **su propio teléfono**: marca su **entrada** y **salida** en cada **etapa** del trabajo (desarmado, limpieza, inspección…), toma fotos y anota torque, grasa y cómo llegaron las piezas.',
-        'Cuando termina (o al final del día), el técnico toca **Enviar al líder**. El **líder de área** no marca tiempo: importa los archivos de todos y la app los junta en **un solo trabajo por orden y modelo**, con su **PDF**.',
+        'Cuando termina un trabajo, el técnico toca **Enviar al líder**. El **líder de área** no marca tiempo: importa los archivos de todos y la app los junta en **un solo trabajo por orden y modelo**, con su **PDF**.',
         'Funciona **sin internet** y guarda todo **solo en ese teléfono**. No hay cuentas ni nube: por eso importan el envío al líder y el **respaldo** semanal (paso 13).',
     ],
     'en': [
         '**Rotempo** measures how long each rebuild of heads, spindles and grippers takes. **Each technician** uses it on **their own phone**: they **punch in** and **punch out** on each **stage** of the job (disassembly, cleaning, inspection…), take photos and write down torque, grease and how the pieces arrived.',
-        'When they finish (or at the end of the day), the technician taps **Send to lead**. The **area lead** does not punch: they import everyone\'s files and the app joins them into **one job per order and model**, with its **PDF**.',
+        'When they finish a job, the technician taps **Send to lead**. The **area lead** does not punch: they import everyone\'s files and the app joins them into **one job per order and model**, with its **PDF**.',
         'It works **offline** and keeps everything **only on that phone**. There are no accounts and no cloud: that is why sending to the lead and the weekly **backup** (step 13) matter.',
     ],
     'it': [
@@ -120,26 +120,29 @@ SECTIONS = [
         ], "L'app si blocca dopo 15 minuti senza uso e chiede il PIN. Se lo dimentichi, i dati tornano solo da un backup."),
     }),
     ('nuevo-trabajo', '02-nuevo-trabajo', 1, {
-        'es': ('Crear un trabajo', 'El técnico crea el trabajo cuando le toca la pieza. Si dos técnicos trabajan la misma orden, cada uno la crea en su teléfono y el líder las junta.', [
+        'es': ('Crear un trabajo', 'El técnico crea el trabajo cuando le toca la pieza. Si dos técnicos trabajan la misma orden, uno la crea y se la pasa al otro, y el líder junta las horas.', [
             'En **Mi tiempo**, toca **Nuevo trabajo**.',
             'Escribe los **6 números de la orden** (el **WO-** ya está puesto) y el **cliente**.',
             'Elige el **tipo** (cabezal, spindle o gripper) y escribe el **modelo**. Un trabajo por modelo.',
             'Pon cuántas **piezas** son con **+** y **−**. La fecha de llegada es opcional.',
             'Toca **Guardar**. El trabajo aparece en Mi tiempo con sus etapas.',
+            '¿Lo va a trabajar otro técnico también? Toca **Pasar a un compañero** en el trabajo: sale un código. En el otro teléfono toca **Recibir**, apunta con la cámara y **Agregar a mis trabajos**. Pasa el formato, no tus horas ni fotos.',
         ], 'La orden siempre es WO- y 6 números, y el modelo escríbelo igual que tus compañeros: el líder junta los archivos por orden y modelo.'),
-        'en': ('Create a job', 'The technician creates the job when they get the piece. If two technicians work the same order, each creates it on their phone and the lead joins them.', [
+        'en': ('Create a job', 'The technician creates the job when they get the piece. If two technicians work the same order, one creates it and passes it to the other, and the lead joins the hours.', [
             'In **My time**, tap **New job**.',
             'Type the **6 digits of the order** (**WO-** is already there) and the **customer**.',
             'Pick the **type** (head, spindle or gripper) and type the **model**. One job per model.',
             'Set how many **pieces** with **+** and **−**. The arrival date is optional.',
             'Tap **Save**. The job shows up in My time with its stages.',
+            'Is another technician working on it too? Tap **Pass to a coworker** on the job: a code comes up. On the other phone tap **Receive**, point the camera at it and **Add to my jobs**. The format goes, not your hours or photos.',
         ], 'The order is always WO- and 6 digits; spell the model like your coworkers: the lead joins the files by order and model.'),
-        'it': ('Creare un lavoro', 'Il tecnico crea il lavoro quando gli tocca il pezzo. Se due tecnici lavorano lo stesso ordine, ognuno lo crea sul suo telefono e il capo reparto li unisce.', [
+        'it': ('Creare un lavoro', 'Il tecnico crea il lavoro quando gli tocca il pezzo. Se due tecnici lavorano lo stesso ordine, uno lo crea e lo passa all\'altro, e il capo reparto unisce le ore.', [
             'In **Il mio tempo**, tocca **Nuovo lavoro**.',
             "Scrivi le **6 cifre dell'ordine** (**WO-** c'è già) e il **cliente**.",
             'Scegli il **tipo** (testa, spindle o gripper) e scrivi il **modello**. Un lavoro per modello.',
             'Imposta quanti **pezzi** con **+** e **−**. La data di arrivo è facoltativa.',
             'Tocca **Salva**. Il lavoro compare in Il mio tempo con le sue fasi.',
+            'Ci lavora anche un altro tecnico? Tocca **Passa a un collega** nel lavoro: esce un codice. Sull\'altro telefono tocca **Ricevi**, inquadralo e **Aggiungi ai miei lavori**. Passa il formato, non le tue ore né le foto.',
         ], "L'ordine è sempre WO- e 6 cifre; scrivi il modello come i colleghi: il capo reparto unisce i file per ordine e modello."),
     }),
     ('entrada-salida', '03-entrada-salida', 1, {
@@ -185,7 +188,7 @@ SECTIONS = [
     ('control-rapido', '14-control-rapido', 1, {
         'es': ('Control rápido', 'Lo de todos los días con un dedo, como un reproductor de música. No reemplaza nada: Mi tiempo y el trabajo siguen igual.', [
             'En **Mi tiempo** toca **Control rápido** (o el **mini control** de abajo, que está en todas las pantallas).',
-            'Arriba está el trabajo. Con **◀ ▶** o deslizando cambias entre tus trabajos abiertos.',
+            'Arriba está el trabajo. Con **◀ ▶** o deslizando cambias entre tus trabajos; el **2/3** de arriba dice en cuál estás y cuántos hay, contando los terminados que falta enviar al líder.',
             'Toca el botón grande **Entrada**. El cronómetro corre y abajo ves cuánto llevas hoy en ese trabajo. El mismo botón es **Salida**.',
             '**Terminar** pregunta una vez y te pasa directo a la siguiente etapa, con tu tiempo corriendo ahí.',
             'Si la etapa la hizo otra persona y no sabes su tiempo, toca **Lo hizo otro** (puedes decir quién). Queda terminada sin sumar tiempo en tu teléfono.',
@@ -193,7 +196,7 @@ SECTIONS = [
         ], 'Con "Lo hizo otro", si esa persona envía su tiempo al líder, cuenta el tiempo real. Si nadie lo envía, sale "sin tiempo registrado" y no baja los promedios. Saltar una etapa sigue en el menú ⋯.'),
         'en': ('Quick control', 'The everyday taps with one finger, like a music player. It replaces nothing: My time and the job page stay the same.', [
             'In **My time** tap **Quick control** (or the **mini control** at the bottom, which is on every screen).',
-            'The job is at the top. With **◀ ▶** or a swipe you move between your open jobs.',
+            'The job is at the top. With **◀ ▶** or a swipe you move between your jobs; the **2/3** at the top says which one you are on and how many there are, finished ones not sent to the lead included.',
             'Tap the big **Punch in** button. The timer runs and below you see your time today on that job. The same button is **Punch out**.',
             '**Finish** asks once and takes you straight to the next stage, with your time running there.',
             'If someone else did the stage and you don\'t know their time, tap **Someone else did it** (you can say who). It is finished without adding time on your phone.',
@@ -201,7 +204,7 @@ SECTIONS = [
         ], 'With "Someone else did it", if that person sends their time to the lead, the real time counts. If nobody does, it shows "no time recorded" and does not pull the averages down. Skipping a stage is still in the ⋯ menu.'),
         'it': ('Controllo rapido', 'Le azioni di ogni giorno con un dito, come un lettore musicale. Non sostituisce niente: Il mio tempo e il lavoro restano uguali.', [
             'In **Il mio tempo** tocca **Controllo rapido** (o il **mini controllo** in basso, presente in tutte le schermate).',
-            'In alto c\'è il lavoro. Con **◀ ▶** o scorrendo passi tra i tuoi lavori aperti.',
+            'In alto c\'è il lavoro. Con **◀ ▶** o scorrendo passi tra i tuoi lavori; il **2/3** in alto dice a quale sei e quanti sono, compresi quelli finiti da inviare al capo reparto.',
             'Tocca il tasto grande **Entrata**. Il cronometro corre e sotto vedi quanto hai fatto oggi su quel lavoro. Lo stesso tasto è **Uscita**.',
             '**Finisci** chiede una volta e ti porta subito alla fase successiva, con il tempo che continua lì.',
             'Se la fase l\'ha fatta un altro e non sai il suo tempo, tocca **L\'ha fatto un altro** (puoi dire chi). Resta finita senza aggiungere tempo sul tuo telefono.',
@@ -270,23 +273,23 @@ SECTIONS = [
     }),
     ('enviar', '08-enviar-al-lider', 1, {
         'es': ('Enviar al líder', 'Tu tiempo vive en tu teléfono hasta que lo envías. El líder solo ve lo que le mandas.', [
-            'Mi tiempo avisa: **"1 trabajo tiene cambios sin enviar al líder"**. Toca el trabajo.',
+            'Al terminar un trabajo (**Terminar trabajo**), la app ofrece enviarlo. Si lo dejas para después, se queda entre los abiertos con la etiqueta **Falta enviar al líder**.',
             'Toca **Enviar al líder**. Se crea un archivo **.rtjob** con tu nombre.',
             'Mándalo al líder por **correo** o **Drive**.',
-            'El aviso se quita. Si vuelves a trabajar en él, sale otra vez: envíalo de nuevo. El líder solo recibe lo nuevo, sin duplicar.',
-        ], 'Envía al final de cada día, o cuando termines el trabajo.'),
+            'El trabajo pasa a terminados. Si después le corriges algo, la etiqueta sale otra vez: envíalo de nuevo. El líder solo recibe lo nuevo, sin duplicar.',
+        ], 'No hace falta enviar todos los días. Si tienes varios terminados, un solo botón los manda juntos.'),
         'en': ('Send to the lead', 'Your time lives on your phone until you send it. The lead only sees what you send.', [
-            'My time warns: **"1 job has changes not sent to the lead"**. Tap the job.',
+            'When you finish a job (**Finish job**), the app offers to send it. If you leave it for later, it stays among the open ones with the tag **Not sent to the lead yet**.',
             'Tap **Send to lead**. An **.rtjob** file with your name is made.',
             'Send it to the lead by **email** or **Drive**.',
-            'The notice goes away. If you work on it again it comes back: send it again. The lead only gets what is new, with no duplicates.',
-        ], 'Send at the end of each day, or when you finish the job.'),
+            'The job moves to finished. If you correct something later the tag comes back: send it again. The lead only gets what is new, with no duplicates.',
+        ], 'No need to send every day. With several finished jobs, one button sends them together.'),
         'it': ('Inviare al capo reparto', 'Il tuo tempo resta sul tuo telefono finché non lo invii. Il capo reparto vede solo quello che mandi.', [
-            'Il mio tempo avvisa: **"1 lavoro ha modifiche non inviate"**. Tocca il lavoro.',
+            "Quando finisci un lavoro, l'app propone di inviarlo. Se lo lasci per dopo, resta tra gli aperti con l'etichetta **Da inviare al capo**.",
             'Tocca **Invia al capo reparto**. Si crea un file **.rtjob** con il tuo nome.',
             'Mandalo al capo reparto via **email** o **Drive**.',
-            "L'avviso sparisce. Se ci lavori di nuovo torna: invialo di nuovo. Il capo reparto riceve solo le novità, senza doppioni.",
-        ], 'Invia a fine giornata, o quando finisci il lavoro.'),
+            "Il lavoro passa tra i finiti. Se poi correggi qualcosa, l'etichetta torna: invialo di nuovo. Il capo reparto riceve solo le novità, senza doppioni.",
+        ], 'Non serve inviare ogni giorno. Con più lavori finiti, un solo pulsante li manda insieme.'),
     }),
     ('hoja-de-horas', '09-hoja-de-horas', 1, {
         'es': ('Tu hoja de horas', 'Para revisar cuánto trabajaste en la semana.', [

@@ -5,6 +5,7 @@ import type { Job, JobStage, TimeEntry, TimerEvent } from '../domain/types'
 import { newId } from './ids'
 import { GREASE_STAGE } from './greaseStage'
 import { addDays, startOfDay } from '../domain/time'
+import { shiftEndOn } from '../domain/schedule'
 
 /**
  * Punch engine (clock in / clock out per person). It never counts in memory:
@@ -60,11 +61,6 @@ export interface PunchOptions {
 /** Finished or skipped: nothing left to do on the stage. */
 export const isComplete = (s: Pick<JobStage, 'status'>) => s.status === 'done' || s.status === 'skipped'
 
-const hm = (v: string) => {
-  const [h = '0', m = '0'] = v.split(':')
-  return Number(h) * 60 + Number(m)
-}
-
 export function createPunchService(db: RotempoDB, clock: () => number = Date.now) {
   const openEntries = async (): Promise<TimeEntry[]> => db.timeEntries.filter((e) => e.endAt === undefined && !e.deletedAt).toArray()
 
@@ -99,6 +95,10 @@ export function createPunchService(db: RotempoDB, clock: () => number = Date.now
     const list = await stages(jobId)
     return list.find((s) => s.status === 'active') ?? list.find((s) => s.status === 'pending')
   }
+
+  /** The shift of whoever has their own (the lead's phone knows it from their files), to go with their new time. */
+  const shiftsOf = async (ids: string[]) =>
+    new Map((await db.people.bulkGet(ids)).flatMap((p) => (p?.shift ? [[p.id, { shift: p.shift }] as const] : [])))
 
   const getJob = async (id: string) => {
     const j = await db.jobs.get(id)
@@ -162,11 +162,12 @@ export function createPunchService(db: RotempoDB, clock: () => number = Date.now
           }
         }
         const open = await openEntries()
+        const shifts = await shiftsOf(personIds)
         for (const pid of personIds) {
           for (const e of open.filter((x) => x.kind === 'work' && x.personId === pid)) await close(r, e, t)
           await r.put('timeEntries', {
             id: newId(), createdAt: now, updatedAt: now, jobId, jobStageId: stageId, personId: pid, kind: 'work', startAt: t, source: t < now - 60_000 ? 'manual' : 'live',
-            ...(opts.overtime ? { overtime: true } : {}),
+            ...(opts.overtime ? { overtime: true } : {}), ...shifts.get(pid),
           } satisfies TimeEntry)
         }
         await endWaitingIn(r, jobId, t)
@@ -299,27 +300,32 @@ export function createPunchService(db: RotempoDB, clock: () => number = Date.now
       if (!personIds.length || !(ms > 0)) return
       await run(jobId, 'manualEntry', async (r, now) => {
         await getJob(jobId)
-        const end = (await db.settings.get('app'))?.workSchedule?.end ?? '16:00'
-        const shiftEnd = startOfDay(day) + hm(end) * 60_000
-        const sameDay = (await db.timeEntries.where('startAt').between(startOfDay(day), addDays(startOfDay(day), 1), true, false).toArray())
+        const shop = (await db.settings.get('app'))?.workSchedule ?? { workDays: [], start: '07:00', end: '16:00' }
+        const shifts = await shiftsOf(personIds)
+        const sameDay = (await db.timeEntries.where('startAt').between(startOfDay(day), addDays(startOfDay(day), 2), true, false).toArray())
           .filter((e) => !e.deletedAt && e.kind === 'work' && e.overtime && e.source === 'manual')
         for (const pid of personIds) {
-          const start = Math.max(shiftEnd, ...sameDay.filter((e) => e.personId === pid).map((e) => e.endAt ?? e.startAt))
+          const shiftEnd = shiftEndOn(day, shifts.get(pid)?.shift ?? shop)
+          const start = Math.max(shiftEnd, ...sameDay.filter((e) => e.startAt < addDays(startOfDay(shiftEnd), 1)).filter((e) => e.personId === pid).map((e) => e.endAt ?? e.startAt))
           await r.put('timeEntries', {
             id: newId(), createdAt: now, updatedAt: now, jobId, jobStageId: stageId, personId: pid, kind: 'work',
-            startAt: start, endAt: start + ms, source: 'manual', overtime: true, ...(note ? { note } : {}),
+            startAt: start, endAt: start + ms, source: 'manual', overtime: true, ...(note ? { note } : {}), ...shifts.get(pid),
           } satisfies TimeEntry)
         }
       })
     },
 
-    /** Mark the job finished: closes every open session on it and sets status "done". */
-    async finish(jobId: string) {
+    /**
+     * Mark the job finished: closes every open session on it and sets status "done". `whole` = nothing is left to do on
+     * it: the stages nobody started were not needed (a technician may also finish only their part).
+     */
+    async finish(jobId: string, whole = false) {
       await run(jobId, 'stop', async (r, t) => {
         const job = await getJob(jobId)
         for (const e of (await openEntries()).filter((x) => x.jobId === jobId)) await close(r, e, t)
         for (const s of await db.jobStages.where('jobId').equals(jobId).toArray()) {
           if (s.status === 'active') await r.put('jobStages', { ...s, status: 'done', updatedAt: t })
+          else if (whole && s.status === 'pending' && !s.deletedAt) await r.put('jobStages', { ...s, status: 'skipped', updatedAt: t })
         }
         await r.put('jobs', { ...job, status: 'done', closedAt: t, updatedAt: t })
       })

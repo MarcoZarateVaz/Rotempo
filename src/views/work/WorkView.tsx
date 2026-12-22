@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
 import { repos } from '../../data/repositories'
 import type { Job, JobStage, Person, TimeEntry } from '../../domain/types'
-import { startOfDay, formatHours } from '../../domain/time'
+import { formatHours } from '../../domain/time'
 import { effectiveMs } from '../../domain/worktime'
+import { shiftDay, shiftDayStart } from '../../domain/schedule'
 import { useFormat, useNow, useWakeLock } from '../../ui/hooks'
 import { useNames } from '../../ui/useNames'
 import { useSettings } from '../../stores/settingsStore'
@@ -16,11 +17,14 @@ import { GuideLink } from '../../ui/GuideLink'
 import { Button, buttonBase, buttonSize, buttonVariants } from '../../ui/Button'
 import {
   AlertIcon, ArrowIcon, CameraIcon, CheckCircleIcon, CheckIcon, CollapseIcon, ExpandIcon, HourglassIcon, NextIcon, PauseIcon, PencilIcon, PlayIcon, PlusIcon,
-  PunchInIcon, PunchOutIcon, ShareIcon, SwitchIcon, UndoIcon, UsersIcon,
+  PunchInIcon, PunchOutIcon, QrIcon, SwitchIcon, UndoIcon, UsersIcon,
 } from '../../ui/icons'
-import { useUnsent } from '../../data/sendState'
+import { useToSend } from '../../data/sendState'
+import { FinishJobDialog } from '../../features/jobs/FinishJobDialog'
+import { SendToLeadButton } from '../../features/jobs/ShareJob'
 import { Modal } from '../../ui/Modal'
-import { ConfirmDialog } from '../../ui/ConfirmDialog'
+import { PassJobDialog, ReceiveJobDialog } from '../../features/handoff/HandoffDialogs'
+import { selectControlJob } from '../../features/control/useControl'
 import { PauseDialog } from '../../features/timer/PauseDialog'
 import { PunchDialog } from '../../features/punch/PunchDialog'
 import { PunchOutDialog } from '../../features/punch/PunchOutDialog'
@@ -50,7 +54,10 @@ type OutList = Array<{ id: string; name: string; since: number }>
 const PERSON_KEY = 'rotempo.punchPerson'
 
 /** Whole days someone has stayed punched in since an earlier day (0 = punched in today). */
-const daysIn = (startAt: number, now: number) => Math.max(0, Math.round((startOfDay(now) - startOfDay(startAt)) / 86_400_000))
+const daysIn = (startAt: number, now: number) => {
+  const s = useSettings.getState().settings.workSchedule
+  return Math.max(0, Math.round((shiftDay(now, s) - shiftDay(startAt, s)) / 86_400_000))
+}
 
 /**
  * Punch board for the area lead: pick a person from the list to punch them in, move
@@ -73,12 +80,20 @@ export function WorkView() {
   const [photo, setPhoto] = useState<{ jobId: string; stageId?: string } | null>(null)
   const [personId, setPersonId] = useState(() => localStorage.getItem(PERSON_KEY) ?? '')
   const { tech, owner } = useDevice()
+  const toSend = useToSend(tech)
+  /** Name of the file saved when there was no share sheet: its card is gone, so it is said here. */
+  const [saved, setSaved] = useState('')
+  const nav = useNavigate()
+  const [pass, setPass] = useState<Job | null>(null)
+  const [receive, setReceive] = useState(false)
+  /** The job just received, when it stays on this screen. */
+  const [received, setReceived] = useState('')
 
   const data = useLiveQuery(async (): Promise<Board> => {
     const jobs = (await db.jobs.toArray()).filter((j) => !j.deletedAt && j.status !== 'done' && j.status !== 'shipped').sort((a, b) => b.updatedAt - a.updatedAt)
     const stages = new Map<string, JobStage[]>()
     for (const j of jobs) stages.set(j.id, (await db.jobStages.where('jobId').equals(j.id).sortBy('order')).filter((s) => !s.deletedAt))
-    const from = startOfDay(Date.now())
+    const from = shiftDayStart(Date.now(), schedule)
     return {
       people: (await repos.people.list()).filter((p) => p.active),
       jobs,
@@ -91,7 +106,7 @@ export function WorkView() {
   const undo = useLiveQuery(() => repos.punch.lastUndoable(), [data])
   if (!data) return null
 
-  const from = startOfDay(now)
+  const from = shiftDayStart(now, schedule)
   const todayMs = (pid: string) => data.today.filter((e) => e.personId === pid)
     .reduce((a, e) => a + effectiveMs({ ...e, startAt: Math.max(e.startAt, from) }, now, schedule), 0)
   const openWork = (pid: string) => data.open.find((e) => e.kind === 'work' && e.personId === pid)
@@ -124,7 +139,6 @@ export function WorkView() {
               <TechName onSaved={() => undefined} />
             </div>
           ) : owner && (<>
-            <UnsentNotice />
             <MyPanel person={owner} entry={openWork(owner.id)} jobs={data.jobs} stages={data.stages} now={now} todayMs={todayMs(owner.id)} />
           </>)}
         </section>
@@ -152,18 +166,23 @@ export function WorkView() {
 
       {/* Open jobs: several can be open at once, each run stage by stage. */}
       <section aria-labelledby="jobs-h" className="space-y-3">
-        <div className="flex items-center gap-2">
-          <h2 id="jobs-h" className="eyebrow mr-auto">{t('timer.openJobs')}</h2>
-          <Link to="/work/new" className={`${buttonBase} ${buttonSize(false)} ${buttonVariants.secondary}`}><PlusIcon size={18} />{t('jobs.new')}</Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 id="jobs-h" className={`eyebrow mr-auto ${tech ? 'max-sm:w-full' : ''}`}>{t('timer.openJobs')}</h2>
+          {tech && owner && <Button mutates icon={QrIcon} className="max-sm:flex-1" onClick={() => { setReceived(''); setReceive(true) }}>{t('handoff.receive')}</Button>}
+          <Link to="/work/new" className={`${buttonBase} ${buttonSize(false)} ${buttonVariants.secondary} ${tech ? 'max-sm:flex-1' : ''}`}><PlusIcon size={18} />{t('jobs.new')}</Link>
         </div>
-        {!data.jobs.length && <p className="card text-muted">{t('timer.noOpenJobs')}</p>}
+        {saved && <p role="status" className="notice text-sm" data-testid="share-downloaded">{t('jobShare.downloaded', { name: saved })}</p>}
+        {received && <p role="status" className="notice text-sm">{t('handoff.added', { order: received })}</p>}
+        {toSend.length > 1 && <SendToLeadButton jobs={toSend} label={t('jobShare.sendAll', { count: toSend.length })} onSent={(how, file) => setSaved(how === 'downloaded' ? file : '')} />}
+        {!data.jobs.length && !toSend.length && <p className="card text-muted">{t('timer.noOpenJobs')}</p>}
         <ul className="grid gap-4 lg:grid-cols-2">
+          {toSend.map((j) => <ToSendCard key={j.id} job={j} onSaved={setSaved} />)}
           {data.jobs.map((j) => {
             const open = data.open.filter((e) => e.jobId === j.id)
             return (
               <JobCard key={j.id} job={j} stages={data.stages.get(j.id) ?? []} open={open} people={data.people} now={now}
                 work={data.jobWork.filter((e) => e.jobId === j.id)}
-                me={owner?.id}
+                me={owner?.id} onPass={owner ? () => setPass(j) : undefined}
                 onIn={() => (owner ? void guard.in([owner.id], j.id) : setPunch({ jobId: j.id }))}
                 onOut={() => (owner ? void guard.out([owner.id]) : setOut(outList(open.filter((e) => e.kind === 'work'))))}
                 onWait={() => setWaitFor(j.id)} onFinish={() => setFinish(j)} onPhoto={(stageId) => setPhoto({ jobId: j.id, stageId })}
@@ -179,8 +198,15 @@ export function WorkView() {
       <StageTimesDialog open={!!times} jobId={times?.jobId ?? ''} stageId={times?.stageId} title={times?.title ?? ''} onClose={() => setTimes(null)} />
       <PauseDialog open={!!waitFor} onClose={() => setWaitFor(null)}
         onPause={(id, note) => { if (waitFor) void guard.wait(waitFor, id, note); setWaitFor(null) }} />
-      <ConfirmDialog open={!!finish} title={t('timer.finishJob')} message={t('timer.finishConfirm')} confirmLabel={t('timer.finishJob')}
-        onCancel={() => setFinish(null)} onConfirm={() => { if (finish) void guard.finishJob(finish.id); setFinish(null) }} />
+      <PassJobDialog job={pass} from={owner?.name ?? ''} onClose={() => setPass(null)} />
+      <ReceiveJobDialog open={receive} onClose={() => setReceive(false)}
+        onAdded={(id) => {
+          selectControlJob(id)
+          // Punched in on another job, the control shows that one: stay here, where the new job is.
+          if (owner && openWork(owner.id)) void db.jobs.get(id).then((j) => setReceived(j?.orderNumber || t('handoff.theJob')))
+          else nav('/work/control')
+        }} />
+      <FinishJobDialog jobId={finish?.id ?? null} onClose={() => setFinish(null)} />
       <Modal open={!!photo} title={t('photos.addToStage')} onClose={() => setPhoto(null)} footer={<Button onClick={() => setPhoto(null)}>{t('common.close')}</Button>}>
         {photo && <PhotoPicker big links={{ jobId: photo.jobId, jobStageId: photo.stageId }} onAdded={() => setPhoto(null)} />}
       </Modal>
@@ -296,7 +322,7 @@ function MyPanel({ person, entry, jobs, stages, now, todayMs }: {
   )
 }
 
-function JobCard({ me, job, stages, open, work, people, now, onIn, onOut, onWait, onFinish, onPhoto, onTimes }: {
+function JobCard({ me, job, stages, open, work, people, now, onIn, onOut, onWait, onFinish, onPhoto, onTimes, onPass }: {
   /** The phone's owner on a technician's phone (punches only them). */
   me?: string
   job: Job; stages: JobStage[]; open: TimeEntry[]; work: TimeEntry[]; people: Person[]; now: number
@@ -304,6 +330,8 @@ function JobCard({ me, job, stages, open, work, people, now, onIn, onOut, onWait
   onWait: () => void; onFinish: () => void; onPhoto: (stageId?: string) => void
   /** Open the times of a stage (or of the whole job) to punch out, correct or delete them. */
   onTimes: (stageId: string | undefined, title: string) => void
+  /** Give this job's format to another technician (technician's phone). */
+  onPass?: () => void
 }) {
   const { t } = useTranslation()
   const f = useFormat()
@@ -374,6 +402,7 @@ function JobCard({ me, job, stages, open, work, people, now, onIn, onOut, onWait
             ms={work.filter((e) => !e.jobStageId).reduce((a, e) => a + effectiveMs(e, now, schedule), 0)}
             label={names.jobTitle(job)} onClick={() => onTimes(undefined, names.jobTitle(job))} />
         )}
+        {onPass && <Button icon={QrIcon} className="w-full" onClick={onPass} aria-label={`${t('handoff.pass')}: ${names.jobTitle(job)}`}>{t('handoff.pass')}</Button>}
       </div>
 
       {/* Every stage, one by one: punch in and out of it (as often as needed), finish it, photo. */}
@@ -459,23 +488,21 @@ function TimesButton({ count, ms, label, onClick }: { count: number; ms: number;
   )
 }
 
-/** A technician's phone: jobs with changes the lead hasn't received yet, each linked to its page to send it. */
-function UnsentNotice() {
+/** A finished job, among the open ones until it is sent to the lead (1.42, Joker). */
+function ToSendCard({ job, onSaved }: { job: Job; onSaved: (file: string) => void }) {
   const { t } = useTranslation()
   const names = useNames()
-  const ids = useUnsent()
-  const jobs = useLiveQuery(async () => (await db.jobs.bulkGet([...ids])).filter((j): j is Job => !!j && !j.deletedAt), [ids])
-  if (!jobs?.length) return null
   return (
-    <div role="status" className="notice notice-warn flex-col items-stretch gap-2" data-testid="unsent-notice">
-      <p className="flex items-start gap-2 font-semibold"><ShareIcon className="mt-0.5 shrink-0 text-warn" />{t('jobShare.unsentNotice', { count: jobs.length })}</p>
-      {/* Links, not a list: the board's job cards are the list items on this screen. */}
-      <p className="flex flex-col gap-1 pl-7 text-sm">
-        {jobs.map((j) => (
-          <Link key={j.id} to={`/admin/jobs/${j.id}`} className="underline underline-offset-4">{[names.jobTitle(j), j.orderNumber].filter(Boolean).join(' · ')}</Link>
-        ))}
-      </p>
-    </div>
+    <li className="flex flex-col overflow-hidden rounded-xl border border-accent/70 bg-surface-2 shadow-panel" data-testid="to-send">
+      <div className="flex flex-1 flex-wrap items-start justify-between gap-2 p-4">
+        <div className="min-w-0">
+          <Link to={`/admin/jobs/${job.id}`} className="break-words text-lg font-bold underline-offset-4 hover:underline">{names.jobTitle(job)}</Link>
+          <p className="text-sm text-muted">{job.orderNumber && <><span className="font-mono">{job.orderNumber}</span> · </>}{t(`status.${job.status}`)}</p>
+        </div>
+        <span className="chip chip-warn text-xs">{t('jobShare.unsent')}</span>
+      </div>
+      <div className="border-t border-border p-3"><SendToLeadButton big jobs={[job]} onSent={(how, file) => onSaved(how === 'downloaded' ? file : '')} /></div>
+    </li>
   )
 }
 

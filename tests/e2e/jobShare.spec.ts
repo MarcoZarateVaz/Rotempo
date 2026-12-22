@@ -78,8 +78,12 @@ test('the lead imports several files at once: oldest first, each joined to its j
   await expect(done.getByText('Entró como trabajo nuevo.')).toHaveCount(3)
   await expect(done.getByText(/^Listo\. Nuevas:/)).toHaveCount(5)
   await done.getByRole('button', { name: 'Cerrar' }).click()
+  // Beto finished ORD-5001 but Ana did not: it stays open for the lead (1.42).
+  await expect(done).toBeHidden()
+  await expect(page.getByTestId('job-card')).toHaveCount(1)
   await page.getByLabel('Estado').selectOption('done')
-  await expect(page.getByText(/^3 trabajos$/)).toBeVisible()
+  await expect(page.getByText(/^2 trabajos$/)).toBeVisible()
+  await page.getByLabel('Estado').selectOption('')
   // Each card names who worked on it, small.
   await expect(page.getByTestId('job-card').filter({ hasText: 'ORD-5001' }).getByTestId('job-card-crew')).toHaveText('Participaron: Prueba Ana, Prueba Beto')
 })

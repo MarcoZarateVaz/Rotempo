@@ -1,10 +1,10 @@
 # Rotempo step-by-step guide
 
-_For anyone opening the app for the first time. Every step has an animation recorded from the real app with demo data._ · Guide for version 1.40.0
+_For anyone opening the app for the first time. Every step has an animation recorded from the real app with demo data._ · Guide for version 1.42.0
 
 **Rotempo** measures how long each rebuild of heads, spindles and grippers takes. **Each technician** uses it on **their own phone**: they **punch in** and **punch out** on each **stage** of the job (disassembly, cleaning, inspection…), take photos and write down torque, grease and how the pieces arrived.
 
-When they finish (or at the end of the day), the technician taps **Send to lead**. The **area lead** does not punch: they import everyone's files and the app joins them into **one job per order and model**, with its **PDF**.
+When they finish a job, the technician taps **Send to lead**. The **area lead** does not punch: they import everyone's files and the app joins them into **one job per order and model**, with its **PDF**.
 
 It works **offline** and keeps everything **only on that phone**. There are no accounts and no cloud: that is why sending to the lead and the weekly **backup** (step 13) matter.
 
@@ -59,7 +59,7 @@ The first time, the app asks who uses the phone. Each technician has their own.
 
 ## 2. Create a job
 
-The technician creates the job when they get the piece. If two technicians work the same order, each creates it on their phone and the lead joins them.
+The technician creates the job when they get the piece. If two technicians work the same order, one creates it and passes it to the other, and the lead joins the hours.
 
 <img src="../public/guia/gifs/en/02-nuevo-trabajo.gif" alt="Create a job" width="320">
 
@@ -68,6 +68,7 @@ The technician creates the job when they get the piece. If two technicians work 
 3. Pick the **type** (head, spindle or gripper) and type the **model**. One job per model.
 4. Set how many **pieces** with **+** and **−**. The arrival date is optional.
 5. Tap **Save**. The job shows up in My time with its stages.
+6. Is another technician working on it too? Tap **Pass to a coworker** on the job: a code comes up. On the other phone tap **Receive**, point the camera at it and **Add to my jobs**. The format goes, not your hours or photos.
 
 > **Tip:** The order is always WO- and 6 digits; spell the model like your coworkers: the lead joins the files by order and model.
 
@@ -104,7 +105,7 @@ The everyday taps with one finger, like a music player. It replaces nothing: My 
 <img src="../public/guia/gifs/en/14-control-rapido.gif" alt="Quick control" width="320">
 
 1. In **My time** tap **Quick control** (or the **mini control** at the bottom, which is on every screen).
-2. The job is at the top. With **◀ ▶** or a swipe you move between your open jobs.
+2. The job is at the top. With **◀ ▶** or a swipe you move between your jobs; the **2/3** at the top says which one you are on and how many there are, finished ones not sent to the lead included.
 3. Tap the big **Punch in** button. The timer runs and below you see your time today on that job. The same button is **Punch out**.
 4. **Finish** asks once and takes you straight to the next stage, with your time running there.
 5. If someone else did the stage and you don't know their time, tap **Someone else did it** (you can say who). It is finished without adding time on your phone.
@@ -157,12 +158,12 @@ Your time lives on your phone until you send it. The lead only sees what you sen
 
 <img src="../public/guia/gifs/en/08-enviar-al-lider.gif" alt="Send to the lead" width="320">
 
-1. My time warns: **"1 job has changes not sent to the lead"**. Tap the job.
+1. When you finish a job (**Finish job**), the app offers to send it. If you leave it for later, it stays among the open ones with the tag **Not sent to the lead yet**.
 2. Tap **Send to lead**. An **.rtjob** file with your name is made.
 3. Send it to the lead by **email** or **Drive**.
-4. The notice goes away. If you work on it again it comes back: send it again. The lead only gets what is new, with no duplicates.
+4. The job moves to finished. If you correct something later the tag comes back: send it again. The lead only gets what is new, with no duplicates.
 
-> **Tip:** Send at the end of each day, or when you finish the job.
+> **Tip:** No need to send every day. With several finished jobs, one button sends them together.
 
 ## 10. Your timesheet
 

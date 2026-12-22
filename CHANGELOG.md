@@ -1,5 +1,50 @@
 # Changelog
 
+## [1.42.0] - 2026-12-22 · Equipos y pasar trabajos
+
+Junta las betas 1 y 2 (el detalle está abajo).
+
+- **Pasar un trabajo a otro técnico** con un código QR: orden, cliente, piezas y etapas, sin horas ni fotos.
+- **Contador en Control rápido** (2/3), con los terminados que falta enviar al líder.
+- **El trabajo se envía al líder cuando se termina**, no cada día, y el líder lo cierra cuando todos terminaron su parte.
+- **Equipo:** la semana de todos en el teléfono del líder.
+- Las 8 fallas de la prueba con 4 equipos, corregidas.
+- **Guía:** nueva animación de Enviar al líder y de Control rápido, y cómo pasar un trabajo.
+- Actualicen todos los teléfonos: una versión anterior no puede leer los envíos de varios trabajos juntos.
+
+## [1.42.0-beta.2] - 2026-12-22 · Beta: pasar un trabajo a otro técnico
+
+### Nuevo
+- **Pasar a un compañero** (en cada trabajo abierto, en cualquier etapa): sale un código QR con el formato del trabajo. El otro técnico toca **Recibir**, apunta con la cámara y ya lo tiene, sin crearlo de nuevo.
+  - Pasa: orden, cliente, tipo, modelo, cantidad y etapas. No pasa: horas, fotos ni mediciones.
+  - Las etapas ya hechas llegan marcadas como hechas por quien lo pasó, sin horas. El líder ve el tiempo real cuando cada quien envía su trabajo.
+  - El código lleva todo adentro: no usa internet ni Bluetooth. Si el otro no está cerca, **enviar archivo**.
+  - Si ya tenía ese trabajo, avisa y no lo repite.
+- **Control rápido:** arriba a la derecha dice en qué trabajo estás y cuántos hay, como páginas (2/3). Cuenta los abiertos y los terminados que falta enviar al líder, que ahora también salen ahí con **Enviar al líder**.
+
+## [1.42.0-beta.1] - 2026-12-22 · Beta: equipos
+
+Arregla las 8 fallas y agrega las 5 mejoras de la prueba con 4 equipos.
+
+### Cambiado
+- **El trabajo se envía al líder cuando se termina, no cada día.** Al tocar Terminar trabajo sale **Enviar al líder**. Si se deja para después, el trabajo se queda en Abiertos con la etiqueta **Falta enviar al líder** hasta que se envía. Un trabajo en curso ya no avisa nada.
+- **Terminar es por persona:** en el teléfono del líder el trabajo se cierra cuando no quedan etapas y todos los que lo enviaron terminaron. Mientras tanto dice quién ya terminó su parte. Si quedan etapas sin empezar, el técnico elige con un toque **Terminé todo el trabajo** o **Solo terminé mi parte**.
+
+### Nuevo
+- **Equipo** (Hoja de horas del líder): la semana de todos, horas por día y último envío de cada quien.
+- **Enviar los terminados juntos:** con dos o más, un botón los manda en un solo archivo.
+- **No vine esos días:** en la pregunta de la mañana, cuando hubo días completos sin abrir la app.
+- **Enviar avance al equipo:** el líder regresa el trabajo a los técnicos con las etapas y horas de todos.
+- **Equipo por persona** (opcional, en Personal) para filtrar.
+
+### Corregido
+- Lo que el líder corrige o borra en un tiempo se queda, aunque el técnico envíe otra vez. La importación dice qué hora traía el archivo.
+- Avisa cuando entran horas a un trabajo que ya estaba terminado o entregado a almacén.
+- Las horas de cada técnico se cuentan con su propio turno, no con el del teléfono del líder.
+- Los turnos que cruzan la medianoche (22:00 a 6:00) ya cuentan, y cada noche queda en el día en que empieza.
+- Dos personas con el mismo nombre en teléfonos distintos ya no se juntan solas: la app pregunta si es la misma.
+- Combinar los respaldos de dos líderes ya no deja dos veces la misma orden y modelo.
+
 ## [1.41.1] - 2026-12-22 · Cliente en el control rápido
 
 ### Nuevo

@@ -2,8 +2,8 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
-import { formatHours, fromLocalInput, startOfDay, toLocalInput } from '../../domain/time'
-import { shiftEndOn } from '../../domain/schedule'
+import { addDays, formatHours, fromLocalInput, toLocalInput } from '../../domain/time'
+import { isOvernight, shiftDay, shiftEndOn } from '../../domain/schedule'
 import { effectiveMs, type OpenDay } from '../../domain/worktime'
 import { router } from '../../app/router'
 import { useSettings } from '../../stores/settingsStore'
@@ -14,6 +14,7 @@ import { useNames } from '../../ui/useNames'
 import { Modal } from '../../ui/Modal'
 import { Button } from '../../ui/Button'
 import { CheckIcon, TimerIcon } from '../../ui/icons'
+import { SendAfterFinish } from '../jobs/ShareJob'
 import { hourUnknown, punch, useGuard, type Answer, type Ask, type Today, type WorkedDay } from './guard'
 
 /** The questions asked before a punch (see guard.ts). Mounted once, over any screen. */
@@ -35,9 +36,9 @@ export function PunchGuard() {
   useEffect(() => {
     if (covered) return
     // Left unanswered since another day: its days are not these any more, so it is asked anew.
-    if (ask && 'now' in ask && startOfDay(ask.now) !== startOfDay(Date.now())) return answer(null)
+    if (ask && 'now' in ask && shiftDay(ask.now, shift) !== shiftDay(Date.now(), shift)) return answer(null)
     if (ownerId && !ask) void punch.review(ownerId)
-  }, [ownerId, covered, ask, answer, tick])
+  }, [ownerId, covered, ask, answer, tick, shift])
 
   const where = info?.job ? [names.jobTitle(info.job), info.job.orderNumber].filter(Boolean).join(' · ') : ''
   const hours = { start: shift.start, end: shift.end }
@@ -45,6 +46,7 @@ export function PunchGuard() {
   return (
     <>
       {(ask?.kind === 'forgotten' || ask?.kind === 'morning') && <DaysDialog key={`${ask.kind}${ask.now}`} ask={ask} job={where} answer={answer} />}
+      {!ask && <SendAfterFinish />}
       <Modal sheet open={ask?.kind === 'overtimeIn' || ask?.kind === 'overtimeOut'} title={t('guard.overtimeTitle')} onClose={() => answer(null)}
         footer={<>
           <Button big onClick={() => answer(null)}>{t('common.cancel')}</Button>
@@ -89,13 +91,19 @@ function DaysDialog({ ask, job, answer }: { ask: Extract<Ask, { kind: 'forgotten
     if (d.running) return { startAt: d.start }
     if (r.off) return null
     if (r.yes) return { startAt: d.start, endAt: d.end }
-    const endAt = r.time ? fromLocalInput(`${toLocalInput(d.start).slice(0, 10)}T${r.time}`) : NaN
+    let endAt = r.time ? fromLocalInput(`${toLocalInput(d.start).slice(0, 10)}T${r.time}`) : NaN
+    // A night shift ends the next morning.
+    if (isOvernight(shift) && endAt <= d.start) endAt = addDays(endAt, 1)
     if (Number.isNaN(endAt) || endAt <= d.start || endAt > now + 60_000) return undefined
     // Past the end of the shift it is overtime: they said so themselves, no need to ask again.
-    return { startAt: d.start, endAt, ...(endAt > shiftEndOn(d.start, shift) ? { overtime: true } : {}) }
+    return { startAt: d.start, endAt, ...(endAt > shiftEndOn(shiftDay(d.start, shift), shift) ? { overtime: true } : {}) }
   }
   const result = days.map((d, i) => worked(d, rows[i]!))
   const ms = (w: WorkedDay | null | undefined, i: number) => (w ? effectiveMs({ ...w, overtime: w.overtime || (i === 0 && entry?.overtime) }, now, shift) : 0)
+  /** Full days in a row without opening the app: maybe they were not there at all (1.42). */
+  const away = days.filter((d, i) => i > 0 && !d.running)
+  const allOff = days.every((d, i) => i === 0 || !!d.running || !!rows[i]!.off)
+  const setAway = (off: boolean) => setRows((all) => all.map((x, k) => (k > 0 && !days[k]!.running ? { yes: !off && days[k]!.end !== undefined, time: '', off } : x)))
   const allYes = rows.every((r) => r.yes && !r.off)
   const asked = days.filter((d) => !d.running).length
 
@@ -108,7 +116,9 @@ function DaysDialog({ ask, job, answer }: { ask: Extract<Ask, { kind: 'forgotten
     let today: Today = { is: 'off' }
     if (is === 'other') today = { is }
     if (is === 'yes') {
-      const at = from === null ? resume!.from : fromLocalInput(`${toLocalInput(now).slice(0, 10)}T${from}`)
+      let at = from === null ? resume!.from : fromLocalInput(`${toLocalInput(now).slice(0, 10)}T${from}`)
+      // After midnight on a night shift, 22:00 was yesterday.
+      if (isOvernight(shift) && at > Date.now()) at = addDays(at, -1)
       if (Number.isNaN(at) || at > Date.now()) return setBadFrom(true)
       today = { is, at }
     }
@@ -120,7 +130,7 @@ function DaysDialog({ ask, job, answer }: { ask: Extract<Ask, { kind: 'forgotten
   const dismiss = () => answer({ closed: true, days: resume ? [] : days.map((d) => ({ startAt: d.start, endAt: d.running ? undefined : d.end ?? d.start })) })
 
   const dayName = (at: number) => {
-    const ago = Math.round((startOfDay(now) - startOfDay(at)) / 86_400_000)
+    const ago = Math.round((shiftDay(now, shift) - shiftDay(at, shift)) / 86_400_000)
     if (ago <= 2) return t(`guard.day${ago}`)
     const w = new Date(at).toLocaleDateString(f.locale, { weekday: 'long' })
     return w.charAt(0).toUpperCase() + w.slice(1)
@@ -129,7 +139,7 @@ function DaysDialog({ ask, job, answer }: { ask: Extract<Ask, { kind: 'forgotten
     <button type="button" aria-pressed={on} onClick={onClick}
       className={`flex min-h-12 items-center justify-center gap-1.5 rounded-lg border px-2 font-semibold ${on ? tone : 'border-border bg-surface-3 text-text'}`}>{on && <CheckIcon size={16} aria-hidden />}{label}</button>
   )
-  const end = hour(shiftEndOn(now, shift))
+  const end = hour(shiftEndOn(shiftDay(now, shift), shift))
   return (
     <Modal sheet open title={resume ? t('guard.stillOn') : t('guard.daysTitle', { time: end })} onClose={dismiss}
       footer={resume ? <>
@@ -158,10 +168,16 @@ function DaysDialog({ ask, job, answer }: { ask: Extract<Ask, { kind: 'forgotten
         )}
         {resume && days.length > 0 && !fixing && (
           <p className="flex items-center justify-between gap-3 text-sm text-muted">
-            <span>{t('guard.assumed', { days: new Intl.ListFormat(f.locale).format(days.map((d, i) => (i ? dayName(d.start).toLocaleLowerCase(f.locale) : dayName(d.start)))), time: end })}</span>
+            <span>{t('guard.assumed', { days: new Intl.ListFormat(f.locale).format(days.filter((_, i) => !rows[i]!.off).map((d, i) => (i ? dayName(d.start).toLocaleLowerCase(f.locale) : dayName(d.start)))), time: end })}</span>
             <button type="button" className="min-h-11 shrink-0 underline underline-offset-4" onClick={() => setFixing(true)}>{t('guard.fix')}</button>
           </p>
         )}
+        {resume && !fixing && away.length > 0 && (allOff
+          ? <p className="flex items-center justify-between gap-3 rounded-xl border border-border p-3 text-sm font-medium" data-testid="away">
+              <span>{t('guard.awaySet', { days: new Intl.ListFormat(f.locale).format(away.map((d) => dayName(d.start).toLocaleLowerCase(f.locale))) })}</span>
+              <button type="button" className="min-h-11 shrink-0 font-normal underline underline-offset-4" onClick={() => setAway(false)}>{t('timer.undo')}</button>
+            </p>
+          : <Button className="w-full" onClick={() => setAway(true)}>{t('guard.away', { count: away.length, days: new Intl.ListFormat(f.locale).format(away.map((d) => dayName(d.start).toLocaleLowerCase(f.locale))) })}</Button>)}
         {fixing && <>
         {resume && <h3 className="font-semibold">{t('guard.daysTitle', { time: end })}</h3>}
         {entry && !resume && <p className="text-sm text-muted">{job && <>{job}<br /></>}{t('guard.daysIn', { time: f.dateTime(entry.startAt) })}</p>}

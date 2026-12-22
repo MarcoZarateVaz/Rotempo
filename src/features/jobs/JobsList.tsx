@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
-import type { JobStatus } from '../../domain/types'
+import type { Job, JobStatus } from '../../domain/types'
 import { formatHours } from '../../domain/time'
 import { effectiveMs } from '../../domain/worktime'
 import { useNames } from '../../ui/useNames'
@@ -15,7 +15,7 @@ import { StatusBadge } from '../../ui/StatusBadge'
 import { useSettings } from '../../stores/settingsStore'
 import { WeekdayHint } from '../../ui/WeekdayHint'
 import { ImportJobButton } from './ShareJob'
-import { useUnsent } from '../../data/sendState'
+import { isFinished, useUnsent } from '../../data/sendState'
 import { useDevice } from '../../ui/useDevice'
 
 /** History with search and filters (type, model, status, customer, order, serial, dates). */
@@ -42,6 +42,8 @@ export function JobsList() {
 
   const rows = useMemo(() => {
     if (!data) return []
+    // A technician's finished job stays with the open ones until it is sent to the lead (1.42, Joker).
+    const toSend = (j: Job) => tech && isFinished(j) && unsent.has(j.id)
     const needle = q.trim().toLowerCase()
     const workBy = new Map<string, number>()
     const now = Date.now()
@@ -55,7 +57,7 @@ export function JobsList() {
       if (name) crewBy.set(e.jobId, (crewBy.get(e.jobId) ?? new Set()).add(name))
     }
     return data.jobs
-      .filter((j) => !status || (status === 'open' ? j.status !== 'done' && j.status !== 'shipped' : j.status === status))
+      .filter((j) => !status || (status === 'open' ? !isFinished(j) || toSend(j) : j.status === status))
       .filter((j) => !typeId || j.jobTypeId === typeId)
       .filter((j) => !from || j.receivedAt >= new Date(from).getTime())
       .filter((j) => !to || j.receivedAt <= new Date(to).getTime() + 86_399_999)
@@ -64,9 +66,9 @@ export function JobsList() {
         const serials = data.items.filter((i) => i.jobId === j.id).map((i) => `${i.serialNumber ?? ''} ${i.position ?? ''}`).join(' ')
         return [names.jobTitle(j), j.orderNumber, names.customer(j.customerId), j.notes, serials].join(' ').toLowerCase().includes(needle)
       })
-      .sort((a, b) => b.receivedAt - a.receivedAt)
+      .sort((a, b) => Number(toSend(b)) - Number(toSend(a)) || b.receivedAt - a.receivedAt)
       .map((j) => ({ job: j, work: workBy.get(j.id) ?? 0, crew: [...(crewBy.get(j.id) ?? [])] }))
-  }, [data, q, status, typeId, from, to, names, schedule])
+  }, [data, q, status, typeId, from, to, names, schedule, tech, unsent])
 
   return (
     <div className="space-y-4">
@@ -112,7 +114,7 @@ export function JobsList() {
                   {names.customer(job.customerId) || t('jobs.noCustomer')}
                 </p>
                 <span className="flex flex-wrap items-center gap-1">
-                  {tech && unsent.has(job.id) && <span className="chip chip-warn text-xs">{t('jobShare.unsent')}</span>}
+                  {tech && isFinished(job) && unsent.has(job.id) && <span className="chip chip-warn text-xs">{t('jobShare.unsent')}</span>}
                   <StatusBadge job={job} />
                 </span>
               </div>

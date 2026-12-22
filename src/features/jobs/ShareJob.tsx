@@ -3,51 +3,110 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { db } from '../../data/db'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { jobShareTextFile, buildJobShare, findMergeTarget, importJobShare, sameOrderJobs, jobShareBytes, jobShareFileName, readJobShare, InvalidJobFileError, type Difference, type JobImportResult, type JobSharePayload, type MergeTarget } from '../../data/jobShare'
+import { jobShareTextFile, buildJobShare, findMergeTarget, importJobShare, sameOrderJobs, jobShareBundleBytes, jobShareBundleName, jobShareBytes, jobShareFileName, nameDoubts, readJobShares, InvalidJobFileError, type NameDoubt, type PeopleAnswers, type Difference, type JobImportResult, type JobSharePayload, type MergeTarget } from '../../data/jobShare'
 import { readFileBytes } from '../../ui/files'
 import { Button } from '../../ui/Button'
 import { Modal } from '../../ui/Modal'
 import { ShareIcon, SpinnerIcon, UploadIcon } from '../../ui/icons'
 import { useFormat } from '../../ui/hooks'
+import { readHandoff, type Handoff } from '../../data/jobHandoff'
+import { ReceiveJobDialog } from '../handoff/HandoffDialogs'
 import { useDevice } from '../../ui/useDevice'
 import { useNames } from '../../ui/useNames'
 import { usePdfShare } from '../reports/usePdfShare'
 import { canShareFile } from '../reports/exportJobPdf'
-import { punch } from '../punch/guard'
-import { markSent, useUnsent } from '../../data/sendState'
+import { punch, useJustFinished } from '../punch/guard'
+import { useSettings } from '../../stores/settingsStore'
+import { formatHours } from '../../domain/time'
+import { isFinished, markSent, unsentIds, useUnsent } from '../../data/sendState'
 import type { Job } from '../../domain/types'
 
-/**
- * "Share job": a .rtjob file with this job only, to the share sheet (mail, Drive…) or downloaded.
- * On a technician's phone it is "Send to the lead" (1.40): same file, with the technician's name in it.
- */
-export function ShareJobButton({ job, title }: { job: Job; title: string }) {
-  const { t } = useTranslation()
+/** Sends one or more jobs in one file: the share sheet (mail, Drive…), or a download when there is none. */
+function useSendJobs(jobs: Job[], title: string, onSent?: (how: 'shared' | 'downloaded', file: string) => void) {
   const { tech, owner } = useDevice()
+  const shift = useSettings((s) => s.settings.workSchedule)
   const share = usePdfShare(title)
-  const unsent = useUnsent().has(job.id)
-  const sentAt = useRef(0)
-  // Still punched in here: the file only has the time until now, so it has to be sent again after punching out.
-  const stillIn = useLiveQuery(async () => !!owner && (await db.timeEntries.where('jobId').equals(job.id).toArray()).some((e) => !e.deletedAt && e.kind === 'work' && e.endAt === undefined && e.personId === owner.id), [job.id, owner?.id])
+  const sent = useRef<{ at: number; ids: string[] }>({ at: 0, ids: [] })
   const send = async () => {
-    if (!share.ready && !(await punch.beforeSend(job.id))) return
-    share.run(build, () => markSent(job.id, sentAt.current))
+    if (!share.ready) for (const j of jobs) if (!(await punch.beforeSend(j.id))) return
+    share.run(build, (how, file) => { sent.current.ids.forEach((id) => markSent(id, sent.current.at)); onSent?.(how, file) })
   }
   const build = async () => {
-    sentAt.current = Date.now()
-    const bytes = await jobShareBytes(await buildJobShare(db, job.id, tech ? owner?.name : undefined))
-    const file = new File([bytes], jobShareFileName(job, tech ? owner?.name : undefined), { type: 'application/octet-stream' })
+    sent.current = { at: Date.now(), ids: jobs.map((j) => j.id) }
+    const who = tech ? owner?.name : undefined
+    const files = []
+    for (const j of jobs) files.push(await buildJobShare(db, j.id, who, tech && owner ? { id: owner.id, shift } : undefined))
+    const bytes = files.length === 1 ? await jobShareBytes(files[0]!) : await jobShareBundleBytes(files)
+    const file = new File([bytes], files.length === 1 ? jobShareFileName(jobs[0]!, who) : jobShareBundleName(files.length, who), { type: 'application/octet-stream' })
     // Share sheets refuse .rtjob, and Android's says so only when sharing (canShare answers yes, then share fails):
     // it always goes as a text attachment. With no share sheet at all it is downloaded as .rtjob.
     const text = jobShareTextFile(bytes, file.name)
     return canShareFile(text) ? text : file
   }
-  const [label, now] = tech ? [t('jobShare.toLead'), t('jobShare.toLeadNow')] : [t('jobShare.share'), t('jobShare.shareNow')]
+  return { ...share, send }
+}
+
+/**
+ * "Send to the lead" for finished jobs (1.42): one, or all of them in one file. Where it sits goes away once they are
+ * sent, so what happened is told to `onSent`.
+ */
+export function SendToLeadButton({ jobs, label, big, onSent }: { jobs: Job[]; label?: string; big?: boolean; onSent?: (how: 'shared' | 'downloaded', file: string) => void }) {
+  const { t } = useTranslation()
+  const { busy, ready, failed, send } = useSendJobs(jobs, t('jobShare.toLead'), onSent)
   return (
     <>
-      <Button variant={share.ready || tech ? 'primary' : 'secondary'} disabled={share.busy} icon={share.busy ? SpinnerIcon : ShareIcon} onClick={() => void send()}>
+      <Button variant="primary" big={big} className="w-full" disabled={busy} icon={busy ? SpinnerIcon : ShareIcon} onClick={() => void send()}>{ready ? t('jobShare.toLeadNow') : label ?? t('jobShare.toLead')}</Button>
+      {failed && <span role="alert" className="text-sm text-alert">{t('jobShare.error')}</span>}
+    </>
+  )
+}
+
+/** Right after finishing a job on a technician's phone: send it to the lead now, or later (it stays among the open ones). */
+export function SendAfterFinish() {
+  const { t } = useTranslation()
+  const names = useNames()
+  const { jobId } = useJustFinished()
+  const [saved, setSaved] = useState('')
+  const job = useLiveQuery(async () => (jobId ? await db.jobs.get(jobId) : undefined), [jobId])
+  const close = () => { setSaved(''); useJustFinished.setState({ jobId: null }) }
+  const open = !!jobId && job?.id === jobId && isFinished(job)
+  return (
+    <Modal sheet open={open} title={saved ? t('jobShare.sentTitle') : t('jobShare.finishedTitle')} onClose={close}
+      footer={saved ? <Button big className="w-full" onClick={close}>{t('common.close')}</Button> : open && <>
+        <SendToLeadButton big jobs={[job]} onSent={(how, file) => (how === 'downloaded' ? setSaved(file) : close())} />
+        <Button className="w-full" onClick={close}>{t('jobShare.later')}</Button>
+      </>}>
+      {open && (
+        <div className="space-y-2">
+          <p className="font-mono text-xl font-bold tracking-tight">{job.orderNumber || '—'}</p>
+          <p className="text-sm text-muted">{names.jobTitle(job)}</p>
+          {saved ? <p role="status" className="notice text-sm" data-testid="share-downloaded">{t('jobShare.downloaded', { name: saved })}</p> : <p className="text-sm">{t('jobShare.finishedText')}</p>}
+        </div>
+      )}
+    </Modal>
+  )
+}
+
+/**
+ * "Share job": a .rtjob file with this job only, to the share sheet (mail, Drive…) or downloaded.
+ * On a technician's phone it is "Send to the lead" (1.40): same file, with the technician's name in it. On the lead's,
+ * for a job that came from technicians, it goes back to them with everyone's stages (1.42).
+ */
+export function ShareJobButton({ job, title }: { job: Job; title: string }) {
+  const { t } = useTranslation()
+  const { tech, owner } = useDevice()
+  const share = useSendJobs([job], title)
+  const unsent = useUnsent().has(job.id) && isFinished(job)
+  // Still punched in here: the file only has the time until now, so it has to be sent again after punching out.
+  const stillIn = useLiveQuery(async () => !!owner && (await db.timeEntries.where('jobId').equals(job.id).toArray()).some((e) => !e.deletedAt && e.kind === 'work' && e.endAt === undefined && e.personId === owner.id), [job.id, owner?.id])
+  const back = !tech && Object.keys(job.sources ?? {}).length > 0
+  const [label, now] = tech ? [t('jobShare.toLead'), t('jobShare.toLeadNow')] : [t(back ? 'jobShare.giveBack' : 'jobShare.share'), t('jobShare.shareNow')]
+  return (
+    <>
+      <Button variant={share.ready || (tech && (unsent || !isFinished(job))) ? 'primary' : 'secondary'} disabled={share.busy} icon={share.busy ? SpinnerIcon : ShareIcon} onClick={() => void share.send()}>
         {share.ready ? now : label}
       </Button>
+      {back && <p className="px-1 text-xs text-muted">{t('jobShare.giveBackHelp')}</p>}
       {tech && unsent && <span className="chip chip-warn text-xs" data-testid="unsent-chip">{t('jobShare.unsent')}</span>}
       {tech && stillIn && <p className="basis-full text-sm text-warn" data-testid="still-in">{t('jobShare.stillIn')}</p>}
       {share.failed && <span role="alert" className="text-sm text-alert">{t('jobShare.error')}</span>}
@@ -71,17 +130,53 @@ const describe = (p: JobSharePayload, typeName: (r: Record<string, unknown>) => 
 /** What the technician changed (taken) and where the file and this phone disagree (kept as it is here). */
 function Differences({ r }: { r: JobImportResult }) {
   const { t } = useTranslation()
+  const f = useFormat()
+  const { tech } = useDevice()
+  const span = (s?: [number, number]) => (s ? `${f.time(s[0])} – ${f.time(s[1])}` : t('jobShare.deletedTime'))
   const list = (a: Difference[], key: 'took' | 'kept') => a.map((d) => {
     const name = t(`jobShare.field.${d.field}`)
     return d.mine || d.theirs ? `${name} (${t(`jobShare.${key}`, { mine: d.mine || '—', theirs: d.theirs || '—' })})` : name
   }).join(', ')
   return (
     <>
-      {r.changed.length > 0 && <p>{t('jobShare.changed', { fields: list(r.changed, 'took') })}</p>}
+      {r.late && <p role="alert" className="notice notice-warn font-semibold">{t(`jobShare.late.${r.late.status}`, { hours: formatHours(r.late.ms, f.locale) })}</p>}
+      {r.part && (
+        <p className="font-semibold">{t('jobShare.part', { name: r.part.name || t('quick.someone') })}{' '}
+          <span className="font-normal">{[r.part.stages > 0 && t('jobShare.partStages', { count: r.part.stages }), r.part.others.length > 0 && t('jobShare.partOthers', { names: r.part.others.join(', ') })].filter(Boolean).join(' ')}</span></p>
+      )}
+      {r.kept.length > 0 && (
+        <div role="alert" className="text-warn">
+          <p>{t('jobShare.keptTimes', { count: r.kept.length })}</p>
+          <ul className="list-disc pl-5">{r.kept.map((k, i) => <li key={i}>{[k.person, f.weekday(k.startAt)].filter(Boolean).join(' · ')}: {t('jobShare.kept', { mine: span(k.mine), theirs: span(k.theirs) })}</li>)}</ul>
+        </div>
+      )}
+      {r.changed.length > 0 && <p>{t(tech ? 'jobShare.changedByLead' : 'jobShare.changed', { fields: list(r.changed, 'took') })}</p>}
       {r.conflicts.length > 0 && <p role="alert" className="text-warn">{t('jobShare.conflicts', { fields: list(r.conflicts, 'kept') })}</p>}
       {r.extraPieces && <p role="alert" className="text-warn">{t('jobShare.extraPieces', { ...r.extraPieces })}</p>}
     </>
   )
+}
+
+/** One answer per repeated name: the same person with another phone, or another one, with a name to tell them apart. */
+type Answers = Record<string, { same?: boolean; name: string }>
+const answered = (doubts: NameDoubt[], a: Answers) => doubts.every((d) => a[d.id]?.same !== undefined && (a[d.id]!.same || !!a[d.id]!.name.trim()))
+const toPeople = (doubts: NameDoubt[], a: Answers): PeopleAnswers => Object.fromEntries(doubts.map((d) => [d.id, a[d.id]?.same === false ? { name: a[d.id]!.name.trim() } : 'same' as const]))
+
+function WhoIsWho({ doubts, answers, onChange }: { doubts: NameDoubt[]; answers: Answers; onChange: (a: Answers) => void }) {
+  const { t } = useTranslation()
+  return doubts.map((d) => {
+    const a = answers[d.id] ?? { name: `${d.name} 2` }
+    const set = (p: Partial<typeof a>) => onChange({ ...answers, [d.id]: { ...a, ...p } })
+    return (
+      <fieldset key={d.id} className="space-y-1 rounded-lg border border-warn p-3" data-testid="who-is-who">
+        <legend className="px-1 font-semibold">{t('jobShare.sameWho', { name: d.name })}</legend>
+        <p className="text-muted">{t('jobShare.sameWhoHelp', { name: d.name })}</p>
+        <label className="flex min-h-11 items-center gap-2"><input type="radio" name={`who-${d.id}`} className="size-5" checked={a.same === true} onChange={() => set({ same: true })} />{t('jobShare.sameYes')}</label>
+        <label className="flex min-h-11 items-center gap-2"><input type="radio" name={`who-${d.id}`} className="size-5" checked={a.same === false} onChange={() => set({ same: false })} />{t('jobShare.sameNo', { name: d.name })}</label>
+        {a.same === false && <label className="label block">{t('jobShare.otherName')}<input className="input mt-1" value={a.name} onChange={(e) => set({ name: e.target.value })} /></label>}
+      </fieldset>
+    )
+  })
 }
 
 /**
@@ -103,20 +198,35 @@ export function ImportJobButton() {
   const jobs = useLiveQuery(async () => (payload ? (await db.jobs.orderBy('receivedAt').reverse().toArray()).filter((j) => !j.deletedAt) : []), [payload])
   const [done, setDone] = useState<JobImportResult | null>(null)
   const [error, setError] = useState('')
+  const [handoff, setHandoff] = useState<Handoff | undefined>()
   const [busy, setBusy] = useState(false)
   const typeName = (r: Record<string, unknown>) => String(r.name || (r.builtinKey ? t(`seed.jobTypes.${String(r.builtinKey)}`) : ''))
   const info = payload ? describe(payload, typeName) : null
+  /** Names of someone already here, from another phone. */
+  const [doubts, setDoubts] = useState<NameDoubt[]>([])
+  const [answers, setAnswers] = useState<Answers>({})
+  const { tech } = useDevice()
+  const bring = async (p: JobSharePayload, where?: string | null) => {
+    const pending = new Set(unsentIds())
+    const r = await importJobShare(db, p, where, { people: toPeople(doubts, answers) })
+    // On a technician's phone, what the lead gives back is not something to send again.
+    if (tech && !pending.has(r.jobId)) markSent(r.jobId, Date.now())
+    return r
+  }
+  const ask = async (list: JobSharePayload[]) => { setAnswers({}); setDoubts(await nameDoubts(db, list)) }
 
   // Several files at once (1.40, Joker): read them all, oldest first, and join each to its job by itself.
   const [batch, setBatch] = useState<Array<{ name: string; payload?: JobSharePayload }> | null>(null)
   const [batchDone, setBatchDone] = useState<Array<{ name: string; payload?: JobSharePayload; result?: JobImportResult; error?: boolean }> | null>(null)
   const pickMany = async (files: File[]) => {
     setError('')
-    const read = await Promise.all(files.map(async (file) => {
-      try { return { name: file.name, payload: await readJobShare(await readFileBytes(file)) } } catch { return { name: file.name } }
-    }))
+    const read = (await Promise.all(files.map(async (file): Promise<Array<{ name: string; payload?: JobSharePayload }>> => {
+      try { return (await readJobShares(await readFileBytes(file))).map((payload) => ({ name: file.name, payload })) } catch { return [{ name: file.name }] }
+    }))).flat()
     if (input.current) input.current.value = ''
-    setBatch(read.sort((a, b) => (a.payload?.createdAt ?? Infinity) - (b.payload?.createdAt ?? Infinity)))
+    read.sort((a, b) => (a.payload?.createdAt ?? Infinity) - (b.payload?.createdAt ?? Infinity))
+    await ask(read.flatMap((b) => b.payload ?? []))
+    setBatch(read)
   }
   const importAll = async () => {
     if (!batch) return
@@ -124,7 +234,7 @@ export function ImportJobButton() {
     const out: NonNullable<typeof batchDone> = []
     for (const b of batch) {
       if (!b.payload) { out.push({ name: b.name, error: true }); continue }
-      try { out.push({ ...b, result: await importJobShare(db, b.payload) }) } catch (e) { console.error(e); out.push({ ...b, error: true }) }
+      try { out.push({ ...b, result: await bring(b.payload) }) } catch (e) { console.error(e); out.push({ ...b, error: true }) }
     }
     setBusy(false)
     setBatch(null)
@@ -134,7 +244,15 @@ export function ImportJobButton() {
     if (!file) return
     setError('')
     try {
-      const p = await readJobShare(await readFileBytes(file))
+      const bytes = await readFileBytes(file)
+      // Only the format, passed on by a technician.
+      const h = readHandoff(new TextDecoder().decode(bytes))
+      if (h) return setHandoff(h)
+      const all = await readJobShares(bytes)
+      // One file with several jobs ("Enviar todo"): the same as several files.
+      if (all.length > 1) return void (await pickMany([file]))
+      const p = all[0]!
+      await ask([p])
       const target = await findMergeTarget(db, p)
       setFound(target)
       setSimilar(target ? [] : await sameOrderJobs(db, p))
@@ -151,7 +269,7 @@ export function ImportJobButton() {
     if (!payload) return
     setBusy(true)
     try {
-      setDone(await importJobShare(db, payload, into || null))
+      setDone(await bring(payload, into || null))
       setPayload(null)
     } catch (e) {
       console.error(e)
@@ -168,10 +286,12 @@ export function ImportJobButton() {
         onChange={(e) => { const fs = [...(e.target.files ?? [])]; if (fs.length > 1) void pickMany(fs); else void pick(fs[0]) }} />
       {error && <p role="alert" className="basis-full text-right text-sm text-alert">{error}</p>}
 
+      <ReceiveJobDialog open={!!handoff} initial={handoff} onClose={() => setHandoff(undefined)} onAdded={(id) => nav(`/admin/jobs/${id}`)} />
+
       <Modal open={!!payload} title={t('jobShare.importTitle')} onClose={() => setPayload(null)}
         footer={<>
           <Button onClick={() => setPayload(null)}>{t('common.cancel')}</Button>
-          <Button variant="primary" mutates disabled={busy} onClick={() => void add()}>{into ? t('jobShare.join') : t('jobShare.add')}</Button>
+          <Button variant="primary" mutates disabled={busy || !answered(doubts, answers)} onClick={() => void add()}>{into ? t('jobShare.join') : t('jobShare.add')}</Button>
         </>}>
         {info && payload && (
           <div className="space-y-2 text-sm">
@@ -179,6 +299,7 @@ export function ImportJobButton() {
             <p className="text-base font-semibold">{info.title}</p>
             <p className="text-muted">{[info.order, info.customer, t('jobShare.madeOn', { date: f.dateTime(payload.createdAt) })].filter(Boolean).join(' · ')}</p>
             <p>{[t('jobShare.stages', { count: info.stages }), t('jobShare.sessions', { count: info.sessions }), t('jobShare.photos', { count: info.photos }), t('jobShare.readings', { count: info.torque })].join(' · ')}</p>
+            <WhoIsWho doubts={doubts} answers={answers} onChange={setAnswers} />
             <fieldset className="space-y-2 rounded-lg border border-border p-3">
               <legend className="px-1 font-semibold">{t('jobShare.where')}</legend>
               {similar.length > 0 && <p role="alert" className="notice notice-warn">{t('jobShare.sameOrder', { order: similar[0]!.orderNumber, jobs: similar.map((j) => names.jobTitle(j)).join('; ') })}</p>}
@@ -215,10 +336,11 @@ export function ImportJobButton() {
       <Modal open={!!batch} title={t('jobShare.batchTitle', { count: batch?.length ?? 0 })} onClose={() => setBatch(null)}
         footer={<>
           <Button onClick={() => setBatch(null)}>{t('common.cancel')}</Button>
-          <Button variant="primary" mutates disabled={busy || !batch?.some((b) => b.payload)} onClick={() => void importAll()}>{busy ? t('common.working') : t('jobShare.importAll')}</Button>
+          <Button variant="primary" mutates disabled={busy || !batch?.some((b) => b.payload) || !answered(doubts, answers)} onClick={() => void importAll()}>{busy ? t('common.working') : t('jobShare.importAll')}</Button>
         </>}>
         {batch && (
           <div className="space-y-3 text-sm">
+            <WhoIsWho doubts={doubts} answers={answers} onChange={setAnswers} />
             <ol className="space-y-2">
               {batch.map((b, i) => {
                 const d = b.payload ? describe(b.payload, typeName) : null

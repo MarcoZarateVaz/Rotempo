@@ -261,7 +261,11 @@
     "undo": "Deshacer",
     "noOpenJobs": "No hay trabajos abiertos.",
     "openJobs": "Trabajos abiertos",
-    "pauseNote": "Nota (opcional)"
+    "pauseNote": "Nota (opcional)",
+    "finishWhole": "Terminé todo el trabajo",
+    "finishPart": "Solo terminé mi parte",
+    "finishLeft_one": "Queda 1 etapa sin empezar. ¿Ya no hace falta, o la hace alguien más?",
+    "finishLeft_other": "Quedan {{count}} etapas sin empezar. ¿Ya no hacen falta, o las hace alguien más?"
   },
   "jobs": {
     "new": "Nuevo trabajo",
@@ -348,7 +352,8 @@
     "twinText": "Ya tienes {{job}} ({{status}}). ¿Lo abres o creas otro igual?",
     "twinOpen": "Abrir el que ya está",
     "twinCreate": "Crear otro",
-    "willUse": "Se usa «{{name}}», que ya está en la lista."
+    "willUse": "Se usa «{{name}}», que ya está en la lista.",
+    "partsDone": "Ya terminaron su parte: {{names}}"
   },
   "sessions": {
     "count_one": "{{count}} sesión",
@@ -907,7 +912,10 @@
     "none": "Todavía no hay personal.",
     "nameRequired": "Escribe el nombre.",
     "deleteTitle": "Quitar persona",
-    "deleteMessage": "Deja de aparecer en el tablero. Sus horas pasadas se conservan en el historial y en los promedios."
+    "deleteMessage": "Deja de aparecer en el tablero. Sus horas pasadas se conservan en el historial y en los promedios.",
+    "team": "Equipo",
+    "teamHint": "Equipo (opcional)",
+    "shift": "Su turno: {{start}} a {{end}}"
   },
   "punch": {
     "subtitle": "Marca la entrada y salida de cada quien en cada etapa, las veces que haga falta. Solo cuenta el tiempo dentro del horario; el tiempo extra se agrega a mano en cada etapa.",
@@ -1252,9 +1260,7 @@
     "addedNew": "Entró como trabajo nuevo.",
     "notAJob": "no es un trabajo de Rotempo (.rtjob).",
     "newPeopleShort": "Persona nueva en este teléfono, inactiva: {{names}}",
-    "unsent": "Sin enviar al líder",
-    "unsentNotice_one": "1 trabajo tiene cambios sin enviar al líder:",
-    "unsentNotice_other": "{{count}} trabajos tienen cambios sin enviar al líder:",
+    "unsent": "Falta enviar al líder",
     "downloaded": "Este dispositivo no abrió el menú para compartir, así que guardó el archivo «{{name}}» en Descargas. Mándalo como adjunto por correo, WhatsApp o Drive.",
     "stillIn": "Sigues con entrada en este trabajo: se manda tu tiempo hasta este momento. Cuando salgas, envíalo otra vez.",
     "changed": "Cambios que hizo el técnico: {{fields}}.",
@@ -1262,7 +1268,31 @@
     "kept": "aquí {{mine}}, en el archivo {{theirs}}",
     "sameOrder": "Ya tienes la orden {{order}} con otro tipo o modelo: {{jobs}}. Si es el mismo trabajo, elige «Unir a otro trabajo».",
     "sameOrderDone": "Ya tenías la orden {{order}} con otro tipo o modelo. Si es el mismo trabajo, importa este archivo solo y elige «Unir a otro trabajo».",
-    "extraPieces": "Revisa las piezas: quedaron {{total}} anotadas y la cantidad es {{quantity}}."
+    "extraPieces": "Revisa las piezas: quedaron {{total}} anotadas y la cantidad es {{quantity}}.",
+    "giveBack": "Enviar avance al equipo",
+    "giveBackHelp": "Le regresa el trabajo a los técnicos con las etapas y horas de todos.",
+    "finishedTitle": "Trabajo terminado",
+    "finishedText": "Envíalo al líder para que vea tus horas. Si lo dejas para después, se queda en Abiertos.",
+    "later": "Después",
+    "sentTitle": "Archivo guardado",
+    "sendAll": "Enviar los {{count}} terminados al líder",
+    "late": {
+      "done": "Este trabajo ya estaba terminado y entraron {{hours}}.",
+      "shipped": "Este trabajo ya estaba entregado a almacén y entraron {{hours}}."
+    },
+    "part": "{{name}} terminó su parte. El trabajo sigue abierto.",
+    "partStages_one": "Falta 1 etapa.",
+    "partStages_other": "Faltan {{count}} etapas.",
+    "partOthers": "Sin terminar: {{names}}.",
+    "keptTimes_one": "Corregiste este tiempo y el archivo traía otro. Se dejó el tuyo:",
+    "keptTimes_other": "Corregiste estos tiempos y el archivo traía otros. Se dejaron los tuyos:",
+    "deletedTime": "borrado",
+    "changedByLead": "Cambios que hizo el líder: {{fields}}.",
+    "sameWho": "¿Es el mismo {{name}}?",
+    "sameWhoHelp": "Ya tienes a {{name}}, y este archivo viene de otro teléfono.",
+    "sameYes": "Sí, cambió de teléfono",
+    "sameNo": "No, es otra persona",
+    "otherName": "Nombre para distinguirlo"
   },
   "device": {
     "title": "Este teléfono: técnico o líder de área",
@@ -1320,6 +1350,33 @@
     "otherLines": "Otro número",
     "pickLines": "Elegir"
   },
+  "handoff": {
+    "pass": "Pasar a un compañero",
+    "howTo": "Tu compañero toca Recibir en su teléfono y apunta a este código.",
+    "without": "No lleva tus horas ni tus fotos.",
+    "sendFile": "No está aquí: enviar archivo",
+    "downloaded": "El archivo quedó en Descargas: {{name}}. Tu compañero lo abre con Recibir > Abrir archivo.",
+    "qrAlt": "Código QR con el formato del trabajo",
+    "qrFailed": "No se pudo hacer el código. Envía el archivo.",
+    "noOrder": "Sin número de orden",
+    "receive": "Recibir",
+    "receiveTitle": "Recibir un trabajo",
+    "scanHelp": "Apunta al código en el teléfono de tu compañero.",
+    "openFile": "Abrir archivo",
+    "wrongCode": "Ese código no es de un trabajo de Rotempo. En el otro teléfono: Pasar a un compañero.",
+    "wrongFile": "Ese archivo no es el formato de un trabajo. Si es un trabajo completo (.rtjob), ábrelo en Trabajos > Importar trabajo.",
+    "noCamera": "Este teléfono no deja usar la cámara aquí. Pide el archivo y ábrelo con Abrir archivo.",
+    "cameraDenied": "No hay permiso para la cámara. Actívalo en el navegador, o pide el archivo y ábrelo con Abrir archivo.",
+    "from": "{{name}} te pasa un trabajo",
+    "isOn": "Va en la etapa {{n}}:",
+    "doneBy_one": "La etapa {{stages}} ya la hizo {{name}}.",
+    "doneBy_other": "Las etapas {{stages}} ya las hizo {{name}}.",
+    "zero": "Tu tiempo empieza en cero.",
+    "add": "Agregar a mis trabajos",
+    "already": "Ya tienes este trabajo en tu teléfono. No se agrega otra vez.",
+    "added": "{{order}} ya está en tus trabajos.",
+    "theJob": "El trabajo"
+  },
   "quick": {
     "title": "Control rápido",
     "open": "Abrir control rápido",
@@ -1356,7 +1413,8 @@
     "noTime": "sin tiempo registrado",
     "wait": "En espera",
     "endWait": "Quitar espera",
-    "swipeHint": "Desliza ◀ ▶ para cambiar de trabajo abierto"
+    "sentLeaves": "Cuando lo envías, sale de la cuenta.",
+    "swipeHint": "Desliza ◀ ▶ para cambiar de trabajo"
   },
   "guard": {
     "suggested": "Te proponemos el fin de ese turno. Cámbiala si saliste a otra hora.",
@@ -1390,6 +1448,17 @@
     "changeTime": "Cambiar hora",
     "badIn": "Revisa la hora de entrada: no puede ser más tarde que ahora.",
     "assumed": "{{days}}: salida a las {{time}}",
-    "fix": "Corregir"
+    "fix": "Corregir",
+    "away_one": "No vine ese día ({{days}})",
+    "away_other": "No vine esos días ({{days}})",
+    "awaySet": "No viniste: {{days}}"
+  },
+  "team": {
+    "title": "Equipo",
+    "help": "Cada técnico envía su trabajo cuando lo termina, así que las horas llegan hasta entonces. Un día vacío no quiere decir que falte algo.",
+    "none": "Todavía no hay técnicos con horas ni archivos recibidos.",
+    "lastSent": "Último envío: {{date}}",
+    "neverSent": "Todavía no ha enviado trabajos",
+    "going": "En curso: {{jobs}}"
   }
 }
