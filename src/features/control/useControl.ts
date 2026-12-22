@@ -45,10 +45,13 @@ export function useControlData(ownerId?: string): ControlData | null | undefined
 
 const KEY = 'rotempo.controlJob'
 
+/** The control opens on this job (unless its owner is punched in on another). */
+export const selectControlJob = (id: string) => localStorage.setItem(KEY, id)
+
 /** The job shown on the control, remembered on this phone. */
-export function useSelectedJob(data: ControlData | null | undefined): [Job | undefined, (id: string) => void] {
+export function useSelectedJob(data: Pick<ControlData, 'jobs' | 'mine'> | null | undefined): [Job | undefined, (id: string) => void] {
   const [sel, setSel] = useState(() => localStorage.getItem(KEY) ?? '')
-  const pick = (id: string) => { setSel(id); localStorage.setItem(KEY, id) }
+  const pick = (id: string) => { setSel(id); selectControlJob(id) }
   // Punched in somewhere: the control follows that job.
   const mineJob = data?.mine?.jobId
   useEffect(() => { if (mineJob) pick(mineJob) }, [mineJob])

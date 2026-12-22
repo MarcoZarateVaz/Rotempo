@@ -1350,6 +1350,33 @@
     "otherLines": "Otro número",
     "pickLines": "Elegir"
   },
+  "handoff": {
+    "pass": "Pasar a un compañero",
+    "howTo": "Tu compañero toca Recibir en su teléfono y apunta a este código.",
+    "without": "No lleva tus horas ni tus fotos.",
+    "sendFile": "No está aquí: enviar archivo",
+    "downloaded": "El archivo quedó en Descargas: {{name}}. Tu compañero lo abre con Recibir > Abrir archivo.",
+    "qrAlt": "Código QR con el formato del trabajo",
+    "qrFailed": "No se pudo hacer el código. Envía el archivo.",
+    "noOrder": "Sin número de orden",
+    "receive": "Recibir",
+    "receiveTitle": "Recibir un trabajo",
+    "scanHelp": "Apunta al código en el teléfono de tu compañero.",
+    "openFile": "Abrir archivo",
+    "wrongCode": "Ese código no es de un trabajo de Rotempo. En el otro teléfono: Pasar a un compañero.",
+    "wrongFile": "Ese archivo no es el formato de un trabajo. Si es un trabajo completo (.rtjob), ábrelo en Trabajos > Importar trabajo.",
+    "noCamera": "Este teléfono no deja usar la cámara aquí. Pide el archivo y ábrelo con Abrir archivo.",
+    "cameraDenied": "No hay permiso para la cámara. Actívalo en el navegador, o pide el archivo y ábrelo con Abrir archivo.",
+    "from": "{{name}} te pasa un trabajo",
+    "isOn": "Va en la etapa {{n}}:",
+    "doneBy_one": "La etapa {{stages}} ya la hizo {{name}}.",
+    "doneBy_other": "Las etapas {{stages}} ya las hizo {{name}}.",
+    "zero": "Tu tiempo empieza en cero.",
+    "add": "Agregar a mis trabajos",
+    "already": "Ya tienes este trabajo en tu teléfono. No se agrega otra vez.",
+    "added": "{{order}} ya está en tus trabajos.",
+    "theJob": "El trabajo"
+  },
   "quick": {
     "title": "Control rápido",
     "open": "Abrir control rápido",
@@ -1386,7 +1413,8 @@
     "noTime": "sin tiempo registrado",
     "wait": "En espera",
     "endWait": "Quitar espera",
-    "swipeHint": "Desliza ◀ ▶ para cambiar de trabajo abierto"
+    "sentLeaves": "Cuando lo envías, sale de la cuenta.",
+    "swipeHint": "Desliza ◀ ▶ para cambiar de trabajo"
   },
   "guard": {
     "suggested": "Te proponemos el fin de ese turno. Cámbiala si saliste a otra hora.",

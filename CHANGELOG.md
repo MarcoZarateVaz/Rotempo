@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.42.0-beta.2] - 2026-12-22 · Beta: pasar un trabajo a otro técnico
+
+### Nuevo
+- **Pasar a un compañero** (en cada trabajo abierto, en cualquier etapa): sale un código QR con el formato del trabajo. El otro técnico toca **Recibir**, apunta con la cámara y ya lo tiene, sin crearlo de nuevo.
+  - Pasa: orden, cliente, tipo, modelo, cantidad y etapas. No pasa: horas, fotos ni mediciones.
+  - Las etapas ya hechas llegan marcadas como hechas por quien lo pasó, sin horas. El líder ve el tiempo real cuando cada quien envía su trabajo.
+  - El código lleva todo adentro: no usa internet ni Bluetooth. Si el otro no está cerca, **enviar archivo**.
+  - Si ya tenía ese trabajo, avisa y no lo repite.
+- **Control rápido:** arriba a la derecha dice en qué trabajo estás y cuántos hay, como páginas (2/3). Cuenta los abiertos y los terminados que falta enviar al líder, que ahora también salen ahí con **Enviar al líder**.
+
 ## [1.42.0-beta.1] - 2026-12-22 · Beta: equipos
 
 Arregla las 8 fallas y agrega las 5 mejoras de la prueba con 4 equipos.

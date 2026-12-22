@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { repos } from '../../data/repositories'
 import { isComplete } from '../../data/punchService'
+import { isFinished, useToSend } from '../../data/sendState'
 import type { Job, Person } from '../../domain/types'
 import { formatHours } from '../../domain/time'
 import { shiftDayStart } from '../../domain/schedule'
@@ -19,6 +20,7 @@ import {
 } from '../../ui/icons'
 import { PauseDialog } from '../timer/PauseDialog'
 import { punch } from '../punch/guard'
+import { SendToLeadButton } from '../jobs/ShareJob'
 import { PhotoPicker } from '../photos/PhotoPicker'
 import { byStages, currentStage, nextStage, useControlData, useSelectedJob, type ControlData } from './useControl'
 
@@ -134,14 +136,17 @@ function useTodayOnJob(data: ControlData, jobId: string | undefined, now: number
 
 /**
  * Quick control for technicians (1.40): a full screen like a media player for the open jobs.
- * Swipe or ◀ ▶ to change job; one big button punches in and out; Finish, "Someone else did it",
+ * Swipe or ◀ ▶ to change job, like pages (2/3, 1.42): the open ones and then the finished ones not sent to the lead yet; one big button punches in and out; Finish, "Someone else did it",
  * photo, waiting and undo at hand. It replaces nothing: the board and the job page still do it all.
  */
 export function QuickControlPage() {
   const { t } = useTranslation()
   const { owner } = useDevice()
   const data = useControlData(owner?.id)
-  const [job, pick] = useSelectedJob(data)
+  const toSend = useToSend(true)
+  // Open ones first; a job just finished can be in both lists for a moment.
+  const pages = data ? [...data.jobs, ...toSend.filter((j) => !data.jobs.some((o) => o.id === j.id))] : []
+  const [job, pick] = useSelectedJob(data && { jobs: pages, mine: data.mine })
   useWakeLock(useSettings((s) => s.settings.wakeLock))
   if (owner === undefined || data === undefined) return null
   if (!owner || !data) {
@@ -151,10 +156,10 @@ export function QuickControlPage() {
       </section>
     )
   }
-  return <Control owner={owner} data={data} job={job} pick={pick} />
+  return <Control owner={owner} data={data} pages={pages} job={job} pick={pick} />
 }
 
-function Control({ owner, data, job, pick }: { owner: Person; data: ControlData; job?: Job; pick: (id: string) => void }) {
+function Control({ owner, data, pages, job, pick }: { owner: Person; data: ControlData; pages: Job[]; job?: Job; pick: (id: string) => void }) {
   const { t } = useTranslation()
   const f = useFormat()
   const names = useNames()
@@ -165,8 +170,11 @@ function Control({ owner, data, job, pick }: { owner: Person; data: ControlData;
   const schedule = useSettings((s) => s.settings.workSchedule)
   const undo = useLiveQuery(() => repos.punch.lastUndoable(), [data])
   const touch = useRef<{ x: number; y: number } | null>(null)
-  const i = job ? data.jobs.indexOf(job) : -1
-  const go = (d: number) => { const n = data.jobs[(i + d + data.jobs.length) % data.jobs.length]; if (n) pick(n.id) }
+  const i = job ? pages.indexOf(job) : -1
+  /** Name of the file saved when there was no share sheet: its page is gone, so it is said here. */
+  const [saved, setSaved] = useState('')
+  const go = (d: number) => { const n = pages[(i + d + pages.length) % pages.length]; if (n) { setSaved(''); pick(n.id) } }
+  const savedNote = saved && <p role="status" className="notice text-sm" data-testid="share-downloaded">{t('jobShare.downloaded', { name: saved })}</p>
   const waiting = job ? data.waiting.get(job.id) : undefined
   const busyElsewhere = data.mine && data.mine.jobId !== job?.id ? data.jobs.find((j) => j.id === data.mine!.jobId) : undefined
 
@@ -174,12 +182,17 @@ function Control({ owner, data, job, pick }: { owner: Person; data: ControlData;
     <div className="flex items-center gap-2">
       <Button variant="ghost" icon={BackIcon} className="px-2" onClick={() => nav('/work')} aria-label={t('common.back')} />
       <p className="mr-auto text-sm font-semibold text-muted">{owner.name} · {t('quick.title')}</p>
+      {job && (
+        <p role="img" data-testid="quick-count" aria-label={t('quick.jobOf', { n: i + 1, total: pages.length })}
+          className="rounded-full border border-border bg-surface-2 px-4 py-1.5 font-mono text-xl font-bold shadow-panel">{i + 1}/{pages.length}</p>
+      )}
     </div>
   )
   if (!job) {
     return (
       <section className="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
         {header}
+        {savedNote}
         <div className="card space-y-3 text-center">
           <p>{t('timer.noOpenJobs')}</p>
           <Link to="/work/new" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-accent px-4 font-semibold text-on-accent"><PlusIcon size={18} />{t('jobs.new')}</Link>
@@ -189,6 +202,7 @@ function Control({ owner, data, job, pick }: { owner: Person; data: ControlData;
   }
   const stageIdx = a.stage ? a.stages.indexOf(a.stage) : -1
   const allDone = !a.whole && !a.stage
+  const finished = isFinished(job)
   const sessionMs = a.working && data.mine ? timerMs(data.mine, now, schedule) : 0
   const model = names.jobTitle(job)
 
@@ -198,16 +212,17 @@ function Control({ owner, data, job, pick }: { owner: Person; data: ControlData;
       onTouchEnd={(e) => {
         const from = touch.current, to = e.changedTouches[0]
         touch.current = null
-        if (!from || !to || data.jobs.length < 2) return
+        if (!from || !to || pages.length < 2) return
         const dx = to.clientX - from.x, dy = to.clientY - from.y
         // Clearly sideways: scrolling with a slanted thumb must not change the job.
         if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2) go(dx < 0 ? 1 : -1)
       }}>
       {header}
+      {savedNote}
 
-      {/* Which job: ◀ ▶ (or swipe) through the open ones. */}
+      {/* Which job: ◀ ▶ (or swipe) through them. */}
       <div className="flex items-center gap-2 rounded-2xl border border-border bg-surface-2 p-2 shadow-panel">
-        <Button variant="ghost" icon={PrevIcon} className="min-h-14 px-2" disabled={data.jobs.length < 2} onClick={() => go(-1)} aria-label={t('quick.prevJob')} />
+        <Button variant="ghost" icon={PrevIcon} className="min-h-14 px-2" disabled={pages.length < 2} onClick={() => go(-1)} aria-label={t('quick.prevJob')} />
         <Link to={`/admin/jobs/${job.id}`} className="min-w-0 flex-1 text-center" aria-live="polite">
           <p className="font-mono text-xl font-bold tracking-tight">{job.orderNumber || '—'}</p>
           {names.ready && (
@@ -216,16 +231,25 @@ function Control({ owner, data, job, pick }: { owner: Person; data: ControlData;
             </p>
           )}
           <p className="truncate text-sm text-muted">{model}</p>
-          {data.jobs.length > 1 && (
+          {pages.length > 1 && (
             <p aria-hidden className="mt-1 flex justify-center gap-1">
-              {data.jobs.map((j) => <span key={j.id} className={`h-1.5 rounded-full ${j.id === job.id ? 'w-4 bg-accent' : 'w-1.5 bg-border-strong'}`} />)}
+              {pages.map((j) => <span key={j.id} className={`h-1.5 rounded-full ${j.id === job.id ? 'w-4 bg-accent' : 'w-1.5 bg-border-strong'}`} />)}
             </p>
           )}
         </Link>
-        <Button variant="ghost" icon={NextChevronIcon} className="min-h-14 px-2" disabled={data.jobs.length < 2} onClick={() => go(1)} aria-label={t('quick.nextJob')} />
+        <Button variant="ghost" icon={NextChevronIcon} className="min-h-14 px-2" disabled={pages.length < 2} onClick={() => go(1)} aria-label={t('quick.nextJob')} />
       </div>
-      {data.jobs.length > 1 && <p className="sr-only">{t('quick.jobOf', { n: i + 1, total: data.jobs.length })}</p>}
 
+      {finished ? (
+        <div className="space-y-5 pt-4 text-center" data-testid="quick-finished">
+          <div className="space-y-3">
+            <p className="text-3xl font-bold tracking-tight">{t(`status.${job.status}`)}</p>
+            <p><span className="chip chip-warn">{t('jobShare.unsent')}</span></p>
+          </div>
+          <SendToLeadButton key={job.id} big jobs={[job]} onSent={(how, file) => setSaved(how === 'downloaded' ? file : '')} />
+          <p className="text-sm text-muted">{t('quick.sentLeaves')}</p>
+        </div>
+      ) : (<>
       {/* Stage, state and timer. */}
       <div className="text-center">
         <p className="eyebrow">{a.whole ? t('quick.wholeJob') : allDone ? t('quick.allDone') : t('quick.stageOf', { n: stageIdx + 1, total: a.stages.length })}</p>
@@ -274,8 +298,9 @@ function Control({ owner, data, job, pick }: { owner: Person; data: ControlData;
         <Button big mutates icon={waiting ? PlayIcon : HourglassIcon} onClick={a.wait}>{waiting ? t('quick.endWait') : t('quick.wait')}</Button>
         <Button big mutates icon={UndoIcon} disabled={!undo} onClick={() => void repos.punch.undo()}>{t('timer.undo')}</Button>
       </div>
-      {data.jobs.length > 1 && <p className="text-center text-xs text-muted">{t('quick.swipeHint')}</p>}
-      {allDone && <p className="notice">{t('quick.allDoneHelp')} <Link to={`/admin/jobs/${job.id}`} className="underline">{t('quick.openJob')}</Link></p>}
+      </>)}
+      {pages.length > 1 && <p className="text-center text-xs text-muted">{t('quick.swipeHint')}</p>}
+      {!finished && allDone && <p className="notice">{t('quick.allDoneHelp')} <Link to={`/admin/jobs/${job.id}`} className="underline">{t('quick.openJob')}</Link></p>}
       {a.dialogs}
     </section>
   )

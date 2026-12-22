@@ -9,6 +9,8 @@ import { Button } from '../../ui/Button'
 import { Modal } from '../../ui/Modal'
 import { ShareIcon, SpinnerIcon, UploadIcon } from '../../ui/icons'
 import { useFormat } from '../../ui/hooks'
+import { readHandoff, type Handoff } from '../../data/jobHandoff'
+import { ReceiveJobDialog } from '../handoff/HandoffDialogs'
 import { useDevice } from '../../ui/useDevice'
 import { useNames } from '../../ui/useNames'
 import { usePdfShare } from '../reports/usePdfShare'
@@ -196,6 +198,7 @@ export function ImportJobButton() {
   const jobs = useLiveQuery(async () => (payload ? (await db.jobs.orderBy('receivedAt').reverse().toArray()).filter((j) => !j.deletedAt) : []), [payload])
   const [done, setDone] = useState<JobImportResult | null>(null)
   const [error, setError] = useState('')
+  const [handoff, setHandoff] = useState<Handoff | undefined>()
   const [busy, setBusy] = useState(false)
   const typeName = (r: Record<string, unknown>) => String(r.name || (r.builtinKey ? t(`seed.jobTypes.${String(r.builtinKey)}`) : ''))
   const info = payload ? describe(payload, typeName) : null
@@ -241,7 +244,11 @@ export function ImportJobButton() {
     if (!file) return
     setError('')
     try {
-      const all = await readJobShares(await readFileBytes(file))
+      const bytes = await readFileBytes(file)
+      // Only the format, passed on by a technician.
+      const h = readHandoff(new TextDecoder().decode(bytes))
+      if (h) return setHandoff(h)
+      const all = await readJobShares(bytes)
       // One file with several jobs ("Enviar todo"): the same as several files.
       if (all.length > 1) return void (await pickMany([file]))
       const p = all[0]!
@@ -278,6 +285,8 @@ export function ImportJobButton() {
       <input ref={input} type="file" multiple hidden aria-label={t('jobShare.import')}
         onChange={(e) => { const fs = [...(e.target.files ?? [])]; if (fs.length > 1) void pickMany(fs); else void pick(fs[0]) }} />
       {error && <p role="alert" className="basis-full text-right text-sm text-alert">{error}</p>}
+
+      <ReceiveJobDialog open={!!handoff} initial={handoff} onClose={() => setHandoff(undefined)} onAdded={(id) => nav(`/admin/jobs/${id}`)} />
 
       <Modal open={!!payload} title={t('jobShare.importTitle')} onClose={() => setPayload(null)}
         footer={<>

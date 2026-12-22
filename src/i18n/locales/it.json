@@ -1350,6 +1350,33 @@
     "otherLines": "Altro numero",
     "pickLines": "Scegli"
   },
+  "handoff": {
+    "pass": "Passa a un collega",
+    "howTo": "Il collega tocca Ricevi sul suo telefono e inquadra questo codice.",
+    "without": "Non include le tue ore né le tue foto.",
+    "sendFile": "Non è qui: invia un file",
+    "downloaded": "Il file è in Download: {{name}}. Il collega lo apre con Ricevi > Apri file.",
+    "qrAlt": "Codice QR con il formato del lavoro",
+    "qrFailed": "Impossibile creare il codice. Invia il file.",
+    "noOrder": "Senza numero ordine",
+    "receive": "Ricevi",
+    "receiveTitle": "Ricevi un lavoro",
+    "scanHelp": "Inquadra il codice sul telefono del collega.",
+    "openFile": "Apri file",
+    "wrongCode": "Quel codice non è di un lavoro Rotempo. Sull'altro telefono: Passa a un collega.",
+    "wrongFile": "Quel file non è il formato di un lavoro. Se è un lavoro completo (.rtjob), aprilo in Lavori > Importa lavoro.",
+    "noCamera": "Questo telefono non permette di usare la fotocamera qui. Chiedi il file e aprilo con Apri file.",
+    "cameraDenied": "La fotocamera non è permessa. Attivala nel browser, oppure chiedi il file e aprilo con Apri file.",
+    "from": "{{name}} ti passa un lavoro",
+    "isOn": "È alla fase {{n}}:",
+    "doneBy_one": "La fase {{stages}} è già stata fatta da {{name}}.",
+    "doneBy_other": "Le fasi {{stages}} sono già state fatte da {{name}}.",
+    "zero": "Il tuo tempo parte da zero.",
+    "add": "Aggiungi ai miei lavori",
+    "already": "Hai già questo lavoro sul telefono. Non viene aggiunto di nuovo.",
+    "added": "{{order}} è ora nei tuoi lavori.",
+    "theJob": "Il lavoro"
+  },
   "quick": {
     "title": "Controllo rapido",
     "open": "Apri il controllo rapido",
@@ -1386,7 +1413,8 @@
     "noTime": "nessun tempo registrato",
     "wait": "In attesa",
     "endWait": "Togli attesa",
-    "swipeHint": "Scorri ◀ ▶ per cambiare lavoro aperto"
+    "sentLeaves": "Quando lo invii, esce dal conteggio.",
+    "swipeHint": "Scorri ◀ ▶ per cambiare lavoro"
   },
   "guard": {
     "suggested": "Proponiamo la fine di quel turno. Cambiala se sei uscito a un'altra ora.",
