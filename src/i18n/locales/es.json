@@ -1243,7 +1243,8 @@
     "newPeopleShort": "Persona nueva en este teléfono, inactiva: {{names}}",
     "unsent": "Sin enviar al líder",
     "unsentNotice_one": "1 trabajo tiene cambios sin enviar al líder:",
-    "unsentNotice_other": "{{count}} trabajos tienen cambios sin enviar al líder:"
+    "unsentNotice_other": "{{count}} trabajos tienen cambios sin enviar al líder:",
+    "downloaded": "Este dispositivo no abrió el menú para compartir, así que guardó el archivo «{{name}}» en Descargas. Mándalo como adjunto por correo, WhatsApp o Drive."
   },
   "device": {
     "title": "Este teléfono: técnico o líder de área",

@@ -56,6 +56,10 @@ export function canSharePdf(): boolean {
 
 export type ShareResult = 'shared' | 'cancelled' | 'downloaded' | 'needsTap'
 
+/** Whether this device's share sheet takes this file (each kind of file is checked apart). */
+export const canShareFile = (file: File): boolean =>
+  typeof navigator !== 'undefined' && typeof navigator.share === 'function' && !!navigator.canShare?.({ files: [file] })
+
 /**
  * Opens the device's share sheet (WhatsApp, mail…) with the PDF. Where files cannot be
  * shared it downloads the PDF instead. Building a big report can outlast the tap that
@@ -63,7 +67,7 @@ export type ShareResult = 'shared' | 'cancelled' | 'downloaded' | 'needsTap'
  */
 export async function shareFile(file: File, title: string): Promise<ShareResult> {
   // Each file is checked: a phone may share a PDF but not another kind of file (then it is downloaded).
-  const can = file.type === 'application/pdf' ? canSharePdf() : typeof navigator !== 'undefined' && typeof navigator.share === 'function' && !!navigator.canShare?.({ files: [file] })
+  const can = file.type === 'application/pdf' ? canSharePdf() : canShareFile(file)
   if (!can) {
     downloadFile(file)
     return 'downloaded'
