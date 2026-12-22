@@ -37,6 +37,12 @@ async function openSection(title) {
   await scrollTo(page, d)
   if (!(await d.evaluate((x) => x.open))) await tap(page, d.locator('summary'))
 }
+/** Off camera, straight on the app's database. */
+const idb = (fn) => page.evaluate(`(async () => {
+  const all = (db, t) => new Promise((ok, no) => { const r = db.transaction(t).objectStore(t).getAll(); r.onsuccess = () => ok(r.result); r.onerror = no })
+  const db = await new Promise((ok, no) => { const r = indexedDB.open('rotempo'); r.onsuccess = () => ok(r.result); r.onerror = no })
+  try { await (${fn})(db) } finally { db.close() }
+})()`)
 const toDetail = async () => { await tap(page, card().getByRole('link').first()); await page.waitForTimeout(800) }
 try {
   await page.clock.install({ time: new Date('2026-12-21T08:02:00-05:00') })
@@ -66,28 +72,53 @@ try {
   await rec.stop(1800)
   await clean()
 
-  // 2. New job
+  // 2. New job: a few models already saved, so the list has something to show
+  await idb(async (db) => {
+    const type = (await all(db, 'jobTypes')).find((x) => x.builtinKey === 'head')
+    const tx = db.transaction('models', 'readwrite')
+    for (const name of ['30x60', 'PK 775', 'PK 870', 'VP 730']) tx.objectStore('models').add({ id: `guide-${name}`, createdAt: Date.now(), updatedAt: Date.now(), jobTypeId: type.id, name, active: true })
+    await new Promise((r) => { tx.oncomplete = r })
+  })
+  await page.reload(); await page.waitForTimeout(1500); await clean()
+  const piece = (n) => page.getByTestId('piece').nth(n)
+  const pickType = async (n, key) => { const s = piece(n).getByRole('combobox', { name: T('jobs.type'), exact: true }); await tap(page, s, { after: 200 }); await s.selectOption({ label: T(`seed.jobTypes.${key}`) }); await page.waitForTimeout(700) }
+  const option = (n) => page.getByRole('listbox').getByRole('option').nth(n)
   await rec.start('02-nuevo-trabajo', C.job1)
   await page.waitForTimeout(800)
   await tap(page, page.getByRole('link', { name: T('jobs.new') }))
   rec.caption(C.job2)
-  await type(page, page.getByLabel(T('jobs.orderNumber')), '104172')
+  await type(page, page.getByLabel(T('jobs.orderOptional')), '104172')
   await type(page, page.getByLabel(T('jobs.customer'), { exact: true }), lang === 'en' ? 'Demo Customer' : 'Cliente Demo')
+  await tap(page, option(0))
   rec.caption(C.job3)
-  const typeSel = page.getByRole('combobox', { name: T('jobs.type'), exact: true })
-  await tap(page, typeSel, { after: 200 }); await typeSel.selectOption({ label: T('seed.jobTypes.head') }); await page.waitForTimeout(700)
-  await type(page, page.getByLabel(T('jobs.model'), { exact: true }), MODEL)
+  await pickType(0, 'head')
+  const model = piece(0).getByLabel(T('jobs.model'), { exact: true })
+  await tap(page, model); await page.waitForTimeout(1300)
+  await type(page, model, '30', { delay: 160 }); await page.waitForTimeout(700)
+  await tap(page, option(0))
   rec.caption(C.job4)
-  await tap(page, btn(T('common.more')))
-  await page.waitForTimeout(500)
+  await tap(page, piece(0).getByRole('button', { name: T('common.more') }))
+  await page.waitForTimeout(900)
   rec.caption(C.job5)
-  await page.waitForTimeout(1500)
+  await tap(page, btn(T('jobs.addPiece')))
+  await pickType(1, 'chuck')
+  await tap(page, piece(1).getByRole('button', { name: T('common.more') }))
+  await page.waitForTimeout(900)
   await tap(page, btn(T('common.save'), { exact: true }))
   rec.caption(C.job6)
   await page.waitForTimeout(1000)
   await clean(); await showCard()
-  await page.waitForTimeout(1500)
+  await page.waitForTimeout(2200)
   await rec.stop(1200)
+  // The other GIFs are about the heads only.
+  await idb(async (db) => {
+    const chuck = (await all(db, 'jobTypes')).find((x) => x.builtinKey === 'chuck').id
+    const jobs = await all(db, 'jobs')
+    const tx = db.transaction('jobs', 'readwrite')
+    for (const j of jobs) { if (j.jobTypeId === chuck) tx.objectStore('jobs').delete(j.id); else { delete j.setId; tx.objectStore('jobs').put(j) } }
+    await new Promise((r) => { tx.oncomplete = r })
+  })
+  await page.reload(); await page.waitForTimeout(1500); await clean()
 
   // 3. Punch in / out: one tap each
   await clean(); await showCard()
