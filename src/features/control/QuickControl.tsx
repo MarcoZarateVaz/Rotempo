@@ -139,7 +139,7 @@ function useTodayOnJob(data: ControlData, jobId: string | undefined, now: number
 
 /**
  * Quick control for technicians (1.40): a full screen like a media player for the open jobs.
- * Swipe or ◀ ▶ to change job, like pages (2/3, 1.42): the open ones and then the finished ones not sent to the lead yet; one big button punches in and out; Finish, "Someone else did it",
+ * Swipe or ◀ ▶ to change job, like pages (2/3, 1.42): the open ones and then one page with the finished ones not sent to the lead yet; one big button punches in and out; Finish, "Someone else did it",
  * One page per work order (1.43): with several kinds of piece, each is a side of the card with its own stages and timer.
  * photo, waiting and undo at hand. It replaces nothing: the board and the job page still do it all.
  */
@@ -160,10 +160,14 @@ export function QuickControlPage() {
       </section>
     )
   }
-  return <Control owner={owner} data={data} pages={orderCards(all)} job={job} pick={pick} />
+  // Everything finished and not sent goes on one last page, as a list (1.44, Joker): not a page for each.
+  const cards = orderCards(all)
+  const pending = cards.filter((c) => c.every(isFinished))
+  const pages = [...cards.filter((c) => !pending.includes(c)), ...(pending.length ? [pending.flat()] : [])]
+  return <Control owner={owner} data={data} pages={pages} pending={pending} job={job} pick={pick} />
 }
 
-function Control({ owner, data, pages, job, pick }: { owner: Person; data: ControlData; pages: Job[][]; job?: Job; pick: (id: string) => void }) {
+function Control({ owner, data, pages, pending, job, pick }: { owner: Person; data: ControlData; pages: Job[][]; pending: Job[][]; job?: Job; pick: (id: string) => void }) {
   const { t } = useTranslation()
   const f = useFormat()
   const names = useNames()
@@ -175,8 +179,9 @@ function Control({ owner, data, pages, job, pick }: { owner: Person; data: Contr
   const undo = useLiveQuery(() => repos.punch.lastUndoable(), [data])
   const touch = useRef<{ x: number; y: number } | null>(null)
   const i = job ? pages.findIndex((p) => p.some((j) => j.id === job.id)) : -1
-  const sides = pages[i] ?? []
-  const hours = useJobHours(sides, now)
+  /** On the last page: the list of what the lead does not have yet. */
+  const sending = pending.length > 0 && i === pages.length - 1
+  const sides = sending ? NO_JOBS : pages[i] ?? NO_JOBS
   const sideName = useSideName(sides)
   /** Which way the card turns: towards the side touched. Unset = it was not turned, so nothing moves. */
   const [flip, setFlip] = useState<{ id: string; from: string } | null>(null)
@@ -227,7 +232,6 @@ function Control({ owner, data, pages, job, pick }: { owner: Person; data: Contr
   /** Sides with something left to do, this one aside. */
   const left = sides.filter((j) => j.id !== job.id && !isFinished(j))
   const toDo = left.filter((j) => { const s = data.stages.get(j.id) ?? []; return !byStages(j, s) || s.some((x) => !isComplete(x)) })
-  const orderDone = several && sides.every(isFinished)
   const finishOrder = async () => { for (const j of sides) if (!isFinished(j)) await punch.finishJob(j.id) }
   const sessionMs = a.working && data.mine ? timerMs(data.mine, now, schedule) : 0
   const model = names.jobTitle(job)
@@ -249,56 +253,45 @@ function Control({ owner, data, pages, job, pick }: { owner: Person; data: Contr
       {/* Which job: ◀ ▶ (or swipe) through them. */}
       <div className="flex items-center gap-2 rounded-2xl border border-border bg-surface-2 p-2 shadow-panel">
         <Button variant="ghost" icon={PrevIcon} className="min-h-14 px-2" disabled={pages.length < 2} onClick={() => go(-1)} aria-label={t('quick.prevJob')} />
-        <Link to={`/admin/jobs/${job.id}`} className="min-w-0 flex-1 text-center" aria-live="polite">
-          <p className={job.orderNumber ? 'font-mono text-xl font-bold tracking-tight' : 'text-base text-muted'}>{job.orderNumber || t('jobs.noOrder')}</p>
-          {names.ready && (
-            <p className={`break-words text-base font-semibold leading-snug ${job.customerId ? '' : 'text-muted'}`} data-testid="quick-customer">
-              {names.customer(job.customerId) || t('jobs.noCustomer')}
-            </p>
+        <div className="min-w-0 flex-1 text-center" aria-live="polite">
+          {sending ? (
+            <>
+              <p className="text-xl font-bold leading-snug tracking-tight">{t('quick.toSendTitle')}</p>
+              <p className="text-sm text-muted">{t('quick.toSendCount', { count: pending.length })}</p>
+            </>
+          ) : (
+            <Link to={`/admin/jobs/${job.id}`} className="block">
+              <p className={job.orderNumber ? 'font-mono text-xl font-bold tracking-tight' : 'text-base text-muted'}>{job.orderNumber || t('jobs.noOrder')}</p>
+              {names.ready && (
+                <p className={`break-words text-base font-semibold leading-snug ${job.customerId ? '' : 'text-muted'}`} data-testid="quick-customer">
+                  {names.customer(job.customerId) || t('jobs.noCustomer')}
+                </p>
+              )}
+              <p className="truncate text-sm text-muted">{model}</p>
+            </Link>
           )}
-          <p className="truncate text-sm text-muted">{orderDone ? t('sides.count', { count: sides.length }) : model}</p>
           {pages.length > 1 && (
             <p aria-hidden className="mt-1 flex justify-center gap-1">
               {pages.map((p, n) => <span key={p[0]!.id} className={`h-1.5 rounded-full ${n === i ? 'w-4 bg-accent' : 'w-1.5 bg-border-strong'}`} />)}
             </p>
           )}
-        </Link>
+        </div>
         <Button variant="ghost" icon={NextChevronIcon} className="min-h-14 px-2" disabled={pages.length < 2} onClick={() => go(1)} aria-label={t('quick.nextJob')} />
       </div>
 
-      {several && <SideTabs sides={sides} value={orderDone ? '' : job.id} onPick={turn} now={now} />}
-      <AddOrder key={`order-${job.id}`} job={job} className="self-center" />
+      {several && <SideTabs sides={sides} value={job.id} onPick={turn} now={now} />}
+      {!sending && <AddOrder key={`order-${job.id}`} job={job} className="self-center" />}
 
       <div key={flip?.id === job.id ? `flip-${job.id}` : 'still'} data-testid="side" style={flip?.id === job.id ? { '--flip-from': flip.from } as CSSProperties : undefined}
         className={`flex flex-col gap-4 ${flip?.id === job.id ? 'card-flip' : ''}`}>
-      {orderDone ? (
-        <div className="space-y-5 pt-4 text-center" data-testid="quick-order-done">
-          <div className="space-y-3">
-            <p className="text-3xl font-bold tracking-tight">{t('sides.done')}</p>
-            <div>
-              <p className="text-sm text-muted">{t('sides.total')}</p>
-              <p className="readout text-3xl font-bold tabular-nums">{formatHours([...hours.values()].reduce((x, y) => x + y, 0), f.locale)}</p>
-            </div>
-            <p><span className="chip chip-warn">{t('jobShare.unsent')}</span></p>
-          </div>
-          <SendToLeadButton big jobs={sides} onSent={(how, file) => setSaved(how === 'downloaded' ? file : '')} />
-          <p className="text-sm text-muted">{t('sides.sentTogether')}</p>
-        </div>
+      {sending ? (
+        <ToSendList cards={pending} now={now} onSent={(file, rest) => { setSaved(file); if (rest) pick(rest.id) }} />
       ) : finished && several ? (
         <div className="space-y-4 pt-4 text-center" data-testid="quick-side-done">
           <p className="text-3xl font-bold tracking-tight">{t(`status.${job.status}`)}</p>
           <p>{t('sides.missing', { sides: left.map(sideName).join(', ') })}</p>
           {left.map((j) => <Button key={j.id} big variant="primary" className="w-full" onClick={() => turn(j.id)}>{t('sides.goTo', { side: sideName(j) })}</Button>)}
           <p className="text-sm text-muted">{t('sides.waitAll')}</p>
-        </div>
-      ) : finished ? (
-        <div className="space-y-5 pt-4 text-center" data-testid="quick-finished">
-          <div className="space-y-3">
-            <p className="text-3xl font-bold tracking-tight">{t(`status.${job.status}`)}</p>
-            <p><span className="chip chip-warn">{t('jobShare.unsent')}</span></p>
-          </div>
-          <SendToLeadButton key={job.id} big jobs={[job]} onSent={(how, file) => setSaved(how === 'downloaded' ? file : '')} />
-          <p className="text-sm text-muted">{t('quick.sentLeaves')}</p>
         </div>
       ) : (<>
       {/* Stage, state and timer. */}
@@ -362,6 +355,50 @@ function Control({ owner, data, pages, job, pick }: { owner: Person; data: Contr
       {!several && !finished && allDone && <p className="notice">{t('quick.allDoneHelp')} <Link to={`/admin/jobs/${job.id}`} className="underline">{t('quick.openJob')}</Link></p>}
       {a.dialogs}
     </section>
+  )
+}
+
+const NO_JOBS: Job[] = []
+/** Another list or order is another file: one already prepared must not go out without the latest. */
+const fileKey = (jobs: Job[]) => jobs.map((j) => `${j.id}${j.orderNumber}`).join()
+
+/** Every finished job or order the lead does not have yet, one row each: sent all together in one file, or one by one. */
+function ToSendList({ cards, now, onSent }: { cards: Job[][]; now: number; /** `rest`: a job still on the list, to stay on it after sending one alone. */ onSent: (file: string, rest?: Job) => void }) {
+  const { t } = useTranslation()
+  const f = useFormat()
+  const names = useNames()
+  const jobs = cards.flat()
+  const hours = useJobHours(jobs, now)
+  const sent = (how: 'shared' | 'downloaded', file: string, rest?: Job) => onSent(how === 'downloaded' ? file : '', rest)
+  return (
+    <div className="flex flex-col gap-4" data-testid="quick-to-send">
+      <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface-2 shadow-panel">
+        {cards.map((c) => {
+          const job = c[0]!
+          return (
+            <li key={job.id} className="space-y-2 px-4 py-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className={job.orderNumber ? 'font-mono text-lg font-bold tracking-tight' : 'text-muted'}>{job.orderNumber || t('jobs.noOrder')}</p>
+                  {names.ready && <p className={`break-words font-semibold leading-snug ${job.customerId ? '' : 'text-muted'}`}>{names.customer(job.customerId) || t('jobs.noCustomer')}</p>}
+                </div>
+                <p className="readout shrink-0 pt-0.5 font-semibold tabular-nums">{formatHours(c.reduce((a, j) => a + (hours.get(j.id) ?? 0), 0), f.locale)}</p>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                <ul className="min-w-0">
+                  {c.map((j) => <li key={j.id}><Link to={`/admin/jobs/${j.id}`} className="inline-flex min-h-9 items-center break-words text-sm text-muted underline underline-offset-4">{names.jobTitle(j)}</Link></li>)}
+                </ul>
+                {cards.length > 1 && <SendToLeadButton key={fileKey(c)} small jobs={c} label={t('quick.sendOne')} onSent={(how, file) => sent(how, file, cards.find((x) => x !== c)?.[0])} />}
+                <AddOrder job={job} />
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+      <SendToLeadButton key={fileKey(jobs)} big jobs={jobs}
+        label={cards.length > 1 ? t('quick.sendAll', { count: cards.length }) : undefined} onSent={sent} />
+      <p className="text-center text-sm text-muted">{t('quick.sentLeaves', { count: cards.length })}</p>
+    </div>
   )
 }
 

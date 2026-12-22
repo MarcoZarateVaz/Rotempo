@@ -1435,7 +1435,13 @@
     "noTime": "sin tiempo registrado",
     "wait": "En espera",
     "endWait": "Quitar espera",
-    "sentLeaves": "Cuando lo envías, sale de la cuenta.",
+    "toSendTitle": "Por enviar al líder",
+    "toSendCount_one": "{{count}} trabajo terminado",
+    "toSendCount_other": "{{count}} trabajos terminados",
+    "sendAll": "Enviar los {{count}} al líder",
+    "sentLeaves_one": "Cuando lo envías, sale de la lista.",
+    "sendOne": "Enviar solo este",
+    "sentLeaves_other": "Van juntos, en un solo envío. Lo enviado sale de la lista.",
     "swipeHint": "Desliza ◀ ▶ para cambiar de trabajo"
   },
   "guard": {
@@ -1485,11 +1491,7 @@
   },
   "sides": {
     "title": "Tipos de pieza de la orden",
-    "count_one": "{{count}} tipo de pieza",
-    "count_other": "{{count}} tipos de pieza",
-    "done": "Orden terminada",
     "total": "Total de la orden",
-    "sentTogether": "Va todo junto, en un solo envío.",
     "missing": "Falta: {{sides}}",
     "goTo": "Seguir con {{side}}",
     "waitAll": "Cuando termines todo, la orden se envía completa al líder.",

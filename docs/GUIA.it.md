@@ -1,6 +1,6 @@
 # Guida passo passo di Rotempo
 
-_Per chi apre l'app per la prima volta. Ogni passo ha un'animazione registrata dall'app vera con dati di prova._ · Guida per la versione 1.43.0
+_Per chi apre l'app per la prima volta. Ogni passo ha un'animazione registrata dall'app vera con dati di prova._ · Guida per la versione 1.44.0
 
 **Rotempo** misura quanto dura ogni ricostruzione di teste, spindle e gripper. **Ogni tecnico** la usa sul **proprio telefono**: registra **entrata** e **uscita** in ogni **fase** del lavoro (smontaggio, pulizia, ispezione…), scatta foto e annota coppia, grasso e come sono arrivati i pezzi.
 
@@ -105,7 +105,7 @@ Le azioni di ogni giorno con un dito, come un lettore musicale. Non sostituisce 
 <img src="../public/guia/gifs/it/14-control-rapido.gif" alt="Controllo rapido" width="320">
 
 1. In **Il mio tempo** tocca **Controllo rapido** (o il **mini controllo** in basso, presente in tutte le schermate).
-2. In alto c'è il lavoro. Con **◀ ▶** o scorrendo passi tra i tuoi lavori; il **2/3** in alto dice a quale sei e quanti sono, compresi quelli finiti da inviare al capo reparto. Se l'ordine ha più tipi di pezzo, tocca **Testa**, **Mandrino** o **Gripper** per girare la scheda.
+2. In alto c'è il lavoro. Con **◀ ▶** o scorrendo passi tra i tuoi lavori; il **2/3** in alto dice a quale sei e quanti sono. Quelli finiti da inviare al capo reparto sono insieme nell'ultima scheda, in un elenco: inviali tutti insieme o uno per uno. Se l'ordine ha più tipi di pezzo, tocca **Testa**, **Mandrino** o **Gripper** per girare la scheda.
 3. Tocca il tasto grande **Entrata**. Il cronometro corre e sotto vedi quanto hai fatto oggi su quel lavoro. Lo stesso tasto è **Uscita**.
 4. **Finisci** chiede una volta e ti porta subito alla fase successiva, con il tempo che continua lì.
 5. Se la fase l'ha fatta un altro e non sai il suo tempo, tocca **L'ha fatto un altro** (puoi dire chi). Resta finita senza aggiungere tempo sul tuo telefono.
