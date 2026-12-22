@@ -291,7 +291,7 @@ export function ImportJobButton() {
 
   return (
     <>
-      <Button icon={UploadIcon} mutates onClick={() => input.current?.click()}>{t('jobShare.import')}</Button>
+      <Button icon={UploadIcon} mutates onClick={() => input.current?.click()} title={t('jobShare.import')}>{t('jobShare.importShort')}</Button>
       {/* No accept filter: phones grey out a .rtjob they don't know. A wrong file is refused after reading. */}
       <input ref={input} type="file" multiple hidden aria-label={t('jobShare.import')}
         onChange={(e) => { const fs = [...(e.target.files ?? [])]; if (fs.length > 1) void pickMany(fs); else void pick(fs[0]) }} />

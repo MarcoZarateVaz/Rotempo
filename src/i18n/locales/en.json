@@ -302,7 +302,6 @@
     "searchHint": "Order, customer, type, model, notes…",
     "searchHintCompany": "Customer, order, model, serial…",
     "reworkTag": "Rework",
-    "orderTag": "Order {{order}}",
     "noCustomer": "No customer",
     "noOrder": "No order number",
     "overdue": "Overdue",
@@ -374,7 +373,16 @@
     "sameWorkJoin": "Join with this one",
     "sameWorkAsk": "Join the two jobs?",
     "sameWorkDone": "Jobs joined.",
-    "sameWorkFailed": "They couldn't be joined. Nothing was changed."
+    "sameWorkFailed": "They couldn't be joined. Nothing was changed.",
+    "chipDone": "Finished",
+    "chipShipped": "In warehouse",
+    "filters": "Filters",
+    "filtersClear": "Clear filters",
+    "filtersShow_one": "Show {{count}} job",
+    "filtersShow_other": "Show {{count}} jobs",
+    "nothingFound": "No jobs found.",
+    "nothingHere": "No jobs here.",
+    "searchAll": "Search all jobs"
   },
   "sessions": {
     "count_one": "{{count}} session",
@@ -1330,7 +1338,8 @@
     "otherName": "Name to tell them apart",
     "noOrderSimilar": "It came without an order number. You already have open jobs of that model: {{jobs}}. If it is the same job, pick “Join to another job”.",
     "noOrderDone": "It came without an order number. Add it on the job so it can be joined with the others.",
-    "twin": "Another job already has the same order and model. Open this job to join them."
+    "twin": "Another job already has the same order and model. Open this job to join them.",
+    "importShort": "Import"
   },
   "device": {
     "title": "This phone: technician or area lead",

@@ -302,7 +302,6 @@
     "searchHint": "Ordine, cliente, tipo, modello, note…",
     "searchHintCompany": "Cliente, ordine, modello, serie…",
     "reworkTag": "Rilavorazione",
-    "orderTag": "Ordine {{order}}",
     "noCustomer": "Nessun cliente",
     "noOrder": "Nessun numero d'ordine",
     "overdue": "In ritardo",
@@ -374,7 +373,16 @@
     "sameWorkJoin": "Unisci con questo",
     "sameWorkAsk": "Unire i due lavori?",
     "sameWorkDone": "Lavori uniti.",
-    "sameWorkFailed": "Non è stato possibile unirli. Non è cambiato nulla."
+    "sameWorkFailed": "Non è stato possibile unirli. Non è cambiato nulla.",
+    "chipDone": "Finiti",
+    "chipShipped": "In magazzino",
+    "filters": "Filtri",
+    "filtersClear": "Togli filtri",
+    "filtersShow_one": "Mostra {{count}} lavoro",
+    "filtersShow_other": "Mostra {{count}} lavori",
+    "nothingFound": "Nessun lavoro trovato.",
+    "nothingHere": "Nessun lavoro qui.",
+    "searchAll": "Cerca in tutti"
   },
   "sessions": {
     "count_one": "{{count}} sessione",
@@ -1330,7 +1338,8 @@
     "otherName": "Nome per distinguerla",
     "noOrderSimilar": "È arrivato senza numero d'ordine. Hai già lavori aperti di quel modello: {{jobs}}. Se è lo stesso lavoro, scegli «Unisci a un altro lavoro».",
     "noOrderDone": "È arrivato senza numero d'ordine. Aggiungilo nel lavoro per poterlo unire agli altri.",
-    "twin": "C'è già un altro lavoro con lo stesso ordine e modello. Apri questo lavoro per unirli."
+    "twin": "C'è già un altro lavoro con lo stesso ordine e modello. Apri questo lavoro per unirli.",
+    "importShort": "Importa"
   },
   "device": {
     "title": "Questo telefono: tecnico o capo area",
