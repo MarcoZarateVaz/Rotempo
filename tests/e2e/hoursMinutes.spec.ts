@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { completeSetup } from './helpers.ts'
+import { completeSetup, openPdf, openSection } from './helpers.ts'
 
 test('times show as hours and minutes, and the job PDF has no average comparison', async ({ page }) => {
   test.setTimeout(90_000)
@@ -11,7 +11,8 @@ test('times show as hours and minutes, and the job PDF has no average comparison
   await expect(page.locator('main h1')).toBeVisible()
 
   // A session added by duration: hours and minutes are typed in their own fields.
-  const sessions = page.locator('details', { has: page.getByRole('heading', { name: /^Sesiones/ }) })
+  const sessions = page.locator('details', { has: page.getByRole('heading', { name: 'Horas' }) })
+  await openSection(page, 'Horas')
   await sessions.getByRole('button', { name: 'Agregar sesión' }).click()
   const dlg = page.getByRole('dialog', { name: 'Agregar sesión' })
   await dlg.locator('input[type=checkbox]').nth(0).check()
@@ -21,9 +22,9 @@ test('times show as hours and minutes, and the job PDF has no average comparison
   await dlg.getByLabel('Minutos', { exact: true }).fill('56')
   await dlg.getByRole('button', { name: 'Guardar' }).click()
   await expect(dlg).toBeHidden()
-  await sessions.locator('summary').click()
   await expect(sessions.getByText(/1 h 56 min trabajadas/)).toBeVisible()
 
+  await openPdf(page)
   await page.getByRole('link', { name: /^Más opciones del PDF/ }).click()
   await page.getByLabel('Idioma del reporte').selectOption('es')
   const download = page.waitForEvent('download')

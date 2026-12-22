@@ -73,7 +73,7 @@ test('punches people in and out per stage, puts a job on hold, finishes a stage,
   await dlg.getByLabel('Fin (fecha y hora)').fill('2026-01-05T11:30')
   await dlg.getByRole('button', { name: 'Guardar' }).click()
   await job.getByRole('link').first().click()
-  await openSection(page, /^Sesiones/)
+  await openSection(page, 'Horas')
   await expect(page.getByText('4 h 30 min trabajadas')).toBeVisible()
 })
 
@@ -85,7 +85,8 @@ test('punches in at a forgotten time and creates a job with order and customer i
   await page.getByLabel('Número de orden').fill('100243')
   await page.getByLabel('Cliente', { exact: true }).fill('Cliente Prueba')
   await page.getByRole('button', { name: 'Guardar' }).click()
-  await expect(page.getByText(/WO-100243 · Cliente Prueba/)).toBeVisible()
+  await expect(page.locator('main h1')).toHaveText('Cliente Prueba')
+  await expect(page.getByRole('main').getByText('WO-100243', { exact: true })).toBeVisible()
 
   await page.goto('./#/work')
   await page.getByRole('button', { name: 'Entrada: Técnico Prueba 1' }).click()

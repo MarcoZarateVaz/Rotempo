@@ -91,7 +91,7 @@ export async function typePin(page: Page, pin: string) {
 /** Opens a job-page section (Etapas, Sesiones, Historial…) if it is closed. They start closed. */
 export async function openSection(page: Page, title: string | RegExp) {
   const details = page.locator('details', { has: page.getByRole('heading', { name: title }) })
-  if (!(await details.evaluate((d: HTMLDetailsElement) => d.open))) await details.locator('summary').click()
+  if (!(await details.evaluate((d: HTMLDetailsElement) => d.open))) await details.locator('> summary').click()
   await expect(details).toHaveJSProperty('open', true)
 }
 
@@ -112,7 +112,17 @@ export async function finishJob(page: Page, order: string, how = 'Terminé todo 
   if ((await openJob(page, order).getAttribute('data-testid')) === 'my-job') await myJobMenu(page, 'Terminar trabajo')
   else {
     await openJob(page, order).getByRole('link').click()
-    await page.getByRole('button', { name: 'Terminar trabajo' }).first().click()
+    await jobMenu(page, 'Terminar trabajo')
   }
   await page.getByRole('dialog', { name: 'Terminar trabajo' }).getByRole('button', { name: how }).click()
 }
+
+/** A row of the job page's ⋯ (1.50): Editar, En espera, Terminar trabajo, Duplicar, Borrar… */
+export async function jobMenu(page: Page, item: string) {
+  await page.getByRole('main').getByRole('button', { name: 'Más opciones', exact: true }).click()
+  const menu = page.getByRole('dialog')
+  await menu.getByRole('button', { name: item, exact: true }).or(menu.getByRole('link', { name: item, exact: true })).click()
+}
+
+/** The job page's "PDF" button opens the ways to get it. */
+export const openPdf = (page: Page) => page.getByRole('button', { name: 'PDF', exact: true }).click()

@@ -6,6 +6,7 @@ import { GREASE_STAGE } from '../../data/greaseStage'
 import type { Job, JobStage } from '../../domain/types'
 import { useSettings } from '../../stores/settingsStore'
 import { Button } from '../../ui/Button'
+import { Collapsible } from '../../ui/Collapsible'
 import { CheckIcon, DropletIcon, XIcon } from '../../ui/icons'
 
 /**
@@ -33,8 +34,9 @@ export function GreasePanel({ job, stages = [] }: { job: Job; stages?: JobStage[
     )
   }
   return (
-    <section className="card space-y-2" aria-label={t('grease.title')}>
-      <h2 className="flex items-center gap-2 font-semibold"><DropletIcon size={18} className="text-muted" />{t('grease.title')}</h2>
+    <Collapsible id="job.grease" icon={DropletIcon} title={t('grease.title')} warn={answer === undefined}
+      summary={answer === undefined ? t('grease.none') : answer ? t('grease.shortYes') : t('grease.shortNo')}>
+      <div className="space-y-2">
       <p className="text-sm">{t('grease.question')}</p>
       <div className="flex flex-wrap items-center gap-2">
         {choice(true)}
@@ -43,6 +45,7 @@ export function GreasePanel({ job, stages = [] }: { job: Job; stages?: JobStage[
       </div>
       <p className="text-xs text-muted">{answer === undefined ? t('grease.unanswered') : t('grease.answered')}</p>
       {greaseStage && <p className="text-xs text-muted">{t('grease.byStage')}</p>}
-    </section>
+      </div>
+    </Collapsible>
   )
 }

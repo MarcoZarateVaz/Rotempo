@@ -63,10 +63,10 @@ export function ArrivalPanel({ job }: { job: Job }) {
   }
   const num = (v?: number) => (v === undefined ? '' : f.number(v))
   const filled = data.items.filter((i) => i.serialNumber || i.arrivalSet !== undefined || i.arrivalReal !== undefined || i.spring1Color || i.spring2Lines !== undefined).length
-  // Opens and closes like Stages (1.40, Joker), and sits right above them on the job page.
+  // Opens and closes like Stages (1.40, Joker), and sits right under them on the job page (1.50).
   return (
-    <Collapsible id="job.arrival" title={<span className="flex items-center gap-2"><GaugeIcon size={18} className="text-muted" />{t('arrival.title')}</span>}
-      summary={t('arrival.summary', { filled, total: rows })}>
+    <Collapsible id="job.arrival" icon={GaugeIcon} title={t('arrival.title')} warn={filled < rows}
+      summary={filled < rows ? t('arrival.missing', { n: rows - filled, total: rows }) : t('checklists.progress', { done: filled, total: rows })}>
       <p className="mb-3 text-sm text-muted">{t('arrival.help')}</p>
       <div className="grid grid-cols-[1.5rem_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] items-end gap-2 text-sm">
         <span />

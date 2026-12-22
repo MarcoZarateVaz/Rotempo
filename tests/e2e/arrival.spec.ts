@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { completeSetup, openSection, unlockIfNeeded } from './helpers.ts'
+import { completeSetup, openPdf, openSection, unlockIfNeeded } from './helpers.ts'
 
 test('heads: "Cómo llegaron" keeps set and real torque per serial and prints them', async ({ page }) => {
   test.setTimeout(90_000)
@@ -17,10 +17,10 @@ test('heads: "Cómo llegaron" keeps set and real torque per serial and prints th
   await page.getByRole('button', { name: 'Guardar' }).click()
   await expect(page.locator('main h1')).toBeVisible()
 
-  // Right above the stages, closed until opened.
+  // Right under the stages, closed until opened.
   const panel = page.locator('section', { has: page.getByRole('heading', { name: 'Cómo llegaron' }) })
-  await expect(panel.locator('xpath=following-sibling::*[1]')).toContainText('Etapas')
-  await expect(panel.getByText('0 de 2 piezas con datos')).toBeVisible()
+  await expect(panel.locator('xpath=preceding-sibling::*[1]')).toContainText('Etapas')
+  await expect(panel.getByText('Faltan 2 de 2')).toBeVisible()
   await openSection(page, 'Cómo llegaron')
   await panel.getByLabel('Número de serie 1').fill('SN-111')
   await panel.getByLabel('Número de serie 2').fill('SN-222')
@@ -47,6 +47,7 @@ test('heads: "Cómo llegaron" keeps set and real torque per serial and prints th
   await expect(panel.getByRole('button', { name: 'Resorte 1 (color · kg) 1' })).toContainText('Azul')
   await expect(panel.getByRole('button', { name: 'Líneas del resorte 2 1' })).toHaveText('3')
 
+  await openPdf(page)
   await page.getByRole('link', { name: /^Más opciones del PDF/ }).click()
   await page.getByLabel('Idioma del reporte').selectOption('es')
   const download = page.waitForEvent('download')

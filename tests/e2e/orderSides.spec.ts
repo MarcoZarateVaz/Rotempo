@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { completeSetup, myJobMenu } from './helpers.ts'
+import { completeSetup, jobMenu, myJobMenu } from './helpers.ts'
 
 test.describe.configure({ timeout: 90_000 })
 
@@ -66,7 +66,7 @@ test('one order with three kinds of piece is one card: each side has its stages 
     await jobCard.getByRole('link', { name: model }).click()
     await expect(page.getByTestId('sides').getByRole('button')).toHaveCount(3)
     if (!i) await shot(page, '10-detalle')
-    await page.getByRole('button', { name: 'Terminar trabajo' }).first().click()
+    await jobMenu(page, 'Terminar trabajo')
     await page.getByRole('dialog', { name: 'Terminar trabajo' }).getByRole('button', { name: 'Terminé todo el trabajo' }).click()
     const sent = page.getByRole('dialog', { name: 'Trabajo terminado' })
     if (i < 2) {

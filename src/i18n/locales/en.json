@@ -111,7 +111,8 @@
     "yes": "Yes",
     "no": "No",
     "less": "One less",
-    "more": "One more"
+    "more": "One more",
+    "moreOptions": "More options"
   },
   "status": {
     "received": "Received",
@@ -337,7 +338,6 @@
     "duplicate": "Duplicate",
     "duplicateTitle": "New job (copy)",
     "saveAndHome": "Save and back to jobs",
-    "more": "More",
     "hoursTitle": "Hours",
     "moreHours": "See more numbers",
     "pickOrType": "Pick from the list or type a new one",
@@ -382,7 +382,8 @@
     "filtersShow_other": "Show {{count}} jobs",
     "nothingFound": "No jobs found.",
     "nothingHere": "No jobs here.",
-    "searchAll": "Search all jobs"
+    "searchAll": "Search all jobs",
+    "nextStage": "next: {{stage}}"
   },
   "sessions": {
     "count_one": "{{count}} session",
@@ -729,7 +730,8 @@
       "failed": "The photo could not be taken. Try again.",
       "usePhoneCamera": "Use the phone's camera",
       "retry": "Try again"
-    }
+    },
+    "none": "None"
   },
   "laser": {
     "title": "Laser marking",
@@ -824,7 +826,9 @@
     "wait": "Wait",
     "waitMin": "Wait (min)",
     "add": "Add part",
-    "none": "No parts."
+    "none": "No parts.",
+    "short": "Parts",
+    "noneShort": "None"
   },
   "approval": {
     "title": "Final approval",
@@ -1017,7 +1021,8 @@
     "daysIn_one": "punched in since yesterday",
     "daysIn_other": "punched in {{count}} days ago",
     "vsEstimate": "{{real}} of ~{{est}} estimated",
-    "overEstimate": "above the usual"
+    "overEstimate": "above the usual",
+    "inTo": "Punch in: {{stage}}"
   },
   "health": {
     "title": "Shop health",
@@ -1120,7 +1125,7 @@
     "emptyMessage_other": "{{count}} jobs are erased for good with their sessions, photos and sheets. This cannot be undone (only from a backup)."
   },
   "torque": {
-    "title": "Torque measurements",
+    "title": "Torque",
     "conditions": "Test conditions (optional)",
     "conditionsHint": "Program, speed, load… (e.g. #20 · 400 · 200)",
     "spindle": "SN",
@@ -1233,7 +1238,10 @@
     "pdfYes": "Yes, filled with grease",
     "pdfNo": "No, delivered empty (no grease)",
     "excel": "Filled with grease",
-    "byStage": "It answers itself: finishing the Grease filling stage marks Yes, and skipping it marks No. You can change it here."
+    "byStage": "It answers itself: finishing the Grease filling stage marks Yes, and skipping it marks No. You can change it here.",
+    "none": "Not answered",
+    "shortYes": "With grease",
+    "shortNo": "Empty"
   },
   "guide": {
     "title": "Step-by-step guide",
@@ -1313,7 +1321,6 @@
     "sameOrderDone": "You already had order {{order}} with another type or model. If it is the same job, import this file by itself and choose “Join to another job”.",
     "extraPieces": "Check the pieces: {{total}} are written down and the quantity is {{quantity}}.",
     "giveBack": "Send progress to the team",
-    "giveBackHelp": "Gives the job back to the technicians with everyone's stages and hours.",
     "finishedTitle": "Job finished",
     "finishedText": "Send it to the lead so they see your hours. If you leave it for later, it stays in Open.",
     "later": "Later",
@@ -1339,7 +1346,8 @@
     "noOrderSimilar": "It came without an order number. You already have open jobs of that model: {{jobs}}. If it is the same job, pick “Join to another job”.",
     "noOrderDone": "It came without an order number. Add it on the job so it can be joined with the others.",
     "twin": "Another job already has the same order and model. Open this job to join them.",
-    "importShort": "Import"
+    "importShort": "Import",
+    "send": "Send"
   },
   "device": {
     "title": "This phone: technician or area lead",
@@ -1376,7 +1384,7 @@
     "piece": "Piece",
     "spring1": "Spring 1 (colour · kg)",
     "spring2": "Spring 2 lines",
-    "summary": "{{filled}} of {{total}} pieces filled in"
+    "missing": "{{n}} of {{total}} missing"
   },
   "springs": {
     "none": "Not colored",
@@ -1591,7 +1599,6 @@
   "myTime": {
     "others": "Other jobs",
     "new": "New",
-    "more": "More options",
     "empty": "You have no open jobs. Tap New to start one.",
     "noOthers": "No other open jobs.",
     "today": "Today in total: {{hours}}",

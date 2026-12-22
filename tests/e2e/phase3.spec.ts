@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
-import { completeSetup } from './helpers.ts'
+import { completeSetup, openPdf, openSection } from './helpers.ts'
 
 test('checklist, parts, PDF report, Excel, history and insights', async ({ page }) => {
   test.setTimeout(90_000)
@@ -22,6 +22,7 @@ test('checklist, parts, PDF report, Excel, history and insights', async ({ page 
   await expect(page.getByText('Vence pronto')).toHaveCount(0)
 
   // Checklist
+  await openSection(page, /Checklist demo de cierre/)
   await expect(page.getByRole('heading', { name: /Checklist demo de cierre/ })).toBeVisible()
   await page.getByLabel('Pieza limpia (demo)').click()
   await expect(page.getByLabel('Pieza limpia (demo)')).toBeChecked()
@@ -29,6 +30,7 @@ test('checklist, parts, PDF report, Excel, history and insights', async ({ page 
 
   // Part delivered wrong: the form opens from its button (1.40).
   const parts = page.locator('section', { has: page.getByRole('heading', { name: 'Refacciones' }) })
+  await openSection(page, 'Refacciones')
   await expect(parts.getByLabel('Número de parte')).toHaveCount(0)
   await parts.getByRole('button', { name: 'Agregar refacción' }).click()
   await parts.getByLabel('Número de parte').fill('DEMO-P-777')
@@ -38,6 +40,7 @@ test('checklist, parts, PDF report, Excel, history and insights', async ({ page 
   await expect(page.getByText('Incorrecta: Cantidad incompleta (demo)')).toBeVisible()
 
   // PDF in Italian
+  await openPdf(page)
   await page.getByRole('link', { name: /^Más opciones del PDF/ }).click()
   await page.getByLabel('Idioma del reporte').selectOption('it')
   const [pdf] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Descargar PDF/ }).click()])

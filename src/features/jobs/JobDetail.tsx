@@ -1,11 +1,11 @@
 import { useState, type ReactNode } from 'react'
-import { CameraIcon, CheckCircleIcon, CheckIcon, CircleIcon, CogIcon, HourglassIcon, NextIcon, PencilIcon, PlayIcon, PlusIcon, PunchInIcon, PunchOutIcon, PackageCheckIcon, CopyIcon, BackIcon, MoreIcon, TrashIcon, ReopenIcon, UndoIcon, UsersIcon } from '../../ui/icons'
+import { ChecklistIcon, ClockIcon, QrIcon, CameraIcon, CheckCircleIcon, CheckIcon, CircleIcon, CogIcon, HourglassIcon, NextIcon, PencilIcon, PlayIcon, PlusIcon, CopyIcon, BackIcon, TrashIcon, ReopenIcon, UndoIcon, UsersIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
 import { repos } from '../../data/repositories'
-import type { TimeEntry } from '../../domain/types'
+import type { Job, TimeEntry } from '../../domain/types'
 import { dayKey, formatHours } from '../../domain/time'
 import { effectiveMs, elapsedEffective, sumWork, waitingMs } from '../../domain/worktime'
 import { calendarDaysBetween, workingDaysBetween } from '../../domain/schedule'
@@ -18,25 +18,26 @@ import { ConfirmDialog } from '../../ui/ConfirmDialog'
 import { StatusBadge } from '../../ui/StatusBadge'
 import { SessionDialog } from './SessionDialog'
 import { AuditTrail } from './AuditTrail'
-import { Collapsible } from '../../ui/Collapsible'
+import { Collapsible, SectionList } from '../../ui/Collapsible'
 import { isComplete } from '../../data/punchService'
 import { JobExtras } from './JobExtras'
 import { ArrivalPanel } from '../torque/ArrivalPanel'
 import { PunchDialog } from '../punch/PunchDialog'
-import { PunchOutDialog } from '../punch/PunchOutDialog'
 import { punch as guard } from '../punch/guard'
 import { StageActions } from '../punch/StageActions'
 import { PauseDialog } from '../timer/PauseDialog'
 import { PinCheckDialog } from '../lock/PinCheckDialog'
 import { PhotoGallery } from '../photos/PhotoGallery'
-import { JobPdfButtons } from '../reports/JobPdfButtons'
 import { FinishJobDialog } from './FinishJobDialog'
-import { ShareJobButton } from './ShareJob'
+import { JobActions } from './JobActions'
+import { isFinished } from '../../data/sendState'
+import { PartsPanel } from '../parts/PartsPanel'
+import { PassJobDialog } from '../handoff/HandoffDialogs'
+import { ActionMenu, MenuItem } from '../../ui/ActionMenu'
 import { AddOrder } from './OrderNumber'
 import { SplitOrder } from './SplitOrder'
 import { SameWork } from './SameWork'
 import { SideTabs, useSides } from './OrderSides'
-import { OrderPdfButtons } from '../reports/OrderPdfButtons'
 import { useDevice } from '../../ui/useDevice'
 
 export function JobDetail() {
@@ -57,7 +58,8 @@ export function JobDetail() {
   const sides = useSides(useLiveQuery(() => db.jobs.get(id), [id]))
   const now = useNow(30_000)
   const names = useNames()
-  const { tech } = useDevice()
+  const { tech, owner } = useDevice()
+  const lead = useSettings((s) => s.settings.deviceRole === 'lead')
   const { workSchedule: schedule, dataMode } = useSettings((s) => s.settings)
   const [sessionOpen, setSessionOpen] = useState(false)
   const [punchOpen, setPunchOpen] = useState(false)
@@ -65,7 +67,7 @@ export function JobDetail() {
   const [editEntry, setEditEntry] = useState<TimeEntry | undefined>()
   const [delJob, setDelJob] = useState(false)
   const [delEntry, setDelEntry] = useState<TimeEntry | null>(null)
-  const [outOpen, setOutOpen] = useState(false)
+  const [pass, setPass] = useState<Job[] | null>(null)
   const [waitOpen, setWaitOpen] = useState(false)
   const [finishOpen, setFinishOpen] = useState(false)
 
@@ -94,6 +96,8 @@ export function JobDetail() {
   const closed = job.status === 'done' || job.status === 'shipped'
   /** Technicians who finished their part of a job that is still open here (1.42). */
   const partsDone = closed ? [] : [...new Set(Object.values(job.sources ?? {}).filter((s) => s.who && (s.fields.status === 'done' || s.fields.status === 'shipped')).map((s) => s.who!))]
+  const customer = names.customer(job.customerId)
+  const title = names.jobTitle(job)
   const person = (pid?: string) => people.find((p) => p.id === pid)?.name ?? '—'
   const isWork = (e: TimeEntry) => e.kind === 'work'
   const work = sumWork(entries, now, schedule, isWork)
@@ -117,78 +121,47 @@ export function JobDetail() {
 
   return (
     <div className="space-y-4">
-      {sides && sides.length > 1 && <SideTabs sides={sides} value={job.id} now={now} onPick={(x) => nav(`/admin/jobs/${x}`, { replace: true })} />}
-      <div className="flex flex-wrap items-start gap-3">
-        <div className="mr-auto">
-          <h1 className="text-2xl font-bold">{names.jobTitle(job)}</h1>
-          <p className="text-muted">
-            {[job.orderNumber || t('jobs.noOrder'), names.customer(job.customerId), job.receivedUnknown ? '' : t('jobs.receivedOn', { date: f.date(job.receivedAt) })].filter(Boolean).join(' · ')}
-          </p>
-          <div className="mt-2 flex flex-wrap items-center gap-2"><StatusBadge job={job} now={now} /><AddOrder job={job} />{sides && <SplitOrder sides={sides} />}</div>
-          {partsDone.length > 0 && <p className="mt-1 text-sm" data-testid="parts-done">{t('jobs.partsDone', { names: new Intl.ListFormat(f.locale).format(partsDone) })}</p>}
+      <div>
+        <div className="-mt-2 flex items-center justify-between gap-2">
+          <Link to="/admin/jobs" onClick={(e) => { e.preventDefault(); saveAndHome() }} className="-ml-1 inline-flex min-h-11 items-center gap-2 px-1 text-muted hover:text-text"><BackIcon size={20} aria-hidden />{t('nav.jobs')}</Link>
+          {/* 1.50: what is seldom used. The page keeps one big button and three small ones (JobActions). */}
+          <ActionMenu title={[customer, job.orderNumber].filter(Boolean).join(' · ') || title}>
+            <MenuItem icon={PencilIcon} to={`/admin/jobs/${job.id}/edit`}>{t('common.edit')}</MenuItem>
+            {!closed && <>
+              {lead && <MenuItem icon={PlayIcon} mutates onClick={() => setPunchOpen(true)}>{t('punch.punchIn')}</MenuItem>}
+              {!waiting && <MenuItem icon={HourglassIcon} mutates onClick={() => setWaitOpen(true)}>{t('punch.setWaiting')}</MenuItem>}
+              <MenuItem icon={CheckCircleIcon} mutates onClick={() => setFinishOpen(true)}>{t('timer.finishJob')}</MenuItem>
+            </>}
+            {data.undo && <MenuItem icon={UndoIcon} mutates onClick={() => void repos.punch.undo()}>{t('timer.undo')}</MenuItem>}
+            {closed && <MenuItem icon={ReopenIcon} mutates onClick={() => void repos.jobs.update(job.id, { status: 'in_progress', closedAt: undefined, shippedAt: undefined })}>{t('jobs.reopen')}</MenuItem>}
+            {tech && owner && !closed && <MenuItem icon={QrIcon} onClick={() => setPass((sides ?? [job]).filter((j) => !isFinished(j)))}>{t('handoff.pass')}</MenuItem>}
+            <MenuItem icon={CopyIcon} to={`/admin/jobs/new?from=${job.id}`}>{t('jobs.duplicate')}</MenuItem>
+            <MenuItem icon={TrashIcon} mutates danger onClick={() => setDelJob(true)}>{t('common.delete')}</MenuItem>
+          </ActionMenu>
         </div>
-        {/* 1.40 (S3): three actions in sight; sharing the file, duplicating and deleting live in the ⋯ menu. */}
-        <div className="flex flex-wrap gap-2">
-          <Button mutates variant="go" icon={PunchInIcon} onClick={() => setPunchOpen(true)}>{t('punch.punchIn')}</Button>
-          <Link to={`/admin/jobs/${job.id}/edit`} className="min-h-11 inline-flex items-center rounded-lg border border-border bg-surface-2 px-4 text-sm">{t('common.edit')}</Link>
-          <JobPdfButtons jobId={job.id} title={names.jobTitle(job)} />
-          {tech && <ShareJobButton job={job} title={names.jobTitle(job)} />}
-          <details className="group relative">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg border border-border bg-surface-2 px-4 text-sm [&::-webkit-details-marker]:hidden">
-              <MoreIcon size={18} aria-hidden />{t('jobs.more')}
-            </summary>
-            <div className="absolute right-0 z-20 mt-2 flex w-64 flex-col gap-2 rounded-lg border border-border bg-surface p-2 shadow-lg max-sm:left-0 max-sm:right-auto">
-              {!tech && <ShareJobButton job={job} title={names.jobTitle(job)} />}
-              <Link to={`/admin/jobs/new?from=${job.id}`} className="min-h-11 inline-flex items-center gap-2 rounded-lg border border-border bg-surface-2 px-4 text-sm"><CopyIcon size={18} aria-hidden />{t('jobs.duplicate')}</Link>
-              <Button mutates className="!text-alert" icon={TrashIcon} onClick={() => setDelJob(true)}>{t('common.delete')}</Button>
-            </div>
-          </details>
-          <OrderPdfButtons job={job} />
-          <Link to={`/admin/jobs/${job.id}/report`} className="inline-flex min-h-11 basis-full items-center text-sm text-muted underline underline-offset-4 hover:text-text">{t('jobs.pdfMore')}</Link>
+        {/* The customer and the order tell one job from another; many share the same pieces. */}
+        <div className="flex items-start justify-between gap-3">
+          <h1 className={`min-w-0 break-words text-2xl font-bold tracking-tight ${customer ? '' : 'text-muted'}`}>{customer || t('jobs.noCustomer')}</h1>
+          <span className="mt-1 shrink-0"><StatusBadge job={job} now={now} /></span>
         </div>
+        <p className={job.orderNumber ? 'font-mono text-lg font-semibold' : 'text-muted'}>{job.orderNumber || t('jobs.noOrder')}</p>
+        <p className="break-words text-muted" data-testid="job-pieces">{title}</p>
+        <div className="mt-2 flex flex-wrap gap-2 empty:hidden"><AddOrder job={job} />{sides && <SplitOrder sides={sides} />}</div>
+        {crew.length > 0 && !owner && (
+          <p className="mt-2 flex flex-wrap items-center gap-1.5 text-sm"><UsersIcon size={16} className="text-muted" />{crew.map((e) => <span key={e.id} className="chip chip-ok">{person(e.personId)}</span>)}</p>
+        )}
+        {partsDone.length > 0 && <p className="mt-1 text-sm" data-testid="parts-done">{t('jobs.partsDone', { names: new Intl.ListFormat(f.locale).format(partsDone) })}</p>}
       </div>
+      {sides && sides.length > 1 && <SideTabs sides={sides} value={job.id} now={now} onPick={(x) => nav(`/admin/jobs/${x}`, { replace: true })} />}
+
+      <JobActions key={job.id} job={job} stages={stages} crew={crew} person={person} waiting={waiting} sides={sides} onFinish={() => setFinishOpen(true)} />
 
       <SameWork job={job} />
 
-      {/* Same punch actions as the work board. */}
-      <section className="card space-y-3" aria-label={t('work.title')}>
-        {waiting && (
-          <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-warn">
-            <HourglassIcon size={16} className="shrink-0" />
-            {t('punch.waiting', { reason: names.reason(waiting.pauseReasonId) })}
-            <span className="font-normal text-muted">· {t('punch.since', { time: f.dateTime(waiting.startAt) })}</span>
-          </p>
-        )}
-        <p className="flex flex-wrap items-center gap-1.5 text-sm">
-          <UsersIcon size={15} className="text-muted" />
-          {crew.length ? crew.map((e) => <span key={e.id} className="chip chip-ok">{person(e.personId)}</span>) : <span className="text-muted">{t('punch.nobody')}</span>}
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {crew.length > 0 && <Button mutates icon={PunchOutIcon} className="text-alert" onClick={() => setOutOpen(true)}>{t('punch.out')}</Button>}
-          {!closed && (waiting
-            ? <Button mutates icon={PlayIcon} onClick={() => void repos.punch.endWaiting(job.id)}>{t('punch.endWaiting')}</Button>
-            : <Button mutates icon={HourglassIcon} onClick={() => setWaitOpen(true)}>{t('punch.setWaiting')}</Button>)}
-          {!closed && <Button mutates icon={CheckCircleIcon} onClick={() => setFinishOpen(true)}>{t('timer.finishJob')}</Button>}
-          {data.undo && <Button mutates icon={UndoIcon} onClick={() => void repos.punch.undo()}>{t('timer.undo')}</Button>}
-          {/* The status follows the punch actions; only shipping and reopening are set by hand. */}
-          {job.status === 'done' && (
-            <Button mutates icon={PackageCheckIcon} onClick={() => void (async () => {
-              // The order goes to the warehouse together, once all of it is finished.
-              const all = sides?.every((j) => j.status === 'done' || j.status === 'shipped') ? sides.filter((j) => j.status === 'done') : [job]
-              for (const j of all) await repos.jobs.update(j.id, { status: 'shipped', shippedAt: Date.now() })
-            })()}>{t('jobs.markShipped')}</Button>
-          )}
-          {closed && (
-            <Button mutates icon={ReopenIcon} onClick={() => void repos.jobs.update(job.id, { status: 'in_progress', closedAt: undefined, shippedAt: undefined })}>{t('jobs.reopen')}</Button>
-          )}
-        </div>
-      </section>
-
-      <ArrivalPanel job={job} />
-
+      <SectionList>
       {stages.length > 0 && (
-        <Collapsible id="job.stages" title={t('admin.stages')}
-          summary={[t('punch.stagesDone', { n: stages.filter(isComplete).length, total: stages.length }), cur && names.stage(cur.stageTemplateId)].filter(Boolean).join(' · ')}>
+        <Collapsible id="job.stages" icon={ChecklistIcon} title={t('admin.stages')}
+          summary={[t('checklists.progress', { done: stages.filter(isComplete).length, total: stages.length }), cur && (cur.status === 'active' ? names.stage(cur.stageTemplateId) : t('jobs.nextStage', { stage: names.stage(cur.stageTemplateId) }))].filter(Boolean).join(' · ')}>
           <ol className="divide-y divide-border">
             {stages.map((s, i) => {
               const list = entries.filter((e) => isWork(e) && !e.deletedAt && e.jobStageId === s.id)
@@ -237,11 +210,13 @@ export function JobDetail() {
         </Collapsible>
       )}
 
+      <ArrivalPanel job={job} />
+
       <JobExtras job={job} stages={stages} />
 
-      {/* 1.40 (S4, S5): hours come after what gets filled in; three numbers in sight, the rest folded. */}
-      <section className="card space-y-3" aria-label={t('jobs.hoursTitle')}>
-        <h2 className="font-semibold">{t('jobs.hoursTitle')}</h2>
+      {/* Hours and the sessions they come from (one section since 1.50): three numbers in sight, the rest folded. */}
+      <Collapsible id="job.hours" icon={ClockIcon} title={t('jobs.hoursTitle')} summary={h(manHours)}>
+        <div className="space-y-3">
         <div className="grid grid-cols-3 gap-3">
           {tile(t('jobs.manHours'), h(manHours))}
           {tile(t('jobs.waitHours'), h(wait))}
@@ -253,6 +228,7 @@ export function JobDetail() {
             {tile(t('jobs.perPiece'), h(manHours / job.quantity))}
             {tile(t('jobs.extraHours'), h(work.extra))}
             {tile(t('jobs.crew'), crewSize)}
+            {!job.receivedUnknown && tile(t('jobs.receivedAt'), f.date(job.receivedAt))}
             {tile(t('jobs.firstSession'), first ? f.dateTime(first) : '—')}
             {tile(t('jobs.lastSession'), last ? f.dateTime(last) : '—')}
           </div>
@@ -269,15 +245,17 @@ export function JobDetail() {
             ))}
           </div>
         </details>
-      </section>
-
-      <Collapsible id="job.sessions" title={t('sessions.title')}
-        summary={entries.length ? [
-          // Work sessions and waits are counted apart, as the list shows them.
-          t('sessions.count', { count: entries.filter((e) => e.kind === 'work').length }),
-          entries.some((e) => e.kind === 'pause') && t('sessions.waitCount', { count: entries.filter((e) => e.kind === 'pause').length }),
-        ].filter(Boolean).join(' · ') : t('sessions.none')}
-        actions={<Button mutates icon={PlusIcon} onClick={() => { setEditEntry(undefined); setSessionOpen(true) }}>{t('sessions.add')}</Button>}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="font-semibold">{t('sessions.title')}</h3>
+            {/* Work sessions and waits are counted apart, as the list shows them. */}
+            {entries.length > 0 && <p className="text-sm text-muted" data-testid="session-count">{[
+              t('sessions.count', { count: entries.filter((e) => e.kind === 'work').length }),
+              entries.some((e) => e.kind === 'pause') && t('sessions.waitCount', { count: entries.filter((e) => e.kind === 'pause').length }),
+            ].filter(Boolean).join(' · ')}</p>}
+          </div>
+          <Button mutates icon={PlusIcon} onClick={() => { setEditEntry(undefined); setSessionOpen(true) }}>{t('sessions.add')}</Button>
+        </div>
         {!entries.length && <p className="text-muted">{t('sessions.none')}</p>}
         {[...byDay.entries()].map(([day, list]) => (
           <div key={day} className="mt-3">
@@ -304,7 +282,12 @@ export function JobDetail() {
             </ul>
           </div>
         ))}
+        </div>
       </Collapsible>
+
+      {dataMode === 'company' && <PartsPanel jobId={job.id} />}
+      <AuditTrail jobId={job.id} />
+      </SectionList>
 
       {dataMode === 'company' && items.length > 0 && (
         <section className="card">
@@ -327,15 +310,13 @@ export function JobDetail() {
         </section>
       )}
 
-      <AuditTrail jobId={job.id} />
-
       <div className="flex justify-end">
-        <Button variant="primary" className="max-sm:w-full" icon={BackIcon} onClick={saveAndHome}>{t('jobs.saveAndHome')}</Button>
+        <Button className="max-sm:w-full" icon={BackIcon} onClick={saveAndHome}>{t('jobs.saveAndHome')}</Button>
       </div>
 
       <SessionDialog open={sessionOpen} jobId={job.id} entry={editEntry} onClose={() => setSessionOpen(false)} />
       <PunchDialog open={punchOpen} jobId={job.id} onClose={() => setPunchOpen(false)} />
-      <PunchOutDialog people={outOpen ? crew.filter((e) => e.personId).map((e) => ({ id: e.personId!, name: person(e.personId), since: e.startAt })) : null} onClose={() => setOutOpen(false)} />
+      <PassJobDialog jobs={pass} from={owner?.name ?? ''} onClose={() => setPass(null)} />
       <PauseDialog open={waitOpen} onClose={() => setWaitOpen(false)} onPause={(rid, note) => { void guard.wait(job.id, rid, note); setWaitOpen(false) }} />
       <FinishJobDialog jobId={finishOpen ? job.id : null} onClose={() => setFinishOpen(false)} />
       <PinCheckDialog open={delJob} requirePin title={t('jobs.deleteTitle')} message={t('jobs.deleteMessage')}

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { completeSetup } from './helpers.ts'
+import { completeSetup, openPdf, openSection } from './helpers.ts'
 
 test('a session over three days prints as three rows in the job PDF', async ({ page }) => {
   test.setTimeout(90_000)
@@ -10,7 +10,8 @@ test('a session over three days prints as three rows in the job PDF', async ({ p
   await page.getByRole('button', { name: 'Guardar' }).click()
   await expect(page.locator('main h1')).toBeVisible()
 
-  const sessions = page.locator('details', { has: page.getByRole('heading', { name: /^Sesiones/ }) })
+  const sessions = page.locator('details', { has: page.getByRole('heading', { name: 'Horas' }) })
+  await openSection(page, 'Horas')
   const addSession = async (who: number, from: string, to: string) => {
     await sessions.getByRole('button', { name: 'Agregar sesión' }).click()
     const dlg = page.getByRole('dialog', { name: 'Agregar sesión' })
@@ -24,6 +25,7 @@ test('a session over three days prints as three rows in the job PDF', async ({ p
   await addSession(0, '2026-12-07T08:00', '2026-12-09T11:00')
   await addSession(1, '2026-12-08T09:00', '2026-12-08T15:00')
 
+  await openPdf(page)
   await page.getByRole('link', { name: /^Más opciones del PDF/ }).click()
   await page.getByLabel('Idioma del reporte').selectOption('es')
   const download = page.waitForEvent('download')

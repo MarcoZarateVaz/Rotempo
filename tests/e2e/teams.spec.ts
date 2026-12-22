@@ -26,7 +26,7 @@ test('two technicians called Juan: the lead is asked, and the team page shows ea
   const files = [await sentBy(browser, 'Juan', '200101'), await sentBy(browser, 'Juan', '200102')]
   await completeSetup(page)
   await page.goto('./#/admin/jobs')
-  await page.getByLabel('Importar trabajo').setInputFiles(files)
+  await page.getByLabel('Importar trabajo', { exact: true }).setInputFiles(files)
   const dlg = page.getByRole('dialog', { name: 'Importar 2 archivos' })
   const all = dlg.getByRole('button', { name: 'Importar todos' })
   await expect(dlg.getByTestId('who-is-who')).toContainText('¿Es el mismo Juan?')
@@ -41,7 +41,6 @@ test('two technicians called Juan: the lead is asked, and the team page shows ea
   await done.getByRole('button', { name: 'Cerrar' }).click()
   await page.getByTestId('job-card').filter({ hasText: 'WO-200101' }).click()
   await expect(page.getByTestId('parts-done')).toHaveText('Ya terminaron su parte: Juan')
-  await page.getByText('Más', { exact: true }).click()
   await expect(page.getByRole('button', { name: 'Enviar avance al equipo' })).toBeVisible()
 
   // A team for one of them, and the week of everyone.

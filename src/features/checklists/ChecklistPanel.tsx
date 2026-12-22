@@ -5,10 +5,11 @@ import { db } from '../../data/db'
 import { newId, now } from '../../data/ids'
 import { applicableChecklists } from '../../domain/checklists'
 import type { Job } from '../../domain/types'
+import { Collapsible } from '../../ui/Collapsible'
 import { useReadOnly } from '../../ui/hooks'
 
 /** Tick-off checklist for a job or one of its stages (large targets for the bench). */
-export function ChecklistPanel({ job, stageTemplateId, jobStageId, big }: { job: Job; stageTemplateId?: string; jobStageId?: string; big?: boolean }) {
+export function ChecklistPanel({ job, stageTemplateId, jobStageId }: { job: Job; stageTemplateId?: string; jobStageId?: string }) {
   const { t } = useTranslation()
   const readOnly = useReadOnly()
   const data = useLiveQuery(async () => {
@@ -27,22 +28,22 @@ export function ChecklistPanel({ job, stageTemplateId, jobStageId, big }: { job:
       {data.lists.map((list) => {
         const done = list.items.filter((i) => data.results.find((r) => r.templateId === list.id && r.itemId === i.id)?.checked).length
         return (
-          <section key={list.id} className="card">
-            <h2 className="mb-2 flex items-center gap-2 font-semibold"><ChecklistIcon size={18} className="text-muted" />{list.name} <span className="ml-auto text-sm font-normal text-muted">{t('checklists.progress', { done, total: list.items.length })}</span></h2>
+          <Collapsible key={list.id} id={`job.checklist.${list.id}`} icon={ChecklistIcon} title={list.name} warn={done < list.items.length}
+            summary={t('checklists.progress', { done, total: list.items.length })}>
             <ul className="space-y-1">
               {list.items.map((it) => {
                 const checked = !!data.results.find((r) => r.templateId === list.id && r.itemId === it.id)?.checked
                 return (
                   <li key={it.id}>
-                    <label className={`flex items-center gap-3 rounded-lg border border-border px-3 ${big ? 'min-h-14 text-lg' : 'min-h-11'} ${checked ? 'bg-ok/10' : ''}`}>
-                      <input type="checkbox" className={big ? 'h-7 w-7' : 'h-5 w-5'} checked={checked} disabled={readOnly} onChange={(e) => void toggle(list.id, it.id, e.target.checked)} />
+                    <label className={`flex items-center gap-3 rounded-lg border border-border px-3 min-h-11 ${checked ? 'bg-ok/10' : ''}`}>
+                      <input type="checkbox" className="h-5 w-5" checked={checked} disabled={readOnly} onChange={(e) => void toggle(list.id, it.id, e.target.checked)} />
                       <span className={checked ? 'line-through opacity-70' : ''}>{it.text}</span>
                     </label>
                   </li>
                 )
               })}
             </ul>
-          </section>
+          </Collapsible>
         )
       })}
     </>

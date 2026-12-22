@@ -12,7 +12,7 @@ test('each job in the Jobs list shows its customer and work order in full on a p
   await page.getByRole('combobox', { name: 'Tipo', exact: true }).selectOption({ label: 'Spindle' })
   await page.getByLabel('Modelo', { exact: true }).fill('PK-315 alta velocidad')
   await page.getByRole('button', { name: 'Guardar' }).click()
-  await expect(page.locator('main h1')).toHaveText('Spindle · PK-315 alta velocidad')
+  await expect(page.getByTestId('job-pieces')).toHaveText('Spindle · PK-315 alta velocidad')
 
   await page.goto('./#/admin/jobs')
   const card = page.getByTestId('job-card').filter({ hasText: 'WO-100177' })

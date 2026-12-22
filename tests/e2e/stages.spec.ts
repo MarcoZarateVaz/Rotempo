@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { completeSetup, openSection } from './helpers.ts'
+import { completeSetup, jobMenu, openSection } from './helpers.ts'
 
 test('skips a stage, cancels the finish or skip, and deletes a stage tapped by mistake', async ({ page }) => {
   await completeSetup(page, { demo: true })
@@ -60,19 +60,19 @@ test('the job page in admin has the same punch actions as the board', async ({ p
   await dlg.getByRole('button', { name: 'Cancelar' }).click()
 
   // On hold and back, then finish the job.
-  await page.getByRole('button', { name: 'En espera' }).click()
+  await jobMenu(page, 'En espera')
   await dlg.getByRole('button', { name: 'Falta de partes' }).click()
   await expect(page.getByText('En espera: Falta de partes')).toBeVisible()
   await page.getByRole('button', { name: 'Quitar espera' }).click()
   await expect(page.getByText('En espera: Falta de partes')).toBeHidden()
-  await page.getByRole('button', { name: 'Terminar trabajo' }).click()
+  await jobMenu(page, 'Terminar trabajo')
   await dlg.getByRole('button', { name: 'Terminar trabajo' }).click()
   await expect(page.getByText('Terminado', { exact: true }).first()).toBeVisible()
   // Shipping and reopening are the only status changes made by hand.
   await page.getByRole('button', { name: 'Marcar como entregado a almacén' }).click()
   await expect(page.getByText('Entregado a almacén', { exact: true }).first()).toBeVisible()
-  await page.getByRole('button', { name: 'Reabrir trabajo' }).click()
-  await expect(page.getByRole('button', { name: 'Terminar trabajo' })).toBeVisible()
+  await jobMenu(page, 'Reabrir trabajo')
+  await expect(page.getByText('En proceso', { exact: true }).first()).toBeVisible()
 })
 
 test('settings opens five sample PDFs to try Share without touching the data', async ({ page }) => {
@@ -123,7 +123,7 @@ test('adds overtime by hand on a stage: who, day and hours', async ({ page }) =>
 
   // The job page lists it as a manual overtime session.
   await job.getByRole('link').first().click()
-  await openSection(page, /^Sesiones/)
+  await openSection(page, 'Horas')
   await expect(page.locator('.chip-warn', { hasText: 'Extra' }).first()).toBeVisible()
 })
 
@@ -189,22 +189,17 @@ test('the board is compact: only the current stages, with a button to see them a
   await expect(job.getByText(/1 de 8 terminadas/)).toBeVisible()
 })
 
-test('stages, sessions and change history open and close, and the choice is remembered', async ({ page }) => {
+test('stages, hours and change history open and close, and the choice is remembered', async ({ page }) => {
   await completeSetup(page, { demo: true })
   await page.goto('./#/work')
   await page.getByRole('listitem').filter({ hasText: 'ORD-DEMO-100' }).getByRole('link').first().click()
   const section = (name: string | RegExp) => page.locator('details', { has: page.getByRole('heading', { name }) })
   const stages = section('Etapas')
-  const sessions = section(/^Sesiones/)
+  const sessions = section('Horas')
   // Closed at first, with a short summary in the header.
   for (const d of [stages, sessions, section('Historial de cambios')]) await expect(d).toHaveJSProperty('open', false)
-  await expect(stages.locator('summary')).toContainText(/de 8 terminadas/)
+  await expect(stages.locator('summary')).toContainText(/de 8 · /)
   await expect(stages.getByRole('button', { name: /^Entrada: / }).first()).toBeHidden()
-  // "Agregar sesión" works from the closed header and does not open the section.
-  await sessions.getByRole('button', { name: 'Agregar sesión' }).click()
-  await expect(page.getByRole('dialog', { name: 'Agregar sesión' })).toBeVisible()
-  await page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click()
-  await expect(sessions).toHaveJSProperty('open', false)
   // Open stages: it stays open on the next visit.
   await stages.locator('summary').click()
   await expect(stages.getByRole('button', { name: /^Entrada: / }).first()).toBeVisible()
@@ -213,7 +208,7 @@ test('stages, sessions and change history open and close, and the choice is reme
   await page.goto('./#/work')
   await page.getByRole('listitem').filter({ hasText: 'ORD-DEMO-100' }).getByRole('link').first().click()
   await expect(section('Etapas')).toHaveJSProperty('open', true)
-  await expect(section(/^Sesiones/)).toHaveJSProperty('open', false)
+  await expect(section('Horas')).toHaveJSProperty('open', false)
   // Close it again, and open the change history: it lists the job's changes.
   await section('Etapas').locator('summary').click()
   await expect(section('Etapas')).toHaveJSProperty('open', false)
@@ -222,15 +217,15 @@ test('stages, sessions and change history open and close, and the choice is reme
   await expect(section('Historial de cambios').getByRole('listitem').first()).toBeVisible()
 })
 
-test('the closed Sessions header counts work sessions and waits apart, as the list shows them', async ({ page }) => {
+test('the sessions of a job count work sessions and waits apart, as the list shows them', async ({ page }) => {
   await completeSetup(page, { demo: true })
   await page.goto('./#/admin/jobs')
   await page.getByRole('link', { name: /ORD-DEMO-102/ }).click()
-  const sessions = page.locator('details', { has: page.getByRole('heading', { name: /^Sesiones/ }) })
-  const summary = sessions.locator('summary > span.text-muted')
+  const sessions = page.locator('details', { has: page.getByRole('heading', { name: 'Horas' }) })
+  await openSection(page, 'Horas')
+  const summary = page.getByTestId('session-count')
   await expect(summary).toHaveText(/esperas?$/)
   const text = (await summary.textContent())!
-  await sessions.locator('summary').click()
   const work = await sessions.locator('li > span.chip-ok:first-child').count()
   const waits = await sessions.locator('li > span.chip-warn:first-child').count()
   expect(waits).toBeGreaterThan(0)

@@ -15,7 +15,7 @@ import { usePdfShare } from './usePdfShare'
  * e.g. 13 spindles and 13 heads entered as two jobs with the same order. English, with photos, like the job's PDF.
  */
 /** On the report page it follows the chosen language and photos option. */
-export function OrderPdfButtons({ job, lang, includePhotos }: { job: Job; lang?: Language; includePhotos?: boolean }) {
+export function OrderPdfButtons({ job, lang, includePhotos, onDone }: { job: Job; lang?: Language; includePhotos?: boolean; onDone?: () => void }) {
   const { t } = useTranslation()
   const settings = useSettings((s) => s.settings)
   const ids = useLiveQuery(() => orderJobIds(db, job.orderNumber), [job.orderNumber])
@@ -31,9 +31,9 @@ export function OrderPdfButtons({ job, lang, includePhotos }: { job: Job; lang?:
       <span className="text-sm font-semibold">{t('pdf.orderPdf', { count: ids.length })}</span>
       <Button disabled={busy} icon={downloading ? SpinnerIcon : DownloadIcon} onClick={() => {
         setDownloading(true); setFailed(false)
-        build().then(downloadFile).catch((e: unknown) => { console.error(e); setFailed(true) }).finally(() => setDownloading(false))
+        build().then(downloadFile).then(onDone).catch((e: unknown) => { console.error(e); setFailed(true) }).finally(() => setDownloading(false))
       }}>{t('pdf.download')}</Button>
-      <Button variant={share.ready ? 'primary' : 'secondary'} disabled={busy} icon={share.busy ? SpinnerIcon : ShareIcon} onClick={() => share.run(build)}>
+      <Button variant={share.ready ? 'primary' : 'secondary'} disabled={busy} icon={share.busy ? SpinnerIcon : ShareIcon} onClick={() => share.run(build, onDone)}>
         {share.ready ? t('pdf.shareNow') : t('pdf.share')}
       </Button>
       {(failed || share.failed) && <span role="alert" className="text-sm text-alert">{t('pdf.error')}</span>}

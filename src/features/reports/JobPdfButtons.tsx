@@ -11,7 +11,7 @@ import { usePdfShare } from './usePdfShare'
  * Download / Share the job's PDF report in one tap (English, with photos), at any
  * stage of the job. `compact` shows icon-only buttons for the punch board cards.
  */
-export function JobPdfButtons({ jobId, title, compact, db }: { jobId: string; title: string; compact?: boolean; db?: RotempoDB }) {
+export function JobPdfButtons({ jobId, title, compact, db, onDone }: { jobId: string; title: string; compact?: boolean; db?: RotempoDB; /** The PDF was downloaded or shared. */ onDone?: () => void }) {
   const { t } = useTranslation()
   const settings = useSettings((s) => s.settings)
   const [downloading, setDownloading] = useState(false)
@@ -22,6 +22,7 @@ export function JobPdfButtons({ jobId, title, compact, db }: { jobId: string; ti
     setFailed(false)
     buildJobPdfFile(jobId, { settings, title, db })
       .then(downloadFile)
+      .then(onDone)
       .catch((e: unknown) => { console.error(e); setFailed(true) })
       .finally(() => setDownloading(false))
   }
@@ -35,7 +36,7 @@ export function JobPdfButtons({ jobId, title, compact, db }: { jobId: string; ti
         {!compact && t('pdf.download')}
       </Button>
       <Button variant={share.ready ? 'primary' : compact ? 'ghost' : 'secondary'} className={cls} disabled={busy} icon={share.busy ? SpinnerIcon : ShareIcon}
-        onClick={() => share.run(() => buildJobPdfFile(jobId, { settings, title, db }))}
+        onClick={() => share.run(() => buildJobPdfFile(jobId, { settings, title, db }), onDone)}
         aria-label={compact ? `${shareLabel}: ${title}` : undefined} title={shareLabel}>
         {(!compact || share.ready) && shareLabel}
       </Button>

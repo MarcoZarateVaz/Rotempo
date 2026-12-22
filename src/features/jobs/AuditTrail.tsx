@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
 import { useFormat } from '../../ui/hooks'
+import { ReopenIcon } from '../../ui/icons'
 import { Collapsible, storedOpen } from '../../ui/Collapsible'
 
 /** Change history: every create/edit/delete recorded with its time. */
@@ -25,7 +26,7 @@ export function AuditTrail({ jobId }: { jobId: string }) {
     return Object.keys(after).filter((k) => k !== 'updatedAt' && JSON.stringify(before[k]) !== JSON.stringify(after[k])).join(', ')
   }
   return (
-    <Collapsible id="job.history" title={t('audit.title')} onToggle={setOpen}>
+    <Collapsible id="job.history" icon={ReopenIcon} title={t('audit.title')} onToggle={setOpen}>
       <ul className="space-y-1 text-sm">
         {rows?.map((r) => (
           <li key={r.id} className="flex flex-wrap gap-2">

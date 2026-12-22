@@ -225,6 +225,7 @@ test('sending while punched in says that it has to be sent again', async ({ page
   await inOut(page, 'Entrada').click()
   await expect(inOut(page, 'Salida')).toBeVisible()
   await page.getByRole('link', { name: /WO-100500/ }).click()
+  await page.getByRole('button', { name: 'Enviar al líder' }).click()
   await expect(page.getByTestId('still-in').first()).toContainText('envíalo otra vez')
 })
 

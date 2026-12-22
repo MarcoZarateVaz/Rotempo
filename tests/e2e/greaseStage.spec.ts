@@ -9,7 +9,7 @@ test('a new spindle job has its own "Llenado de grasa" stage right after Armado'
   await page.getByRole('combobox', { name: 'Tipo', exact: true }).selectOption({ label: 'Spindle' })
   await page.getByLabel('Modelo', { exact: true }).fill('PK-315')
   await page.getByRole('button', { name: 'Guardar' }).click()
-  await expect(page.locator('main h1')).toHaveText('Spindle · PK-315')
+  await expect(page.getByTestId('job-pieces')).toHaveText('Spindle · PK-315')
   await openSection(page, 'Etapas')
   const stages = page.locator('details', { has: page.getByRole('heading', { name: 'Etapas' }) })
   const names = await stages.locator('ol > li span.flex-1').allTextContents()

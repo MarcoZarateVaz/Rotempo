@@ -226,7 +226,7 @@ export function TorquePanel({ job }: { job: Job }) {
 
   return (
     // Opens and closes like Stages and Sessions (1.37): starts closed, remembered on this device.
-    <Collapsible id="job.torque" title={<span className="flex items-center gap-2"><GaugeIcon size={18} className="text-muted" />{t('torque.title')}</span>}
+    <Collapsible id="job.torque" icon={GaugeIcon} title={t('torque.title')} warn={!rows.length}
       summary={rows.length ? [
         machineRows.length > 0 && t('torque.count', { count: machineRows.length }),
         wrenchRows.length > 0 && t('torque.countHeads', { count: wrenchRows.length }),

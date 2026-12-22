@@ -111,7 +111,8 @@
     "yes": "Sí",
     "no": "No",
     "less": "Uno menos",
-    "more": "Uno más"
+    "more": "Uno más",
+    "moreOptions": "Más opciones"
   },
   "status": {
     "received": "Recibido",
@@ -337,7 +338,6 @@
     "duplicate": "Duplicar",
     "duplicateTitle": "Nuevo trabajo (copia)",
     "saveAndHome": "Guardar y volver a trabajos",
-    "more": "Más",
     "hoursTitle": "Horas",
     "moreHours": "Ver más números",
     "pickOrType": "Elige de la lista o escribe uno nuevo",
@@ -382,7 +382,8 @@
     "filtersShow_other": "Ver {{count}} trabajos",
     "nothingFound": "No se encontró ningún trabajo.",
     "nothingHere": "No hay trabajos aquí.",
-    "searchAll": "Buscar en todos"
+    "searchAll": "Buscar en todos",
+    "nextStage": "sigue {{stage}}"
   },
   "sessions": {
     "count_one": "{{count}} sesión",
@@ -729,7 +730,8 @@
       "failed": "No se pudo tomar la foto. Intenta de nuevo.",
       "usePhoneCamera": "Usar la cámara del teléfono",
       "retry": "Intentar de nuevo"
-    }
+    },
+    "none": "Ninguna"
   },
   "laser": {
     "title": "Marcado láser",
@@ -824,7 +826,9 @@
     "wait": "Espera",
     "waitMin": "Espera (min)",
     "add": "Agregar refacción",
-    "none": "Sin refacciones."
+    "none": "Sin refacciones.",
+    "short": "Refacciones",
+    "noneShort": "Ninguna"
   },
   "approval": {
     "title": "Aprobación final",
@@ -1017,7 +1021,8 @@
     "daysIn_one": "marcado desde ayer",
     "daysIn_other": "marcado hace {{count}} días",
     "vsEstimate": "{{real}} de ~{{est}} estimadas",
-    "overEstimate": "arriba de lo usual"
+    "overEstimate": "arriba de lo usual",
+    "inTo": "Entrada a {{stage}}"
   },
   "health": {
     "title": "Salud del taller",
@@ -1120,7 +1125,7 @@
     "emptyMessage_other": "Se borran para siempre {{count}} trabajos con sus sesiones, fotos y fichas. No se puede deshacer (solo desde un respaldo)."
   },
   "torque": {
-    "title": "Mediciones de torque",
+    "title": "Torque",
     "conditions": "Condiciones de la prueba (opcional)",
     "conditionsHint": "Programa, velocidad, carga… (ej. #20 · 400 · 200)",
     "spindle": "SN",
@@ -1233,7 +1238,10 @@
     "pdfYes": "Sí, se llenaron de grasa",
     "pdfNo": "No, se entregaron vacíos (sin grasa)",
     "excel": "Llenos de grasa",
-    "byStage": "Se contesta solo: terminar la etapa Llenado de grasa marca Sí, y saltarla marca No. Puedes cambiarlo aquí."
+    "byStage": "Se contesta solo: terminar la etapa Llenado de grasa marca Sí, y saltarla marca No. Puedes cambiarlo aquí.",
+    "none": "Sin contestar",
+    "shortYes": "Con grasa",
+    "shortNo": "Vacíos"
   },
   "guide": {
     "title": "Guía paso a paso",
@@ -1313,7 +1321,6 @@
     "sameOrderDone": "Ya tenías la orden {{order}} con otro tipo o modelo. Si es el mismo trabajo, importa este archivo solo y elige «Unir a otro trabajo».",
     "extraPieces": "Revisa las piezas: quedaron {{total}} anotadas y la cantidad es {{quantity}}.",
     "giveBack": "Enviar avance al equipo",
-    "giveBackHelp": "Le regresa el trabajo a los técnicos con las etapas y horas de todos.",
     "finishedTitle": "Trabajo terminado",
     "finishedText": "Envíalo al líder para que vea tus horas. Si lo dejas para después, se queda en Abiertos.",
     "later": "Después",
@@ -1339,7 +1346,8 @@
     "noOrderSimilar": "Llegó sin número de orden. Ya tienes abiertos de ese modelo: {{jobs}}. Si es el mismo trabajo, elige «Unir a otro trabajo».",
     "noOrderDone": "Llegó sin número de orden. Agrégala en el trabajo para poder juntarlo con los demás.",
     "twin": "Ya hay otro trabajo con la misma orden y modelo. Abre este trabajo para unirlos.",
-    "importShort": "Importar"
+    "importShort": "Importar",
+    "send": "Enviar"
   },
   "device": {
     "title": "Este teléfono: técnico o líder de área",
@@ -1376,7 +1384,7 @@
     "piece": "Pieza",
     "spring1": "Resorte 1 (color · kg)",
     "spring2": "Líneas del resorte 2",
-    "summary": "{{filled}} de {{total}} piezas con datos"
+    "missing": "Faltan {{n}} de {{total}}"
   },
   "springs": {
     "none": "Sin color",
@@ -1591,7 +1599,6 @@
   "myTime": {
     "others": "Otros trabajos",
     "new": "Nuevo",
-    "more": "Más opciones",
     "empty": "No tienes trabajos abiertos. Toca Nuevo para empezar uno.",
     "noOthers": "No hay más trabajos abiertos.",
     "today": "Hoy en total: {{hours}}",

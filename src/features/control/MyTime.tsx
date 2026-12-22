@@ -1,4 +1,4 @@
-import { useState, type ComponentType, type ReactNode, type SVGProps } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -16,9 +16,9 @@ import { useNames } from '../../ui/useNames'
 import { useDevice } from '../../ui/useDevice'
 import { Button, buttonBase, buttonSize, buttonVariants } from '../../ui/Button'
 import { GuideLink } from '../../ui/GuideLink'
-import { Modal } from '../../ui/Modal'
+import { ActionMenu, MenuItem, Tile } from '../../ui/ActionMenu'
 import {
-  CameraIcon, CheckCircleIcon, CheckIcon, ClockIcon, HourglassIcon, JobsIcon, MoreIcon, NextChevronIcon, PauseIcon, PencilIcon, PlayIcon, PlusIcon, QrIcon,
+  CameraIcon, CheckCircleIcon, CheckIcon, ClockIcon, HourglassIcon, JobsIcon, NextChevronIcon, PauseIcon, PencilIcon, PlayIcon, PlusIcon, QrIcon,
   TimerIcon, UndoIcon, UsersIcon,
 } from '../../ui/icons'
 import { TechName } from '../device/DeviceSetup'
@@ -188,7 +188,6 @@ function Current({ owner, data, sides, base, onManual, onUndo }: { owner: Person
   const [side, setSide] = useState<{ id: string; mine: string } | null>(null)
   const job = (side?.mine === mineJob && sides.find((j) => j.id === side.id)) || base
   const a = useActions(owner, data, job)
-  const [menu, setMenu] = useState(false)
   const [finish, setFinish] = useState(false)
   const [pass, setPass] = useState<Job[] | null>(null)
   const sideName = useSideName(sides)
@@ -216,7 +215,17 @@ function Current({ owner, data, sides, base, onManual, onUndo }: { owner: Person
               : finished ? t(`status.${job.status}`) : started ? t('quick.stopped') : t('sides.notStarted')}
             {a.working && data.mine?.overtime && <span className="chip chip-warn">{t('punch.overtimeTag')}</span>}
           </p>
-          <Button variant="ghost" icon={MoreIcon} className="-mr-2 px-3" onClick={() => setMenu(true)} aria-label={t('myTime.more')} title={t('myTime.more')} />
+          <ActionMenu title={[names.customer(job.customerId), job.orderNumber].filter(Boolean).join(' · ') || names.jobTitle(job)}>
+            <MenuItem icon={UndoIcon} disabled={!onUndo} mutates onClick={onUndo}>{t('timer.undo')}</MenuItem>
+            {!finished && !waiting && <MenuItem icon={HourglassIcon} mutates onClick={a.wait}>{t('quick.wait')}</MenuItem>}
+            {!finished && !allDone && !a.whole && <MenuItem icon={UsersIcon} mutates onClick={a.other}>{t('quick.other')}</MenuItem>}
+            {!finished && !allDone && !(a.working && data.mine && isForgotten(data.mine, now, schedule)) && <MenuItem icon={ClockIcon} mutates onClick={a.late}>{t(a.working ? 'lateIn.fixTitle' : 'lateIn.open')}</MenuItem>}
+            <MenuItem icon={PencilIcon} mutates onClick={onManual}>{t('punch.manual')}</MenuItem>
+            {!finished && <MenuItem icon={QrIcon} onClick={() => setPass(sides.filter((j) => !isFinished(j)))}>{t('handoff.pass')}</MenuItem>}
+            <MenuItem icon={JobsIcon} onClick={() => nav(`/admin/jobs/${job.id}`)}>{t('quick.openJob')}</MenuItem>
+            <MenuItem icon={TimerIcon} onClick={toControl}>{t('quick.title')}</MenuItem>
+            {!finished && !allDone && !a.whole && <MenuItem icon={CheckCircleIcon} mutates onClick={() => setFinish(true)}>{t('timer.finishJob')}</MenuItem>}
+          </ActionMenu>
         </div>
         <Link to="/work/control" onClick={() => selectControlJob(job.id)} className="block" title={t('quick.open')}>
           <JobName sides={[job]} big />
@@ -263,37 +272,8 @@ function Current({ owner, data, sides, base, onManual, onUndo }: { owner: Person
       </>)}
 
       {a.dialogs}
-      <Modal sheet open={menu} title={[names.customer(job.customerId), job.orderNumber].filter(Boolean).join(' · ') || names.jobTitle(job)} onClose={() => setMenu(false)}
-        footer={<Button big className="w-full" onClick={() => setMenu(false)}>{t('common.close')}</Button>}>
-        <ul className="-mx-2" onClick={() => setMenu(false)}>
-          <Item icon={UndoIcon} disabled={!onUndo} mutates onClick={onUndo}>{t('timer.undo')}</Item>
-          {!finished && !waiting && <Item icon={HourglassIcon} mutates onClick={a.wait}>{t('quick.wait')}</Item>}
-          {!finished && !allDone && !a.whole && <Item icon={UsersIcon} mutates onClick={a.other}>{t('quick.other')}</Item>}
-          {!finished && !allDone && !(a.working && data.mine && isForgotten(data.mine, now, schedule)) && <Item icon={ClockIcon} mutates onClick={a.late}>{t(a.working ? 'lateIn.fixTitle' : 'lateIn.open')}</Item>}
-          <Item icon={PencilIcon} mutates onClick={onManual}>{t('punch.manual')}</Item>
-          {!finished && <Item icon={QrIcon} onClick={() => setPass(sides.filter((j) => !isFinished(j)))}>{t('handoff.pass')}</Item>}
-          <Item icon={JobsIcon} onClick={() => nav(`/admin/jobs/${job.id}`)}>{t('quick.openJob')}</Item>
-          <Item icon={TimerIcon} onClick={toControl}>{t('quick.title')}</Item>
-          {!finished && !allDone && !a.whole && <Item icon={CheckCircleIcon} mutates onClick={() => setFinish(true)}>{t('timer.finishJob')}</Item>}
-        </ul>
-      </Modal>
       <FinishJobDialog jobId={finish ? job.id : null} onClose={() => setFinish(false)} />
       <PassJobDialog jobs={pass} from={owner.name} onClose={() => setPass(null)} />
     </article>
   )
-}
-
-type Icon = ComponentType<SVGProps<SVGSVGElement> & { size?: number }>
-
-/** Secondary button beside the big one: icon over its name. */
-function Tile({ icon: Icon, onClick, mutates, children }: { icon: Icon; onClick: () => void; mutates?: boolean; children: ReactNode }) {
-  return (
-    <Button mutates={mutates} className="min-h-16 min-w-0 flex-col !gap-1 rounded-xl !px-1 leading-tight" onClick={onClick}>
-      <Icon size={22} className="shrink-0" />{children}
-    </Button>
-  )
-}
-
-function Item({ icon, onClick, mutates, disabled, children }: { icon: Icon; onClick?: () => void; mutates?: boolean; disabled?: boolean; children: ReactNode }) {
-  return <li><Button variant="ghost" icon={icon} mutates={mutates} disabled={disabled} className="min-h-12 w-full !justify-start !px-3 !text-base" onClick={onClick}>{children}</Button></li>
 }

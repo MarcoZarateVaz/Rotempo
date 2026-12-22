@@ -367,7 +367,7 @@ function Mini({ owner, data, job }: { owner: Person; data: ControlData; job: Job
   const allDone = !a.whole && !a.stage
   // With several kinds of piece on the order, the number alone does not say which one this is.
   const several = orderCards(data.jobs).some((c) => c.length > 1 && c.some((j) => j.id === job.id))
-  const where = [job.orderNumber || names.jobTitle(job), several && job.orderNumber ? names.jobType(job.jobTypeId) : '', a.stage ? names.stage(a.stage.stageTemplateId) : a.whole ? t('quick.wholeJob') : t('quick.allDone')].filter(Boolean).join(' · ')
+  const where = [job.orderNumber || names.customer(job.customerId) || names.jobTitle(job), several && job.orderNumber ? names.jobType(job.jobTypeId) : '', a.stage ? names.stage(a.stage.stageTemplateId) : a.whole ? t('quick.wholeJob') : t('quick.allDone')].filter(Boolean).join(' · ')
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface-2/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgb(0_0_0/0.25)] backdrop-blur" data-testid="mini-control">
       {total > 0 && <div aria-hidden className="h-0.5 bg-border"><div className="h-full bg-accent" style={{ width: `${(done / total) * 100}%` }} /></div>}

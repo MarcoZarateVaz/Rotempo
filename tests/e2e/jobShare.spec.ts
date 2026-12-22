@@ -8,22 +8,22 @@ test('a job is shared as a file and added on another device as a new job', async
   await page.goto('./#/admin/jobs')
   await page.getByRole('link', { name: /ORD-DEMO-100/ }).click()
   // A torque reading travels with the job.
-  const panel = page.locator('section', { has: page.getByRole('heading', { name: 'Mediciones de torque' }) })
-  await openSection(page, 'Mediciones de torque')
+  const panel = page.locator('section', { has: page.getByRole('heading', { name: 'Torque', exact: true }) })
+  await openSection(page, /^Torque$/)
   await expect(panel).toBeVisible()
   await expect(page.locator('main h1')).not.toHaveText('Trabajos') // the list's title may still be leaving
-  const title = (await page.locator('main h1').textContent())!
+  const title = (await page.getByTestId('job-pieces').textContent())!
   await panel.getByRole('button', { name: /Medir spindles/ }).click()
   await panel.getByLabel('SN', { exact: true }).fill('2717')
   await panel.getByLabel('Mean', { exact: true }).fill('0.39')
   await panel.getByRole('button', { name: 'Agregar fila' }).click()
   // So does the grease answer.
   const grease = page.locator('section', { has: page.getByRole('heading', { name: 'Grasa' }) })
+  await openSection(page, 'Grasa')
   await grease.getByRole('button', { name: 'No, entregados vacíos' }).click()
   await expect(grease.getByRole('button', { name: 'No, entregados vacíos' })).toHaveAttribute('aria-pressed', 'true')
   // No share sheet on a desktop browser: the file is downloaded.
   const download = page.waitForEvent('download')
-  await page.getByText('Más', { exact: true }).click()
   await page.getByRole('button', { name: 'Compartir trabajo' }).click()
   const file = await download
   expect(file.suggestedFilename()).toBe('rotempo-trabajo-ORD-DEMO-100.rtjob')
@@ -36,23 +36,24 @@ test('a job is shared as a file and added on another device as a new job', async
   await completeSetup(p2)
   await p2.goto('./#/admin/jobs')
   // A file that isn't a job is refused.
-  await p2.getByLabel('Importar trabajo').setInputFiles({ name: 'x.txt', mimeType: 'text/plain', buffer: Buffer.from('hola') })
+  await p2.getByLabel('Importar trabajo', { exact: true }).setInputFiles({ name: 'x.txt', mimeType: 'text/plain', buffer: Buffer.from('hola') })
   await expect(p2.getByText(/no es un trabajo de Rotempo/)).toBeVisible()
-  await p2.getByLabel('Importar trabajo').setInputFiles(path)
+  await p2.getByLabel('Importar trabajo', { exact: true }).setInputFiles(path)
   const dlg = p2.getByRole('dialog', { name: 'Importar un trabajo compartido' })
   await expect(dlg.getByText(title, { exact: true })).toBeVisible()
   await expect(dlg.getByText(/1 medición de torque/)).toBeVisible()
   await dlg.getByRole('button', { name: 'Agregar trabajo' }).click()
   const done = p2.getByRole('dialog', { name: 'Trabajo agregado' })
   await done.getByRole('button', { name: 'Abrir el trabajo' }).click()
-  await expect(p2.locator('main h1')).toHaveText(title)
-  await openSection(p2, 'Mediciones de torque')
+  await expect(p2.getByTestId('job-pieces')).toHaveText(title)
+  await openSection(p2, /^Torque$/)
   await expect(p2.getByRole('table', { name: 'Máquina de prueba (Min, Mean, Max… en N·m)' })).toContainText('2717')
+  await openSection(p2, 'Grasa')
   await expect(p2.locator('section', { has: p2.getByRole('heading', { name: 'Grasa' }) }).getByRole('button', { name: 'No, entregados vacíos' })).toHaveAttribute('aria-pressed', 'true')
 
   // The same file again is joined to that job, and nothing is repeated.
   await p2.goto('./#/admin/jobs')
-  await p2.getByLabel('Importar trabajo').setInputFiles(path)
+  await p2.getByLabel('Importar trabajo', { exact: true }).setInputFiles(path)
   await expect(dlg.getByRole('radio', { name: /es el mismo trabajo/ })).toBeChecked()
   await dlg.getByRole('button', { name: 'Unir al trabajo' }).click()
   const joined = p2.getByRole('dialog', { name: 'Trabajo unido' })
@@ -69,7 +70,7 @@ test('the lead imports several files at once: oldest first, each joined to its j
   const dir = 'tests/fixtures/envios/'
   // Out of order on purpose, plus one file that isn't a job.
   const files = readdirSync(dir).sort().reverse().map((f) => ({ name: f, mimeType: 'application/octet-stream', buffer: readFileSync(dir + f) }))
-  await page.getByLabel('Importar trabajo').setInputFiles([...files, { name: 'nota.txt', mimeType: 'text/plain', buffer: Buffer.from('hola') }])
+  await page.getByLabel('Importar trabajo', { exact: true }).setInputFiles([...files, { name: 'nota.txt', mimeType: 'text/plain', buffer: Buffer.from('hola') }])
   const dlg = page.getByRole('dialog', { name: 'Importar 9 archivos' })
   await expect(dlg.getByRole('listitem').first()).toContainText('Prueba Ana')
   await expect(dlg.getByText(/nota\.txt: no es un trabajo/)).toBeVisible()
