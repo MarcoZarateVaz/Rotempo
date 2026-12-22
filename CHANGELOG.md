@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.49.1] - 2026-12-22 · El «WO-» se lee bien
+
+### Corregido
+- En el campo del número de orden, el **«WO-»** salía en letra negra sobre fondo casi negro con el tema claro. Ahora va sobre gris claro (gris oscuro en el tema oscuro) y se lee bien en los dos.
+
 ## [1.49.0] - 2026-12-22 · Editar y borrar clientes y piezas
 
 ### Nuevo

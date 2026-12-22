@@ -136,3 +136,28 @@ test('the lead joins a job that got its order later with the one already there',
   await page.goto('./#/admin/jobs')
   await expect(page.getByRole('main').getByText('WO-104779')).toHaveCount(1)
 })
+
+test('the WO- of the order field is easy to read in both themes', async ({ page }) => {
+  await completeSetup(page, { tech: 'Ana Técnica' })
+  await page.goto('./#/work/new')
+  const prefix = page.getByText('WO-', { exact: true })
+  await expect(prefix).toBeVisible()
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate((v) => { document.documentElement.dataset.theme = v }, theme)
+    await page.waitForTimeout(400) // the colours fade from one theme to the other
+    const contrast = await prefix.evaluate((el) => {
+      const luminance = (color: string) => {
+        const [r, g, b] = color.match(/[\d.]+/g)!.slice(0, 3).map((n) => {
+          const c = Number(n) / 255
+          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+        })
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+      }
+      const { color, backgroundColor } = getComputedStyle(el)
+      const [dark, light] = [luminance(color), luminance(backgroundColor)].sort((a, b) => a - b)
+      return (light + 0.05) / (dark + 0.05)
+    })
+    expect(contrast, theme).toBeGreaterThan(7)
+    if (process.env.SHOTS) await prefix.locator('xpath=ancestor::label').screenshot({ path: `${process.env.SHOTS}/wo-${theme}.png` })
+  }
+})
