@@ -47,9 +47,11 @@ test('the job page in admin has the same punch actions as the board', async ({ p
   const dlg = page.getByRole('dialog')
 
   await stages.getByRole('button', { name: /^Entrada: / }).first().click()
-  await dlg.getByText('Técnico Demo A').click()
-  await dlg.getByRole('button', { name: 'Entrada' }).click()
-  await expect(dlg).toBeHidden()
+  // By name: after the shift the overtime question opens on top of it.
+  const enter = page.getByRole('dialog', { name: 'Marcar entrada' })
+  await enter.getByText('Técnico Demo A').click()
+  await enter.getByRole('button', { name: 'Entrada' }).click()
+  await expect(enter).toBeHidden()
   await expect(page.locator('.chip-ok', { hasText: 'Técnico Demo A' }).first()).toBeVisible()
 
   // Finish the stage: Técnico Demo A is offered the next one.

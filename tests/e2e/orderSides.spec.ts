@@ -43,7 +43,8 @@ test('one order with three kinds of piece is one card: each side has its stages 
   await expect(page.getByTestId('quick-count')).toHaveText('1/1')
   await side(page, 'Cabezal ×4').click()
   await page.getByRole('button', { name: /^Entrada: / }).click()
-  await expect(page.getByTestId('quick-timer')).toBeVisible()
+  // Outside the shift it asks about overtime first: the card follows the punch once it is in.
+  await expect(page.getByRole('button', { name: /^Salida/ })).toBeVisible()
   await shot(page, '7-lado-cabezales')
   await side(page, 'Spindle ×2').click()
   await expect(side(page, 'Spindle ×2')).toHaveAttribute('aria-pressed', 'true')

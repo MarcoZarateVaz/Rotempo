@@ -58,6 +58,8 @@ test('quick control: punch in, finish and go on, "someone else did it", mini bar
   await mini.getByRole('button', { name: 'Entrada · Control rápido' }).click()
   await expect(mini.getByRole('button', { name: 'Salida · Control rápido' })).toBeVisible()
   await mini.getByRole('button', { name: 'Salida · Control rápido' }).click()
+  // The link in the greeting goes away with the punch: only the job's own is left.
+  await expect(page.getByText(/^Fuera · /)).toBeVisible()
 
   // The job page says who did stage 2 and that it has no time.
   await page.getByRole('link', { name: /Modelo Control/ }).first().click()
