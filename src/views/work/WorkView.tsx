@@ -24,6 +24,7 @@ import { ConfirmDialog } from '../../ui/ConfirmDialog'
 import { PauseDialog } from '../../features/timer/PauseDialog'
 import { PunchDialog } from '../../features/punch/PunchDialog'
 import { PunchOutDialog } from '../../features/punch/PunchOutDialog'
+import { punch as guard } from '../../features/punch/guard'
 import { SessionDialog } from '../../features/jobs/SessionDialog'
 import { PhotoPicker } from '../../features/photos/PhotoPicker'
 import { QuickAddPerson } from '../../features/people/QuickAddPerson'
@@ -163,8 +164,8 @@ export function WorkView() {
               <JobCard key={j.id} job={j} stages={data.stages.get(j.id) ?? []} open={open} people={data.people} now={now}
                 work={data.jobWork.filter((e) => e.jobId === j.id)}
                 me={owner?.id}
-                onIn={() => (owner ? void repos.punch.punchIn([owner.id], j.id) : setPunch({ jobId: j.id }))}
-                onOut={() => (owner ? void repos.punch.punchOut([owner.id]) : setOut(outList(open.filter((e) => e.kind === 'work'))))}
+                onIn={() => (owner ? void guard.in([owner.id], j.id) : setPunch({ jobId: j.id }))}
+                onOut={() => (owner ? void guard.out([owner.id]) : setOut(outList(open.filter((e) => e.kind === 'work'))))}
                 onWait={() => setWaitFor(j.id)} onFinish={() => setFinish(j)} onPhoto={(stageId) => setPhoto({ jobId: j.id, stageId })}
                 onTimes={(stageId, title) => setTimes({ jobId: j.id, stageId, title })} />
             )
@@ -177,9 +178,9 @@ export function WorkView() {
       <SessionDialog open={manual} onClose={() => setManual(false)} />
       <StageTimesDialog open={!!times} jobId={times?.jobId ?? ''} stageId={times?.stageId} title={times?.title ?? ''} onClose={() => setTimes(null)} />
       <PauseDialog open={!!waitFor} onClose={() => setWaitFor(null)}
-        onPause={(id, note) => { if (waitFor) void repos.punch.setWaiting(waitFor, id, note); setWaitFor(null) }} />
+        onPause={(id, note) => { if (waitFor) void guard.wait(waitFor, id, note); setWaitFor(null) }} />
       <ConfirmDialog open={!!finish} title={t('timer.finishJob')} message={t('timer.finishConfirm')} confirmLabel={t('timer.finishJob')}
-        onCancel={() => setFinish(null)} onConfirm={() => { if (finish) void repos.punch.finish(finish.id); setFinish(null) }} />
+        onCancel={() => setFinish(null)} onConfirm={() => { if (finish) void guard.finishJob(finish.id); setFinish(null) }} />
       <Modal open={!!photo} title={t('photos.addToStage')} onClose={() => setPhoto(null)} footer={<Button onClick={() => setPhoto(null)}>{t('common.close')}</Button>}>
         {photo && <PhotoPicker big links={{ jobId: photo.jobId, jobStageId: photo.stageId }} onAdded={() => setPhoto(null)} />}
       </Modal>
@@ -287,7 +288,7 @@ function MyPanel({ person, entry, jobs, stages, now, todayMs }: {
       </div>
       {entry && (
         <div className="border-t border-border">
-          <Button big mutates variant="ghost" icon={PunchOutIcon} className="w-full rounded-none bg-surface-2 text-alert" onClick={() => void repos.punch.punchOut([person.id])}
+          <Button big mutates variant="ghost" icon={PunchOutIcon} className="w-full rounded-none bg-surface-2 text-alert" onClick={() => void guard.out([person.id])}
             aria-label={`${t('punch.out')}: ${person.name}`}>{t('punch.out')}</Button>
         </div>
       )}

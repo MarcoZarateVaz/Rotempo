@@ -1,5 +1,6 @@
 import type { RotempoDB } from './db'
 import { oneOpenPerPerson } from './oneOpen'
+import { findByName } from '../domain/names'
 import { decryptWithPassword, encryptWithPassword, fromB64, InvalidBackupError, toB64 } from '../security/crypto'
 
 /** Tables never written to a backup file: the PIN stays on its own device. */
@@ -84,19 +85,61 @@ export const summarize = (p: BackupPayload): BackupSummary => ({
   counts: Object.fromEntries(Object.entries(p.tables).map(([k, v]) => [k, v.length])),
 })
 
+type AnyRow = Record<string, unknown> & { id: string }
+/** Lists every device can fill in by itself, and the fields of other tables that point to them. */
+const LISTS = { jobTypes: 'jobTypeId', stageTemplates: 'stageTemplateId', pauseReasons: 'pauseReasonId', customers: 'customerId', people: 'personId', models: 'modelId' } as const
+
+/**
+ * For merging: an item of the backup that is already here under another id (same built-in key, or same name) is the
+ * same one. It is left out, and what the backup hangs from it (its sessions, its jobs) goes to the one here. Without
+ * this, restoring on a new phone where "Marco" was already typed left two Marcos, each with half of the time.
+ */
+async function matchLists(db: RotempoDB, tables: BackupPayload['tables']): Promise<BackupPayload['tables']> {
+  const maps = new Map<string, Map<string, string>>()
+  const point = (row: AnyRow): AnyRow => {
+    const out = { ...row }
+    for (const [field, map] of maps) if (typeof out[field] === 'string') out[field] = map.get(out[field]) ?? out[field]
+    return out
+  }
+  const out = { ...tables }
+  for (const [name, field] of Object.entries(LISTS)) {
+    const here = ((await db.table(name).toArray()) as AnyRow[]).filter((r) => !r.deletedAt)
+    const map = new Map<string, string>()
+    out[name] = ((tables[name] ?? []) as AnyRow[]).map(point).filter((r) => {
+      if (r.deletedAt || here.some((l) => l.id === r.id)) return true
+      const list = name === 'models' ? here.filter((l) => l.jobTypeId === r.jobTypeId) : here
+      const same = (r.builtinKey ? list.find((l) => l.builtinKey === r.builtinKey) : undefined) ?? findByName(list, r.name)
+      if (!same) return true
+      map.set(r.id, same.id)
+      return false
+    })
+    maps.set(field, map)
+  }
+  // Each type's list of stages: with the type already here, the list here stays (both together would repeat every stage).
+  const key = (r: AnyRow) => `${String(r.jobTypeId)}|${String(r.modelId ?? '')}`
+  const configs = ((await db.stageConfigs.toArray()) as unknown as AnyRow[]).filter((r) => !r.deletedAt)
+  const configIds = new Set(configs.map((r) => r.id)), listed = new Set(configs.map(key))
+  const mapped = maps.get('jobTypeId')!
+  if (tables.stageConfigs) out.stageConfigs = (tables.stageConfigs as AnyRow[]).filter((r) => configIds.has(r.id) || !mapped.has(String(r.jobTypeId)) || !listed.has(key(point(r)))).map(point)
+  for (const name of Object.keys(tables)) if (!(name in LISTS) && name !== 'stageConfigs' && name !== 'auditLog' && name !== 'timerEvents') out[name] = (tables[name] as AnyRow[]).map(point)
+  return out
+}
+
 export type RestoreMode = 'replace' | 'merge'
 
 /**
  * Restores a backup.
  *  - replace: wipes local data (except the PIN) and loads the backup.
  *  - merge: adds missing records and updates ones where the backup is newer (by
- *    updatedAt). Records share UUIDs across devices, so nothing is duplicated.
+ *    updatedAt). Records share UUIDs across devices, so nothing is duplicated; what each device makes by itself
+ *    (the built-in lists, and the person, model or customer typed on a new phone) is matched by key or name.
  * Local device settings (language, theme, lock) are kept when merging.
  */
 export async function restoreBackup(db: RotempoDB, payload: BackupPayload, mode: RestoreMode): Promise<void> {
   // A table the file doesn't carry (photos in a data-only backup) is left as it is, even when replacing.
   const tables = db.tables.filter((t) => !EXCLUDED.has(t.name) && t.name in payload.tables)
   await db.transaction('rw', tables, async () => {
+    if (mode === 'merge') payload = { ...payload, tables: await matchLists(db, payload.tables) }
     for (const table of tables) {
       const incoming = (payload.tables[table.name] ?? []).map(decodeValue) as Array<{ id: string; updatedAt?: number; at?: number }>
       if (mode === 'replace') {

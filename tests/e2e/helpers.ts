@@ -2,11 +2,15 @@ import { expect, type Locator, type Page } from '@playwright/test'
 
 export const PIN = '2580'
 
+export const overtimeQuestion = (page: Page) => page.getByRole('dialog', { name: '¿Es tiempo extra?' })
+
 /**
  * Runs the first-run wizard (it opens in English): picks Spanish, who uses the phone
  * (the area lead's shared punch board by default, or a technician by name), PIN 2580, start.
  */
 export async function completeSetup(page: Page, opts: { demo?: boolean; tech?: string } = {}) {
+  // The tests run at any hour: outside the shift the app asks if it is overtime. Here the answer is no, by itself.
+  await page.addLocatorHandler(overtimeQuestion(page), async (q) => { await q.getByRole('button', { name: 'No', exact: true }).click() })
   await page.goto('./')
   await expect(page.getByRole('heading', { name: 'Welcome to Rotempo' })).toBeVisible()
   await page.getByRole('button', { name: 'Español' }).click()

@@ -184,6 +184,15 @@ export function createPunchService(db: RotempoDB, clock: () => number = Date.now
       })
     },
 
+    /** The time outside the schedule of these sessions is overtime (asked when punching out late). */
+    async markOvertime(entryIds: string[]) {
+      const list = (await db.timeEntries.bulkGet(entryIds)).filter((e): e is TimeEntry => !!e && !e.deletedAt && !e.overtime)
+      if (!list.length) return
+      await run(list[0]!.jobId, 'manualEntry', async (r, t) => {
+        for (const e of list) await r.put('timeEntries', { ...e, overtime: true, updatedAt: t })
+      })
+    },
+
     /** Put a job on hold with a reason: everyone on it is punched out and a waiting session opens. */
     async setWaiting(jobId: string, pauseReasonId: string, note?: string) {
       await run(jobId, 'pause', async (r, t) => {

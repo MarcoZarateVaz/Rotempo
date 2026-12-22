@@ -16,7 +16,9 @@ import { estimate, type StatsInput } from '../../domain/stats'
 import { formatHours } from '../../domain/time'
 import { useFormat } from '../../ui/hooks'
 import { WeekdayHint } from '../../ui/WeekdayHint'
-import { WO_PREFIX, isWorkOrderDigits, normalizeOrder, woDigits } from '../../domain/workOrder'
+import { Modal } from '../../ui/Modal'
+import { exactName, findByName } from '../../domain/names'
+import { WO_PREFIX, isWorkOrderDigits, normalizeOrder, woDigits, woExtraDigits } from '../../domain/workOrder'
 
 export const STATUSES: JobStatus[] = ['received', 'in_progress', 'waiting_parts', 'testing', 'done', 'shipped']
 
@@ -51,6 +53,10 @@ export function JobForm({ back }: { back?: string } = {}) {
   })
   const [items, setItems] = useState<JobItem[]>([])
   const [error, setError] = useState('')
+  /** Digits typed past the 6 of the order: said out loud instead of dropped in silence. */
+  const [extra, setExtra] = useState('')
+  /** Jobs already here with the same order, type and model as the new one. */
+  const [twin, setTwin] = useState<Job | null>(null)
 
   useEffect(() => {
     if (existing) setForm((s) => ({
@@ -71,28 +77,34 @@ export function JobForm({ back }: { back?: string } = {}) {
 
   const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => setForm((s) => ({ ...s, [k]: v }))
   const typeModels = models?.filter((m) => m.jobTypeId === form.jobTypeId) ?? []
-  const norm = (x: string) => x.trim().toLowerCase()
-  const pickedModel = form.modelName.trim() ? typeModels.find((m) => norm(m.name) === norm(form.modelName)) : undefined
+  // Accents, spaces and dashes don't count: "VP 730" is the "VP-730" already in the list.
+  const pickedModel = findByName(typeModels, form.modelName)
+  const pickedCustomer = findByName(customers ?? [], form.customerName)
   const est = statsInput && form.jobTypeId ? estimate(statsInput, form.jobTypeId, pickedModel?.id, form.quantity) : null
 
-  const save = async () => {
+  const save = async (evenIfRepeated = false) => {
     setError('')
+    setTwin(null)
     if (!form.jobTypeId) return setError(t('jobs.typeRequired'))
     if (form.quantity < 1) return setError(t('jobs.quantityInvalid'))
     // Always WO- and 6 digits. An old job saved before the rule may keep its order as it was.
     const keepOld = !!existing && !form.orderNumber && !normalizeOrder(existing.orderNumber)?.startsWith(WO_PREFIX)
     if (!keepOld && !isWorkOrderDigits(form.orderNumber)) return setError(t('jobs.orderFormat'))
+    if (!existing && !evenIfRepeated) {
+      const same = (await db.jobs.toArray()).find((j) => !j.deletedAt && normalizeOrder(j.orderNumber) === `${WO_PREFIX}${form.orderNumber}` && j.jobTypeId === form.jobTypeId && (j.modelId ?? undefined) === pickedModel?.id && (!form.modelName.trim() || !!pickedModel))
+      if (same) return setTwin(same)
+    }
     const t0 = now()
     const typedAt = form.receivedAt ? fromLocalInput(form.receivedAt) : NaN
     const typed = Number.isFinite(typedAt) ? typedAt : undefined
-    // 1.40 (S9): one field each. A name that is already in the list is that one (case and spaces ignored);
+    // 1.40 (S9): one field each. A name that is already in the list is that one (case, accents, spaces and dashes ignored);
     // a new name is added. The same spelling on every phone is what lets the lead join the jobs.
     let modelId = pickedModel?.id
     if (form.modelName.trim() && !modelId) {
       modelId = newId()
       await db.models.add({ id: modelId, createdAt: t0, updatedAt: t0, jobTypeId: form.jobTypeId, name: form.modelName.trim(), active: true })
     }
-    let customerId = form.customerName.trim() ? customers?.find((c) => norm(c.name) === norm(form.customerName))?.id : undefined
+    let customerId = pickedCustomer?.id
     if (form.customerName.trim() && !customerId) {
       customerId = newId()
       await db.customers.add({ id: customerId, createdAt: t0, updatedAt: t0, name: form.customerName.trim() })
@@ -127,8 +139,9 @@ export function JobForm({ back }: { back?: string } = {}) {
           <span className="mt-1 flex items-stretch">
             <span aria-hidden className="input flex w-auto items-center rounded-r-none border-r-0 bg-bar-2 font-mono font-bold">{WO_PREFIX}</span>
             <input className="input rounded-l-none font-mono tracking-widest" inputMode="numeric" autoComplete="off" placeholder="123456"
-              value={form.orderNumber} onChange={(e) => set('orderNumber', woDigits(e.target.value))} aria-describedby="order-help" />
+              value={form.orderNumber} onChange={(e) => { set('orderNumber', woDigits(e.target.value)); setExtra(woExtraDigits(e.target.value)) }} aria-describedby="order-help" />
           </span>
+          {extra && <span role="alert" className="mt-1 block text-sm font-normal text-alert">{t('jobs.orderExtra', { digits: extra })}</span>}
           <span id="order-help" className="mt-1 block text-xs font-normal text-muted">
             {existing?.orderNumber && !normalizeOrder(existing.orderNumber)?.startsWith(WO_PREFIX) ? t('jobs.orderOld', { order: existing.orderNumber }) : t('jobs.orderHelp')}
           </span>
@@ -136,7 +149,7 @@ export function JobForm({ back }: { back?: string } = {}) {
         <label className="label sm:col-span-2">{t('jobs.customer')}
           <input className="input mt-1" list="job-customers" value={form.customerName} onChange={(e) => set('customerName', e.target.value)} placeholder={t('jobs.pickOrType')} />
           <datalist id="job-customers">{customers?.map((c) => <option key={c.id} value={c.name} />)}</datalist>
-          {form.customerName.trim() && !customers?.some((c) => norm(c.name) === norm(form.customerName)) && <span className="mt-1 block text-xs text-muted">{t('jobs.willAdd')}</span>}
+          <NameHint typed={form.customerName} found={pickedCustomer?.name} />
         </label>
         <label className="label">{t('jobs.type')}
           <select className="input mt-1" value={form.jobTypeId} onChange={(e) => set('jobTypeId', e.target.value)}>
@@ -146,7 +159,7 @@ export function JobForm({ back }: { back?: string } = {}) {
         <label className="label">{t('jobs.model')}
           <input className="input mt-1" list="job-models" value={form.modelName} onChange={(e) => set('modelName', e.target.value)} placeholder={t('jobs.pickOrType')} />
           <datalist id="job-models">{typeModels.map((m) => <option key={m.id} value={m.name} />)}</datalist>
-          {form.modelName.trim() && !pickedModel && <span className="mt-1 block text-xs text-muted">{t('jobs.willAdd')}</span>}
+          <NameHint typed={form.modelName} found={pickedModel?.name} />
         </label>
         <QuantityInput label={t('jobs.quantity')} value={form.quantity} onChange={(n) => set('quantity', n)} />
         <label className="label">{t('jobs.receivedAt')}
@@ -215,6 +228,20 @@ export function JobForm({ back }: { back?: string } = {}) {
         <Button onClick={() => nav(-1)}>{t('common.cancel')}</Button>
         <Button type="submit" variant="primary" mutates>{t('common.save')}</Button>
       </div>
+      <Modal open={!!twin} title={t('jobs.twinTitle')} onClose={() => setTwin(null)}
+        footer={<>
+          <Button mutates onClick={() => void save(true)}>{t('jobs.twinCreate')}</Button>
+          <Button variant="primary" onClick={() => nav(`/admin/jobs/${twin!.id}`)}>{t('jobs.twinOpen')}</Button>
+        </>}>
+        {twin && <p>{t('jobs.twinText', { job: [names.jobTitle(twin), twin.orderNumber].filter(Boolean).join(' · '), status: t(`status.${twin.status}`) })}</p>}
+      </Modal>
     </form>
   )
+}
+
+/** Under a name field: it will be added, or which one of the list it is when it was written a bit differently. */
+function NameHint({ typed, found }: { typed: string; found?: string }) {
+  const { t } = useTranslation()
+  if (!typed.trim() || (found && exactName(found) === exactName(typed))) return null
+  return <span className="mt-1 block text-xs text-muted">{found ? t('jobs.willUse', { name: found }) : t('jobs.willAdd')}</span>
 }

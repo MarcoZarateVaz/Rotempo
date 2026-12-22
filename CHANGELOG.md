@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.41.0-beta.1] - 2026-12-22 · Beta: lo que falló en la prueba con usuarios imaginarios
+
+### Corregido
+- **PIN tapado:** si la app se bloqueaba con una ventana abierta (foto, captura manual, Terminar), la ventana quedaba encima del teclado y no se podía entrar. Ahora la ventana se guarda al bloquear y vuelve, con lo que habías escrito, después del PIN.
+- **Salida olvidada:** si la entrada es de otro día, al marcar salida, terminar, cambiar de trabajo, poner en espera o enviar, la app pregunta **¿A qué hora saliste?** y propone el fin de ese turno. Antes contaba los días completos. El control rápido ya dice de qué día es la entrada.
+- **Fuera del turno:** al entrar (más de 30 minutos antes, después del turno, o en día no laboral) o al salir 30 minutos o más después del turno, pregunta **¿Es tiempo extra?** Antes ese tiempo no contaba y no avisaba.
+- **Enviar al líder con la entrada abierta:** cada envío alarga el tiempo que ya tenía el líder, y el técnico ve un aviso para volver a enviarlo cuando salga.
+- **Correcciones del técnico:** cantidad, notas, cliente, orden, modelo, estado (por ejemplo, espera por partes) y etapas reabiertas ya llegan al líder cuando se envía otra vez. Lo que el líder cambió en su teléfono se queda; si los dos cambiaron lo mismo, se avisa con los dos valores.
+- **Respaldo > Combinar** en un teléfono nuevo ya no deja dos personas con el mismo nombre ni repite tipos, etapas, modelos o clientes.
+- **Piezas:** al juntar trabajos, la misma serie es la misma pieza (antes salía dos veces). Avisa si quedan más piezas que la cantidad.
+- **Nombres parecidos:** VP 730, VP-730 y VP730 son el mismo modelo, y José y Jose la misma persona. Si la orden ya existe con otro tipo o modelo, la importación lo dice.
+- **Trabajo repetido:** al crear uno con la misma orden y modelo, la app ofrece abrir el que ya está.
+- **Control rápido:** solo cambia de trabajo si deslizas de lado, y el cronómetro cabe con la letra grande. Los números de más en la orden se avisan en vez de quitarse en silencio.
+
 ## [1.40.2] - 2026-12-22
 
 ### Corregido

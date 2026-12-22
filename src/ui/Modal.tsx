@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { useCovered } from './lockLayer'
 
 interface Props {
   open: boolean
@@ -11,15 +12,21 @@ interface Props {
   sheet?: boolean
 }
 
-/** Accessible dialog built on <dialog> (focus trap and Esc handled by the browser). */
+/**
+ * Accessible dialog built on <dialog> (focus trap and Esc handled by the browser).
+ * An open <dialog> sits above everything and blocks the rest of the page, the lock screen included:
+ * while the app is locked it is put away, and it comes back with what was typed after the PIN.
+ */
 export function Modal({ open, title, onClose, children, footer, wide, sheet }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
+  const covered = useCovered()
+  const shown = open && !covered
   useEffect(() => {
     const d = ref.current
     if (!d) return
-    if (open && !d.open) d.showModal()
-    if (!open && d.open) d.close()
-  }, [open])
+    if (shown && !d.open) d.showModal()
+    if (!shown && d.open) d.close()
+  }, [shown])
   return (
     <dialog
       ref={ref}

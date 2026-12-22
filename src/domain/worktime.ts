@@ -81,6 +81,36 @@ export function isOutsideSchedule(t: number, s: WorkSchedule): boolean {
   return !(m && t >= m[0] && t < m[1])
 }
 
+/** Punching in up to this long before the shift is just being early: nothing to ask. */
+export const EARLY_GRACE_MS = 30 * MS_MIN
+/** Time after the shift shorter than this is just putting things away: nothing to ask. */
+export const LATE_GRACE_MS = 30 * MS_MIN
+/** Longer than this it is not one stretch of work but a forgotten punch out. */
+const MAX_STRETCH_MS = 16 * 60 * MS_MIN
+
+/** Punching in at `t` would count nothing unless it is overtime (a bit early for the shift is fine). */
+export const isOffShift = (t: number, s: WorkSchedule) =>
+  isOutsideSchedule(t, s) && !(dayWindows(t, s)[0] && t < dayWindows(t, s)[0]![0] && isWorkDay(t, s) && t >= dayWindows(t, s)[0]![0] - EARLY_GRACE_MS)
+
+/** Still open since an earlier day (at `now`): most likely the punch out was forgotten. */
+export const isForgotten = (e: Pick<TimeEntry, 'startAt'>, now: number) => startOfDay(e.startAt) < startOfDay(now)
+
+/** When someone who forgot to punch out probably left: the end of that day's shift, if they came in during it. */
+export function likelyOut(startAt: number, s: WorkSchedule): number | undefined {
+  const last = dayWindows(startAt, s).at(-1)
+  return last && startAt < last[1] ? last[1] : undefined
+}
+
+/**
+ * Time of a session that would be dropped if it ends at `endAt`: worth asking whether it was overtime.
+ * 0 when there is nothing to ask (already overtime, asked when punching in, a few minutes, or days on end).
+ */
+export function lateMs(e: Pick<TimeEntry, 'startAt' | 'overtime'>, endAt: number, s: WorkSchedule): number {
+  if (e.overtime || isOffShift(e.startAt, s) || endAt - e.startAt > MAX_STRETCH_MS) return 0
+  const { outside } = splitBySchedule(e.startAt, endAt, s)
+  return outside >= LATE_GRACE_MS ? outside : 0
+}
+
 /** End time after adding `ms` of ordinary work from `start`, walking the schedule windows. */
 export function addWorkTime(start: number, ms: number, s: WorkSchedule): number {
   if (ms <= 0) return start

@@ -342,7 +342,13 @@
     "receivedHelp": "Déjala vacía si no se sabe cuándo llegó.",
     "orderFormat": "Escribe los 6 números de la orden de trabajo (WO-123456).",
     "orderHelp": "Siempre WO- y 6 números. Con este número el líder junta los trabajos de todos.",
-    "orderOld": "Esta orden se guardó antes como \"{{order}}\". Escribe los 6 números para dejarla como WO-, o déjalo vacío para no cambiarla."
+    "orderOld": "Esta orden se guardó antes como \"{{order}}\". Escribe los 6 números para dejarla como WO-, o déjalo vacío para no cambiarla.",
+    "orderExtra": "La orden lleva 6 números. No se tomó: {{digits}}",
+    "twinTitle": "Ese trabajo ya existe",
+    "twinText": "Ya tienes {{job}} ({{status}}). ¿Lo abres o creas otro igual?",
+    "twinOpen": "Abrir el que ya está",
+    "twinCreate": "Crear otro",
+    "willUse": "Se usa «{{name}}», que ya está en la lista."
   },
   "sessions": {
     "count_one": "{{count}} sesión",
@@ -1219,7 +1225,7 @@
     "foundOrder": "misma orden y modelo",
     "joinOther": "Unir a otro trabajo",
     "asNew": "Agregar como trabajo nuevo",
-    "joinHelp": "Solo entra lo nuevo: las sesiones, fotos y mediciones que ya están no se repiten, y las que cambiaron en el otro teléfono se actualizan. Los datos del trabajo que ya tienes no cambian.",
+    "joinHelp": "Entra lo nuevo y lo que el técnico cambió desde su último envío; lo que ya está no se repite. Lo que tú cambiaste aquí se queda, y si los dos cambiaron lo mismo se te avisa.",
     "joinedTitle": "Trabajo unido",
     "joined": "Listo. Nuevas: {{added}} · Actualizadas: {{updated}}.",
     "overlaps_one": "Revisa esta sesión: la misma persona ya tenía tiempo a esa hora. Puede estar repetida.",
@@ -1231,7 +1237,12 @@
       "torqueTestNote": "Condiciones de la prueba de torque",
       "greaseFilled": "Grasa",
       "torqueMode": "Forma de medir el torque",
-      "torqueTarget": "Torque de prueba"
+      "torqueTarget": "Torque de prueba",
+      "quantity": "Cantidad",
+      "customerId": "Cliente",
+      "orderNumber": "Orden",
+      "model": "Tipo o modelo",
+      "status": "Estado"
     },
     "sentBy": "Lo envía:",
     "batchTitle": "Importar {{count}} archivos",
@@ -1244,7 +1255,14 @@
     "unsent": "Sin enviar al líder",
     "unsentNotice_one": "1 trabajo tiene cambios sin enviar al líder:",
     "unsentNotice_other": "{{count}} trabajos tienen cambios sin enviar al líder:",
-    "downloaded": "Este dispositivo no abrió el menú para compartir, así que guardó el archivo «{{name}}» en Descargas. Mándalo como adjunto por correo, WhatsApp o Drive."
+    "downloaded": "Este dispositivo no abrió el menú para compartir, así que guardó el archivo «{{name}}» en Descargas. Mándalo como adjunto por correo, WhatsApp o Drive.",
+    "stillIn": "Sigues con entrada en este trabajo: se manda tu tiempo hasta este momento. Cuando salgas, envíalo otra vez.",
+    "changed": "Cambios que hizo el técnico: {{fields}}.",
+    "took": "de {{mine}} a {{theirs}}",
+    "kept": "aquí {{mine}}, en el archivo {{theirs}}",
+    "sameOrder": "Ya tienes la orden {{order}} con otro tipo o modelo: {{jobs}}. Si es el mismo trabajo, elige «Unir a otro trabajo».",
+    "sameOrderDone": "Ya tenías la orden {{order}} con otro tipo o modelo. Si es el mismo trabajo, importa este archivo solo y elige «Unir a otro trabajo».",
+    "extraPieces": "Revisa las piezas: quedaron {{total}} anotadas y la cantidad es {{quantity}}."
   },
   "device": {
     "title": "Este teléfono: técnico o líder de área",
@@ -1339,5 +1357,19 @@
     "wait": "En espera",
     "endWait": "Quitar espera",
     "swipeHint": "Desliza ◀ ▶ para cambiar de trabajo abierto"
+  },
+  "guard": {
+    "forgottenTitle": "¿A qué hora saliste?",
+    "forgottenText": "{{name}}: la entrada del {{time}} sigue abierta. Pon la hora real de salida para no contar días de más.",
+    "suggested": "Te proponemos el fin de ese turno. Cámbiala si saliste a otra hora.",
+    "timeRequired": "Pon la hora de salida.",
+    "saveOut": "Guardar salida",
+    "stillWorking": "No he salido: seguí trabajando hasta ahora",
+    "overtimeTitle": "¿Es tiempo extra?",
+    "overtimeInText": "Estás fuera del turno ({{start}} a {{end}}).",
+    "overtimeOutText": "{{name}}: hay {{hours}} fuera del turno ({{start}} a {{end}}).",
+    "overtimeHelp": "Si dices que no, ese tiempo no se cuenta.",
+    "overtimeYes": "Sí, es extra",
+    "overtimeNo": "No"
   }
 }

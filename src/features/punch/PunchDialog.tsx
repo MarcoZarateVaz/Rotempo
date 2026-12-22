@@ -10,6 +10,7 @@ import { Button } from '../../ui/Button'
 import { CheckIcon, PunchInIcon } from '../../ui/icons'
 import { WeekdayHint } from '../../ui/WeekdayHint'
 import { useDevice } from '../../ui/useDevice'
+import { punch } from './guard'
 
 interface Props {
   open: boolean
@@ -70,8 +71,7 @@ export function PunchDialog({ open, onClose, personIds, jobId, stageId, hint }: 
     if (!job) return setError(t('punch.pickJob'))
     const when = !at || at === initialAt ? Date.now() : fromLocalInput(at)
     if (Number.isNaN(when) || when > Date.now() + 60_000) return setError(t('punch.futureTime'))
-    await repos.punch.punchIn(who, job, { stageId: stage || undefined, at: when })
-    onClose()
+    if (await punch.in(who, job, { stageId: stage || undefined, at: when })) onClose()
   }
 
   return (

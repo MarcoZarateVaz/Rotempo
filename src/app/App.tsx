@@ -13,6 +13,7 @@ import { InactivityWatcher } from '../features/lock/InactivityWatcher'
 import { splitLegacyGroups } from '../data/legacyGroups'
 import { repairJobDates } from '../data/repairJobDates'
 import { oneOpenPerPerson } from '../data/oneOpen'
+import { PunchGuard } from '../features/punch/PunchGuard'
 
 export function App() {
   const loaded = useSettings((s) => s.loaded)
@@ -38,6 +39,7 @@ export function App() {
       {/* The router stays mounted under the lock screen so timers and state are untouched. */}
       <div aria-hidden={locked} className={locked ? 'invisible' : ''}>
         <RouterProvider router={router} />
+        <PunchGuard />
       </div>
       {locked && <LockScreen />}
     </>
