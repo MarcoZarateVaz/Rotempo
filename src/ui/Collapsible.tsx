@@ -15,7 +15,7 @@ export function storedOpen(id: string, fallback = false): boolean {
  * A card that opens and closes like Change history. The choice is remembered on this device,
  * so a section stays the way the lead left it on every job.
  */
-export function Collapsible({ id, title, summary, actions, defaultOpen = false, onToggle, children }: {
+export function Collapsible({ id, title, summary, actions, defaultOpen = false, className = 'card', onToggle, children }: {
   id: string
   title: ReactNode
   /** Short line shown next to the title while the section is closed. */
@@ -23,12 +23,14 @@ export function Collapsible({ id, title, summary, actions, defaultOpen = false, 
   /** Buttons kept in the header: they work without opening the section. */
   actions?: ReactNode
   defaultOpen?: boolean
+  /** A card of its own unless it goes inside another one. */
+  className?: string
   onToggle?: (open: boolean) => void
   children: ReactNode
 }) {
   const [open, setOpen] = useState(() => storedOpen(id, defaultOpen))
   return (
-    <section className="card">
+    <section className={className}>
       <details open={open} onToggle={(e) => {
         const now = (e.currentTarget as HTMLDetailsElement).open
         if (now === open) return
