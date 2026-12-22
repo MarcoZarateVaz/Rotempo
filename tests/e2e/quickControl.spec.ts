@@ -21,6 +21,8 @@ test('quick control: punch in, finish and go on, "someone else did it", mini bar
   await expect(page).toHaveURL(/#\/work\/control$/)
   await expect(page.getByTestId('mini-control')).toHaveCount(0)
   await expect(page.getByText('Etapa 1 de')).toBeVisible()
+  // Stage names load a moment after the screen (shown as — until then).
+  await expect(page.getByTestId('quick-stage')).not.toHaveText('—')
   const first = await page.getByTestId('quick-stage').innerText()
 
   // One big button: in.
@@ -34,6 +36,8 @@ test('quick control: punch in, finish and go on, "someone else did it", mini bar
   await sheet.getByRole('button', { name: 'Terminar y seguir' }).click()
   await expect(page.getByText('Etapa 2 de')).toBeVisible()
   await expect(page.getByText(/Trabajando · desde/)).toBeVisible()
+  await expect(page.getByTestId('quick-stage')).not.toHaveText(first)
+  await expect(page.getByTestId('quick-stage')).not.toHaveText('—')
   const second = await page.getByTestId('quick-stage').innerText()
 
   // Someone else did stage 2: done with no time here, and on to stage 3.

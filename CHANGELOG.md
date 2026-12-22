@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.40.0] - 2026-12-22 · Un teléfono por técnico
+
+Versión oficial con todo lo probado en la beta (1.40.0-beta.1 a beta.26; el detalle de cada paso está abajo).
+
+### Lo principal
+- **Cada técnico lleva su tiempo en su propio teléfono.** La primera vez la app pregunta "¿Quién usa este teléfono?": técnico (con su nombre) o líder de área. Los teléfonos que ya tenían la app conservan todos sus trabajos y lo preguntan una sola vez.
+- **Enviar al líder**: el técnico manda su trabajo como archivo y el líder lo importa. Los archivos de varios técnicos se juntan solos en un mismo trabajo por **orden WO- + modelo**.
+- **Control rápido** y **mini control** para marcar entrada, salida, terminar etapa, "Lo hizo otro", foto y espera con un dedo.
+- El teléfono del líder abre en **Trabajos**. El PDF resalta la orden, el cliente y el registro de tiempos (para contabilidad).
+- Orden siempre **WO-** y 6 números; **Cómo llegaron** para cabezales (serie, torque, resorte 1 por color y kilos, líneas del resorte 2); chucks se llaman **Gripper**; etapa **Pulido** en lugar de Limpieza; estado **Entregado a almacén**.
+- Respaldos **solo datos** por defecto, con recordatorio semanal; bloqueo a los **15 minutos**.
+- Se quitaron fichas técnicas, láser, QR, firma, barra de estimado, modo presentación y la fecha prometida.
+- Manual paso a paso nuevo, con GIFs para técnico y líder.
+
 ## [1.40.0-beta.26] - 2026-12-21 · Beta: un trabajo a la vez y etapa Pulido
 
 ### Cambiado
