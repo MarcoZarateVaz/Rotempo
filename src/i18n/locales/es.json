@@ -1444,6 +1444,18 @@
     "sentLeaves_other": "Van juntos, en un solo envío. Lo enviado sale de la lista.",
     "swipeHint": "Desliza ◀ ▶ para cambiar de trabajo"
   },
+  "lateIn": {
+    "open": "Olvidé marcar entrada",
+    "title": "¿A qué hora empezaste?",
+    "fixTitle": "Corregir hora de entrada",
+    "inAt": "Entrar desde las {{time}}",
+    "fixAt": "Poner las {{time}}",
+    "soFar": "Se cuentan {{hours}} hasta ahora, y el reloj sigue corriendo.",
+    "taken": "Ya tienes tiempo en {{job}} hasta las {{time}}: pon esa hora o una más tarde.",
+    "running": "A las {{time}} entraste a {{job}}: pon una hora más tarde.",
+    "leaves": "A las {{time}} termina tu tiempo en {{job}}.",
+    "anotherJob": "otro trabajo"
+  },
   "guard": {
     "suggested": "Te proponemos el fin de ese turno. Cámbiala si saliste a otra hora.",
     "timeRequired": "Pon la hora de salida.",

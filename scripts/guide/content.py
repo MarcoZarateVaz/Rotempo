@@ -193,6 +193,7 @@ SECTIONS = [
             '**Terminar** pregunta una vez y te pasa directo a la siguiente etapa, con tu tiempo corriendo ahí.',
             'Si la etapa la hizo otra persona y no sabes su tiempo, toca **Lo hizo otro** (puedes decir quién). Queda terminada sin sumar tiempo en tu teléfono.',
             '**Foto**, **En espera** y **Deshacer** también están a la mano.',
+            '¿Se te olvidó marcar la entrada? Abajo de todo está **Olvidé marcar entrada**: pon la hora en que empezaste y tu tiempo cuenta desde ahí. Si ya estás dentro, el mismo botón dice **Corregir hora de entrada**.',
         ], 'Con "Lo hizo otro", si esa persona envía su tiempo al líder, cuenta el tiempo real. Si nadie lo envía, sale "sin tiempo registrado" y no baja los promedios. Saltar una etapa sigue en el menú ⋯.'),
         'en': ('Quick control', 'The everyday taps with one finger, like a music player. It replaces nothing: My time and the job page stay the same.', [
             'In **My time** tap **Quick control** (or the **mini control** at the bottom, which is on every screen).',
@@ -201,6 +202,7 @@ SECTIONS = [
             '**Finish** asks once and takes you straight to the next stage, with your time running there.',
             'If someone else did the stage and you don\'t know their time, tap **Someone else did it** (you can say who). It is finished without adding time on your phone.',
             '**Photo**, **On hold** and **Undo** are at hand too.',
+            'Forgot to punch in? At the very bottom is **I forgot to punch in**: enter the time you started and your time counts from there. If you are already in, the same button says **Correct punch in time**.',
         ], 'With "Someone else did it", if that person sends their time to the lead, the real time counts. If nobody does, it shows "no time recorded" and does not pull the averages down. Skipping a stage is still in the ⋯ menu.'),
         'it': ('Controllo rapido', 'Le azioni di ogni giorno con un dito, come un lettore musicale. Non sostituisce niente: Il mio tempo e il lavoro restano uguali.', [
             'In **Il mio tempo** tocca **Controllo rapido** (o il **mini controllo** in basso, presente in tutte le schermate).',
@@ -209,6 +211,7 @@ SECTIONS = [
             '**Finisci** chiede una volta e ti porta subito alla fase successiva, con il tempo che continua lì.',
             'Se la fase l\'ha fatta un altro e non sai il suo tempo, tocca **L\'ha fatto un altro** (puoi dire chi). Resta finita senza aggiungere tempo sul tuo telefono.',
             'Anche **Foto**, **In attesa** e **Annulla** sono a portata di mano.',
+            'Hai dimenticato l\'entrata? In fondo c\'è **Ho dimenticato l\'entrata**: inserisci l\'ora in cui hai iniziato e il tempo conta da lì. Se sei già dentro, lo stesso tasto dice **Correggi ora di entrata**.',
         ], 'Con "L\'ha fatto un altro", se quella persona invia il suo tempo al capo reparto, conta il tempo reale. Se nessuno lo invia, risulta "nessun tempo registrato" e non abbassa le medie. Saltare una fase resta nel menu ⋯.'),
     }),
     ('como-llegaron', '05-como-llegaron', 1, {

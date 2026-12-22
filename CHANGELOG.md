@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.45.0] - 2026-12-22 · Entrada olvidada
+
+### Nuevo
+- **Control rápido: Olvidé marcar entrada**, un botón discreto debajo de los demás. Se pone la hora en que se empezó y el tiempo cuenta desde ahí y sigue corriendo. Antes de aceptar dice cuánto se cuenta hasta ahora.
+- Si ya se marcó la entrada, pero tarde, el mismo botón es **Corregir hora de entrada**.
+- **Las horas no se cuentan dos veces:** si a esa hora ya había tiempo en otro trabajo, la app lo avisa y no la acepta. Si se estaba trabajando en otro, ese termina a la hora puesta.
+- Se quita con **Deshacer**.
+
 ## [1.44.0] - 2026-12-22 · Una sola tarjeta para enviar al líder
 
 ### Cambiado

@@ -162,6 +162,18 @@ export const punch = {
     await repos.punch.punchIn(personIds, jobId, { ...opts, overtime })
     return true
   },
+  /** They were already working before punching in: the open session starts at `at` instead. false = cancelled. */
+  async moveIn(entry: TimeEntry, at: number): Promise<boolean> {
+    let overtime = entry.overtime
+    if (!overtime && isOffShift(at, entry.shift ?? schedule())) {
+      const a = remembered() || (await ask({ kind: 'overtimeIn' }))
+      if (a === null) return false
+      overtime = a === true
+      if (overtime) saidYes = Date.now()
+    }
+    await repos.punch.movePunchIn(entry.id, at, overtime)
+    return true
+  },
   async out(personIds: string[]): Promise<boolean> {
     const s = await settle(await openWork((e) => personIds.includes(e.personId!)))
     if (!s) return false
