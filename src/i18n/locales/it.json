@@ -1435,7 +1435,13 @@
     "noTime": "nessun tempo registrato",
     "wait": "In attesa",
     "endWait": "Togli attesa",
-    "sentLeaves": "Quando lo invii, esce dal conteggio.",
+    "toSendTitle": "Da inviare al capo",
+    "toSendCount_one": "{{count}} lavoro finito",
+    "toSendCount_other": "{{count}} lavori finiti",
+    "sendAll": "Invia tutti e {{count}} al capo",
+    "sentLeaves_one": "Quando lo invii, esce dall'elenco.",
+    "sendOne": "Invia solo questo",
+    "sentLeaves_other": "Vanno insieme, in un solo invio. Quelli inviati escono dall'elenco.",
     "swipeHint": "Scorri ◀ ▶ per cambiare lavoro"
   },
   "guard": {
@@ -1485,11 +1491,7 @@
   },
   "sides": {
     "title": "Tipi di pezzo dell'ordine",
-    "count_one": "{{count}} tipo di pezzo",
-    "count_other": "{{count}} tipi di pezzo",
-    "done": "Ordine finito",
     "total": "Totale dell'ordine",
-    "sentTogether": "Va tutto insieme, in un solo invio.",
     "missing": "Manca: {{sides}}",
     "goTo": "Continua con {{side}}",
     "waitAll": "Quando finisci tutto, l'ordine va completo al capo reparto.",

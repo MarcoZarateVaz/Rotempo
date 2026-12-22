@@ -1435,7 +1435,13 @@
     "noTime": "no time recorded",
     "wait": "On hold",
     "endWait": "End hold",
-    "sentLeaves": "Once you send it, it leaves the count.",
+    "toSendTitle": "To send to the lead",
+    "toSendCount_one": "{{count}} finished job",
+    "toSendCount_other": "{{count}} finished jobs",
+    "sendAll": "Send all {{count}} to the lead",
+    "sentLeaves_one": "Once you send it, it leaves the list.",
+    "sendOne": "Send only this one",
+    "sentLeaves_other": "They go together, in one send. What is sent leaves the list.",
     "swipeHint": "Swipe ◀ ▶ to change job"
   },
   "guard": {
@@ -1485,11 +1491,7 @@
   },
   "sides": {
     "title": "Kinds of piece in the order",
-    "count_one": "{{count}} kind of piece",
-    "count_other": "{{count}} kinds of piece",
-    "done": "Order finished",
     "total": "Order total",
-    "sentTogether": "It all goes together, in one send.",
     "missing": "Still to do: {{sides}}",
     "goTo": "Go on with {{side}}",
     "waitAll": "When you finish everything, the whole order is sent to the lead.",

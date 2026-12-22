@@ -188,7 +188,7 @@ SECTIONS = [
     ('control-rapido', '14-control-rapido', 1, {
         'es': ('Control rápido', 'Lo de todos los días con un dedo, como un reproductor de música. No reemplaza nada: Mi tiempo y el trabajo siguen igual.', [
             'En **Mi tiempo** toca **Control rápido** (o el **mini control** de abajo, que está en todas las pantallas).',
-            'Arriba está el trabajo. Con **◀ ▶** o deslizando cambias entre tus trabajos; el **2/3** de arriba dice en cuál estás y cuántos hay, contando los terminados que falta enviar al líder. Si la orden tiene varios tipos de pieza, toca **Cabezal**, **Spindle** o **Gripper** para voltear la tarjeta.',
+            'Arriba está el trabajo. Con **◀ ▶** o deslizando cambias entre tus trabajos; el **2/3** de arriba dice en cuál estás y cuántos hay. Los terminados que falta enviar al líder salen juntos en la última tarjeta, en una lista: envíalos todos juntos o uno por uno. Si la orden tiene varios tipos de pieza, toca **Cabezal**, **Spindle** o **Gripper** para voltear la tarjeta.',
             'Toca el botón grande **Entrada**. El cronómetro corre y abajo ves cuánto llevas hoy en ese trabajo. El mismo botón es **Salida**.',
             '**Terminar** pregunta una vez y te pasa directo a la siguiente etapa, con tu tiempo corriendo ahí.',
             'Si la etapa la hizo otra persona y no sabes su tiempo, toca **Lo hizo otro** (puedes decir quién). Queda terminada sin sumar tiempo en tu teléfono.',
@@ -196,7 +196,7 @@ SECTIONS = [
         ], 'Con "Lo hizo otro", si esa persona envía su tiempo al líder, cuenta el tiempo real. Si nadie lo envía, sale "sin tiempo registrado" y no baja los promedios. Saltar una etapa sigue en el menú ⋯.'),
         'en': ('Quick control', 'The everyday taps with one finger, like a music player. It replaces nothing: My time and the job page stay the same.', [
             'In **My time** tap **Quick control** (or the **mini control** at the bottom, which is on every screen).',
-            'The job is at the top. With **◀ ▶** or a swipe you move between your jobs; the **2/3** at the top says which one you are on and how many there are, finished ones not sent to the lead included. If the order has several kinds of piece, tap **Head**, **Spindle** or **Gripper** to turn the card.',
+            'The job is at the top. With **◀ ▶** or a swipe you move between your jobs; the **2/3** at the top says which one you are on and how many there are. Finished ones not sent to the lead are together on the last card, as a list: send them all together or one by one. If the order has several kinds of piece, tap **Head**, **Spindle** or **Gripper** to turn the card.',
             'Tap the big **Punch in** button. The timer runs and below you see your time today on that job. The same button is **Punch out**.',
             '**Finish** asks once and takes you straight to the next stage, with your time running there.',
             'If someone else did the stage and you don\'t know their time, tap **Someone else did it** (you can say who). It is finished without adding time on your phone.',
@@ -204,7 +204,7 @@ SECTIONS = [
         ], 'With "Someone else did it", if that person sends their time to the lead, the real time counts. If nobody does, it shows "no time recorded" and does not pull the averages down. Skipping a stage is still in the ⋯ menu.'),
         'it': ('Controllo rapido', 'Le azioni di ogni giorno con un dito, come un lettore musicale. Non sostituisce niente: Il mio tempo e il lavoro restano uguali.', [
             'In **Il mio tempo** tocca **Controllo rapido** (o il **mini controllo** in basso, presente in tutte le schermate).',
-            'In alto c\'è il lavoro. Con **◀ ▶** o scorrendo passi tra i tuoi lavori; il **2/3** in alto dice a quale sei e quanti sono, compresi quelli finiti da inviare al capo reparto. Se l\'ordine ha più tipi di pezzo, tocca **Testa**, **Mandrino** o **Gripper** per girare la scheda.',
+            'In alto c\'è il lavoro. Con **◀ ▶** o scorrendo passi tra i tuoi lavori; il **2/3** in alto dice a quale sei e quanti sono. Quelli finiti da inviare al capo reparto sono insieme nell\'ultima scheda, in un elenco: inviali tutti insieme o uno per uno. Se l\'ordine ha più tipi di pezzo, tocca **Testa**, **Mandrino** o **Gripper** per girare la scheda.',
             'Tocca il tasto grande **Entrata**. Il cronometro corre e sotto vedi quanto hai fatto oggi su quel lavoro. Lo stesso tasto è **Uscita**.',
             '**Finisci** chiede una volta e ti porta subito alla fase successiva, con il tempo che continua lì.',
             'Se la fase l\'ha fatta un altro e non sai il suo tempo, tocca **L\'ha fatto un altro** (puoi dire chi). Resta finita senza aggiungere tempo sul tuo telefono.',

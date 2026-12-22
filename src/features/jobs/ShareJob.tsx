@@ -53,12 +53,12 @@ function useSendJobs(jobs: Job[], title: string, onSent?: (how: 'shared' | 'down
  * "Send to the lead" for finished jobs (1.42): one, or all of them in one file. Where it sits goes away once they are
  * sent, so what happened is told to `onSent`.
  */
-export function SendToLeadButton({ jobs, label, big, onSent }: { jobs: Job[]; label?: string; big?: boolean; onSent?: (how: 'shared' | 'downloaded', file: string) => void }) {
+export function SendToLeadButton({ jobs, label, big, small, onSent }: { jobs: Job[]; label?: string; big?: boolean; /** One of several in a list: it leaves the main color to the button that sends them all. */ small?: boolean; onSent?: (how: 'shared' | 'downloaded', file: string) => void }) {
   const { t } = useTranslation()
   const { busy, ready, failed, send } = useSendJobs(jobs, t('jobShare.toLead'), onSent)
   return (
     <>
-      <Button variant="primary" big={big} className="w-full" disabled={busy} icon={busy ? SpinnerIcon : ShareIcon} onClick={() => void send()}>{ready ? t('jobShare.toLeadNow') : label ?? t('jobShare.toLead')}</Button>
+      <Button variant={small && !ready ? 'secondary' : 'primary'} big={big} className={small ? '' : 'w-full'} disabled={busy} icon={busy ? SpinnerIcon : ShareIcon} onClick={() => void send()}>{ready ? t('jobShare.toLeadNow') : label ?? t('jobShare.toLead')}</Button>
       {failed && <span role="alert" className="text-sm text-alert">{t('jobShare.error')}</span>}
     </>
   )

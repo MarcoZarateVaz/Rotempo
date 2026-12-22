@@ -1,6 +1,6 @@
 # Guía paso a paso de Rotempo
 
-_Para quien abre la app por primera vez. Cada paso trae una animación grabada de la app real con datos de prueba._ · Guía para la versión 1.43.0
+_Para quien abre la app por primera vez. Cada paso trae una animación grabada de la app real con datos de prueba._ · Guía para la versión 1.44.0
 
 **Rotempo** mide cuánto tarda cada reconstrucción de cabezales, spindles y grippers. **Cada técnico** la usa en **su propio teléfono**: marca su **entrada** y **salida** en cada **etapa** del trabajo (desarmado, limpieza, inspección…), toma fotos y anota torque, grasa y cómo llegaron las piezas.
 
@@ -105,7 +105,7 @@ Lo de todos los días con un dedo, como un reproductor de música. No reemplaza 
 <img src="../public/guia/gifs/es/14-control-rapido.gif" alt="Control rápido" width="320">
 
 1. En **Mi tiempo** toca **Control rápido** (o el **mini control** de abajo, que está en todas las pantallas).
-2. Arriba está el trabajo. Con **◀ ▶** o deslizando cambias entre tus trabajos; el **2/3** de arriba dice en cuál estás y cuántos hay, contando los terminados que falta enviar al líder. Si la orden tiene varios tipos de pieza, toca **Cabezal**, **Spindle** o **Gripper** para voltear la tarjeta.
+2. Arriba está el trabajo. Con **◀ ▶** o deslizando cambias entre tus trabajos; el **2/3** de arriba dice en cuál estás y cuántos hay. Los terminados que falta enviar al líder salen juntos en la última tarjeta, en una lista: envíalos todos juntos o uno por uno. Si la orden tiene varios tipos de pieza, toca **Cabezal**, **Spindle** o **Gripper** para voltear la tarjeta.
 3. Toca el botón grande **Entrada**. El cronómetro corre y abajo ves cuánto llevas hoy en ese trabajo. El mismo botón es **Salida**.
 4. **Terminar** pregunta una vez y te pasa directo a la siguiente etapa, con tu tiempo corriendo ahí.
 5. Si la etapa la hizo otra persona y no sabes su tiempo, toca **Lo hizo otro** (puedes decir quién). Queda terminada sin sumar tiempo en tu teléfono.

@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.44.0] - 2026-12-22 · Una sola tarjeta para enviar al líder
+
+### Cambiado
+- **Control rápido:** los trabajos terminados que falta enviar al líder ya no salen en una tarjeta cada uno. Están todos en **una sola tarjeta, la última, en forma de lista**: orden, cliente, piezas y horas de cada uno, con **un botón que los envía juntos** en un solo archivo y **Enviar solo este** en cada uno.
+- En el contador (2/3) esa tarjeta vale como una.
+- Si a uno de la lista le falta la orden de trabajo, ahí mismo está **Agregar orden**.
+
 ## [1.43.0] - 2026-12-22 · Nuevo trabajo más fácil
 
 ### Nuevo
