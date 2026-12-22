@@ -5,11 +5,14 @@ import { TopBar } from './TopBar'
 import { PwaBanner } from './PwaBanner'
 import { PageTransition } from './PageTransition'
 import { isAdminPath } from './pageMotion'
+import { MiniControl } from '../features/control/QuickControl'
 
 export function Layout() {
   const path = useLocation().pathname
   const view = useSettings((s) => s.settings.view)
   const update = useSettings((s) => s.update)
+  // A technician's phone: the mini control sits at the bottom of every screen but the full control.
+  const mini = useSettings((s) => s.settings.deviceRole === 'tech') && path !== '/work/control'
   // Remember the last view so the app reopens where the user left it.
   useEffect(() => {
     const current = path.startsWith('/admin') ? 'admin' : path.startsWith('/work') ? 'work' : null
@@ -19,13 +22,14 @@ export function Layout() {
     <div className="flex min-h-full flex-col">
       <TopBar />
       {/* overflow-x-clip hides the sideways slide of a page without breaking sticky bars. */}
-      <main className="flex-1 overflow-x-clip pb-24">
+      <main className={`flex-1 overflow-x-clip ${mini ? 'pb-40' : 'pb-24'}`}>
         {/* Admin keeps one wrapper so its tab strip stays put; its pages animate inside it. */}
         <PageTransition id={isAdminPath(path) ? '/admin' : path}>
           <Outlet />
         </PageTransition>
       </main>
-      <PwaBanner />
+      <PwaBanner lift={mini} />
+      {mini && <MiniControl />}
     </div>
   )
 }

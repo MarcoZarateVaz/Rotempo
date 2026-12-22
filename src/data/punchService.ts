@@ -1,7 +1,9 @@
+import { oneOpenPerPerson } from './oneOpen'
 import type { Table } from 'dexie'
 import type { RotempoDB } from './db'
 import type { Job, JobStage, TimeEntry, TimerEvent } from '../domain/types'
 import { newId } from './ids'
+import { GREASE_STAGE } from './greaseStage'
 import { addDays, startOfDay } from '../domain/time'
 
 /**
@@ -22,6 +24,8 @@ import { addDays, startOfDay } from '../domain/time'
  */
 
 export const UNDO_WINDOW_MS = 10 * 60_000
+/** "Lo hizo otro": a session opened on the stage less than this ago is moved on, not counted there. */
+export const BY_OTHER_GRACE_MS = 5 * 60_000
 
 type TableName = 'timeEntries' | 'jobStages' | 'jobs'
 interface Change { table: TableName; id: string; before?: unknown }
@@ -42,7 +46,7 @@ class Recorder {
   }
 }
 
-const TABLES = (db: RotempoDB) => [db.timeEntries, db.jobStages, db.jobs, db.timerEvents, db.pauseReasons, db.people, db.settings]
+const TABLES = (db: RotempoDB) => [db.timeEntries, db.jobStages, db.jobs, db.timerEvents, db.pauseReasons, db.people, db.settings, db.stageTemplates]
 
 export interface PunchOptions {
   /** Stage to punch into; defaults to the job's current stage. */
@@ -114,18 +118,27 @@ export function createPunchService(db: RotempoDB, clock: () => number = Date.now
    * be reopened by punching into it again. With every stage done the job goes to testing.
    * `skipped` marks it as not needed instead (it does not count toward averages).
    */
-  async function finishStage(jobId: string, stageId: string, as: 'done' | 'skipped' = 'done'): Promise<string[]> {
+  async function finishStage(jobId: string, stageId: string, as: 'done' | 'skipped' = 'done', byOther?: { name?: string },
+    prep?: (r: Recorder, t: number) => Promise<void>): Promise<string[]> {
     let left: string[] = []
     await run(jobId, 'nextStage', async (r, t) => {
+      // Same transaction, so one Undo reverts all of it.
+      if (prep) await prep(r, t)
       const job = await getJob(jobId)
       const list = await stages(jobId)
       const st = list.find((s) => s.id === stageId)
       if (!st || isComplete(st)) return
-      await r.put('jobStages', { ...st, status: as, updatedAt: t })
+      await r.put('jobStages', { ...st, status: as, updatedAt: t, ...(byOther ? { byOther: { ...(byOther.name ? { name: byOther.name } : {}), at: t } } : {}) })
+      // 1.40 (S10): finishing "Grease filling" answers the grease question (yes); skipping it answers no.
+      let next = job
+      if ((await db.stageTemplates.get(st.stageTemplateId))?.builtinKey === GREASE_STAGE && job.greaseFilled !== (as === 'done')) {
+        next = { ...job, greaseFilled: as === 'done', updatedAt: t }
+        await r.put('jobs', next)
+      }
       const onStage = (await openEntries()).filter((e) => e.kind === 'work' && e.jobId === jobId && e.jobStageId === stageId)
       for (const e of onStage) await close(r, e, t)
       left = onStage.flatMap((e) => (e.personId ? [e.personId] : []))
-      if (list.every((s) => s.id === stageId || isComplete(s))) await toTesting(r, job, t)
+      if (list.every((s) => s.id === stageId || isComplete(s))) await toTesting(r, next, t)
     })
     return left
   }
@@ -201,6 +214,22 @@ export function createPunchService(db: RotempoDB, clock: () => number = Date.now
       return finishStage(jobId, stageId, 'skipped')
     },
 
+    /**
+     * "Lo hizo otro": someone else did the stage and its time is not known here. It is marked done
+     * (without adding any time); whoever is on it here is punched out, as when finishing.
+     */
+    async markByOther(jobId: string, stageId: string, name?: string, carryTo?: string): Promise<string[]> {
+      // Just arrived on it (e.g. carried on from the stage before): those few minutes are not this
+      // stage's time. With `carryTo` the session moves on to that stage and keeps running.
+      const prep = carryTo ? async (r: Recorder, t: number) => {
+        const fresh = (await openEntries()).filter((e) => e.kind === 'work' && e.jobId === jobId && e.jobStageId === stageId && t - e.startAt < BY_OTHER_GRACE_MS)
+        for (const e of fresh) await r.put('timeEntries', { ...e, jobStageId: carryTo, updatedAt: t })
+        const next = await db.jobStages.get(carryTo)
+        if (fresh.length && next && next.status !== 'active') await r.put('jobStages', { ...next, status: 'active', updatedAt: t })
+      } : undefined
+      return finishStage(jobId, stageId, 'done', { name: name?.trim() || undefined }, prep)
+    },
+
     /** Cancel a finish or a skip tapped by mistake: the stage is open again, its times kept. */
     async reopenStage(jobId: string, stageId: string) {
       await run(jobId, 'nextStage', async (r, t) => {
@@ -208,7 +237,8 @@ export function createPunchService(db: RotempoDB, clock: () => number = Date.now
         const st = (await stages(jobId)).find((s) => s.id === stageId)
         if (!st || !isComplete(st)) return
         const worked = (await db.timeEntries.where('jobStageId').equals(stageId).toArray()).some((e) => !e.deletedAt && e.kind === 'work')
-        await r.put('jobStages', { ...st, status: worked ? 'active' : 'pending', updatedAt: t })
+        const { byOther: _drop, ...open } = st
+        await r.put('jobStages', { ...open, status: worked ? 'active' : 'pending', updatedAt: t })
         if (job.status === 'testing') await r.put('jobs', { ...job, status: 'in_progress', updatedAt: t })
       })
     },
@@ -290,6 +320,8 @@ export function createPunchService(db: RotempoDB, clock: () => number = Date.now
           else await table.put(c.before as { id: string })
         }
         await db.timerEvents.delete(last.id)
+        // Undoing an older action must never leave someone on two jobs at once.
+        await oneOpenPerPerson(db)
         done = true
       })
       return done

@@ -23,6 +23,26 @@ describe('encrypted backup', () => {
     expect((await b.settings.get('app'))?.setupCompleted).toBe(true)
   })
 
+  it('a data-only backup has no photos, and replacing with it keeps the photos already on the device', async () => {
+    const a = await freshDb()
+    await loadDemoData(a)
+    const job = (await a.jobs.toArray())[0]!
+    const photo = { id: 'ph1', createdAt: 1, updatedAt: 1, jobId: job.id, blob: new Blob([new Uint8Array([1, 2, 3])], { type: 'image/jpeg' }), thumb: new Blob([new Uint8Array([4])]), width: 1, height: 1, tags: [], shapes: [] }
+    await a.photos.add(photo)
+    const small = await createBackup(a, 'contraseña-larga', { photos: false })
+    const big = await createBackup(a, 'contraseña-larga')
+    const payload = await readBackup(small, 'contraseña-larga')
+    expect(payload.photos).toBe(false)
+    expect('photos' in payload.tables).toBe(false)
+    expect((await readBackup(big, 'contraseña-larga')).tables.photos).toHaveLength(1)
+    // Device B already has the photo; replacing with data only leaves it there.
+    const b = await freshDb()
+    await b.photos.add({ ...photo })
+    await restoreBackup(b, payload, 'replace')
+    expect(await b.jobs.count()).toBe(await a.jobs.count())
+    expect(await b.photos.count()).toBe(1)
+  })
+
   it('merges without duplicating and keeps the newest version', async () => {
     const a = await freshDb()
     await loadDemoData(a)

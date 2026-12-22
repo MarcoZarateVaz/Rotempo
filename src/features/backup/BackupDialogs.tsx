@@ -8,6 +8,8 @@ import { InvalidBackupError, WrongPasswordError } from '../../security/crypto'
 import { downloadBytes, readFileBytes } from '../../ui/files'
 import { useSettings } from '../../stores/settingsStore'
 import { LOCALE_TAG } from '../../i18n'
+import { ConfirmDialog } from '../../ui/ConfirmDialog'
+import { useLiveQuery } from 'dexie-react-hooks'
 
 export const MIN_BACKUP_PASSWORD = 8
 
@@ -18,15 +20,19 @@ export function ExportBackupDialog({ open, onClose }: { open: boolean; onClose: 
   const [pw2, setPw2] = useState('')
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState(false)
+  // Data only by default; photos need a second "yes" because the file gets much bigger.
+  const [photos, setPhotos] = useState(false)
+  const [askPhotos, setAskPhotos] = useState(false)
+  const photoCount = useLiveQuery(async () => (open ? (await db.photos.toArray()).filter((p) => !p.deletedAt).length : 0), [open]) ?? 0
   const valid = pw.length >= MIN_BACKUP_PASSWORD && pw === pw2
   const close = () => {
-    setPw(''); setPw2(''); setDone(false); onClose()
+    setPw(''); setPw2(''); setDone(false); setPhotos(false); onClose()
   }
   const run = async () => {
     setBusy(true)
     try {
-      const bytes = await createBackup(db, pw)
-      downloadBytes(bytes, backupFileName())
+      const bytes = await createBackup(db, pw, { photos })
+      downloadBytes(bytes, backupFileName(new Date(), photos))
       await update({ lastBackupAt: Date.now() })
       setDone(true)
     } finally {
@@ -43,6 +49,15 @@ export function ExportBackupDialog({ open, onClose }: { open: boolean; onClose: 
       )}>
       {done ? <p role="status">{t('backup.exportDone')}</p> : (
         <div className="space-y-3">
+          <div className="rounded-lg border border-border p-3 text-sm">
+            <p className="font-medium">{photos ? t('backup.withPhotos', { count: photoCount }) : t('backup.dataOnly')}</p>
+            <p className="text-muted">{photos ? t('backup.withPhotosHelp') : t('backup.dataOnlyHelp')}</p>
+            <div className="mt-2">
+              {photos
+                ? <Button onClick={() => setPhotos(false)}>{t('backup.removePhotos')}</Button>
+                : <Button onClick={() => setAskPhotos(true)}>{t('backup.addPhotos')}</Button>}
+            </div>
+          </div>
           <p className="text-sm text-muted">{t('backup.passwordHelp', { min: MIN_BACKUP_PASSWORD })}</p>
           <label className="label">{t('backup.password')}
             <input type="password" className="input mt-1" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" />
@@ -53,6 +68,8 @@ export function ExportBackupDialog({ open, onClose }: { open: boolean; onClose: 
           {pw2 && pw !== pw2 && <p className="text-sm text-alert">{t('backup.passwordMismatch')}</p>}
         </div>
       )}
+      <ConfirmDialog open={askPhotos} title={t('backup.addPhotosTitle')} message={t('backup.addPhotosMsg', { count: photoCount })}
+        confirmLabel={t('backup.addPhotosYes')} onCancel={() => setAskPhotos(false)} onConfirm={() => { setPhotos(true); setAskPhotos(false) }} />
     </Modal>
   )
 }
@@ -113,7 +130,9 @@ export function ImportBackupDialog({ open, onClose, onRestored }: { open: boolea
       ) : (
         <div className="space-y-3">
           <p>{t('backup.createdAt', { date: new Date(summary.createdAt).toLocaleString(locale, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) })}</p>
-          <p className="text-sm text-muted">{t('backup.contains', { jobs: summary.counts.jobs ?? 0, entries: summary.counts.timeEntries ?? 0, photos: summary.counts.photos ?? 0 })}</p>
+          <p className="text-sm text-muted">{payload?.photos === false
+            ? t('backup.containsNoPhotos', { jobs: summary.counts.jobs ?? 0, entries: summary.counts.timeEntries ?? 0 })
+            : t('backup.contains', { jobs: summary.counts.jobs ?? 0, entries: summary.counts.timeEntries ?? 0, photos: summary.counts.photos ?? 0 })}</p>
           <fieldset className="space-y-2">
             <legend className="label mb-1">{t('backup.mode')}</legend>
             {(['merge', 'replace'] as const).map((m) => (

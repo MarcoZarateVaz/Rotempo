@@ -1,10 +1,12 @@
 # Guía paso a paso de Rotempo
 
-_Para quien abre la app por primera vez. Cada paso trae una animación grabada de la app real con datos de prueba._ · Guía para la versión 1.33.0
+_Para quien abre la app por primera vez. Cada paso trae una animación grabada de la app real con datos de prueba._ · Guía para la versión 1.40.0
 
-**Rotempo** mide cuánto tarda cada reconstrucción de cabezales, spindles y chucks. El jefe de área la usa en un teléfono o tablet: marca la **entrada** y la **salida** de cada persona en cada **etapa** del trabajo (desarmado, limpieza, inspección…), toma fotos, anota mediciones de torque y saca un **PDF** del trabajo.
+**Rotempo** mide cuánto tarda cada reconstrucción de cabezales, spindles y grippers. **Cada técnico** la usa en **su propio teléfono**: marca su **entrada** y **salida** en cada **etapa** del trabajo (desarmado, limpieza, inspección…), toma fotos y anota torque, grasa y cómo llegaron las piezas.
 
-Funciona **sin internet** y guarda todo **solo en ese dispositivo**. No hay cuentas ni nube: por eso es tan importante el **respaldo** (paso 16).
+Cuando termina (o al final del día), el técnico toca **Enviar al líder**. El **líder de área** no marca tiempo: importa los archivos de todos y la app los junta en **un solo trabajo por orden y modelo**, con su **PDF**.
+
+Funciona **sin internet** y guarda todo **solo en ese teléfono**. No hay cuentas ni nube: por eso importan el envío al líder y el **respaldo** semanal (paso 13).
 
 > Cómo leer esta guía: el **círculo rosa** en las animaciones marca dónde tocar, y la franja de abajo dice qué está pasando. Las animaciones se repiten solas.
 
@@ -13,22 +15,20 @@ Funciona **sin internet** y guarda todo **solo en ese dispositivo**. No hay cuen
 ## Contenido
 
 0. [Antes de empezar: instalar la app](#0-antes-de-empezar-instalar-la-app)
-1. [Primer uso: idioma y PIN](#1-primer-uso-idioma-y-pin)
-2. [Agregar a tu gente](#2-agregar-a-tu-gente)
-3. [Crear un trabajo](#3-crear-un-trabajo)
-4. [Marcar entrada](#4-marcar-entrada)
-5. [Marcar salida (pausar)](#5-marcar-salida-pausar)
-6. [Ver y corregir tiempos](#6-ver-y-corregir-tiempos)
-7. [Terminar una etapa](#7-terminar-una-etapa)
-8. [Poner un trabajo en espera](#8-poner-un-trabajo-en-espera)
-9. [Tomar fotos y marcarlas](#9-tomar-fotos-y-marcarlas)
-10. [Terminar el trabajo](#10-terminar-el-trabajo)
-11. [Practicar con datos de prueba](#11-practicar-con-datos-de-prueba)
-12. [Medir spindles (máquina de prueba)](#12-medir-spindles-máquina-de-prueba)
-13. [Medir cabezales (llave de torque)](#13-medir-cabezales-llave-de-torque)
-14. [Sacar el PDF del trabajo](#14-sacar-el-pdf-del-trabajo)
-15. [Administración: resumen y promedios](#15-administración-resumen-y-promedios)
-16. [Hacer un respaldo (¡importante!)](#16-hacer-un-respaldo-importante)
+1. [Primer uso: idioma, quién eres y PIN](#1-primer-uso-idioma-quién-eres-y-pin)
+2. [Crear un trabajo](#2-crear-un-trabajo)
+3. [Marcar entrada y salida](#3-marcar-entrada-y-salida)
+4. [Terminar una etapa y seguir](#4-terminar-una-etapa-y-seguir)
+5. [Control rápido](#5-control-rápido)
+6. [Cabezales: cómo llegaron](#6-cabezales-cómo-llegaron)
+7. [Tomar fotos y marcarlas](#7-tomar-fotos-y-marcarlas)
+8. [Medir torque](#8-medir-torque)
+9. [Enviar al líder](#9-enviar-al-líder)
+10. [Tu hoja de horas](#10-tu-hoja-de-horas)
+11. [Líder: juntar los archivos de los técnicos](#11-líder-juntar-los-archivos-de-los-técnicos)
+12. [Sacar el PDF del trabajo](#12-sacar-el-pdf-del-trabajo)
+13. [Entregar a almacén](#13-entregar-a-almacén)
+14. [Respaldo semanal (todos los teléfonos)](#14-respaldo-semanal-todos-los-teléfonos)
 - [Preguntas frecuentes](#preguntas-frecuentes)
 - [Palabras que usa la app](#palabras-que-usa-la-app)
 
@@ -42,261 +42,234 @@ Instalación y solución de problemas: [INSTALL.md](INSTALL.md)
 
 ---
 
-**Parte 1 · Lo básico del día a día**
+**Parte 1 · Técnico: tu tiempo en tu teléfono**
 
-## 1. Primer uso: idioma y PIN
+## 1. Primer uso: idioma, quién eres y PIN
 
-La primera vez que abres la app te pide tres cosas, y listo.
+La primera vez la app pregunta quién usa el teléfono. Cada técnico tiene el suyo.
 
-<img src="../public/guia/gifs/es/01-primer-uso.gif" alt="Primer uso: idioma y PIN" width="320">
+<img src="../public/guia/gifs/es/01-primer-uso.gif" alt="Primer uso: idioma, quién eres y PIN" width="320">
 
-1. Elige tu **idioma** (español, English o italiano) y toca **Siguiente**.
-2. Crea un **PIN** de 4 a 8 números. La app lo pedirá al abrirse y después de un rato sin usarla.
-3. Escribe el mismo PIN otra vez para confirmarlo.
-4. Lee el aviso de cómo proteger tus datos y toca **Empezar**.
+1. Elige tu **idioma** y toca **Siguiente**.
+2. Toca **Soy técnico** y escribe **tu nombre**. Escríbelo siempre igual: así el líder junta bien tus trabajos con los de los demás.
+3. Crea un **PIN** de 4 a 8 números y escríbelo otra vez para confirmarlo.
+4. Lee el aviso de cómo proteger tus datos y toca **Empezar**. Llegas a **Mi tiempo**.
 
-> **Consejo:** Apunta el PIN en un lugar seguro. Si lo olvidas, solo se recuperan los datos desde un respaldo.
+> **Consejo:** La app se bloquea tras 15 minutos sin usarla y pide el PIN. Si lo olvidas, los datos solo vuelven desde un respaldo.
 
-## 2. Agregar a tu gente
+## 2. Crear un trabajo
 
-Antes de marcar tiempos, la app necesita saber quién trabaja.
+El técnico crea el trabajo cuando le toca la pieza. Si dos técnicos trabajan la misma orden, cada uno la crea en su teléfono y el líder las junta.
 
-<img src="../public/guia/gifs/es/02-personal.gif" alt="Agregar a tu gente" width="320">
+<img src="../public/guia/gifs/es/02-nuevo-trabajo.gif" alt="Crear un trabajo" width="320">
 
-1. En el tablero, escribe el **nombre** de la primera persona y toca **Agregar persona**.
-2. Para agregar a los demás, toca **Administrar personal**.
-3. Escribe cada nombre, elige su **puesto** (Técnico, Jefe de área o Manager) y toca **Agregar persona**.
-4. Regresa al tablero con el botón de la **llave** (arriba). Ya puedes elegir a cada persona.
+1. En **Mi tiempo**, toca **Nuevo trabajo**.
+2. Escribe los **6 números de la orden** (el **WO-** ya está puesto) y el **cliente**.
+3. Elige el **tipo** (cabezal, spindle o gripper) y escribe el **modelo**. Un trabajo por modelo.
+4. Pon cuántas **piezas** son con **+** y **−**. La fecha de llegada es opcional.
+5. Toca **Guardar**. El trabajo aparece en Mi tiempo con sus etapas.
 
-> **Consejo:** Solo los técnicos cuentan para los promedios, a menos que actives **Cuenta para promedios** en otra persona.
+> **Consejo:** La orden siempre es WO- y 6 números, y el modelo escríbelo igual que tus compañeros: el líder junta los archivos por orden y modelo.
 
-## 3. Crear un trabajo
+## 3. Marcar entrada y salida
 
-Un trabajo es lo que llega al taller: una orden con una o varias piezas.
+Un toque para entrar y uno para salir. Solo marcas tu propio tiempo.
 
-<img src="../public/guia/gifs/es/03-nuevo-trabajo.gif" alt="Crear un trabajo" width="320">
+<img src="../public/guia/gifs/es/03-entrada-salida.gif" alt="Marcar entrada y salida" width="320">
 
-1. En el tablero, toca **Nuevo trabajo**.
-2. Escribe el **número de orden** y el **cliente** (si es nuevo, en **Cliente nuevo**).
-3. Elige el **tipo** (Cabezal, Spindle o Chuck) y el **modelo**, o escribe uno en **Modelo nuevo**.
-4. Pon la **cantidad** de piezas con **+** y **−**.
-5. Deja **Por etapas** para medir cada paso por separado.
-6. Toca **Guardar**. El trabajo aparece en el tablero.
+1. Toca **Entrada** en la etapa en la que vas a trabajar. No hay que elegir nada más.
+2. Arriba, la tarjeta **Hola** dice en qué trabajo y etapa estás y desde qué hora.
+3. Para la comida o para cambiar de tarea, toca **Salida** en esa tarjeta.
+4. Para seguir, toca **Entrada** otra vez. Los tiempos se suman.
 
-> **Consejo:** La próxima vez el cliente y el modelo ya salen en la lista. En el detalle de un trabajo, **Duplicar** crea uno igual. ¿Piezas de distintos modelos en la misma orden (por ejemplo 13 spindles y 13 cabezales)? Crea un trabajo por modelo con el mismo número de orden; **PDF de toda la orden** los imprime juntos.
+> **Consejo:** ¿Se te olvidó marcar? **Captura manual** (arriba en Mi tiempo) agrega un tiempo con la hora real. **Deshacer** corrige un toque por error.
 
-## 4. Marcar entrada
+## 4. Terminar una etapa y seguir
 
-Así empieza a contar el tiempo de una etapa.
+Así el trabajo avanza etapa por etapa.
 
-<img src="../public/guia/gifs/es/04-entrada.gif" alt="Marcar entrada" width="320">
+<img src="../public/guia/gifs/es/04-terminar-etapa.gif" alt="Terminar una etapa y seguir" width="320">
 
-1. Cada trabajo muestra sus etapas. Toca **Entrada** en la etapa donde van a trabajar.
-2. Elige a las personas que entran (puedes elegir varias).
-3. La **hora** viene sola. Si alguien olvidó marcar, cámbiala a la hora real.
-4. Toca **Entrada**. La etapa se pone verde y el tiempo empieza a contar.
+1. Cuando acabas la etapa, toca **Terminar** en ella.
+2. La app te ofrece entrar a la **siguiente etapa**. Toca **Entrada** (o **Cancelar** para quedar libre).
+3. Las etapas terminadas llevan **✓** y se ocultan; **Ver las etapas** las muestra todas.
+4. Si la pieza se detiene por partes o visto bueno, toca **En espera**. Al acabar todo, **Terminar trabajo**.
 
-> **Consejo:** Si alguien ya estaba en otra etapa u otro trabajo, la app le marca la salida allá sola. El tiempo sigue contando aunque cierres la app.
+> **Consejo:** El botón **⋯** de cada etapa sirve para saltarla o agregar tiempo extra.
 
-## 5. Marcar salida (pausar)
+## 5. Control rápido
 
-Para comida, cambio de tarea o fin del día.
+Lo de todos los días con un dedo, como un reproductor de música. No reemplaza nada: Mi tiempo y el trabajo siguen igual.
 
-<img src="../public/guia/gifs/es/05-salida.gif" alt="Marcar salida (pausar)" width="320">
+<img src="../public/guia/gifs/es/14-control-rapido.gif" alt="Control rápido" width="320">
 
-1. Toca **Salida** en la etapa.
-2. Revisa quiénes salen y la hora, y toca **Salida**.
-3. La etapa queda **En pausa**. Para seguir, toca **Entrada** otra vez: los tiempos se suman.
+1. En **Mi tiempo** toca **Control rápido** (o el **mini control** de abajo, que está en todas las pantallas).
+2. Arriba está el trabajo. Con **◀ ▶** o deslizando cambias entre tus trabajos abiertos.
+3. Toca el botón grande **Entrada**. El cronómetro corre y abajo ves cuánto llevas hoy en ese trabajo. El mismo botón es **Salida**.
+4. **Terminar** pregunta una vez y te pasa directo a la siguiente etapa, con tu tiempo corriendo ahí.
+5. Si la etapa la hizo otra persona y no sabes su tiempo, toca **Lo hizo otro** (puedes decir quién). Queda terminada sin sumar tiempo en tu teléfono.
+6. **Foto**, **En espera** y **Deshacer** también están a la mano.
 
-> **Consejo:** Para sacar a una sola persona, elígela arriba en **Personal** y toca **Salida**. Solo cuenta el tiempo dentro del horario laboral (Ajustes > Horario laboral), sin la comida.
+> **Consejo:** Con "Lo hizo otro", si esa persona envía su tiempo al líder, cuenta el tiempo real. Si nadie lo envía, sale "sin tiempo registrado" y no baja los promedios. Saltar una etapa sigue en el menú ⋯.
 
-## 6. Ver y corregir tiempos
+## 6. Cabezales: cómo llegaron
 
-¿Alguien marcó tarde o se le olvidó salir? Se corrige en segundos.
+Antes de reparar un cabezal, anota cómo venía. Sale en el PDF.
 
-<img src="../public/guia/gifs/es/06-corregir-tiempos.gif" alt="Ver y corregir tiempos" width="320">
+<img src="../public/guia/gifs/es/05-como-llegaron.gif" alt="Cabezales: cómo llegaron" width="320">
 
-1. Debajo de la etapa dice cuántos tiempos lleva ("2 tiempos · 4 h 20 min"). Tócalo.
-2. Ves cada tiempo: quién, desde qué hora y hasta qué hora.
-3. Toca **Editar**, corrige la hora y toca **Guardar**.
-4. Listo: el cambio queda en el historial del trabajo.
+1. Toca el nombre del trabajo para abrirlo.
+2. Abre **Cómo llegaron** (justo arriba de las etapas).
+3. Por cada pieza: **número de serie**, torque **set al llegar** y el **real** que da (lb·ft).
+4. Toca **Resorte 1** y elige el color de la tabla: cada color trae sus **kilos**. Luego toca **Líneas del resorte 2** y elige de **3 a 7** (u otro número). Todo se guarda solo.
 
-> **Consejo:** Si te equivocaste de botón, **Deshacer** (arriba del tablero) corrige la última acción hasta 10 minutos después. **Borrar** quita un tiempo iniciado por error.
+> **Consejo:** Solo aparece en trabajos de cabezales.
 
-## 7. Terminar una etapa
+## 7. Tomar fotos y marcarlas
 
-Cuando un paso está listo, se termina y se pasa al siguiente.
+Las fotos quedan en la etapa y salen en el PDF.
 
-<img src="../public/guia/gifs/es/07-terminar-etapa.gif" alt="Terminar una etapa" width="320">
+<img src="../public/guia/gifs/es/06-foto.gif" alt="Tomar fotos y marcarlas" width="320">
 
-1. Toca **Terminar** en la etapa.
-2. La app ofrece pasar a la misma gente a la **siguiente etapa**. Revisa y toca **Entrada** (o **Cancelar** para dejarlos libres).
-3. El trabajo avanza: "Etapa 2 de 8".
-4. Las etapas terminadas se ocultan. **Ver las etapas** las muestra todas con su ✓.
+1. Toca la **cámara** de la etapa y luego **Cámara**. Se abre dentro de la app.
+2. Apunta y toca **Tomar foto**.
+3. Toca **Marcar o escribir en la foto** para encerrar en un círculo o escribir. Luego **Guardar**.
+4. Escribe un **comentario** si quieres y toca **Confirmar**.
 
-> **Consejo:** En el botón **⋯** de cada etapa puedes **Saltar** una etapa que no aplica, reabrir una terminada por error o agregar **tiempo extra**.
+> **Consejo:** Para una foto de todo el trabajo usa la cámara de la tarjeta del trabajo, arriba a la derecha.
 
-## 8. Poner un trabajo en espera
+## 8. Medir torque
 
-Si el trabajo se detiene por algo ajeno al taller, el tiempo se separa.
+Los cabezales se miden con llave; los spindles con la máquina de prueba.
 
-<img src="../public/guia/gifs/es/08-espera.gif" alt="Poner un trabajo en espera" width="320">
+<img src="../public/guia/gifs/es/07-torque.gif" alt="Medir torque" width="320">
 
-1. Toca **En espera** abajo de la tarjeta del trabajo.
-2. Elige el motivo: **Falta de partes**, **Parte equivocada**, **Urgencia** u **Otro**.
-3. El trabajo queda en espera: la gente sale y la espera se cuenta aparte, no como trabajo.
-4. Cuando se pueda seguir, toca **Quitar espera**.
+1. En el trabajo, abre **Mediciones de torque**.
+2. Toca **Medir cabezales** (o **Medir spindles**).
+3. Escribe el cabezal, toca el torque de prueba (**10**, **16** o **25** lb·ft) y escribe lo que marcó la llave.
+4. Toca **Agregar fila** por cada medición y al final **Listo**.
 
-> **Consejo:** Los motivos se cambian en Administración > Catálogos > Motivos de pausa.
+> **Consejo:** En el mismo trabajo está **Grasa**: contesta si se llenaron de grasa o se entregaron vacíos.
 
-## 9. Tomar fotos y marcarlas
+## 9. Enviar al líder
 
-Evidencia de cómo llegó la pieza y qué se encontró. Salen en el PDF.
+Tu tiempo vive en tu teléfono hasta que lo envías. El líder solo ve lo que le mandas.
 
-<img src="../public/guia/gifs/es/09-foto.gif" alt="Tomar fotos y marcarlas" width="320">
+<img src="../public/guia/gifs/es/08-enviar-al-lider.gif" alt="Enviar al líder" width="320">
 
-1. Toca la **cámara** de la etapa (o la de arriba de la tarjeta para una foto general) y luego **Cámara**.
-2. La cámara se abre **dentro de la app**. Apunta y toca **Tomar foto**.
-3. Antes de guardar, toca **Marcar o escribir en la foto**.
-4. Elige **Círculo** (o Flecha, Cuadro, Lápiz) y un **color**, y arrastra el dedo sobre lo que quieres señalar.
-5. Con **Texto** tocas la foto y escribes. Toca **Guardar**.
-6. Escribe un **comentario** si quieres y toca **Confirmar**.
+1. Mi tiempo avisa: **"1 trabajo tiene cambios sin enviar al líder"**. Toca el trabajo.
+2. Toca **Enviar al líder**. Se crea un archivo **.rtjob** con tu nombre.
+3. Mándalo al líder por **correo** o **Drive**.
+4. El aviso se quita. Si vuelves a trabajar en él, sale otra vez: envíalo de nuevo. El líder solo recibe lo nuevo, sin duplicar.
 
-> **Consejo:** La foto original no se toca: las marcas van encima y se pueden mover o borrar después con **Mover**. Si la cámara no abre, la app ofrece **Usar la cámara del teléfono**.
+> **Consejo:** Envía al final de cada día, o cuando termines el trabajo.
 
-## 10. Terminar el trabajo
+## 10. Tu hoja de horas
 
-Cuando todas las piezas están listas.
+Para revisar cuánto trabajaste en la semana.
 
-<img src="../public/guia/gifs/es/10-terminar-trabajo.gif" alt="Terminar el trabajo" width="320">
+<img src="../public/guia/gifs/es/09-hoja-de-horas.gif" alt="Tu hoja de horas" width="320">
 
-1. Toca **Terminar trabajo** abajo de la tarjeta.
-2. Confirma tocando **Terminar trabajo**.
-3. El trabajo sale del tablero y queda en **Administración > Trabajos**, donde cuenta para los promedios.
+1. Toca el botón de **Trabajos** (arriba) y luego **Hoja de horas**.
+2. Cada día muestra tus entradas y salidas por trabajo y el **total del día**.
+3. Con las flechas pasas a la **semana anterior** o **siguiente**.
 
-> **Consejo:** Desde el detalle del trabajo puedes **Reabrir trabajo** si faltó algo, o **Marcar como enviado** cuando sale del taller.
+> **Consejo:** Solo cuenta el tiempo dentro del horario, sin la comida.
 
 ---
 
-**Parte 2 · Mediciones, reportes y respaldo**
+**Parte 2 · Líder de área: juntar, reportar y respaldar**
 
-## 11. Practicar con datos de prueba
+## 11. Líder: juntar los archivos de los técnicos
 
-Para aprender sin miedo, la app trae trabajos y personas ficticios.
+El líder de área no marca tiempo. Recibe los archivos y la app arma un solo trabajo por orden y modelo.
 
-<img src="../public/guia/gifs/es/11-datos-de-prueba.gif" alt="Practicar con datos de prueba" width="320">
+<img src="../public/guia/gifs/es/10-lider-importar.gif" alt="Líder: juntar los archivos de los técnicos" width="320">
 
-1. Ve a **Administración** (botón del medidor, arriba) > **Ajustes**.
-2. Baja hasta **Cargar datos de prueba**.
-3. Escribe **DEMO** para confirmar y toca **Cargar datos de prueba**.
-4. La app se reinicia: escribe tu PIN. Ya tienes datos para practicar.
+1. En su teléfono, el líder elige **Soy líder de área** la primera vez.
+2. Ve a **Trabajos** y toca **Importar trabajo**. Puedes elegir **varios archivos a la vez**.
+3. La app dice **quién envía** cada uno. Toca **Importar todos**.
+4. Cada archivo se **une a su trabajo** (misma orden y modelo) o entra como nuevo. Si alguien lo manda otra vez, solo entra lo nuevo.
+5. Cada tarjeta dice en chiquito **quiénes participaron**.
 
-> **Consejo:** ⚠️ Cargar datos de prueba **borra tus datos**. Úsalo solo para aprender, antes de empezar a usar la app de verdad (o después de un respaldo). Para probar el PDF sin borrar nada: Ajustes > PDF de ejemplo > **Ver 5 ejemplos**.
+> **Consejo:** **Ajustes > Cambiar técnico / líder** cambia el papel del teléfono si te equivocaste.
 
-## 12. Medir spindles (máquina de prueba)
+## 12. Sacar el PDF del trabajo
 
-Se copian los valores que muestra la máquina de prueba, uno por spindle.
+El reporte con horas por técnico, cómo llegaron, torque, grasa y fotos.
 
-<img src="../public/guia/gifs/es/12-medir-spindles.gif" alt="Medir spindles (máquina de prueba)" width="320">
+<img src="../public/guia/gifs/es/11-pdf.gif" alt="Sacar el PDF del trabajo" width="320">
 
-1. Toca el **nombre del trabajo** en el tablero: se abre su detalle.
-2. Baja a **Mediciones de torque** y toca **Medir spindles**.
-3. Escribe el **SN** del spindle (el número que lleva grabado).
-4. Copia **Min, Mean, Max, Oscil y Dev** como los marca la máquina (punto o coma decimal).
-5. **Correcto** viene marcado: sale con un **check verde** en el PDF. Toca **Agregar fila**.
-6. La app sugiere el SN siguiente. Escribe los valores y agrega otra fila.
-7. Toca **Listo**.
+1. Toca un trabajo para abrirlo.
+2. Toca **Descargar PDF**, o **Más opciones del PDF** para elegir el idioma o quitar las fotos.
+3. **Compartir** lo manda directo por correo u otra app.
 
-> **Consejo:** Si una lectura no está bien, desmarca **Correcto** y saldrá una **X roja**. Arriba de la tabla salen como referencia los límites de la máquina (Torque limit 0.550 y Dev limit 0.070 N·m). ¿Muchos spindles? **Importar desde Excel** los agrega todos de una vez; **Plantilla de Excel** baja el archivo con las columnas listas.
+> **Consejo:** Si una orden tiene varios modelos, sale también **PDF de toda la orden**.
 
-## 13. Medir cabezales (llave de torque)
+## 13. Entregar a almacén
 
-Un valor en lb·ft por cada torque de prueba.
+Al taller le importa entregar a almacén; lo que pasa después ya es de almacén.
 
-<img src="../public/guia/gifs/es/13-medir-cabezales.gif" alt="Medir cabezales (llave de torque)" width="320">
+<img src="../public/guia/gifs/es/12-entregado-almacen.gif" alt="Entregar a almacén" width="320">
 
-1. En **Mediciones de torque**, toca **Medir cabezales**.
-2. Escribe el **cabezal** o pieza.
-3. Toca el **torque de prueba**: **10, 16 o 25 lb·ft**, o escribe otro.
-4. Escribe lo que marcó la llave y toca **Agregar fila**.
-5. Un mismo cabezal puede llevar varias filas, una por torque.
-6. Toca **Listo**. Spindles y cabezales quedan en tablas separadas, también en el PDF.
+1. Cuando el trabajo está **Terminado**, ábrelo.
+2. Toca **Marcar como entregado a almacén**.
+3. Si fue un error, **Reabrir trabajo** lo regresa.
 
-> **Consejo:** Los botones rápidos 10/16/25 se cambian en Ajustes > Torques rápidos de cabezales.
+> **Consejo:** En la lista de Trabajos, el filtro **Estado** muestra solo los entregados, terminados o en proceso.
 
-## 14. Sacar el PDF del trabajo
+## 14. Respaldo semanal (todos los teléfonos)
 
-El reporte para el cliente: tiempos, fotos, mediciones y firma.
+Los datos viven solo en el teléfono. Si se pierde o se borra, el respaldo los recupera.
 
-<img src="../public/guia/gifs/es/14-pdf.gif" alt="Sacar el PDF del trabajo" width="320">
+<img src="../public/guia/gifs/es/13-respaldo.gif" alt="Respaldo semanal (todos los teléfonos)" width="320">
 
-1. En el detalle del trabajo toca **Descargar PDF** (sale en inglés), o **Más opciones del PDF** para elegir idioma.
-2. Elige el **idioma del reporte** y toca **Descargar PDF**. **Compartir** lo manda por WhatsApp o correo.
-3. El PDF se arma en el teléfono, sin internet, y queda en Descargas.
+1. Cada semana la app te lo recuerda. Ve a **Ajustes** y toca **Crear respaldo**.
+2. Por defecto es **Solo datos**: pesa poco y se hace en segundos.
+3. ¿Quieres las fotos? Toca **Incluir también las fotos** y confirma otra vez: el archivo pesa mucho más.
+4. Escribe una **contraseña** dos veces y toca **Crear respaldo**. Guarda el archivo **fuera del teléfono** (Drive, correo o PC).
 
-> **Consejo:** El PDF también se descarga desde el tablero (ícono de descarga en la tarjeta). Para tu logo y nombre del taller: Administración > Reportes > Encabezado de reportes.
-
-## 15. Administración: resumen y promedios
-
-La vista para revisar, no para marcar.
-
-<img src="../public/guia/gifs/es/15-administracion.gif" alt="Administración: resumen y promedios" width="320">
-
-1. Toca el botón del **medidor** (arriba). **Tablero**: quién trabaja, horas de la semana y trabajos atrasados.
-2. **Trabajos**: todos los trabajos, abiertos y terminados, con buscador. Aquí está la **Papelera**.
-3. **Hoja de horas**: horas por persona y por día, como un reloj checador.
-4. **Promedios**: cuánto tarda cada modelo y cada etapa, y un estimado para trabajos nuevos.
-
-> **Consejo:** También están **Salud del taller**, **Personal**, **Catálogos** (etapas, modelos, checklists), **Reportes** (Excel) y **Ajustes**. Para volver a marcar tiempos, toca la **llave**.
-
-## 16. Hacer un respaldo (¡importante!)
-
-Tus datos viven solo en este teléfono. Si se pierde o se borra el navegador, el respaldo es lo único que los recupera.
-
-<img src="../public/guia/gifs/es/16-respaldo.gif" alt="Hacer un respaldo (¡importante!)" width="320">
-
-1. Ve a **Administración > Ajustes > Respaldo** y toca **Crear respaldo**.
-2. Escribe una **contraseña** dos veces. Sin ella el respaldo no se abre: no la olvides.
-3. Toca **Crear respaldo**: se descarga un archivo cifrado (.rtbk).
-4. Guarda el archivo **fuera del teléfono**: tu correo, una USB o la PC.
-
-> **Consejo:** Haz uno cada semana (la app te lo recuerda). Para pasar tus datos a otro teléfono, en el nuevo toca **Importar respaldo**.
+> **Consejo:** Sin la contraseña el respaldo no se abre. No la compartas en chats.
 
 ---
 
 ## Preguntas frecuentes
 
 **Se me olvidó marcar la entrada a tiempo.**  
-Al marcar **Entrada**, cambia la **hora** a la hora real. Si ya pasó, usa **Ver y corregir tiempos** (paso 6) o **Captura manual** en el tablero para días pasados.
-
-**¿Cuenta las horas de la noche si alguien se queda marcado?**  
-No. Solo cuenta lo que cae dentro del horario laboral, sin la comida ni los días festivos (Ajustes > Horario laboral). El tiempo extra se agrega a mano: botón **⋯** de la etapa > **Agregar tiempo extra**.
+En **Mi tiempo** toca **Captura manual** y agrega el tiempo con la hora real. Si ya está marcado, abre el trabajo > **Sesiones** y edítalo.
 
 **Toqué un botón por error.**  
-**Deshacer**, arriba del tablero, corrige la última acción durante 10 minutos.
+**Deshacer**, arriba en Mi tiempo, corrige la última acción durante 10 minutos.
+
+**¿Cuenta las horas de la noche si me quedo marcado?**  
+No. Solo cuenta lo que cae dentro del horario laboral, sin la comida.
+
+**Dos técnicos trabajamos la misma orden.**  
+Cada uno crea el trabajo en su teléfono con la **misma orden y modelo** y lo envía. El líder importa los dos archivos y quedan en un solo trabajo con el tiempo de ambos.
+
+**Mandé el archivo dos veces.**  
+No pasa nada: al importarlo otra vez solo entra lo nuevo, sin duplicar.
+
+**Me equivoqué y elegí líder (o técnico).**  
+**Ajustes > Cambiar técnico / líder**.
 
 **Olvidé el PIN.**  
-No se puede recuperar. La única salida es borrar todo y restaurar un **respaldo**. Por eso conviene apuntarlo y hacer respaldos.
+No se puede recuperar. La única salida es borrar todo y restaurar un **respaldo**.
 
 **¿Cómo paso mis datos a otro teléfono?**  
-En el viejo: **Crear respaldo**. Copia el archivo al nuevo, instala la app y en la primera pantalla toca **Restaurar desde un respaldo**.
+En el viejo: **Crear respaldo** (con fotos si las quieres). En el nuevo, en la primera pantalla, **Restaurar desde un respaldo**.
 
-**¿Para qué es el modo Empresa?**  
-En Ajustes > Datos, **modo Empresa** agrega números de serie, fichas técnicas por pieza, refacciones, firma de aprobación y etiquetas QR. El modo Personal los oculta para una app más sencilla.
-
-**¿Puedo sacar todo a Excel?**  
-Sí: Administración > Reportes > **Exportar a Excel**.
-
-**¿Cómo le paso un solo trabajo a un compañero?**  
-En el detalle del trabajo toca **Compartir trabajo** y mándalo por WhatsApp o correo. Él, en **Trabajos > Importar trabajo**, elige el archivo y toca **Agregar trabajo**: le aparece como un trabajo nuevo, con etapas, sesiones, fotos y mediciones.
+**¿Funciona sin internet?**  
+Sí. Solo se necesita internet para instalarla y para mandar el archivo al líder.
 
 ## Palabras que usa la app
 
-- **Tablero de punch:** La pantalla principal (botón de la llave), donde se marcan entradas y salidas.
+- **Mi tiempo:** La pantalla principal del técnico (botón de la llave), donde marca entrada y salida.
 - **Etapa:** Cada paso del trabajo: desarmado, limpieza, inspección, armado, prueba…
-- **Entrada / Salida:** Cuando una persona empieza o deja de trabajar en una etapa.
-- **Horas-hombre:** La suma del tiempo de cada persona. Dos personas 1 hora = 2 horas-hombre.
+- **Entrada / Salida:** Cuando empiezas o dejas de trabajar en una etapa.
+- **Enviar al líder:** Crea un archivo .rtjob con tu trabajo para que el líder lo junte con los demás.
+- **Entregado a almacén:** El último estado: el taller ya entregó la pieza a almacén.
 - **En espera:** Tiempo detenido por algo ajeno al taller (partes, visto bueno). No cuenta como trabajo.
-- **Respaldo:** Archivo cifrado con todos tus datos, para no perderlos.
+- **Respaldo:** Archivo cifrado (.rtbk) con todos los datos del teléfono, para no perderlos.
 
 Manual completo (todas las funciones): [MANUAL.es.md](MANUAL.es.md) · Instalación y solución de problemas: [INSTALL.md](INSTALL.md)

@@ -7,7 +7,12 @@ test('asks for the PIN on open, waits after wrong attempts and keeps people punc
   await page.goto('./#/work')
   await punchIn(page, 'Técnico Demo A')
   await expect(page.getByRole('button', { name: 'Salida: Técnico Demo A' })).toBeVisible()
-  // Reopen the app: locked.
+  // Reopening soon after (Android closed it in the background) doesn't ask for the PIN.
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Salida: Técnico Demo A' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Ingresa tu PIN' })).toHaveCount(0)
+  // Reopening after the idle time (15 minutes by default) does.
+  await page.evaluate(() => localStorage.setItem('rotempo.lastActive', String(Date.now() - 5 * 3_600_000)))
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Ingresa tu PIN' })).toBeVisible()
   for (let i = 1; i <= 3; i++) {

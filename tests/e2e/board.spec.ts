@@ -10,29 +10,36 @@ test('creates a job from the board without going to Admin, and duplicates it', a
   await page.getByRole('link', { name: 'Nuevo trabajo' }).click()
   await expect(page).toHaveURL(/#\/work\/new$/)
   await expect(page.getByLabel('Estado')).toHaveCount(0)
-  await page.getByLabel('Número de orden').fill('OT-TABLERO-1')
+  await page.getByLabel('Número de orden').fill('100122')
   await page.getByRole('button', { name: 'Guardar' }).click()
   await expect(page).toHaveURL(/#\/work$/)
-  const card = page.getByRole('listitem').filter({ hasText: 'OT-TABLERO-1' })
+  const card = page.getByRole('listitem').filter({ hasText: 'WO-100122' })
   await expect(card).toBeVisible()
 
   // Duplicate from the job page: same type and model, new order number.
   await card.getByRole('link').first().click()
+  await page.getByText('Más', { exact: true }).click()
   await page.getByRole('link', { name: 'Duplicar' }).click()
   await expect(page.getByRole('heading', { name: 'Nuevo trabajo (copia)' })).toBeVisible()
   await expect(page.getByLabel('Número de orden')).toHaveValue('')
-  await page.getByLabel('Número de orden').fill('OT-TABLERO-2')
+  await page.getByLabel('Número de orden').fill('100133')
   await page.getByRole('button', { name: 'Guardar' }).click()
-  await expect(page.getByText(/OT-TABLERO-2/).first()).toBeVisible()
+  await expect(page.getByText(/WO-100133/).first()).toBeVisible()
 })
 
-test('shows the estimate, the backup reminder and who has been punched in since yesterday', async ({ page }) => {
+test('shows the backup reminder and who has been punched in since yesterday, without an estimate bar', async ({ page }) => {
   await completeSetup(page, { demo: true })
   await page.goto('./#/work')
   const job = page.getByRole('listitem').filter({ hasText: 'ORD-DEMO-100' })
-  await expect(job.getByText(/de ~.* estimadas/)).toBeVisible()
+  // The estimate bar was dropped from the board (2026-12): it did not change what the lead does.
+  await expect(job.getByText(/de ~.* estimadas/)).toHaveCount(0)
   await expect(page.getByRole('status').filter({ hasText: /respaldo/ })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Hacer respaldo' })).toBeVisible()
+  // The reminder opens the backup right there (data only by default).
+  await page.getByRole('button', { name: 'Hacer respaldo' }).click()
+  const bk = page.getByRole('dialog', { name: 'Crear respaldo cifrado' })
+  await expect(bk.getByText('Solo datos (sin fotos)')).toBeVisible()
+  await bk.getByRole('button', { name: 'Cancelar' }).click()
+  await expect(bk).toHaveCount(0)
 
   await page.getByRole('combobox', { name: 'Persona' }).selectOption({ label: 'Técnico Demo A' })
   await page.getByRole('button', { name: 'Entrada: Técnico Demo A' }).click()

@@ -5,7 +5,7 @@ La guía para principiantes vive en dos formas, generadas desde el mismo texto:
 - `docs/GUIA.es.md`, `GUIA.en.md`, `GUIA.it.md`: para leer en GitHub.
 - `public/guia/es.html`, `en.html`, `it.html` (+ `index.html`, que elige el idioma): se publican con la app en `https://marcozaratevaz.github.io/Rotempo/guia/`. El service worker no las guarda (solo en línea) y la app las abre desde **Ajustes > Guía paso a paso** y desde el tablero vacío.
 
-Las animaciones (`public/guia/gifs/<idioma>/*.gif`) se graban de la app real con datos inventados: la cámara de prueba filma una pieza dibujada (`fakecam.py`), nunca fotos del taller.
+Las animaciones (`public/guia/gifs/<idioma>/*.gif`) se graban de la app real con datos inventados (el líder importa los archivos de prueba de `tests/fixtures/envios/`): la cámara de prueba filma una pieza dibujada (`fakecam.py`), nunca fotos del taller.
 
 ## Cambiar el texto
 
@@ -19,8 +19,8 @@ Necesita Node, Python 3 con Pillow, ffmpeg y pdftoppm (poppler).
 npm run build && npx vite preview --port 4173 --strictPort &   # la app en http://localhost:4173/
 python3 scripts/guide/fakecam.py                               # dibuja la pieza para la cámara de prueba
 for l in es en it; do
-  node scripts/guide/record-basics.mjs $l   # GIFs 01 a 10: primer uso, personal, trabajo, punch, fotos…
-  node scripts/guide/record-more.mjs $l     # GIFs 11 a 16: datos de prueba, torque, PDF, administración, respaldo
+  node scripts/guide/record-tech.mjs $l     # GIFs 01 a 09 y 14: teléfono de técnico (primer uso, trabajo, entrada/salida, cómo llegaron, fotos, torque, enviar al líder, hoja de horas, control rápido)
+  node scripts/guide/record-lead.mjs $l     # GIFs 10 a 13: teléfono del líder (importar archivos, PDF, entregado a almacén, respaldo)
 done
 python3 scripts/guide/build.py
 ```

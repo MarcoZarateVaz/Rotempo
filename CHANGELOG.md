@@ -1,5 +1,223 @@
 # Changelog
 
+## [1.40.0] - 2026-12-22 · Un teléfono por técnico
+
+Versión oficial con todo lo probado en la beta (1.40.0-beta.1 a beta.26; el detalle de cada paso está abajo).
+
+### Lo principal
+- **Cada técnico lleva su tiempo en su propio teléfono.** La primera vez la app pregunta "¿Quién usa este teléfono?": técnico (con su nombre) o líder de área. Los teléfonos que ya tenían la app conservan todos sus trabajos y lo preguntan una sola vez.
+- **Enviar al líder**: el técnico manda su trabajo como archivo y el líder lo importa. Los archivos de varios técnicos se juntan solos en un mismo trabajo por **orden WO- + modelo**.
+- **Control rápido** y **mini control** para marcar entrada, salida, terminar etapa, "Lo hizo otro", foto y espera con un dedo.
+- El teléfono del líder abre en **Trabajos**. El PDF resalta la orden, el cliente y el registro de tiempos (para contabilidad).
+- Orden siempre **WO-** y 6 números; **Cómo llegaron** para cabezales (serie, torque, resorte 1 por color y kilos, líneas del resorte 2); chucks se llaman **Gripper**; etapa **Pulido** en lugar de Limpieza; estado **Entregado a almacén**.
+- Respaldos **solo datos** por defecto, con recordatorio semanal; bloqueo a los **15 minutos**.
+- Se quitaron fichas técnicas, láser, QR, firma, barra de estimado, modo presentación y la fecha prometida.
+- Manual paso a paso nuevo, con GIFs para técnico y líder.
+
+## [1.40.0-beta.26] - 2026-12-21 · Beta: un trabajo a la vez y etapa Pulido
+
+### Cambiado
+- La etapa **Limpieza** ahora se llama **Pulido** (Polishing / Lucidatura). Después de desarmar, las piezas van a la lavadora y el siguiente trabajo del técnico es pulirlas. Es la misma etapa, así que los trabajos y archivos enviados se siguen juntando igual.
+
+### Corregido
+- Un técnico **solo puede estar en un trabajo a la vez**. Entrar a un trabajo ya cerraba el anterior, pero había dos caminos que podían dejar a alguien en dos trabajos: **unir un respaldo** que traía una sesión abierta y **Deshacer** una acción vieja. Ahora, en esos casos y al abrir la app, se queda abierta solo la entrada más reciente y la otra se cierra a la hora en que empezó la nueva.
+
+## [1.40.0-beta.25] - 2026-12-21 · Beta: control rápido para técnicos
+
+### Nuevo
+- **Control rápido** (teléfono del técnico): una pantalla tipo reproductor con todo a la mano. Se abre con el botón **Control rápido** de *Mi tiempo* o tocando el mini control de abajo.
+  - Arriba, el trabajo (WO y modelo). Con **◀ ▶** o deslizando se cambia entre los trabajos abiertos.
+  - Al centro, la etapa (por ejemplo "Etapa 2 de 8 · Limpieza"), si estás trabajando y desde qué hora, el cronómetro grande y cuánto llevas hoy en ese trabajo. Abajo, una barra con todas las etapas.
+  - Un botón grande de **Entrada / Salida**. A los lados, **Lo hizo otro** y **Terminar**: Terminar pregunta una vez y te pasa directo a la siguiente etapa con tu tiempo corriendo.
+  - Debajo: **Foto** (de la etapa, con la cámara de la app), **En espera** y **Deshacer**.
+- **Mini control** fijo abajo en todas las pantallas del técnico: trabajo · etapa, el tiempo, y los botones Foto, Entrada/Salida y Terminar.
+- **Lo hizo otro**: marca la etapa como hecha por otra persona sin sumar tiempo en tu teléfono (puedes decir quién, o "No sé"). Si estabas recién entrado en esa etapa (menos de 5 minutos), tu tiempo pasa a la siguiente.
+  - Cuando el líder junta los trabajos, si esa persona envió su tiempo de la etapa, cuenta el tiempo real.
+  - Si nadie lo envió, la etapa queda como "La hizo … · sin tiempo registrado" (también en el PDF) y no cuenta en los promedios.
+- Saltar etapa sigue en el menú ⋯ de la etapa. Nada de lo que ya existía cambió.
+
+## [1.40.0-beta.24] - 2026-12-21 · Beta: líneas del resorte 2
+
+### Cambiado
+- En **Cómo llegaron**, las **líneas del resorte 2** (notches) se eligen con botones grandes **3, 4, 5, 6 y 7**, como el color del resorte 1. Si alguna vez es otro número, se puede escribir.
+
+## [1.40.0-beta.23] - 2026-12-21 · Beta: resortes por color y kilos
+
+### Cambiado
+- En **Cómo llegaron**, el **resorte 1** ya no se escribe: se toca y se elige de la **tabla de resortes compensadores** (cabezales 300/400/500/700): Sin color 4 kg, Amarillo 8, Café 12, Blanco 16, Rojo 20, Azul 25, Verde 32, Violeta 61 y Negro 100. Cada opción muestra el color, los kilos y el número de parte.
+- El PDF imprime el color con sus kilos (por ejemplo "Rojo · 20 kg"). Lo que se haya escrito a mano antes se queda igual.
+
+## [1.40.0-beta.22] - 2026-12-21 · Beta: número de orden WO-
+
+### Cambiado
+- El **número de orden** es siempre **WO-** seguido de **6 números** (por ejemplo WO-104172). En el formulario el "WO-" ya está puesto y solo se escriben los 6 números; si faltan, la app avisa y no guarda. Si pegas "WO-104172" completo, toma solo los números.
+- Al importar, el líder junta los trabajos por la orden aunque llegue escrita distinto ("wo 104172", "WO104172" o "104172" cuentan como WO-104172), y el modelo.
+- Los trabajos guardados antes con otra forma de orden se quedan como estaban; al editarlos, la app sugiere cambiarla a WO-.
+
+## [1.40.0-beta.21] - 2026-12-21 · Beta: PDF para contabilidad
+
+### Cambiado
+- El teléfono del **líder de área** abre directo en **Trabajos** (el líder no marca tiempo).
+- PDF del trabajo: el **número de orden** (en un recuadro amarillo) y el **cliente** van grandes en el encabezado, resaltados en "Datos del trabajo" y arriba de cada página.
+- PDF del trabajo: el **registro de tiempos** va resaltado (fondo amarillo, nombre y total de cada persona) y, si trabajaron varias personas, cierra con el **total de horas de todos**. Contabilidad toma de ahí las horas para cobrar al cliente.
+
+## [1.40.0-beta.20] - 2026-12-21 · Beta: guía paso a paso nueva
+
+### Cambiado
+- La **guía paso a paso** (Ajustes > Guía paso a paso) se rehízo para el modo nuevo, en español, inglés e italiano, con 13 animaciones grabadas de la app real con datos de prueba:
+  - **Técnico:** primer uso (idioma, "Soy técnico" y nombre, PIN), crear un trabajo, entrada y salida en un toque, terminar una etapa, cómo llegaron (cabezales), fotos con marcas, torque, enviar al líder y hoja de horas.
+  - **Líder de área:** importar varios archivos a la vez, PDF del trabajo, entregado a almacén y respaldo semanal (solo datos, fotos con doble confirmación).
+- Preguntas frecuentes y glosario al día (dos técnicos en la misma orden, archivo enviado dos veces, cambiar técnico / líder).
+
+## [1.40.0-beta.19] - 2026-12-21 · Beta: teléfonos que ya tenían la app
+
+### Agregado
+- Un teléfono que ya tenía Rotempo (el tablero de un solo teléfono) pregunta **una sola vez**, al abrir la versión nueva, "¿Quién usa este teléfono?": técnico (con su nombre, eligiéndolo de la lista de personal) o líder de área. Si tiene PIN, primero pide el PIN. Sus trabajos y datos se quedan como estaban.
+
+## [1.40.0-beta.18] - 2026-12-21 · Beta: cómo llegaron antes de las etapas
+
+### Cambiado
+- **"Cómo llegaron"** (cabezales) ahora se abre y se cierra como Etapas; cerrado muestra "N de M piezas con datos" y recuerda si lo dejaste abierto. Está justo **antes de las etapas** en el detalle del trabajo.
+- Al **crear** un trabajo de cabezales ya no se piden los números de serie: se llenan en "Cómo llegaron". Spindles y grippers siguen igual.
+
+## [1.40.0-beta.17] - 2026-12-21 · Beta: falta enviar al líder y entregado a almacén
+
+### Agregado
+- **Falta enviar al líder** (teléfono de técnico): en "Mi tiempo" un aviso lista los trabajos con cambios que el líder todavía no recibe, cada uno con su enlace. En la lista de Trabajos y junto a "Enviar al líder" sale la marca "Sin enviar al líder". Al compartir o guardar el archivo se quita; si después se vuelve a trabajar en él, regresa. Se lleva solo en ese teléfono.
+
+### Cambiado
+- "Enviado" ahora es **"Entregado a almacén"** (estado, botón "Marcar como entregado a almacén", PDF, Excel y filtros). Lo que importa al taller es entregarlo a almacén; el envío al cliente ya es cosa de almacén. La pregunta de grasa dice "entregados vacíos". La guía de texto también cambió.
+
+## [1.40.0-beta.16] - 2026-12-21 · Beta: importar varios a la vez y quién participó
+
+### Agregado
+- **Importar varios archivos a la vez**: en "Importar trabajo" se pueden elegir varios .rtjob. Se importan del más viejo al más nuevo, cada uno se une a su trabajo (o entra como nuevo) y al final sale un resumen por archivo: quién lo envía, qué trabajo, nuevas/actualizadas y avisos. Un archivo que no es trabajo se señala y no detiene a los demás.
+- **Quién participó**: cada tarjeta de la lista de Trabajos muestra en chico, con un ícono de personas, los nombres de quienes tienen tiempo en el trabajo.
+
+## [1.40.0-beta.15] - 2026-12-21 · Beta: importar después de borrar
+
+### Corregido
+- Si un trabajo importado se manda a la papelera y se vuelve a importar, las sesiones ya no se duplican con cada envío siguiente. Las filas que chocan con una copia en la papelera usan un id fijo, así que un reenvío actualiza en vez de repetir.
+
+## [1.40.0-beta.14] - 2026-12-21 · Beta: quién envía el trabajo
+
+### Agregado
+- Al importar un trabajo se ve **"Lo envía: (nombre)"**. Los archivos nuevos llevan el nombre del técnico dueño del teléfono; en archivos anteriores se muestran las personas que tienen tiempo en el archivo.
+
+## [1.40.0-beta.13] - 2026-12-21 · Beta: bloqueo a los 15 minutos
+
+### Cambiado
+- El bloqueo de fábrica queda en **15 minutos** sin usar la app (pedido de Joker). Los teléfonos con 5 minutos o con las 4 horas de la beta.12 pasan a 15 una sola vez; otro tiempo elegido a mano se respeta.
+
+## [1.40.0-beta.12] - 2026-12-21 · Beta: bloqueo menos seguido y cerrar trabajos al juntar
+
+### Cambiado
+- **Bloqueo**: de fábrica pide el PIN tras **4 horas** sin usar la app (antes 5 minutos). Los teléfonos que tenían los 5 minutos de fábrica pasan a 4 horas una sola vez; si alguien eligió otro tiempo, se respeta. Nuevas opciones: 1, 2, 4 y 8 horas.
+- **Reabrir la app ya no pide el PIN** si se usó hace poco (Android suele cerrar la app en segundo plano). Lo pide si pasó el tiempo de bloqueo, si estaba bloqueada o si se eligió "Solo al abrir la app".
+- **Juntar envíos cierra el trabajo**: el líder se queda con el estado más avanzado (por ejemplo, si un técnico tocó Terminar, el trabajo queda terminado con su hora de cierre). Si todas las etapas quedan hechas entre varios técnicos, el trabajo pasa a prueba, igual que al marcar tiempo. Un archivo viejo nunca lo regresa.
+
+## [1.40.0-beta.11] - 2026-12-21 · Beta: respaldo semanal solo datos
+
+### Cambiado
+- **Respaldo "solo datos" por defecto**: trabajos, tiempos, torques, grasa y catálogos, sin fotos. Pesa poco y se crea en segundos. Archivo `rotempo-respaldo-datos-….rtbk`.
+- **Fotos con doble confirmación**: botón "Incluir también las fotos" y luego "¿Respaldar también las fotos?" → "Sí, incluir las fotos". Archivo `rotempo-respaldo-con-fotos-….rtbk`.
+- El aviso de respaldo (cada 7 días de fábrica, en el inicio de todos los teléfonos, técnico o líder) ahora abre el respaldo ahí mismo con "Hacer respaldo". También cuenta los trabajos ya enviados.
+- Restaurar un respaldo sin fotos (aunque sea "Reemplazar todo") deja como están las fotos del teléfono.
+
+## [1.40.0-beta.10] - 2026-12-20 · Beta: cambiar técnico / líder más a la vista
+
+### Cambiado
+- Ajustes, primer recuadro: ahora se llama "Este teléfono: técnico o líder de área" y el botón dice "Cambiar técnico / líder", para encontrar más fácil cómo pasar un teléfono de técnico a líder y al revés.
+
+## [1.40.0-beta.9] - 2026-12-20 · Beta: resortes en cómo llegaron
+
+### Agregado
+- "Cómo llegaron" (cabezales): por cada pieza, también el **color del resorte 1** (texto libre) y **cuántas líneas tiene el resorte 2** (número entero). Van en una segunda línea bajo la serie, el set y el real, y salen como dos columnas más en la tabla del PDF.
+
+### Corregido
+- Una casilla de "Cómo llegaron" ya no deja de guardarse cuando las otras de la misma pieza no cambiaron.
+
+## [1.40.0-beta.8] - 2026-12-20 · Beta: cómo llegaron los cabezales
+
+Solo en la beta.
+
+- En los trabajos de **cabezales** hay una tabla nueva, **Cómo llegaron**: una fila por pieza con su **número de serie**, el **torque en que venía ajustado (set)** y el **torque que realmente da**, en lb·ft, antes de reparar. Se guarda al salir de cada casilla. Los números de serie que escribas al crear el trabajo ya aparecen ahí.
+- El PDF lleva esa tabla antes de las mediciones de torque, solo si se anotó algún torque.
+
+## [1.40.0-beta.7] - 2026-12-20 · Beta: Grippers y piezas solo con número de serie
+
+Solo en la beta.
+
+- El tipo **Chuck** ahora se llama **Gripper** (en los tres idiomas). Si en tu teléfono le cambiaste el nombre a mano, se queda el tuyo.
+- La lista de piezas del trabajo queda solo con el **número de serie**: se quita la **posición**.
+
+## [1.40.0-beta.6] - 2026-12-20 · Beta: fecha de llegada opcional, sin fecha de compromiso
+
+Solo en la beta.
+
+- La **fecha de llegada** ya no es obligatoria y empieza vacía: muchas veces no se sabe cuándo llegó la pieza a almacén. Si se deja vacía, no sale en el trabajo, la lista, el PDF ni el Excel.
+- Se quita la **fecha de compromiso**: ya no se pide, ni sale en el trabajo, el PDF o el Excel, y no hay avisos de "Vence pronto" ni "Atrasado". En el Resumen, el recuadro de atrasados pasa a **Trabajos en espera**, y en Salud se quita "A tiempo".
+
+## [1.40.0-beta.5] - 2026-12-20 · Beta: Administración en 6 secciones
+
+Solo en la beta.
+
+- El menú de Administración pasa de 9 secciones a 6: **Salud del taller**, **Trabajos**, **Hoja de horas**, **Personal**, **Catálogos** y **Ajustes**.
+- **Salud del taller** junta lo que antes eran tres pantallas, en pestañas: **Resumen** (el antiguo "Tablero" de Administración), **Salud** y **Promedios**. Ya no hay dos cosas que se llamen "Tablero".
+- **Reportes** se quita del menú: la descarga de **Excel** y el **encabezado del PDF** están ahora en **Ajustes** (solo en el teléfono del líder). Los enlaces viejos llevan a Ajustes.
+
+## [1.40.0-beta.4] - 2026-12-20 · Beta: pantallas más cortas
+
+Solo en la beta.
+
+- **Detalle del trabajo** más corto:
+  - Arriba quedan **Marcar entrada**, **Editar** y el PDF. **Compartir trabajo**, **Duplicar** y **Borrar** pasan al botón **⋯ Más**. En el teléfono del técnico, **Enviar al líder** sigue a la vista.
+  - **Guardar y volver a trabajos** queda solo al final.
+  - Primero va lo que se llena (etapas, checklist, torque, grasa, refacciones, fotos) y después las **Horas**. De las horas se ven 3 números (horas-hombre, espera y días), y el resto está en **Ver más números**, junto con Retrabajo y Caso especial.
+  - **Marcar como enviado** y **Reabrir** están junto a los botones de marcar.
+- **Refacciones**: el formulario se abre con **Agregar refacción**.
+- **Grasa**: terminar la etapa **Llenado de grasa** contesta solo **Sí, llenos de grasa**, y saltarla contesta **No, enviados vacíos**. Deshacer también lo regresa.
+- **Fotos** sin etiquetas (Antes, Después, Daño…) ni filtro: la etapa ya dice cuándo se tomó. El comentario y el editor de marcas siguen. Las fotos viejas conservan sus etiquetas en el PDF.
+- **Hoja de horas por persona**: una tarjeta por día con los trabajos, entrada y salida y horas. Ya no salen las filas de "Trabajo en espera". En el teléfono del técnico muestra sus propias horas; el líder elige a la persona.
+- **Nuevo trabajo**: un solo campo para **Cliente** y otro para **Modelo**. Se elige de la lista o se escribe uno nuevo, y avisa cuando es nuevo (así se ve si alguien lo escribió distinto). Forma de medir, Retrabajo y Caso especial están en **Más opciones**.
+
+## [1.40.0-beta.3] - 2026-12-20 · Beta: Enviar al líder
+
+Solo en la beta.
+
+- En el teléfono de un técnico, el botón del trabajo ahora dice **Enviar al líder**. Manda un archivo `.rtjob` (por correo, Drive…) con su nombre: `rotempo-trabajo-OT-77-Ana.rtjob`.
+- En el teléfono del líder, **Trabajos > Importar trabajo** pregunta **¿Dónde va?**:
+  - **Unir a (trabajo)**: se elige solo si ya existe el mismo trabajo (enviado antes) o uno con la **misma orden y el mismo modelo**.
+  - **Unir a otro trabajo**: para cuando la orden venía mal escrita.
+  - **Agregar como trabajo nuevo**.
+- Al unir, solo entra lo nuevo. Las sesiones, fotos y mediciones que ya estaban no se repiten, y lo que cambió en el teléfono del técnico (una sesión que cerró después, una foto editada, una sesión borrada) se actualiza. Las sesiones de varios técnicos en la misma etapa quedan en esa etapa, así que el PDF sale como un solo reporte.
+- Si una persona trae tiempo que se encima con otro tiempo suyo, la app lo avisa para que revises si está repetido. Si el archivo trae otra respuesta de grasa, notas o fecha de entrega, se deja la que ya tenías y te dice cuál era distinta.
+- Una vez unido, el trabajo se reconoce aunque el técnico cambie después el número de orden.
+
+## [1.40.0-beta.2] - 2026-12-20 · Beta: un teléfono por técnico
+
+Solo en la beta.
+
+- Al instalar, la app pregunta **¿Quién usa este teléfono?**: **Soy técnico** (y tu nombre) o **Soy líder de área**. Se puede cambiar en **Ajustes > Este teléfono**.
+- En el teléfono de un técnico:
+  - La pantalla principal se llama **Mi tiempo** (sin el texto largo de explicación). Arriba sale **Hola, (nombre)**: dónde está marcado, desde qué hora, sus horas de hoy y un botón grande de **Salida**.
+  - **Entrada** en una etapa marca al técnico con **un solo toque**, sin ventana. Si se equivoca, **Deshacer** sigue arriba.
+  - Ya no hay lista de personas para elegir ni "Administrar personal".
+  - Las pestañas de arriba dicen **Mi tiempo** y **Trabajos**. En Trabajos solo ve **Trabajos**, **Hoja de horas** (abre con sus propias horas) y **Ajustes**.
+- En el teléfono del líder de área todo sigue como antes.
+- Los teléfonos nuevos usan todo (fotos, refacciones, números de serie). El modo **Personal / Empresa** ya no aparece en Ajustes, salvo en un teléfono que siga en Personal, para salir de él.
+
+## [1.40.0-beta.1] - 2026-12-20 · Beta: fuera lo que no se usa
+
+Solo en la beta (https://marcozaratevaz.github.io/Rotempo/beta/).
+
+- Se quitan las **fichas técnicas** de llegada y salida y el **marcado láser** (y su configuración en cada modelo). La lista de piezas con número de serie se queda.
+- Se quitan las **etiquetas QR** y el botón **Escanear QR** del tablero.
+- Se quita la **aprobación final con firma**. El PDF ya no lleva el recuadro de firma vacío (los trabajos que sí se firmaron antes la siguen mostrando).
+- Se quita la barra **"X de ~Y estimadas"** de cada trabajo en el tablero. El estimado sigue en el detalle del trabajo y en Salud del taller.
+- Se quita el **modo presentación** de Ajustes.
+- Los datos guardados de estas funciones no se borran: si se regresa a la versión anterior, siguen ahí.
+
 ## [1.39.1] - 2026-12-20 · Copia beta para probar antes que el equipo
 
 - Nueva **copia de prueba** en **https://marcozaratevaz.github.io/Rotempo/beta/**. Ahí se publicarán los cambios grandes (un teléfono por técnico, pantallas más cortas) para probarlos **solo tú** antes de pasarlos a todo el equipo.

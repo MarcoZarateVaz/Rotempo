@@ -18,7 +18,7 @@ describe('database seed', () => {
     const db = fresh(); opened.push(db)
     await ensureSeeded(db)
     const s = await createSettingsRepo(db).get()
-    expect(s.dataMode).toBe('personal')
+    expect(s.dataMode).toBe('company') // 1.40: everything on for new phones
     expect(s.workSchedule.workDays).toEqual([1, 2, 3, 4, 5])
     const catalog = createCatalogRepo(db)
     expect((await catalog.jobTypes()).map((j) => j.builtinKey)).toEqual(['head', 'spindle', 'chuck'])

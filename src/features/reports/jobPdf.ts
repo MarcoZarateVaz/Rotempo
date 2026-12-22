@@ -1,3 +1,4 @@
+import { springLabel } from '../../domain/springs'
 import type { RotempoDB } from '../../data/db'
 import { resolveFields } from '../../data/repositories/sheetRepo'
 import type { Job, Photo, Settings } from '../../domain/types'
@@ -31,6 +32,8 @@ const YELLOW: RGB = [240, 180, 0]
 const OK: RGB = [23, 128, 74]
 const ALERT: RGB = [192, 38, 31]
 const WHITE: RGB = [255, 255, 255]
+/** Light yellow behind what accounting reads first: order, customer and the time log. */
+const HL: RGB = [255, 241, 194]
 
 const blobToDataUrl = (b: Blob) => new Promise<string>((res, rej) => {
   const r = new FileReader()
@@ -86,7 +89,7 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
   const entries = all.entries.filter((e) => e.jobId === jobId)
   const work = entries.filter((e) => e.kind === 'work')
   const pauses = entries.filter((e) => e.kind === 'pause')
-  const items = all.items.filter((i) => i.jobId === jobId)
+  const items = all.items.filter((i) => i.jobId === jobId).sort((a, b) => a.createdAt - b.createdAt)
   const sheets = all.sheets.filter((s) => s.jobId === jobId)
   const parts = all.parts.filter((p) => p.jobId === jobId)
   const torque = all.torque.filter((m) => m.jobId === jobId)
@@ -124,9 +127,10 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
   const ensure = (h: number) => { if (y + h > BOTTOM) { doc.addPage(); y = TOP } }
 
   /** Section title: a yellow tab, bold title and a hairline. `keep` mm of content stay with it. */
-  const heading = (txt: string, sub?: string, keep = 22) => {
+  const heading = (txt: string, sub?: string, keep = 22, hl = false) => {
     ensure(12 + keep)
     y += 5
+    if (hl) { fill(HL); doc.rect(M, y - 5.6, W - 2 * M, 8.6, 'F') }
     fill(YELLOW)
     doc.rect(M, y - 3.6, 1.6, 4.6, 'F')
     font('bold', 12.5)
@@ -223,9 +227,9 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
 
   // ---------- Header band ----------
   fill(INK)
-  doc.rect(0, 0, W, 40, 'F')
+  doc.rect(0, 0, W, 50, 'F')
   fill(YELLOW)
-  doc.rect(0, 40, W, 1.4, 'F')
+  doc.rect(0, 50, W, 1.4, 'F')
   let logo: string | undefined
   try {
     logo = o.settings.reportLogo ? await blobToDataUrl(o.settings.reportLogo) : await blobToDataUrl(await (await fetch('./icons/icon-192.png')).blob())
@@ -245,15 +249,34 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
   font('bold', 18, WHITE)
   const titleLines = (doc.splitTextToSize(S(title), W - tx - M - 42) as string[]).slice(0, 2)
   doc.text(titleLines, tx, 21)
-  font('normal', 10, [200, 206, 212])
-  const subLine = [job.orderNumber ? `${t('jobs.orderNumber')}: ${job.orderNumber}` : '', c.customer(job.customerId)].filter(Boolean).join('  -  ')
-  if (subLine) doc.text(S(subLine), tx, 21 + titleLines.length * 7)
+  // Order number and customer stand out (accounting files the report by them).
+  const customerName = c.customer(job.customerId)
+  let hx = M
+  if (job.orderNumber) {
+    font('bold', 12.5)
+    const vw = doc.getTextWidth(S(job.orderNumber))
+    font('bold', 6.5)
+    const lw = doc.getTextWidth(S(t('jobs.orderNumber').toUpperCase())) + 1
+    const bw = Math.max(vw, lw) + 7
+    fill(YELLOW)
+    doc.roundedRect(hx, 33, bw, 12.5, 2, 2, 'F')
+    doc.text(S(t('jobs.orderNumber').toUpperCase()), hx + 3.5, 37.2, { charSpace: 0.2 })
+    font('bold', 12.5)
+    doc.text(S(job.orderNumber), hx + 3.5, 43)
+    hx += bw + 6
+  }
+  if (customerName) {
+    font('bold', 6.5, YELLOW)
+    doc.text(S(t('jobs.customer').toUpperCase()), hx, 37.2, { charSpace: 0.2 })
+    font('bold', 12.5, WHITE)
+    doc.text(S(customerName), hx, 43, { maxWidth: W - M - hx })
+  }
   const statusColor: RGB = job.status === 'done' || job.status === 'shipped' ? OK : job.status === 'waiting_parts' ? YELLOW : [96, 110, 124]
   pill(t(`status.${job.status}`), W - M, 15, statusColor, statusColor === YELLOW ? INK : WHITE, 'right')
   font('normal', 7.5, [170, 178, 186])
   if (o.settings.reportCompanyName) doc.text(S(o.settings.reportCompanyName), W - M, 24, { align: 'right' })
   doc.text(S(`${t('pdf.generated')}: ${fmtDateTime(now)}`), W - M, 29, { align: 'right' })
-  y = 50
+  y = 60
 
   // ---------- Key figures ----------
   const manHours = health?.manHours ?? 0
@@ -291,8 +314,8 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
     [t('jobs.orderNumber'), job.orderNumber ?? '-'], [t('jobs.customer'), c.customer(job.customerId) || '-'],
     [t('jobs.type'), c.jobType(job.jobTypeId)], [t('jobs.model'), c.model(job.modelId) || '-'],
     [t('jobs.quantity'), String(job.quantity)], [t('jobs.timingMode'), t(`jobs.timing.${job.timingMode}`)],
-    [t('jobs.receivedAt'), fmtDateTime(job.receivedAt)], [t('jobs.dueAt'), fmtDateTime(job.dueAt)],
-    [t('excel.closedAt'), fmtDateTime(job.closedAt)], [t('jobs.status'), t(`status.${job.status}`)],
+    [t('jobs.receivedAt'), job.receivedUnknown ? '-' : fmtDateTime(job.receivedAt)], [t('excel.closedAt'), fmtDateTime(job.closedAt)],
+    [t('jobs.status'), t(`status.${job.status}`)],
   ]
   if (job.isRework) kv.push([t('jobs.isRework'), t('common.yes')])
   if (job.excludeFromStats) kv.push([t('jobs.excludeFromStats'), t('common.yes')])
@@ -301,6 +324,7 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
     ensure(8)
     for (const [k, [label, value]] of kv.slice(i, i + 2).entries()) {
       const x = M + k * (cw + 8)
+      if (i === 0) { fill(HL); doc.rect(x - 1.5, y - 4.4, cw + 3, 6.4, 'F') }
       font('normal', 8.5, MUTED)
       doc.text(S(label), x, y)
       font('bold', 9.5)
@@ -332,7 +356,10 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
       doc.text(S(c.stage(st.stageTemplateId)), M + 8.5, y - 0.6, { maxWidth: 58 })
       font('normal', 7, MUTED)
       const who = [...new Set(list.map((e) => person(e.personId)?.name ?? '-'))].join(', ')
-      doc.text(S(`${t(`stageStatus.${s.status}`)}${who ? ` - ${who}` : ''}`), M + 8.5, y + 3, { maxWidth: 58 })
+      // "Lo hizo otro" with nobody's time sent: say so instead of a bare zero.
+      const other = isDone && st.byOther && !list.length
+        ? `${t('quick.byOtherDone', { name: st.byOther.name || t('quick.someone') })} - ${t('quick.noTime')}` : ''
+      doc.text(S(other || `${t(`stageStatus.${s.status}`)}${who ? ` - ${who}` : ''}`), M + 8.5, y + 3, { maxWidth: 58 })
       fill(SOFT)
       doc.roundedRect(barX, y - 3, barW, 4.2, 1.2, 1.2, 'F')
       if (s.real > 0) { fill(isDone ? STEEL : OK); doc.roundedRect(barX, y - 3, Math.max(1.2, (s.real / max) * barW), 4.2, 1.2, 1.2, 'F') }
@@ -366,18 +393,21 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
     const byPerson = crewIds
       .map((pid) => ({ pid, rows: rows.filter((r) => (r.e.personId ?? '') === pid).sort((x, y) => x.seg.from - y.seg.from) }))
       .sort((a, b) => (person(a.pid)?.name ?? '').localeCompare(person(b.pid)?.name ?? ''))
-    heading(t('pdf.timeLog'), t('pdf.timeLogCount', { count: rows.length }))
+    // Highlighted: accounting bills the customer from these hours.
+    heading(t('pdf.timeLog'), t('pdf.timeLogCount', { count: rows.length }), 22, true)
     for (const { pid, rows: mine } of byPerson) {
       const p = person(pid)
       const total = mine.reduce((a, r) => a + r.seg.ms, 0)
-      ensure(24)
-      font('bold', 10)
-      doc.text(S(p?.name ?? '-'), M, y)
+      ensure(26)
+      fill(HL)
+      doc.roundedRect(M, y - 4.6, W - 2 * M, 7, 1.5, 1.5, 'F')
+      font('bold', 10.5)
+      doc.text(S(p?.name ?? '-'), M + 2.5, y)
       const nameW = doc.getTextWidth(S(p?.name ?? '-'))
-      if (p) { font('normal', 8, MUTED); doc.text(S(t(`people.roles.${p.role}`)), M + nameW + 3, y) }
-      font('bold', 10)
-      doc.text(S(hrs(total)), W - M, y, { align: 'right' })
-      y += 2.5
+      if (p) { font('normal', 8, STEEL); doc.text(S(t(`people.roles.${p.role}`)), M + 2.5 + nameW + 3, y) }
+      font('bold', 10.5)
+      doc.text(S(hrs(total)), W - M - 2.5, y, { align: 'right' })
+      y += 3.5
       table([t('pdf.date'), t('sessions.stage'), t('pdf.in'), t('pdf.out'), t('pdf.hours'), ''],
         mine.map(({ e, seg }) => [
           fmtDate(seg.from), c.stage(stages.find((s) => s.id === e.jobStageId)?.stageTemplateId) || '-',
@@ -386,9 +416,21 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
           columnStyles: { 0: { cellWidth: 44 }, 1: { cellWidth: 44 }, 2: { cellWidth: 28 }, 3: { cellWidth: 28 }, 4: { cellWidth: 20, halign: 'right', fontStyle: 'bold' }, 5: { textColor: [138, 93, 0], fontStyle: 'bold' } },
           didParseCell: (d: { section: string; column: { index: number }; cell: { styles: { halign: string } } }) => { if (d.section === 'head' && d.column.index === 4) d.cell.styles.halign = 'right' },
           foot: [['', '', '', S(t('pdf.orderTotal')), S(hrs(total)), '']],
-          footStyles: { fillColor: WHITE, textColor: INK, fontStyle: 'bold', halign: 'right', lineWidth: { top: 0.3 }, lineColor: LINE },
+          headStyles: { fillColor: YELLOW, textColor: INK, fontStyle: 'bold', fontSize: 8 },
+          footStyles: { fillColor: HL, textColor: INK, fontStyle: 'bold', halign: 'right', lineWidth: { top: 0.3 }, lineColor: YELLOW },
           showFoot: 'lastPage',
         })
+    }
+    if (byPerson.length > 1) {
+      // One total for everyone, so nobody has to add the tables up.
+      ensure(12)
+      const all = rows.reduce((a, r) => a + r.seg.ms, 0)
+      fill(YELLOW)
+      doc.roundedRect(M, y - 1, W - 2 * M, 9, 2, 2, 'F')
+      font('bold', 10.5)
+      doc.text(S(t('pdf.timeLogTotal', { count: byPerson.length })), M + 3, y + 5)
+      doc.text(S(hrs(all)), W - M - 3, y + 5, { align: 'right' })
+      y += 14
     }
   }
 
@@ -422,6 +464,15 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
 
   // ---------- Torque readings: torque wrench (heads, lb·ft) ----------
   // A job can mix pieces: each kind of reading gets its own table.
+  // ---------- How the heads arrived (1.40): per serial, torque set on arrival and torque it really gave ----------
+  const arrived = items.filter((i) => i.arrivalSet !== undefined || i.arrivalReal !== undefined || !!i.spring1Color || i.spring2Lines !== undefined)
+  if (arrived.length) {
+    heading(t('arrival.title'), undefined, Math.min(items.length, 10) * 7 + 18)
+    table([t('arrival.piece'), t('jobs.serial'), t('arrival.set'), t('arrival.real'), t('arrival.spring1'), t('arrival.spring2')],
+      items.map((it, i) => [String(i + 1), it.serialNumber || '-', it.arrivalSet === undefined ? '-' : nf(it.arrivalSet, 2), it.arrivalReal === undefined ? '-' : nf(it.arrivalReal, 2),
+        springLabel(it.spring1Color, t) ?? '-', it.spring2Lines === undefined ? '-' : String(it.spring2Lines)]),
+      { columnStyles: { 2: { halign: 'right' }, 3: { halign: 'right', fontStyle: 'bold' }, 5: { halign: 'right' } } })
+  }
   const wrenchRows = torque.filter((m) => rowMode(m) === 'wrench')
   const machineRows = torque.filter((m) => rowMode(m) === 'machine')
   if (wrenchRows.length) {
@@ -623,11 +674,11 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
     }
   }
 
-  // ---------- Customer approval ----------
-  heading(t('approval.title'), undefined, 38)
-  draw(LINE)
-  doc.setLineWidth(0.3).roundedRect(M, y - 3, W - 2 * M, 34, 2, 2, 'S')
+  // ---------- Customer approval (only jobs signed before 2026-12; nobody signs now) ----------
   if (approval) {
+    heading(t('approval.title'), undefined, 38)
+    draw(LINE)
+    doc.setLineWidth(0.3).roundedRect(M, y - 3, W - 2 * M, 34, 2, 2, 'S')
     font('normal', 8.5, MUTED)
     doc.text(S(t('approval.name')), M + 4, y + 2)
     font('bold', 10)
@@ -640,15 +691,8 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
     doc.line(W - M - 76, y + 24, W - M - 6, y + 24)
     font('normal', 7, MUTED)
     doc.text(S(t('pdf.signature')), W - M - 41, y + 28, { align: 'center' })
-  } else {
-    font('italic', 9.5, MUTED)
-    doc.text(S(t('pdf.notApproved')), M + 4, y + 4)
-    draw(STEEL)
-    doc.line(W - M - 76, y + 24, W - M - 6, y + 24)
-    font('normal', 7, MUTED)
-    doc.text(S(t('pdf.signature')), W - M - 41, y + 28, { align: 'center' })
+    y += 36
   }
-  y += 36
 
   // ---------- Slim header on later pages, footer on every page ----------
   const pages = doc.getNumberOfPages()
@@ -660,9 +704,10 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
       fill(YELLOW)
       doc.rect(0, 12, W, 0.8, 'F')
       font('bold', 9, WHITE)
-      doc.text(S(title), M, 7.8, { maxWidth: W - 2 * M - 50 })
-      font('normal', 8, [200, 206, 212])
-      if (job.orderNumber) doc.text(S(job.orderNumber), W - M, 7.8, { align: 'right' })
+      doc.text(S(title), M, 7.8, { maxWidth: W - 2 * M - 85 })
+      const slim = [job.orderNumber, c.customer(job.customerId)].filter(Boolean).join('  -  ')
+      font('bold', 8.5, YELLOW)
+      if (slim) doc.text(S(slim), W - M, 7.8, { align: 'right' })
     }
     if (into) continue // the work-order PDF adds one footer with the pages of the whole order
     draw(LINE)

@@ -1,6 +1,7 @@
 import { createHashRouter, Navigate } from 'react-router'
 import { Layout } from './Layout'
 import { WorkView } from '../views/work/WorkView'
+import { QuickControlPage } from '../features/control/QuickControl'
 import { AdminLayout } from '../views/admin/AdminLayout'
 import { useSettings } from '../stores/settingsStore'
 
@@ -10,7 +11,9 @@ const page = <K extends string>(name: K, load: () => Promise<Record<K, React.Com
   async () => ({ Component: (await load())[name] })
 
 function Home() {
-  const view = useSettings((s) => s.settings.view)
+  const { view, deviceRole } = useSettings((s) => s.settings)
+  // The area lead never punches: their phone opens on the jobs the technicians sent.
+  if (deviceRole === 'lead') return <Navigate to="/admin/jobs" replace />
   return <Navigate to={view === 'admin' ? '/admin' : '/work'} replace />
 }
 
@@ -21,6 +24,8 @@ export const router = createHashRouter([
     children: [
       { index: true, element: <Home /> },
       { path: 'work', element: <WorkView /> },
+      // Quick control for a technician's phone (1.40): the open jobs as a media player.
+      { path: 'work/control', element: <QuickControlPage /> },
       // New job from the punch board, without going through Admin (and its PIN).
       { path: 'work/new', lazy: async () => {
         const { JobForm } = await import('../features/jobs/JobForm')
@@ -37,14 +42,14 @@ export const router = createHashRouter([
           { path: 'jobs/:id', lazy: page('JobDetail', () => import('../features/jobs/JobDetail')) },
           { path: 'jobs/:id/edit', lazy: page('JobForm', () => import('../features/jobs/JobForm')) },
           { path: 'jobs/:id/report', lazy: page('JobReportPage', () => import('../features/reports/JobReportPage')) },
-          { path: 'items/:id', lazy: page('ItemPage', () => import('../features/sheets/ItemPage')) },
           { path: 'timesheet', lazy: page('TimesheetPage', () => import('../features/timesheet/TimesheetPage')) },
           { path: 'people', lazy: page('PeoplePage', () => import('../features/people/PeoplePage')) },
           { path: 'health', lazy: page('HealthPage', () => import('../features/health/HealthPage')) },
           { path: 'stats', lazy: page('StatsPage', () => import('../features/stats/StatsPage')) },
           { path: 'catalogs', lazy: page('CatalogsPage', () => import('../features/catalogs/CatalogsPage')) },
           { path: 'models/:id', lazy: page('ModelPage', () => import('../features/catalogs/ModelPage')) },
-          { path: 'reports', lazy: page('ReportsPage', () => import('../features/reports/ReportsPage')) },
+          // Excel and the PDF header live in Settings since 1.40.
+          { path: 'reports', element: <Navigate to="/admin/settings" replace /> },
           { path: 'settings', lazy: page('SettingsPage', () => import('../views/admin/SettingsPage')) },
           { path: 'settings/pdf-samples', lazy: page('PdfSamplesPage', () => import('../features/settings/PdfSamplesPage')) },
         ],

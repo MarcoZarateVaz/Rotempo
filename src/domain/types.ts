@@ -16,7 +16,7 @@ export interface BaseEntity {
 export type DataMode = 'personal' | 'company'
 export type ThemeName = 'light' | 'dark'
 export type ViewName = 'work' | 'admin'
-export type LockTimeoutMin = 0 | 1 | 5 | 15 | 30
+export type LockTimeoutMin = 0 | 1 | 5 | 15 | 30 | 60 | 120 | 240 | 480
 
 /** Weekly work schedule used to flag timers left running and count working days. */
 export interface WorkSchedule {
@@ -41,6 +41,8 @@ export interface Settings {
   /** PIN lock on/off (the PIN itself stays stored). */
   lockEnabled: boolean
   lockTimeoutMin: LockTimeoutMin
+  /** 1.40: the lock default was moved to 15 minutes once. */
+  lockDefault15?: boolean
   adminRequiresPin: boolean
   /** No longer used (the long-session alert was removed in 1.9.0); older devices may still store it. */
   longTimerWarnMin?: number
@@ -64,6 +66,12 @@ export interface Settings {
   /** Spindle test-machine limits, N·m. undefined = machine defaults (0.550 / 0.070), null = off. */
   torqueLimit?: number | null
   torqueDevLimit?: number | null
+  /**
+   * 1.40: who uses this phone. 'tech' = one technician punching their own time (ownerPersonId);
+   * 'lead' = the area lead. Unset (devices set up before 1.40) works like 'lead': the shared punch board.
+   */
+  deviceRole?: DeviceRole
+  ownerPersonId?: string
   /** 1.39: the grease filling stage was added to the jobs that were open (done once per device). */
   greaseStageOpenJobs?: boolean
   updatedAt: number
@@ -118,8 +126,10 @@ export interface Job extends BaseEntity {
   /** No longer used (its checkbox did nothing and was removed in 1.10.0); old records may still carry it. */
   isRetroactive?: boolean
   receivedAt: number
+  /** 1.40: nobody knew when it arrived; receivedAt is then only when the job was created (for sorting) and is not shown. */
+  receivedUnknown?: boolean
   closedAt?: number
-  /** Promised delivery date (Phase 3 alerts). */
+  /** Promised delivery date (Phase 3 alerts). Taken out in 1.40 (Joker): no longer asked, shown or flagged; old values stay stored. */
   dueAt?: number
   shippedAt?: number
   /** Company mode only */
@@ -141,12 +151,21 @@ export interface Job extends BaseEntity {
    * the averages). Such a job is split into one job per model when the app opens (data/legacyGroups.ts).
    */
   extraGroups?: Array<{ id: string; jobTypeId: string; modelId?: string; quantity: number }>
+  /** Ids of jobs from other phones that were joined into this one ("Enviar al líder", 1.40), so a re-send finds it. */
+  mergedFrom?: string[]
 }
 
 export interface JobItem extends BaseEntity {
   jobId: string
   serialNumber?: string
+  /** No longer asked since 1.40 (Joker doesn't use it); old values stay stored. */
   position?: string
+  /** Heads, "How they arrived" (1.40): torque it came set at, and torque it really gives, lb·ft, before the repair. */
+  arrivalSet?: number
+  arrivalReal?: number
+  /** Heads, "How they arrived": colour of spring 1 (free text) and number of lines on spring 2. */
+  spring1Color?: string
+  spring2Lines?: number
 }
 
 export interface Customer extends BaseEntity {
@@ -160,9 +179,17 @@ export interface JobStage extends BaseEntity {
   order: number
   status: 'pending' | 'active' | 'done' | 'skipped'
   excludeFromStats: boolean
+  /**
+   * 1.40 "Lo hizo otro": the stage was done by someone else and this phone does not know the time.
+   * Only with status 'done'. `name` is who did it, when known. It adds no hours: when the lead joins the
+   * files, the real time someone sent for the stage counts; with none, the stage shows "no time recorded"
+   * and stays out of the averages.
+   */
+  byOther?: { name?: string; at: number }
 }
 
 export type PersonRole = 'technician' | 'area_lead' | 'manager'
+export type DeviceRole = 'tech' | 'lead'
 
 /** Someone whose time is punched: technicians, area leads and managers. */
 export interface Person extends BaseEntity {

@@ -1,8 +1,11 @@
 import type { RotempoDB } from './db'
+import { oneOpenPerPerson } from './oneOpen'
 import { decryptWithPassword, encryptWithPassword, fromB64, InvalidBackupError, toB64 } from '../security/crypto'
 
 /** Tables never written to a backup file: the PIN stays on its own device. */
 const EXCLUDED = new Set(['security'])
+/** Tables that hold pictures. A "data only" backup leaves them out (1.40, Joker): small, quick, weekly. */
+export const PHOTO_TABLES = new Set(['photos', 'modelAttachments', 'approvals'])
 export const BACKUP_FORMAT = 1
 
 export interface BackupPayload {
@@ -11,6 +14,8 @@ export interface BackupPayload {
   createdAt: number
   schemaVersion: number
   tables: Record<string, unknown[]>
+  /** false = data only: the photo tables are not in the file (and a restore leaves this device's photos alone). */
+  photos?: boolean
 }
 
 export interface BackupSummary {
@@ -52,18 +57,18 @@ export async function gunzip(data: Uint8Array<ArrayBuffer>): Promise<Uint8Array<
   return new Uint8Array(await new Response(stream).arrayBuffer())
 }
 
-export async function buildPayload(db: RotempoDB): Promise<BackupPayload> {
+export async function buildPayload(db: RotempoDB, { photos = true }: { photos?: boolean } = {}): Promise<BackupPayload> {
   const tables: Record<string, unknown[]> = {}
   for (const table of db.tables) {
-    if (EXCLUDED.has(table.name)) continue
+    if (EXCLUDED.has(table.name) || (!photos && PHOTO_TABLES.has(table.name))) continue
     tables[table.name] = (await encodeValue(await table.toArray())) as unknown[]
   }
-  return { format: BACKUP_FORMAT, app: 'rotempo', createdAt: Date.now(), schemaVersion: db.verno, tables }
+  return { format: BACKUP_FORMAT, app: 'rotempo', createdAt: Date.now(), schemaVersion: db.verno, tables, ...(photos ? {} : { photos: false }) }
 }
 
-/** Full encrypted backup (data + photos + attachments) as file bytes. */
-export async function createBackup(db: RotempoDB, password: string): Promise<Uint8Array<ArrayBuffer>> {
-  const json = JSON.stringify(await buildPayload(db))
+/** Encrypted backup as file bytes: everything (data + photos + attachments), or data only with { photos: false }. */
+export async function createBackup(db: RotempoDB, password: string, opts: { photos?: boolean } = {}): Promise<Uint8Array<ArrayBuffer>> {
+  const json = JSON.stringify(await buildPayload(db, opts))
   return encryptWithPassword(await gzip(new TextEncoder().encode(json)), password)
 }
 
@@ -89,7 +94,8 @@ export type RestoreMode = 'replace' | 'merge'
  * Local device settings (language, theme, lock) are kept when merging.
  */
 export async function restoreBackup(db: RotempoDB, payload: BackupPayload, mode: RestoreMode): Promise<void> {
-  const tables = db.tables.filter((t) => !EXCLUDED.has(t.name))
+  // A table the file doesn't carry (photos in a data-only backup) is left as it is, even when replacing.
+  const tables = db.tables.filter((t) => !EXCLUDED.has(t.name) && t.name in payload.tables)
   await db.transaction('rw', tables, async () => {
     for (const table of tables) {
       const incoming = (payload.tables[table.name] ?? []).map(decodeValue) as Array<{ id: string; updatedAt?: number; at?: number }>
@@ -117,7 +123,9 @@ export async function restoreBackup(db: RotempoDB, payload: BackupPayload, mode:
       if (toPut.length) await table.bulkPut(toPut)
     }
   })
+  // Merging a backup can bring back a session left open in it while another one is open here.
+  await oneOpenPerPerson(db)
 }
 
-export const backupFileName = (date = new Date()) =>
-  `rotempo-respaldo-${date.toISOString().slice(0, 16).replace(/[:T]/g, '-')}.rtbk`
+export const backupFileName = (date = new Date(), photos = true) =>
+  `rotempo-respaldo-${photos ? 'con-fotos' : 'datos'}-${date.toISOString().slice(0, 16).replace(/[:T]/g, '-')}.rtbk`

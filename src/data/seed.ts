@@ -20,10 +20,12 @@ export const defaultSettings = (): Settings => ({
   language: 'en',
   theme: 'dark',
   view: 'work',
-  dataMode: 'personal',
+  // 1.40: everything on (photos, parts, serials); the Personal mode is only kept for older devices.
+  dataMode: 'company',
   setupCompleted: false,
   lockEnabled: true,
-  lockTimeoutMin: 5,
+  // 1.40 (Joker): 5 minutes locked it all the time; 15 is his pick.
+  lockTimeoutMin: 15,
   adminRequiresPin: false,
   backupReminderDays: 7,
   wakeLock: true,
@@ -51,6 +53,9 @@ export async function ensureSeeded(db: RotempoDB): Promise<void> {
     if ((await db.pauseReasons.count()) === 0)
       await db.pauseReasons.bulkAdd(BUILTIN_PAUSE_REASONS.map(([k, category], i) => ({ ...catalogItem(k, i), category })))
   })
+  // 1.40: the old 5-minute default (and beta.12's 4 hours) becomes 15 minutes, once per device; other picks stay.
+  const st = await db.settings.get('app')
+  if (st && !st.lockDefault15) await db.settings.put({ ...st, ...(st.lockTimeoutMin === 5 || st.lockTimeoutMin === 240 ? { lockTimeoutMin: 15 } : {}), lockDefault15: true })
   // Stages added in later versions, once per device.
   await addGreaseStage(db)
   await addGreaseStageToOpenJobs(db)

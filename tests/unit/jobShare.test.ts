@@ -5,6 +5,27 @@ import { loadDemoData } from '../../src/data/demo'
 import { buildJobShare, importJobShare, jobShareBytes, readJobShare, InvalidJobFileError } from '../../src/data/jobShare'
 import { createBackup } from '../../src/data/backup'
 import { createTorqueRepo } from '../../src/data/repositories/torqueRepo'
+import { findMergeTarget } from '../../src/data/jobShare'
+import { createJobRepo } from '../../src/data/repositories/jobRepo'
+import type { RotempoDB } from '../../src/data/db'
+import type { Job } from '../../src/domain/types'
+
+/** One technician's phone with one job (its own ids) on order ORD-7, model HSK-63, and one closed session. */
+async function techPhone(name: string, start: number, order = 'ORD-7') {
+  const db = await freshDb()
+  const first = <T extends { builtinKey?: string }>(a: T[]) => a.filter((x) => x.builtinKey).sort((x, y) => x.builtinKey!.localeCompare(y.builtinKey!))[0]!
+  const type = first(await db.jobTypes.toArray())
+  const tpl = first(await db.stageTemplates.toArray())
+  const t = 1_000
+  const modelId = `m-${name}`, jobId = `j-${name}`, stageId = `s-${name}`, personId = `p-${name}`
+  await db.models.add({ id: modelId, createdAt: t, updatedAt: t, jobTypeId: type.id, name: 'HSK-63', active: true })
+  await db.people.add({ id: personId, createdAt: t, updatedAt: t, name, role: 'technician', countsForStats: true, active: true })
+  await db.jobs.add({ id: jobId, createdAt: t, updatedAt: t, jobTypeId: type.id, modelId, quantity: 1, status: 'in_progress', timingMode: 'stages', isRework: false, excludeFromStats: false, receivedAt: start, orderNumber: order } as Job)
+  await db.jobStages.add({ id: stageId, createdAt: t, updatedAt: t, jobId, stageTemplateId: tpl.id, order: 0, status: 'active', excludeFromStats: false })
+  await db.timeEntries.add({ id: `e-${name}`, createdAt: t, updatedAt: t, jobId, jobStageId: stageId, personId, kind: 'work', startAt: start, endAt: start + 3_600_000, source: 'live' })
+  return { db, jobId, stageId, personId }
+}
+const send = async (db: RotempoDB, jobId: string) => readJobShare(await jobShareBytes(await buildJobShare(db, jobId)))
 
 describe('sharing one job with another device', () => {
   it('adds the job with its stages, sessions, items and readings as a new job, matching types by built-in key', async () => {
@@ -21,7 +42,9 @@ describe('sharing one job with another device', () => {
     const b = await freshDb() // another device: its own seed ids, no people
     const res = await importJobShare(b, await readJobShare(bytes))
     const copy = (await b.jobs.get(res.jobId))!
-    expect(copy.id).not.toBe(job.id)
+    // The job keeps its id (free on this device), so sending it again finds it.
+    expect(copy.id).toBe(job.id)
+    expect(res.merged).toBe(false)
     expect(copy.orderNumber).toBe(job.orderNumber)
     // Types are this device's own (matched by built-in key), not copies.
     expect((await b.jobTypes.get(copy.jobTypeId))?.builtinKey).toBe((await a.jobTypes.get(job.jobTypeId))?.builtinKey)
@@ -40,13 +63,20 @@ describe('sharing one job with another device', () => {
     expect(photo.caption).toBe('demo')
     expect(new Uint8Array(await photo.blob.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]))
 
-    // Importing the same file again adds a second copy and touches neither the first nor the people.
+    // Importing the same file again joins it to the same job and adds nothing.
     const people = await b.people.count()
     const again = await importJobShare(b, await readJobShare(bytes))
-    expect(again.jobId).not.toBe(res.jobId)
+    expect(again.jobId).toBe(res.jobId)
+    expect(again.merged).toBe(true)
+    expect(again.added).toBe(0)
     expect(again.newPeople).toEqual([])
     expect(await b.people.count()).toBe(people)
+    expect(await b.jobs.count()).toBe(1)
     expect(await count(b, res.jobId, 'timeEntries')).toBe(entries.length)
+    // "New job" on purpose still makes a separate copy, with new ids.
+    const copy2 = await importJobShare(b, await readJobShare(bytes), null)
+    expect(copy2.jobId).not.toBe(res.jobId)
+    expect(await count(b, copy2.jobId, 'timeEntries')).toBe(entries.length)
     await a.delete(); await b.delete()
   })
 
@@ -55,5 +85,105 @@ describe('sharing one job with another device', () => {
     await expect(readJobShare(await createBackup(a, 'contraseña-larga'))).rejects.toBeInstanceOf(InvalidJobFileError)
     await expect(readJobShare(new TextEncoder().encode('hola'))).rejects.toBeInstanceOf(InvalidJobFileError)
     await a.delete()
+  })
+
+  it('joins two technicians\' jobs of the same order and model into one job on the lead\'s phone', async () => {
+    const day = new Date(2026, 11, 14, 8).getTime()
+    const ana = await techPhone('Ana', day)
+    const luis = await techPhone('Luis', day + 7_200_000)
+    const lead = await freshDb()
+    const first = await importJobShare(lead, await send(ana.db, ana.jobId))
+    expect(first.merged).toBe(false)
+    const fileLuis = await send(luis.db, luis.jobId)
+    // The model is matched by name and the order by text (case and spaces ignored).
+    expect((await findMergeTarget(lead, fileLuis))?.by).toBe('order')
+    const second = await importJobShare(lead, fileLuis)
+    expect(second).toMatchObject({ merged: true, jobId: first.jobId, overlaps: [] })
+    expect(await lead.jobs.count()).toBe(1)
+    // Both sessions are on the same stage.
+    const stages = await lead.jobStages.where('jobId').equals(first.jobId).toArray()
+    expect(stages).toHaveLength(1)
+    const entries = await lead.timeEntries.where('jobId').equals(first.jobId).toArray()
+    expect(entries).toHaveLength(2)
+    expect(entries.every((e) => e.jobStageId === stages[0]!.id)).toBe(true)
+    expect((await lead.jobs.get(first.jobId))!.mergedFrom).toEqual([luis.jobId])
+
+    // Luis sends again after more work, an edit and a deletion: only the changes come in.
+    const t2 = Date.now()
+    await luis.db.timeEntries.update(`e-${'Luis'}`, { endAt: day + 7_200_000 + 1_800_000, updatedAt: t2 })
+    await luis.db.timeEntries.add({ id: 'e-Luis-2', createdAt: t2, updatedAt: t2, jobId: luis.jobId, jobStageId: luis.stageId, personId: luis.personId, kind: 'work', startAt: day + 86_400_000, endAt: day + 86_400_000 + 3_600_000, source: 'live' })
+    await luis.db.timeEntries.add({ id: 'e-Luis-3', createdAt: t2, updatedAt: t2, jobId: luis.jobId, jobStageId: luis.stageId, personId: luis.personId, kind: 'work', startAt: day + 172_800_000, endAt: day + 172_800_000 + 60_000, source: 'live' })
+    const third = await importJobShare(lead, await send(luis.db, luis.jobId))
+    expect(third).toMatchObject({ merged: true, jobId: first.jobId, added: 2, updated: 1 })
+    await luis.db.timeEntries.update('e-Luis-3', { deletedAt: t2 + 1, updatedAt: t2 + 1 })
+    // Even with the order renamed on Luis's phone, the job is found as the one already joined.
+    await luis.db.jobs.update(luis.jobId, { orderNumber: 'ORD-0007' })
+    const fourth = await importJobShare(lead, await send(luis.db, luis.jobId))
+    expect(fourth).toMatchObject({ merged: true, jobId: first.jobId, added: 0, updated: 1 })
+    const live = (await lead.timeEntries.where('jobId').equals(first.jobId).toArray()).filter((e) => !e.deletedAt)
+    expect(live.map((e) => e.id).sort()).toEqual(['e-Ana', 'e-Luis', 'e-Luis-2'])
+    expect(live.find((e) => e.id === 'e-Luis')!.endAt).toBe(day + 7_200_000 + 1_800_000)
+    for (const x of [ana.db, luis.db, lead]) await x.delete()
+  })
+
+  it('flags the same person\'s overlapping time and keeps this phone\'s job fields', async () => {
+    const day = new Date(2026, 11, 14, 8).getTime()
+    const ana = await techPhone('Ana', day)
+    const lead = await freshDb()
+    await importJobShare(lead, await send(ana.db, ana.jobId))
+    await lead.jobs.update(ana.jobId, { greaseFilled: true })
+    // The same hour typed again on another job of the same order (e.g. Ana made the job twice).
+    const twin = await techPhone('Ana', day + 1_800_000)
+    await twin.db.jobs.update(twin.jobId, { greaseFilled: false, notes: 'otra vez' })
+    const file = await send(twin.db, twin.jobId)
+    ;(file.tables.timeEntries[0] as { id: string }).id = 'e-Ana-twin'
+    ;(file.job as { id: string }).id = 'j-Ana-twin'
+    for (const r of [...file.tables.timeEntries, ...file.tables.jobStages] as unknown as Array<{ jobId: string }>) r.jobId = 'j-Ana-twin'
+    const res = await importJobShare(lead, file)
+    expect(res.merged).toBe(true)
+    expect(res.overlaps).toEqual([{ person: 'Ana', startAt: day + 1_800_000 }])
+    expect(res.conflicts).toEqual(['greaseFilled'])
+    const job = (await lead.jobs.get(ana.jobId))!
+    expect(job.greaseFilled).toBe(true)
+    expect(job.notes).toBe('otra vez')
+    for (const x of [ana.db, twin.db, lead]) await x.delete()
+  })
+
+  it('a technician who finishes the job closes it on the lead\'s phone too; stages done by different people make it ready for testing', async () => {
+    const ana = await techPhone('Ana', Date.UTC(2026, 11, 14, 14))
+    const beto = await techPhone('Beto', Date.UTC(2026, 11, 15, 14))
+    const lead = await freshDb()
+    await importJobShare(lead, await send(ana.db, ana.jobId))
+    const res = await importJobShare(lead, await send(beto.db, beto.jobId))
+    expect((await lead.jobs.get(res.jobId))?.status).toBe('in_progress')
+    // Beto finishes his stage (the same template as Ana's): every stage is done here, so the job goes to testing.
+    await beto.db.jobStages.update(beto.stageId, { status: 'done', updatedAt: 5_000 })
+    await importJobShare(lead, await send(beto.db, beto.jobId))
+    expect((await lead.jobs.get(res.jobId))?.status).toBe('testing')
+    // Then he taps Terminar: done, with its close time.
+    await beto.db.jobs.update(beto.jobId, { status: 'done', closedAt: 9_000, updatedAt: 9_000 })
+    await importJobShare(lead, await send(beto.db, beto.jobId))
+    const job = (await lead.jobs.get(res.jobId))!
+    expect(job.status).toBe('done')
+    expect(job.closedAt).toBe(9_000)
+    // An older file never moves it back.
+    await importJobShare(lead, await send(ana.db, ana.jobId))
+    expect((await lead.jobs.get(res.jobId))?.status).toBe('done')
+    for (const x of [ana.db, beto.db, lead]) await x.delete()
+  })
+
+  it('importing again after the job went to the trash adds it once, and a re-send updates instead of repeating', async () => {
+    const ana = await techPhone('Ana', Date.UTC(2026, 11, 14, 14))
+    const lead = await freshDb()
+    const first = await importJobShare(lead, await send(ana.db, ana.jobId))
+    await createJobRepo(lead).remove(first.jobId)
+    const again = await importJobShare(lead, await send(ana.db, ana.jobId))
+    expect(again.jobId).not.toBe(first.jobId)
+    await ana.db.timeEntries.add({ id: 'e2', createdAt: 2, updatedAt: 2, jobId: ana.jobId, jobStageId: ana.stageId, personId: ana.personId, kind: 'work', startAt: 5e12, endAt: 5e12 + 60_000, source: 'live' })
+    const third = await importJobShare(lead, await send(ana.db, ana.jobId))
+    expect(third.jobId).toBe(again.jobId)
+    expect(third.added).toBe(1)
+    expect((await lead.timeEntries.where('jobId').equals(again.jobId).toArray()).filter((e) => !e.deletedAt)).toHaveLength(2)
+    for (const x of [ana.db, lead]) await x.delete()
   })
 })

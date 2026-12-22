@@ -15,6 +15,6 @@ test('"Guardar y volver a trabajos" saves the field being typed and goes back to
   await expect(page.locator('main h1')).toHaveText('Trabajos')
   await page.goBack()
   await expect(page.locator('section', { has: page.getByRole('heading', { name: 'Mediciones de torque' }) }).getByLabel('Condiciones de la prueba')).toHaveValue('#20 · 400 · 200')
-  // Also at the end of the page.
-  await expect(page.getByRole('button', { name: 'Guardar y volver a trabajos' })).toHaveCount(2)
+  // Only at the end of the page since 1.40.
+  await expect(page.getByRole('button', { name: 'Guardar y volver a trabajos' })).toHaveCount(1)
 })

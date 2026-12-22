@@ -67,8 +67,8 @@ test('the job page in admin has the same punch actions as the board', async ({ p
   await dlg.getByRole('button', { name: 'Terminar trabajo' }).click()
   await expect(page.getByText('Terminado', { exact: true }).first()).toBeVisible()
   // Shipping and reopening are the only status changes made by hand.
-  await page.getByRole('button', { name: 'Marcar como enviado' }).click()
-  await expect(page.getByText('Enviado', { exact: true }).first()).toBeVisible()
+  await page.getByRole('button', { name: 'Marcar como entregado a almacén' }).click()
+  await expect(page.getByText('Entregado a almacén', { exact: true }).first()).toBeVisible()
   await page.getByRole('button', { name: 'Reabrir trabajo' }).click()
   await expect(page.getByRole('button', { name: 'Terminar trabajo' })).toBeVisible()
 })
@@ -183,7 +183,7 @@ test('the board is compact: only the current stages, with a button to see them a
 
   // Finishing the current stage moves the window on; the finished one is hidden.
   await stages.first().getByRole('button', { name: /^Terminar etapa/ }).click()
-  await expect(stages.first()).toContainText('Limpieza')
+  await expect(stages.first()).toContainText('Pulido')
   await expect(job.getByText(/1 de 8 terminadas/)).toBeVisible()
 })
 

@@ -25,7 +25,7 @@ const INIT = `
 export async function launch({ lang }) {
   const L = lang === 'en' ? 'en_US' : lang === 'it' ? 'it_IT' : 'es_MX'
   const browser = await chromium.launch({ env: { ...process.env, LANG: `${L}.UTF-8`, LANGUAGE: L }, executablePath: process.env.PW_CHROMIUM_PATH || undefined, args: [`--lang=${lang === 'en' ? 'en-US' : lang === 'it' ? 'it-IT' : 'es-MX'}`, '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-video-capture=${path.join(TMP, 'fakecam.y4m')}`] })
-  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, permissions: ['camera'], acceptDownloads: true, reducedMotion: 'no-preference', locale: lang === 'en' ? 'en-US' : lang === 'it' ? 'it-IT' : 'es-MX', timezoneId: 'America/Mexico_City' })
+  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, permissions: ['camera'], acceptDownloads: true, reducedMotion: 'no-preference', locale: lang === 'en' ? 'en-US' : lang === 'it' ? 'it-IT' : 'es-MX', timezoneId: 'America/New_York' })
   await ctx.addInitScript(INIT)
   const page = await ctx.newPage()
   const cdp = await ctx.newCDPSession(page)

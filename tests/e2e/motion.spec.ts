@@ -10,7 +10,7 @@ test('changing pages animates the new page from the side it comes from', async (
   await expect(page.getByRole('heading', { name: 'Trabajos', level: 1 })).toBeVisible()
   await page.getByRole('navigation').getByRole('link', { name: 'Ajustes' }).click()
   await expect(pageAnimation(page)).toHaveClass('page-fwd')
-  await page.getByRole('navigation').getByRole('link', { name: 'Tablero' }).click()
+  await page.getByRole('navigation', { name: 'Administración' }).getByRole('link', { name: 'Salud del taller' }).click()
   await expect(pageAnimation(page)).toHaveClass('page-back')
   await page.getByRole('banner').getByRole('link', { name: 'Trabajo', exact: true }).click()
   await expect(pageAnimation(page)).toHaveClass('page-zoom')

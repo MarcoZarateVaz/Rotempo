@@ -430,3 +430,22 @@ describe('correcting times from the board', () => {
     await expect(entries.update(old.id, { endAt: undefined })).rejects.toThrow('already-open')
   })
 })
+
+describe('one job at a time', () => {
+  it('a backup or an undo that leaves someone open on two jobs keeps only the newest', async () => {
+    const { oneOpenPerPerson } = await import('../../src/data/oneOpen')
+    const { db, clock, punch, mk, ana } = await setup()
+    const a = await mk()
+    const b = await mk()
+    await punch.punchIn([ana.id], a.id)
+    clock.advance(30 * M)
+    // As a merged backup would leave it: a second open session on another job.
+    await db.timeEntries.add({ id: 'x', createdAt: clock(), updatedAt: clock(), jobId: b.id, personId: ana.id, kind: 'work', startAt: clock(), source: 'live' })
+    expect(await oneOpenPerPerson(db)).toBe(1)
+    const o = await open(db)
+    expect(o).toHaveLength(1)
+    expect(o[0]!.jobId).toBe(b.id)
+    expect(await work(db, a.id, clock() + H, ana.id)).toBe(30 * M)
+    expect(await oneOpenPerPerson(db)).toBe(0)
+  })
+})

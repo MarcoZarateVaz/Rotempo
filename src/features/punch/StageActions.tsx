@@ -8,6 +8,7 @@ import { ConfirmDialog } from '../../ui/ConfirmDialog'
 import { Modal } from '../../ui/Modal'
 import { CheckCircleIcon, CheckIcon, ClockIcon, MoreIcon, NextIcon, PunchInIcon, PunchOutIcon, ReopenIcon, TimerIcon, TrashIcon } from '../../ui/icons'
 import { useNames } from '../../ui/useNames'
+import { useDevice } from '../../ui/useDevice'
 import { PunchDialog } from './PunchDialog'
 import { PunchOutDialog } from './PunchOutDialog'
 import { OvertimeDialog } from './OvertimeDialog'
@@ -46,7 +47,10 @@ export function StageActions({ jobId, stage, stages, here, people, suggestIn, on
   const [extra, setExtra] = useState(false)
   const [times, setTimes] = useState(false)
   const name = names.stage(stage.stageTemplateId)
-  const live = here.length > 0
+  // A technician's phone punches only its owner, in one tap (no dialog): the time is now, and Undo is on the board.
+  const me = useDevice().owner?.id
+  const meHere = !!me && here.some((e) => e.personId === me)
+  const live = me ? meHere : here.length > 0
   const complete = isComplete(stage)
   const i = stages.findIndex((s) => s.id === stage.id)
   const lastOpen = !stages.slice(i + 1).some((s) => !isComplete(s))
@@ -66,13 +70,13 @@ export function StageActions({ jobId, stage, stages, here, people, suggestIn, on
 
   return (
     <>
-      <Button mutates variant={suggestIn && !live ? 'go' : 'secondary'} icon={PunchInIcon} className={cls}
-        onClick={() => setPunch({ stageId: stage.id })} aria-label={`${t('punch.in')}: ${name}`} title={t('punch.in')}>
+      {!meHere && <Button mutates variant={suggestIn && !live ? 'go' : 'secondary'} icon={PunchInIcon} className={cls}
+        onClick={() => (me ? void repos.punch.punchIn([me], jobId, { stageId: stage.id }) : setPunch({ stageId: stage.id }))} aria-label={`${t('punch.in')}: ${name}`} title={t('punch.in')}>
         <span>{t('punch.in')}</span>
-      </Button>
+      </Button>}
       {live && (
         <Button mutates variant="secondary" icon={PunchOutIcon} className={`${cls} text-alert`}
-          onClick={() => setOut(true)} aria-label={`${t('punch.out')}: ${name}`} title={t('punch.out')}>
+          onClick={() => (me ? void repos.punch.punchOut([me]) : setOut(true))} aria-label={`${t('punch.out')}: ${name}`} title={t('punch.out')}>
           <span>{t('punch.out')}</span>
         </Button>
       )}

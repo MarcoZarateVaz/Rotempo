@@ -9,12 +9,15 @@ export function usePdfShare(title: string) {
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const [ready, setReady] = useState<File | null>(null)
-  const run = (build: () => Promise<File>) => {
+  /** `onDone` runs once the file was shared or downloaded (not when the person cancels). */
+  const run = (build: () => Promise<File>, onDone?: () => void) => {
     setFailed(false)
     const go = async () => {
       const file = ready ?? await build()
       setReady(null)
-      if ((await shareFile(file, title)) === 'needsTap') setReady(file)
+      const res = await shareFile(file, title)
+      if (res === 'needsTap') setReady(file)
+      else if (res === 'shared' || res === 'downloaded') onDone?.()
     }
     setBusy(!ready)
     go().catch((e: unknown) => { console.error(e); setFailed(true) }).finally(() => setBusy(false))

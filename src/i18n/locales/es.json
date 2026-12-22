@@ -15,7 +15,9 @@
     "catalogs": "Catálogos",
     "reports": "Reportes",
     "people": "Personal",
-    "health": "Salud del taller"
+    "health": "Salud del taller",
+    "myTime": "Mi tiempo",
+    "more": "Más"
   },
   "lang": {
     "label": "Idioma",
@@ -68,11 +70,11 @@
     "jobTypes": {
       "head": "Cabezal",
       "spindle": "Spindle",
-      "chuck": "Chuck"
+      "chuck": "Gripper"
     },
     "stages": {
       "disassembly": "Desarmado",
-      "cleaning": "Limpieza",
+      "cleaning": "Pulido",
       "inspection": "Inspección",
       "partsCheck": "Verificación de partes de almacén",
       "assembly": "Armado",
@@ -119,7 +121,7 @@
     "waiting_parts": "Esperando partes",
     "testing": "En prueba",
     "done": "Terminado",
-    "shipped": "Enviado"
+    "shipped": "Entregado a almacén"
   },
   "stageStatus": {
     "pending": "Pendiente",
@@ -184,7 +186,9 @@
     "protects": "que alguien que tome tu teléfono o PC abra Rotempo y vea o cambie tus datos desde la app.",
     "notProtectsTitle": "No protege:",
     "notProtects": "a alguien con conocimientos técnicos que lea la base de datos del navegador directamente, ni contra borrar los datos del navegador o desinstalar la app. Para eso están los respaldos.",
-    "deviceEncryption": "Activa el bloqueo de pantalla y el cifrado del dispositivo (BitLocker en Windows; en Android e iPhone viene activado con el bloqueo de pantalla) para proteger los datos guardados."
+    "deviceEncryption": "Activa el bloqueo de pantalla y el cifrado del dispositivo (BitLocker en Windows; en Android e iPhone viene activado con el bloqueo de pantalla) para proteger los datos guardados.",
+    "hours_one": "{{count}} hora",
+    "hours_other": "{{count}} horas"
   },
   "backup": {
     "title": "Respaldo",
@@ -192,7 +196,7 @@
     "import": "Importar respaldo",
     "exportTitle": "Crear respaldo cifrado",
     "importTitle": "Importar respaldo",
-    "passwordHelp": "Incluye datos, fotos y adjuntos, cifrados con AES-GCM. Usa una contraseña de al menos {{min}} caracteres y guárdala bien: sin ella no se puede abrir el archivo.",
+    "passwordHelp": "Va cifrado con AES-GCM. Usa una contraseña de al menos {{min}} caracteres y guárdala bien: sin ella no se puede abrir el archivo.",
     "password": "Contraseña del respaldo",
     "passwordConfirm": "Repite la contraseña",
     "passwordMismatch": "Las contraseñas no coinciden.",
@@ -217,7 +221,17 @@
     "everyDays_other": "Cada {{count}} días",
     "reminderDue": "Tu último respaldo es del {{date}}. Haz uno nuevo.",
     "reminderNever": "Aún no tienes respaldo. Crea uno en Ajustes.",
-    "transferHelp": "Para pasar tus datos a otro dispositivo: crea un respaldo aquí, copia el archivo y en el otro dispositivo usa Importar."
+    "transferHelp": "Para pasar tus datos a otro dispositivo: crea un respaldo aquí, copia el archivo y en el otro dispositivo usa Importar.",
+    "dataOnly": "Solo datos (sin fotos)",
+    "dataOnlyHelp": "Trabajos, tiempos, torques, grasa y catálogos. Pesa poco y se guarda en segundos. Ideal para cada semana.",
+    "withPhotos": "Datos y fotos ({{count}} fotos)",
+    "withPhotosHelp": "El archivo será mucho más grande y tarda más en crearse y en enviarse.",
+    "addPhotos": "Incluir también las fotos",
+    "removePhotos": "Quitar las fotos",
+    "addPhotosTitle": "¿Respaldar también las fotos?",
+    "addPhotosMsg": "Hay {{count}} fotos en este teléfono. El archivo puede pesar mucho y tardar en crearse. ¿Seguro que quieres incluirlas?",
+    "addPhotosYes": "Sí, incluir las fotos",
+    "containsNoPhotos": "Contiene {{jobs}} trabajos y {{entries}} sesiones, sin fotos. Las fotos de este teléfono se quedan como están."
   },
   "data": {
     "title": "Datos",
@@ -271,7 +285,7 @@
     "customer": "Cliente",
     "newCustomer": "Cliente nuevo",
     "orderNumber": "Número de orden",
-    "items": "Piezas (número de serie o posición)",
+    "items": "Números de serie de las piezas",
     "serial": "Número de serie",
     "position": "Posición",
     "notes": "Notas",
@@ -303,7 +317,7 @@
     "dueSoon": "Vence pronto",
     "manHours": "Horas-hombre",
     "extraHours": "Horas extra",
-    "crew": "Personas",
+    "crew": "Participaron",
     "hoursHelp": "Horas-hombre: la suma del tiempo de cada persona dentro del horario (lunes a viernes, sin lunch) más el tiempo extra marcado. La espera cuenta solo en horas laborales.",
     "stageHoursHelp": "Duración de la etapa (el equipo trabajando a la vez cuenta una vez) · horas-hombre",
     "stagePhotos_one": "{{count}} foto",
@@ -313,12 +327,22 @@
     "stagePhotosButton_one": "Fotos ({{count}})",
     "stagePhotosButton_other": "Fotos ({{count}})",
     "elapsed": "Duración",
-    "pdfMore": "Más opciones del PDF: otro idioma, sin fotos, etiquetas QR",
-    "markShipped": "Marcar como enviado",
+    "pdfMore": "Más opciones del PDF: otro idioma, sin fotos",
+    "markShipped": "Marcar como entregado a almacén",
     "reopen": "Reabrir trabajo",
     "duplicate": "Duplicar",
     "duplicateTitle": "Nuevo trabajo (copia)",
-    "saveAndHome": "Guardar y volver a trabajos"
+    "saveAndHome": "Guardar y volver a trabajos",
+    "more": "Más",
+    "hoursTitle": "Horas",
+    "moreHours": "Ver más números",
+    "pickOrType": "Elige de la lista o escribe uno nuevo",
+    "willAdd": "Es nuevo: se agrega a la lista al guardar.",
+    "moreOptions": "Más opciones (forma de medir, retrabajo, caso especial)",
+    "receivedHelp": "Déjala vacía si no se sabe cuándo llegó.",
+    "orderFormat": "Escribe los 6 números de la orden de trabajo (WO-123456).",
+    "orderHelp": "Siempre WO- y 6 números. Con este número el líder junta los trabajos de todos.",
+    "orderOld": "Esta orden se guardó antes como \"{{order}}\". Escribe los 6 números para dejarla como WO-, o déjalo vacío para no cambiarla."
   },
   "sessions": {
     "count_one": "{{count}} sesión",
@@ -376,7 +400,8 @@
     "allPeople": "Todo el personal",
     "extra": "Extra",
     "weekExtra": "Horas extra",
-    "jobWaiting": "Trabajo en espera"
+    "jobWaiting": "Trabajo en espera",
+    "days": "Días de la semana"
   },
   "stats": {
     "title": "Promedios y estimador",
@@ -472,7 +497,8 @@
     "dueSoon_other": "{{count}} trabajos vencen en los próximos 2 días",
     "waitingJobs_one": "{{count}} trabajo en espera",
     "waitingJobs_other": "{{count}} trabajos en espera",
-    "toBoard": "Tablero de punch"
+    "toBoard": "Tablero de punch",
+    "waiting": "Trabajos en espera"
   },
   "audit": {
     "title": "Historial de cambios",
@@ -743,7 +769,8 @@
     "errorReason": "¿Qué estuvo mal?",
     "wait": "Espera",
     "waitMin": "Espera (min)",
-    "add": "Agregar refacción"
+    "add": "Agregar refacción",
+    "none": "Sin refacciones."
   },
   "approval": {
     "title": "Aprobación final",
@@ -841,7 +868,8 @@
     "orderJobs_one": "{{count}} trabajo",
     "orderJobs_other": "{{count}} trabajos",
     "orderTotal": "Total",
-    "orderHelp": "Cada trabajo sigue en las páginas siguientes con su propio reporte: etapas, tiempos, fotos, mediciones y su comparación con el promedio de su tipo y modelo."
+    "orderHelp": "Cada trabajo sigue en las páginas siguientes con su propio reporte: etapas, tiempos, fotos, mediciones y su comparación con el promedio de su tipo y modelo.",
+    "timeLogTotal": "Total de horas del registro ({{count}} personas)"
   },
   "qr": {
     "title": "Etiqueta QR",
@@ -951,7 +979,8 @@
       "waitSub": "{{reason}}: {{pct}} %",
       "overtime": "Horas extra",
       "overtimeSub_one": "{{count}} persona",
-      "overtimeSub_other": "{{count}} personas"
+      "overtimeSub_other": "{{count}} personas",
+      "openWait": "{{wait}} en espera"
     },
     "chartTitle": "Trabajos por desviación respecto al promedio",
     "chartAria": "Cada punto es un trabajo, colocado según cuánto se desvió del promedio de su modelo y con tamaño según sus horas-hombre",
@@ -1137,16 +1166,17 @@
   },
   "grease": {
     "title": "Grasa",
-    "question": "¿Se llenaron de grasa o se enviaron vacíos?",
+    "question": "¿Se llenaron de grasa o se entregaron vacíos?",
     "yes": "Sí, llenos de grasa",
-    "no": "No, enviados vacíos",
+    "no": "No, entregados vacíos",
     "unanswered": "Sin contestar: no sale en el PDF.",
     "answered": "Sale en el PDF.",
     "clear": "Quitar respuesta",
     "pdfQuestion": "¿Se llenaron de grasa?",
     "pdfYes": "Sí, se llenaron de grasa",
-    "pdfNo": "No, se enviaron vacíos (sin grasa)",
-    "excel": "Llenos de grasa"
+    "pdfNo": "No, se entregaron vacíos (sin grasa)",
+    "excel": "Llenos de grasa",
+    "byStage": "Se contesta solo: terminar la etapa Llenado de grasa marca Sí, y saltarla marca No. Puedes cambiarlo aquí."
   },
   "guide": {
     "title": "Guía paso a paso",
@@ -1179,6 +1209,134 @@
     "newPeople_other": "Se agregaron {{count}} personas que no estaban en este dispositivo ({{names}}). Quedan inactivas: no salen en el tablero hasta que las actives en Personal.",
     "closed_one": "{{count}} sesión seguía abierta en el otro dispositivo: aquí queda cerrada a la hora en que se hizo el archivo.",
     "closed_other": "{{count}} sesiones seguían abiertas en el otro dispositivo: aquí quedan cerradas a la hora en que se hizo el archivo.",
-    "open": "Abrir el trabajo"
+    "open": "Abrir el trabajo",
+    "toLead": "Enviar al líder",
+    "toLeadNow": "Enviar ahora",
+    "join": "Unir al trabajo",
+    "where": "¿Dónde va?",
+    "joinFound": "Unir a {{title}}",
+    "foundSame": "es el mismo trabajo, enviado otra vez",
+    "foundOrder": "misma orden y modelo",
+    "joinOther": "Unir a otro trabajo",
+    "asNew": "Agregar como trabajo nuevo",
+    "joinHelp": "Solo entra lo nuevo: las sesiones, fotos y mediciones que ya están no se repiten, y las que cambiaron en el otro teléfono se actualizan. Los datos del trabajo que ya tienes no cambian.",
+    "joinedTitle": "Trabajo unido",
+    "joined": "Listo. Nuevas: {{added}} · Actualizadas: {{updated}}.",
+    "overlaps_one": "Revisa esta sesión: la misma persona ya tenía tiempo a esa hora. Puede estar repetida.",
+    "overlaps_other": "Revisa estas {{count}} sesiones: la misma persona ya tenía tiempo a esa hora. Pueden estar repetidas.",
+    "conflicts": "El archivo traía otro valor en: {{fields}}. Se dejó el que ya tenías.",
+    "field": {
+      "notes": "Notas",
+      "dueAt": "Fecha de entrega",
+      "torqueTestNote": "Condiciones de la prueba de torque",
+      "greaseFilled": "Grasa",
+      "torqueMode": "Forma de medir el torque",
+      "torqueTarget": "Torque de prueba"
+    },
+    "sentBy": "Lo envía:",
+    "batchTitle": "Importar {{count}} archivos",
+    "importAll": "Importar todos",
+    "batchHelp": "Se importan del más viejo al más nuevo. Cada uno se une a su trabajo (el mismo trabajo, o misma orden y modelo) o entra como trabajo nuevo. Solo entra lo nuevo.",
+    "batchDoneTitle": "Archivos importados",
+    "addedNew": "Entró como trabajo nuevo.",
+    "notAJob": "no es un trabajo de Rotempo (.rtjob).",
+    "newPeopleShort": "Persona nueva en este teléfono, inactiva: {{names}}",
+    "unsent": "Sin enviar al líder",
+    "unsentNotice_one": "1 trabajo tiene cambios sin enviar al líder:",
+    "unsentNotice_other": "{{count}} trabajos tienen cambios sin enviar al líder:"
+  },
+  "device": {
+    "title": "Este teléfono: técnico o líder de área",
+    "question": "¿Quién usa este teléfono?",
+    "help": "Cada técnico marca su propio tiempo en su teléfono. El líder de área junta los reportes de todos.",
+    "tech": "Soy técnico",
+    "techHelp": "Marco mi entrada y salida, tomo fotos y lleno torque y grasa.",
+    "lead": "Soy líder de área",
+    "leadHelp": "Veo los trabajos de todos, los promedios y la salud del taller.",
+    "yourName": "Tu nombre",
+    "nameRequired": "Escribe tu nombre.",
+    "roleTech": "Técnico: {{name}}",
+    "roleLead": "Líder de área",
+    "change": "Cambiar técnico / líder",
+    "whoAreYou": "¿Quién eres?",
+    "pickYourself": "Elige tu nombre de la lista o escríbelo.",
+    "save": "Guardar",
+    "hello": "Hola, {{name}}",
+    "notYou": "No soy yo",
+    "inFor": "Dentro desde {{time}}",
+    "out": "Fuera",
+    "pickStage": "Toca Entrada en la etapa en la que vas a trabajar.",
+    "newVersion": "Novedad: ahora cada técnico marca su tiempo en su propio teléfono."
+  },
+  "shop": {
+    "summary": "Resumen",
+    "health": "Salud"
+  },
+  "arrival": {
+    "title": "Cómo llegaron",
+    "help": "Por cada cabezal, antes de reparar: el torque en que venía ajustado (set) y el que realmente da (lb·ft), el color del resorte 1 (con sus kilos, de la tabla) y cuántas líneas tiene el resorte 2. Se guarda al salir de cada casilla y sale en el PDF.",
+    "set": "Set al llegar (lb·ft)",
+    "real": "Real al llegar (lb·ft)",
+    "piece": "Pieza",
+    "spring1": "Resorte 1 (color · kg)",
+    "spring2": "Líneas del resorte 2",
+    "summary": "{{filled}} de {{total}} piezas con datos"
+  },
+  "springs": {
+    "none": "Sin color",
+    "yellow": "Amarillo",
+    "brown": "Café",
+    "white": "Blanco",
+    "red": "Rojo",
+    "blue": "Azul",
+    "green": "Verde",
+    "violet": "Violeta",
+    "black": "Negro",
+    "pick": "Elegir color",
+    "pickTitle": "Resorte 1: ¿de qué color llegó?",
+    "chartHelp": "Tabla de resortes compensadores de cabezales 300/400/500/700. El color dice los kilos.",
+    "clear": "Quitar",
+    "typed": "Escrito a mano",
+    "linesTitle": "Resorte 2: ¿cuántas líneas tiene?",
+    "otherLines": "Otro número",
+    "pickLines": "Elegir"
+  },
+  "quick": {
+    "title": "Control rápido",
+    "open": "Abrir control rápido",
+    "notTech": "El control rápido es para el teléfono de un técnico.",
+    "prevJob": "Trabajo anterior",
+    "nextJob": "Trabajo siguiente",
+    "jobOf": "Trabajo {{n}} de {{total}}",
+    "stageOf": "Etapa {{n}} de {{total}}",
+    "wholeJob": "Trabajo completo (sin etapas)",
+    "allDone": "Todas las etapas terminadas",
+    "allDoneHelp": "Ya no quedan etapas abiertas en este trabajo.",
+    "openJob": "Abrir el trabajo",
+    "workingSince": "Trabajando · desde {{time}}",
+    "stopped": "En pausa",
+    "sessionTime": "Tiempo de esta entrada: {{time}}",
+    "todayOnJob": "Hoy en este trabajo: {{hours}}",
+    "busyElsewhere": "Ahora estás trabajando en {{job}}. Entrada aquí te cambia a este trabajo.",
+    "other": "Lo hizo otro",
+    "finishTitle": "¿Terminar {{stage}}?",
+    "finishJobTitle": "¿Terminar el trabajo?",
+    "finishJobText": "El trabajo queda terminado y tu tiempo se detiene.",
+    "lastStageText": "Es la última etapa abierta: el trabajo pasa a pruebas.",
+    "nextRunning": "Pasas directo a la etapa {{n}}: {{stage}}, y tu tiempo sigue corriendo ahí.",
+    "nextStopped": "La siguiente es la etapa {{n}}: {{stage}}.",
+    "finishAndGo": "Terminar y seguir",
+    "otherTitle": "¿{{stage}} la hizo otra persona?",
+    "otherText": "La etapa queda terminada sin sumar tiempo en este teléfono.",
+    "who": "¿Quién la hizo? (opcional)",
+    "dontKnow": "No sé",
+    "otherConfirm": "Sí, la hizo otro",
+    "otherMerge": "Al juntar los trabajos, el líder ve el tiempo real si esa persona lo envió. Si nadie lo envió, queda «sin tiempo registrado» y no cuenta en los promedios.",
+    "byOtherDone": "La hizo {{name}}",
+    "someone": "otra persona",
+    "noTime": "sin tiempo registrado",
+    "wait": "En espera",
+    "endWait": "Quitar espera",
+    "swipeHint": "Desliza ◀ ▶ para cambiar de trabajo abierto"
   }
 }

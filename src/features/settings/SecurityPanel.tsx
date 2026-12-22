@@ -10,7 +10,7 @@ import { Button } from '../../ui/Button'
 import { Modal } from '../../ui/Modal'
 import { ShieldIcon } from '../../ui/icons'
 
-const TIMEOUTS: LockTimeoutMin[] = [1, 5, 15, 30]
+const TIMEOUTS: LockTimeoutMin[] = [5, 15, 30, 60, 120, 240, 480]
 
 export function SecurityPanel() {
   const { t } = useTranslation()
@@ -55,7 +55,7 @@ export function SecurityPanel() {
         <span className="label">{t('security.lockAfter')}</span>
         <select className="input mt-1" value={settings.lockTimeoutMin} disabled={!settings.lockEnabled}
           onChange={(e) => void update({ lockTimeoutMin: Number(e.target.value) as LockTimeoutMin })}>
-          {TIMEOUTS.map((m) => <option key={m} value={m}>{t('security.minutes', { count: m })}</option>)}
+          {[...new Set([...TIMEOUTS, settings.lockTimeoutMin])].filter(Boolean).sort((a, b) => a - b).map((m) => <option key={m} value={m}>{m >= 60 ? t('security.hours', { count: m / 60 }) : t('security.minutes', { count: m })}</option>)}
           <option value={0}>{t('security.onlyOnOpen')}</option>
         </select>
       </label>

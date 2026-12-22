@@ -14,8 +14,8 @@ test('torque section opens and closes, and the grease answer is in the PDF only 
   test.setTimeout(90_000)
   await completeSetup(page, { demo: true })
   await page.goto('./#/admin/jobs/new')
-  await page.getByLabel('Número de orden').fill('ORD-GRASA')
-  await page.getByLabel('Modelo nuevo').fill('G-10')
+  await page.getByLabel('Número de orden').fill('100144')
+  await page.getByLabel('Modelo', { exact: true }).fill('G-10')
   await page.getByRole('button', { name: 'Guardar' }).click()
   await expect(page.locator('main h1')).toBeVisible()
 
@@ -46,13 +46,13 @@ test('torque section opens and closes, and the grease answer is in the PDF only 
   expect(await pdfText(page)).toContain('S\xed, se llenaron de grasa')
   await page.goBack()
 
-  // No → "No, se enviaron vacíos".
-  await grease.getByRole('button', { name: 'No, enviados vacíos' }).click()
+  // No → "No, se entregaron vacíos".
+  await grease.getByRole('button', { name: 'No, entregados vacíos' }).click()
   await expect(grease.getByRole('button', { name: 'Sí, llenos de grasa' })).toHaveAttribute('aria-pressed', 'false')
   await page.getByRole('link', { name: /^Más opciones del PDF/ }).click()
   await page.getByLabel('Idioma del reporte').selectOption('es')
   const no = await pdfText(page, process.env.SAVE_PDF)
-  expect(no).toContain('No, se enviaron vac\xedos')
+  expect(no).toContain('No, se entregaron vac\xedos')
   await page.goBack()
 
   // Clearing the answer takes it out again.

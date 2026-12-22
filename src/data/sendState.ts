@@ -1,0 +1,68 @@
+import { useSyncExternalStore } from 'react'
+import type { RotempoDB } from './db'
+
+/**
+ * "Not sent to the lead yet" (1.40, Joker): on a technician's phone, which jobs changed after the last
+ * "Send to the lead". Kept on this device only (localStorage): when each job last changed here, and when it
+ * was last sent. Changes are seen through database hooks, so every screen that saves anything counts.
+ */
+const PREFIX = `rotempo${__APP_CHANNEL__ === 'beta' ? '-beta' : ''}.`
+const CHANGED = `${PREFIX}jobChanged`
+const SENT = `${PREFIX}jobSent`
+type Times = Record<string, number>
+
+const read = (k: string): Times => {
+  try { return JSON.parse(localStorage.getItem(k) ?? '{}') as Times } catch { return {} }
+}
+const write = (k: string, v: Times) => {
+  try { localStorage.setItem(k, JSON.stringify(v)) } catch { /* storage full or private mode: no reminder */ }
+}
+
+const listeners = new Set<() => void>()
+let version = 0
+let cache: { version: number; ids: Set<string> } = { version: -1, ids: new Set() }
+const emit = () => { version++; listeners.forEach((l) => l()) }
+
+export function markChanged(jobId: unknown, at = Date.now()) {
+  if (typeof jobId !== 'string' || !jobId) return
+  const all = read(CHANGED)
+  all[jobId] = at
+  write(CHANGED, all)
+  emit()
+}
+
+/** Called when the file is shared or saved. `at` is when the file was made: later changes stay pending. */
+export function markSent(jobId: string, at: number) {
+  const all = read(SENT)
+  all[jobId] = at
+  write(SENT, all)
+  emit()
+}
+
+export function unsentIds(): Set<string> {
+  if (cache.version === version) return cache.ids
+  const changed = read(CHANGED), sent = read(SENT)
+  const ids = new Set(Object.entries(changed).filter(([id, t]) => t > (sent[id] ?? 0)).map(([id]) => id))
+  cache = { version, ids }
+  return ids
+}
+
+export const lastSentAt = (jobId: string): number | undefined => read(SENT)[jobId]
+
+export function useUnsent(): Set<string> {
+  return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, unsentIds)
+}
+
+const JOB_TABLES = ['jobItems', 'jobStages', 'timeEntries', 'photos', 'parts', 'torqueMeasurements', 'checklistResults', 'itemSheets', 'laserMarks', 'approvals'] as const
+
+/** Watches every write to a job or its rows. Installed once by the app (not in tests). */
+export function trackJobChanges(db: RotempoDB) {
+  db.jobs.hook('creating', (pk) => { markChanged(pk) })
+  db.jobs.hook('updating', (_m, pk) => { markChanged(pk) })
+  for (const name of JOB_TABLES) {
+    const table = db.table(name)
+    table.hook('creating', (_pk, obj: { jobId?: string }) => { markChanged(obj?.jobId) })
+    table.hook('updating', (mods: { jobId?: string }, _pk, obj: { jobId?: string }) => { markChanged(mods?.jobId ?? obj?.jobId) })
+    table.hook('deleting', (_pk, obj: { jobId?: string }) => { markChanged(obj?.jobId) })
+  }
+}

@@ -3,7 +3,7 @@ import { CameraIcon, CommentIcon, ImageIcon, PencilIcon, TrashIcon } from '../..
 import { useTranslation } from 'react-i18next'
 import { repos } from '../../data/repositories'
 import type { PhotoLinks } from '../../data/repositories/photoRepo'
-import { PHOTO_COMMENT_MAX, PHOTO_TAGS, type PhotoTag, type Shape } from '../../domain/photos'
+import { PHOTO_COMMENT_MAX, type PhotoTag, type Shape } from '../../domain/photos'
 import { useSettings } from '../../stores/settingsStore'
 import { useBlobUrl } from '../../ui/useBlobUrl'
 import { Modal } from '../../ui/Modal'
@@ -28,7 +28,8 @@ export function PhotoPicker({ links, defaultTags = [], big, onAdded }: { links: 
   const cam = useRef<HTMLInputElement>(null)
   const gal = useRef<HTMLInputElement>(null)
   const seq = useRef(0)
-  const [tags, setTags] = useState<PhotoTag[]>(defaultTags)
+  // 1.40 (S11): no tag buttons any more; the stage says when a photo was taken. Callers' default tags still apply.
+  const tags = defaultTags
   const [busy, setBusy] = useState(false)
   const [from, setFrom] = useState<'camera' | 'gallery'>('camera')
   const [items, setItems] = useState<Pending[]>([])
@@ -81,14 +82,6 @@ export function PhotoPicker({ links, defaultTags = [], big, onAdded }: { links: 
   const many = items.length > 1
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap gap-2" role="group" aria-label={t('photos.tags')}>
-        {PHOTO_TAGS.map((tag) => (
-          <label key={tag} className={`min-h-11 inline-flex cursor-pointer items-center rounded-full border-2 px-3 text-sm ${tags.includes(tag) ? 'border-accent bg-accent text-on-accent' : 'border-border'}`}>
-            <input type="checkbox" className="sr-only" checked={tags.includes(tag)} onChange={(e) => setTags((s) => (e.target.checked ? [...s, tag] : s.filter((x) => x !== tag)))} />
-            {t(`photos.tag.${tag}`)}
-          </label>
-        ))}
-      </div>
       <div className="flex flex-wrap gap-2">
         <Button big={big} mutates variant="primary" icon={CameraIcon} disabled={busy} onClick={openCamera}>{t('photos.camera')}</Button>
         <Button big={big} mutates icon={ImageIcon} disabled={busy} onClick={() => gal.current?.click()}>{t('photos.gallery')}</Button>

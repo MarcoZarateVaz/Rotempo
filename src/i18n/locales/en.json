@@ -15,7 +15,9 @@
     "catalogs": "Catalogs",
     "reports": "Reports",
     "people": "Staff",
-    "health": "Shop health"
+    "health": "Shop health",
+    "myTime": "My time",
+    "more": "More"
   },
   "lang": {
     "label": "Language",
@@ -68,11 +70,11 @@
     "jobTypes": {
       "head": "Head",
       "spindle": "Spindle",
-      "chuck": "Chuck"
+      "chuck": "Gripper"
     },
     "stages": {
       "disassembly": "Disassembly",
-      "cleaning": "Cleaning",
+      "cleaning": "Polishing",
       "inspection": "Inspection",
       "partsCheck": "Stock parts check",
       "assembly": "Assembly",
@@ -119,7 +121,7 @@
     "waiting_parts": "Waiting for parts",
     "testing": "Testing",
     "done": "Done",
-    "shipped": "Shipped"
+    "shipped": "Delivered to warehouse"
   },
   "stageStatus": {
     "pending": "Pending",
@@ -184,7 +186,9 @@
     "protects": "against someone who picks up your phone or PC opening Rotempo and viewing or changing your data in the app.",
     "notProtectsTitle": "It does not protect:",
     "notProtects": "against someone technical reading the browser database directly, nor against clearing browser data or uninstalling the app. That is what backups are for.",
-    "deviceEncryption": "Turn on screen lock and device encryption (BitLocker on Windows; on Android and iPhone it is on with a screen lock) to protect stored data."
+    "deviceEncryption": "Turn on screen lock and device encryption (BitLocker on Windows; on Android and iPhone it is on with a screen lock) to protect stored data.",
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours"
   },
   "backup": {
     "title": "Backup",
@@ -192,7 +196,7 @@
     "import": "Import backup",
     "exportTitle": "Create encrypted backup",
     "importTitle": "Import backup",
-    "passwordHelp": "Includes data, photos and attachments, encrypted with AES-GCM. Use a password of at least {{min}} characters and keep it safe: without it the file cannot be opened.",
+    "passwordHelp": "It is encrypted with AES-GCM. Use a password of at least {{min}} characters and keep it safe: without it the file cannot be opened.",
     "password": "Backup password",
     "passwordConfirm": "Repeat the password",
     "passwordMismatch": "Passwords don't match.",
@@ -217,7 +221,17 @@
     "everyDays_other": "Every {{count}} days",
     "reminderDue": "Your last backup is from {{date}}. Make a new one.",
     "reminderNever": "You have no backup yet. Create one in Settings.",
-    "transferHelp": "To move data to another device: create a backup here, copy the file and use Import on the other device."
+    "transferHelp": "To move data to another device: create a backup here, copy the file and use Import on the other device.",
+    "dataOnly": "Data only (no photos)",
+    "dataOnlyHelp": "Jobs, times, torque, grease and catalogs. Small and saved in seconds. Ideal every week.",
+    "withPhotos": "Data and photos ({{count}} photos)",
+    "withPhotosHelp": "The file will be much bigger and take longer to create and send.",
+    "addPhotos": "Also include photos",
+    "removePhotos": "Remove photos",
+    "addPhotosTitle": "Back up the photos too?",
+    "addPhotosMsg": "There are {{count}} photos on this phone. The file can be very large and slow to create. Include them?",
+    "addPhotosYes": "Yes, include photos",
+    "containsNoPhotos": "Contains {{jobs}} jobs and {{entries}} sessions, no photos. Photos on this phone stay as they are."
   },
   "data": {
     "title": "Data",
@@ -271,7 +285,7 @@
     "customer": "Customer",
     "newCustomer": "New customer",
     "orderNumber": "Order number",
-    "items": "Pieces (serial number or position)",
+    "items": "Serial numbers of the pieces",
     "serial": "Serial number",
     "position": "Position",
     "notes": "Notes",
@@ -303,7 +317,7 @@
     "dueSoon": "Due soon",
     "manHours": "Man-hours",
     "extraHours": "Overtime hours",
-    "crew": "People",
+    "crew": "Worked on it",
     "hoursHelp": "Man-hours: everyone’s time inside the schedule (Monday to Friday, no meal break) plus marked overtime. Waiting counts working hours only.",
     "stageHoursHelp": "Stage duration (people working at the same time count once) · man-hours",
     "stagePhotos_one": "{{count}} photo",
@@ -313,12 +327,22 @@
     "stagePhotosButton_one": "Photos ({{count}})",
     "stagePhotosButton_other": "Photos ({{count}})",
     "elapsed": "Duration",
-    "pdfMore": "More PDF options: another language, without photos, QR labels",
-    "markShipped": "Mark as shipped",
+    "pdfMore": "More PDF options: another language, without photos",
+    "markShipped": "Mark as delivered to warehouse",
     "reopen": "Reopen job",
     "duplicate": "Duplicate",
     "duplicateTitle": "New job (copy)",
-    "saveAndHome": "Save and back to jobs"
+    "saveAndHome": "Save and back to jobs",
+    "more": "More",
+    "hoursTitle": "Hours",
+    "moreHours": "See more numbers",
+    "pickOrType": "Pick from the list or type a new one",
+    "willAdd": "It's new: it is added to the list when you save.",
+    "moreOptions": "More options (timing, rework, special case)",
+    "receivedHelp": "Leave it empty if nobody knows when it arrived.",
+    "orderFormat": "Type the 6 digits of the work order (WO-123456).",
+    "orderHelp": "Always WO- and 6 digits. The lead joins everyone's jobs by this number.",
+    "orderOld": "This order was saved before as \"{{order}}\". Type the 6 digits to make it a WO- number, or leave it empty to keep it."
   },
   "sessions": {
     "count_one": "{{count}} session",
@@ -376,7 +400,8 @@
     "allPeople": "All staff",
     "extra": "OT",
     "weekExtra": "Overtime hours",
-    "jobWaiting": "Job on hold"
+    "jobWaiting": "Job on hold",
+    "days": "Days of the week"
   },
   "stats": {
     "title": "Averages and estimator",
@@ -472,7 +497,8 @@
     "dueSoon_other": "{{count}} jobs are due within 2 days",
     "waitingJobs_one": "{{count}} job on hold",
     "waitingJobs_other": "{{count}} jobs on hold",
-    "toBoard": "Punch board"
+    "toBoard": "Punch board",
+    "waiting": "Jobs on hold"
   },
   "audit": {
     "title": "Change history",
@@ -743,7 +769,8 @@
     "errorReason": "What was wrong?",
     "wait": "Wait",
     "waitMin": "Wait (min)",
-    "add": "Add part"
+    "add": "Add part",
+    "none": "No parts."
   },
   "approval": {
     "title": "Final approval",
@@ -841,7 +868,8 @@
     "orderJobs_one": "{{count}} job",
     "orderJobs_other": "{{count}} jobs",
     "orderTotal": "Total",
-    "orderHelp": "Each job follows on the next pages with its own report: stages, times, photos, readings and how it compares with the average of its type and model."
+    "orderHelp": "Each job follows on the next pages with its own report: stages, times, photos, readings and how it compares with the average of its type and model.",
+    "timeLogTotal": "Time log total ({{count}} people)"
   },
   "qr": {
     "title": "QR label",
@@ -951,7 +979,8 @@
       "waitSub": "{{reason}}: {{pct}} %",
       "overtime": "Overtime",
       "overtimeSub_one": "{{count}} person",
-      "overtimeSub_other": "{{count}} people"
+      "overtimeSub_other": "{{count}} people",
+      "openWait": "{{wait}} on hold"
     },
     "chartTitle": "Jobs by deviation from the average",
     "chartAria": "Each dot is a job, placed by how far it was from its model's average and sized by its man-hours",
@@ -1137,16 +1166,17 @@
   },
   "grease": {
     "title": "Grease",
-    "question": "Were they filled with grease or shipped empty?",
+    "question": "Were they filled with grease or delivered empty?",
     "yes": "Yes, filled with grease",
-    "no": "No, shipped empty",
+    "no": "No, delivered empty",
     "unanswered": "Not answered: left out of the PDF.",
     "answered": "Shown in the PDF.",
     "clear": "Clear answer",
     "pdfQuestion": "Filled with grease?",
     "pdfYes": "Yes, filled with grease",
-    "pdfNo": "No, shipped empty (no grease)",
-    "excel": "Filled with grease"
+    "pdfNo": "No, delivered empty (no grease)",
+    "excel": "Filled with grease",
+    "byStage": "It answers itself: finishing the Grease filling stage marks Yes, and skipping it marks No. You can change it here."
   },
   "guide": {
     "title": "Step-by-step guide",
@@ -1179,6 +1209,134 @@
     "newPeople_other": "{{count}} people who weren't on this device were added ({{names}}). They are inactive: off the board until you activate them in Staff.",
     "closed_one": "{{count}} session was still open on the other device: here it is closed at the time the file was made.",
     "closed_other": "{{count}} sessions were still open on the other device: here they are closed at the time the file was made.",
-    "open": "Open the job"
+    "open": "Open the job",
+    "toLead": "Send to lead",
+    "toLeadNow": "Send now",
+    "join": "Join to job",
+    "where": "Where does it go?",
+    "joinFound": "Join to {{title}}",
+    "foundSame": "it is the same job, sent again",
+    "foundOrder": "same order and model",
+    "joinOther": "Join to another job",
+    "asNew": "Add as a new job",
+    "joinHelp": "Only what is new comes in: sessions, photos and readings already here are not repeated, and the ones changed on the other phone are updated. The job details you already have don't change.",
+    "joinedTitle": "Job joined",
+    "joined": "Done. New: {{added}} · Updated: {{updated}}.",
+    "overlaps_one": "Check this session: the same person already had time at that hour. It may be repeated.",
+    "overlaps_other": "Check these {{count}} sessions: the same person already had time at that hour. They may be repeated.",
+    "conflicts": "The file had a different value in: {{fields}}. The one you had was kept.",
+    "field": {
+      "notes": "Notes",
+      "dueAt": "Due date",
+      "torqueTestNote": "Torque test conditions",
+      "greaseFilled": "Grease",
+      "torqueMode": "Torque measuring method",
+      "torqueTarget": "Test torque"
+    },
+    "sentBy": "Sent by:",
+    "batchTitle": "Import {{count}} files",
+    "importAll": "Import all",
+    "batchHelp": "They are imported oldest first. Each one joins its job (the same job, or same order and model) or comes in as a new job. Only what is new comes in.",
+    "batchDoneTitle": "Files imported",
+    "addedNew": "Added as a new job.",
+    "notAJob": "is not a Rotempo job (.rtjob).",
+    "newPeopleShort": "New person on this phone, inactive: {{names}}",
+    "unsent": "Not sent to the lead",
+    "unsentNotice_one": "1 job has changes not sent to the lead:",
+    "unsentNotice_other": "{{count}} jobs have changes not sent to the lead:"
+  },
+  "device": {
+    "title": "This phone: technician or area lead",
+    "question": "Who uses this phone?",
+    "help": "Each technician punches their own time on their phone. The area lead gathers everyone's reports.",
+    "tech": "I'm a technician",
+    "techHelp": "I punch in and out, take photos and fill in torque and grease.",
+    "lead": "I'm the area lead",
+    "leadHelp": "I see everyone's jobs, the averages and the shop health.",
+    "yourName": "Your name",
+    "nameRequired": "Type your name.",
+    "roleTech": "Technician: {{name}}",
+    "roleLead": "Area lead",
+    "change": "Switch technician / lead",
+    "whoAreYou": "Who are you?",
+    "pickYourself": "Pick your name from the list or type it.",
+    "save": "Save",
+    "hello": "Hi, {{name}}",
+    "notYou": "Not me",
+    "inFor": "In since {{time}}",
+    "out": "Out",
+    "pickStage": "Tap In on the stage you are going to work on.",
+    "newVersion": "New: each technician now tracks their own time on their own phone."
+  },
+  "shop": {
+    "summary": "Summary",
+    "health": "Health"
+  },
+  "arrival": {
+    "title": "How they arrived",
+    "help": "For each head, before the repair: the torque it came set at and the torque it really gives (lb·ft), the colour of spring 1 (with its kilos, from the chart) and how many lines spring 2 has. Saved when you leave each box; printed in the PDF.",
+    "set": "Set on arrival (lb·ft)",
+    "real": "Real on arrival (lb·ft)",
+    "piece": "Piece",
+    "spring1": "Spring 1 (colour · kg)",
+    "spring2": "Spring 2 lines",
+    "summary": "{{filled}} of {{total}} pieces filled in"
+  },
+  "springs": {
+    "none": "Not colored",
+    "yellow": "Yellow",
+    "brown": "Brown",
+    "white": "White",
+    "red": "Red",
+    "blue": "Blue",
+    "green": "Green",
+    "violet": "Violet",
+    "black": "Black",
+    "pick": "Pick colour",
+    "pickTitle": "Spring 1: what colour did it arrive with?",
+    "chartHelp": "Compensating spring chart for 300/400/500/700 heads. The colour gives the kilos.",
+    "clear": "Clear",
+    "typed": "Typed by hand",
+    "linesTitle": "Spring 2: how many lines?",
+    "otherLines": "Another number",
+    "pickLines": "Pick"
+  },
+  "quick": {
+    "title": "Quick control",
+    "open": "Open quick control",
+    "notTech": "The quick control is for a technician's phone.",
+    "prevJob": "Previous job",
+    "nextJob": "Next job",
+    "jobOf": "Job {{n}} of {{total}}",
+    "stageOf": "Stage {{n}} of {{total}}",
+    "wholeJob": "Whole job (no stages)",
+    "allDone": "All stages finished",
+    "allDoneHelp": "There are no open stages left on this job.",
+    "openJob": "Open the job",
+    "workingSince": "Working · since {{time}}",
+    "stopped": "Paused",
+    "sessionTime": "Time of this punch: {{time}}",
+    "todayOnJob": "Today on this job: {{hours}}",
+    "busyElsewhere": "You are working on {{job}} now. Punching in here moves you to this job.",
+    "other": "Someone else did it",
+    "finishTitle": "Finish {{stage}}?",
+    "finishJobTitle": "Finish the job?",
+    "finishJobText": "The job is finished and your time stops.",
+    "lastStageText": "It is the last open stage: the job moves to testing.",
+    "nextRunning": "You go straight to stage {{n}}: {{stage}}, and your time keeps running there.",
+    "nextStopped": "Next is stage {{n}}: {{stage}}.",
+    "finishAndGo": "Finish and go on",
+    "otherTitle": "Did someone else do {{stage}}?",
+    "otherText": "The stage is marked finished without adding time on this phone.",
+    "who": "Who did it? (optional)",
+    "dontKnow": "Don't know",
+    "otherConfirm": "Yes, someone else did it",
+    "otherMerge": "When the jobs are joined, the lead sees the real time if that person sent it. If nobody sent it, it shows \"no time recorded\" and stays out of the averages.",
+    "byOtherDone": "Done by {{name}}",
+    "someone": "someone else",
+    "noTime": "no time recorded",
+    "wait": "On hold",
+    "endWait": "End hold",
+    "swipeHint": "Swipe ◀ ▶ to change open job"
   }
 }

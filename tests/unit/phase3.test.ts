@@ -14,11 +14,14 @@ const job = (o: Partial<Job>): Job => ({ id: 'j', ...base, jobTypeId: 't', quant
 describe('due dates', () => {
   const now = new Date(2026, 5, 10, 12).getTime()
   it('flags overdue and due-soon open jobs only', () => {
-    expect(dueState(job({ dueAt: now - 1 }), now)).toBe('overdue')
-    expect(dueState(job({ dueAt: now + DUE_SOON_MS - 1 }), now)).toBe('soon')
-    expect(dueState(job({ dueAt: now + DUE_SOON_MS + H }), now)).toBeUndefined()
-    expect(dueState(job({ dueAt: now - 1, status: 'done' }), now)).toBeUndefined()
-    expect(dueState(job({}), now)).toBeUndefined()
+    const on = { useDue: true }
+    expect(dueState(job({ dueAt: now - 1 }), now, on)).toBe('overdue')
+    expect(dueState(job({ dueAt: now + DUE_SOON_MS - 1 }), now, on)).toBe('soon')
+    expect(dueState(job({ dueAt: now + DUE_SOON_MS + H }), now, on)).toBeUndefined()
+    expect(dueState(job({ dueAt: now - 1, status: 'done' }), now, on)).toBeUndefined()
+    expect(dueState(job({}), now, on)).toBeUndefined()
+    // 1.40: the promised date is not used any more.
+    expect(dueState(job({ dueAt: now - 1 }), now)).toBeUndefined()
   })
 })
 
@@ -87,35 +90,5 @@ describe('excel tables', () => {
     expect(personal['excel.sheetParts']).toBeUndefined()
     expect(personal['excel.sheetJobs']![0]).not.toContain('jobs.customer')
     await db.delete()
-  })
-})
-
-describe('reading a QR label', () => {
-  it('finds the piece id in a Rotempo label and ignores other codes', async () => {
-    const { itemIdFromQr } = await import('../../src/features/reports/qrText')
-    expect(itemIdFromQr('https://shop.example/rotempo/#/admin/items/3f2a-91bc')).toBe('3f2a-91bc')
-    expect(itemIdFromQr('https://example.com/other')).toBeNull()
-  })
-})
-
-describe('reading a QR label without the browser reader (iPhone)', () => {
-  it('jsQR decodes a label made by the app', async () => {
-    const QRCode = (await import('qrcode')).default
-    const jsQR = (await import('jsqr')).default
-    const text = 'https://shop.example/#/admin/items/abc-123'
-    const qr = QRCode.create(text, { errorCorrectionLevel: 'M' })
-    const n = qr.modules.size
-    const scale = 6
-    const margin = 4
-    const size = (n + margin * 2) * scale
-    const px = new Uint8ClampedArray(size * size * 4).fill(255)
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-      if (!qr.modules.get(y, x)) continue
-      for (let dy = 0; dy < scale; dy++) for (let dx = 0; dx < scale; dx++) {
-        const i = (((y + margin) * scale + dy) * size + (x + margin) * scale + dx) * 4
-        px[i] = px[i + 1] = px[i + 2] = 0
-      }
-    }
-    expect(jsQR(px, size, size)?.data).toBe(text)
   })
 })

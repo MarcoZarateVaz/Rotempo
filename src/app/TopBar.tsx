@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 import { ThemeToggle } from '../ui/ThemeToggle'
-import { GaugeIcon, WrenchIcon } from '../ui/icons'
+import { GaugeIcon, JobsIcon, WrenchIcon } from '../ui/icons'
+import { useSettings } from '../stores/settingsStore'
 
 /**
  * Header shown on every screen: logo, view switch and theme. The language is chosen once
@@ -11,6 +12,9 @@ import { GaugeIcon, WrenchIcon } from '../ui/icons'
 export function TopBar() {
   const { t } = useTranslation()
   const inWork = useLocation().pathname.startsWith('/work')
+  // A technician's phone: "My time" and "Jobs" instead of the punch board and Admin.
+  const tech = useSettings((s) => s.settings.deviceRole === 'tech')
+  const AdminIcon = tech ? JobsIcon : GaugeIcon
   const seg = (active: boolean) =>
     `min-h-11 min-w-11 inline-flex items-center justify-center gap-2 rounded-md px-2.5 text-sm font-semibold transition-colors sm:px-3 ${
       active ? 'bg-accent text-on-accent' : 'text-bar-muted hover:bg-bar-border hover:text-bar-text'
@@ -26,11 +30,11 @@ export function TopBar() {
         <div role="group" aria-label={t('nav.work') + ' / ' + t('nav.admin')} className="flex gap-0.5 rounded-lg border border-bar-border bg-bar-2 p-0.5 max-[359px]:mr-auto">
           <Link to="/work" className={seg(inWork)} aria-current={inWork ? 'page' : undefined} title={t('nav.switchToWork')}>
             <WrenchIcon size={18} />
-            <span className="max-md:sr-only">{t('nav.work')}</span>
+            <span className="max-md:sr-only">{tech ? t('nav.myTime') : t('nav.work')}</span>
           </Link>
           <Link to="/admin" className={seg(!inWork)} aria-current={!inWork ? 'page' : undefined} title={t('nav.switchToAdmin')}>
-            <GaugeIcon size={18} />
-            <span className="max-md:sr-only">{t('nav.admin')}</span>
+            <AdminIcon size={18} />
+            <span className="max-md:sr-only">{tech ? t('nav.jobs') : t('nav.admin')}</span>
           </Link>
         </div>
         <ThemeToggle />
