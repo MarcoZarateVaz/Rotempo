@@ -115,5 +115,9 @@ test('timesheet and averages show demo data', async ({ page }) => {
   // One person at a time (1.40): no "everyone" option and no job-waiting rows.
   await expect(page.getByLabel('Persona').locator('option', { hasText: 'Todo el personal' })).toHaveCount(0)
   await expect(page.getByText('Trabajo en espera')).toHaveCount(0)
-  await expect(page.getByRole('list', { name: 'Días de la semana' }).getByRole('heading')).toHaveCount(7)
+  // This week only up to today (1.50); a past week, whole.
+  const days = page.getByRole('list', { name: 'Días de la semana' }).getByRole('heading')
+  await expect(days).toHaveCount(((new Date().getDay() + 6) % 7) + 1)
+  await page.getByRole('button', { name: 'Semana anterior' }).click()
+  await expect(days).toHaveCount(7)
 })
