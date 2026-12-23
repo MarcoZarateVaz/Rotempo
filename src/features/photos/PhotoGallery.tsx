@@ -26,7 +26,7 @@ export function PhotoGallery({ links, title, defaultTags, bare }: { links: Photo
   const photos = useLiveQuery(async () => {
     if (!key || !val) return []
     const rows = await db.photos.where(key).equals(val as string).toArray()
-    return rows.filter((p) => !p.deletedAt && Object.entries(links).every(([k, v]) => !v || (p as unknown as Record<string, unknown>)[k] === v)).sort((a, b) => a.createdAt - b.createdAt)
+    return rows.filter((p) => !p.deletedAt && (links.measureId || !p.measureId) && Object.entries(links).every(([k, v]) => !v || (p as unknown as Record<string, unknown>)[k] === v)).sort((a, b) => a.createdAt - b.createdAt)
   }, [key, val, JSON.stringify(links)])
   const shown = photos ?? []
   const open = photos?.find((p) => p.id === openId)
@@ -60,7 +60,7 @@ function Thumb({ photo, onOpen }: { photo: Photo; onOpen: () => void }) {
   )
 }
 
-function Lightbox({ photo, onClose }: { photo: Photo; onClose: () => void }) {
+export function Lightbox({ photo, onClose }: { photo: Photo; onClose: () => void }) {
   const { t } = useTranslation()
   const f = useFormat()
   const url = useBlobUrl(photo.blob)

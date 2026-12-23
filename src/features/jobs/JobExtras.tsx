@@ -14,7 +14,7 @@ import { GreasePanel } from './GreasePanel'
 export function JobExtras({ job, stages }: { job: Job; stages: JobStage[] }) {
   const { t } = useTranslation()
   const company = useSettings((s) => s.settings.dataMode === 'company')
-  const photos = useLiveQuery(async () => (await db.photos.where('jobId').equals(job.id).toArray()).filter((p) => !p.deletedAt).length, [job.id])
+  const photos = useLiveQuery(async () => (await db.photos.where('jobId').equals(job.id).toArray()).filter((p) => !p.deletedAt && !p.measureId).length, [job.id])
   return (
     <>
       <ChecklistPanel job={job} />

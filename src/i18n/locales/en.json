@@ -557,6 +557,7 @@
       "purge": "deleted forever"
     },
     "entity": {
+      "measure": "Measurement",
       "job": "Job",
       "timeEntry": "Session",
       "jobStage": "Stage",
@@ -1377,6 +1378,29 @@
     "spring1": "Spring 1 (colour · kg)",
     "spring2": "Spring 2 lines",
     "missing": "{{n}} of {{total}} missing"
+  },
+  "measures": {
+    "title": "Measurements",
+    "first": "Tip to collar",
+    "gripper": "Gripper",
+    "value": "Gripper {{n}} (mm)",
+    "headValue": "Head {{n}} (mm)",
+    "head": "Head",
+    "addToHead": "Add measurements",
+    "missing": "{{n}} of {{total}} missing",
+    "takePhoto": "Take reference photo",
+    "photoHint": "To know which measurement it is",
+    "photo": "Reference photo",
+    "openPhoto": "See the photo of {{name}}",
+    "add": "Add another measurement",
+    "newTitle": "New measurement",
+    "editTitle": "Change measurement",
+    "name": "Name",
+    "next": "Measurement {{n}}",
+    "edit": "Change {{name}}",
+    "delete": "Delete measurement",
+    "deleteMessage": "Its numbers and its photo are deleted from this job too.",
+    "badNumber": "Type only the number, in mm."
   },
   "springs": {
     "none": "Not colored",

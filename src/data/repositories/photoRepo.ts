@@ -3,7 +3,7 @@ import type { Photo } from '../../domain/types'
 import { compressImage, thumbnail } from '../../domain/photos'
 import { newId, now } from '../ids'
 
-export type PhotoLinks = Pick<Photo, 'jobId' | 'jobItemId' | 'jobStageId' | 'modelId' | 'laserMarkId'>
+export type PhotoLinks = Pick<Photo, 'jobId' | 'jobItemId' | 'jobStageId' | 'modelId' | 'laserMarkId' | 'measureId'>
 
 export const createPhotoRepo = (db: RotempoDB) => ({
   /** Stores a photo compressed to the configured size; optionally keeps the original. */

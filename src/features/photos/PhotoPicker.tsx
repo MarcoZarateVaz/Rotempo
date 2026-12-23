@@ -13,6 +13,7 @@ import { ShapesOverlay } from './ShapesOverlay'
 import { CameraCapture } from './CameraCapture'
 import { canUseInAppCamera } from './camera'
 
+export interface TakenPhoto { file: File; caption: string; shapes: Shape[] }
 interface Pending { key: number; file: File; comment: string; shapes: Shape[] }
 
 /**
@@ -22,13 +23,15 @@ interface Pending { key: number; file: File; comment: string; shapes: Shape[] }
  * The camera opens inside the app (see CameraCapture); the phone's camera app is the fallback.
  * Photos are compressed and stored only on this device.
  */
-export function PhotoPicker({ links, defaultTags = [], big, onAdded, direct }: {
+export function PhotoPicker({ links, defaultTags = [], big, onAdded, direct, onTake }: {
   links: PhotoLinks
   defaultTags?: PhotoTag[]
   big?: boolean
   onAdded?: () => void
   /** Starts in the camera, with the gallery inside it, and leaves when it is closed (see TakePhoto). */
   direct?: { title: string; onClose: () => void }
+  /** Takes one photo and hands it over instead of storing it. */
+  onTake?: (photo: TakenPhoto) => void | Promise<void>
 }) {
   const { t } = useTranslation()
   const { photoMaxDim, photoQuality, photoKeepOriginal } = useSettings((s) => s.settings)
@@ -53,7 +56,7 @@ export function PhotoPicker({ links, defaultTags = [], big, onAdded, direct }: {
     setError('')
     setCamOpen(false)
     setFrom(source)
-    setItems(Array.from(files).map((file) => ({ key: seq.current++, file, comment: '', shapes: [] })))
+    setItems(Array.from(files).slice(0, onTake ? 1 : undefined).map((file) => ({ key: seq.current++, file, comment: '', shapes: [] })))
     reset()
   }
   /**
@@ -67,7 +70,8 @@ export function PhotoPicker({ links, defaultTags = [], big, onAdded, direct }: {
     let left = items
     try {
       for (const it of items) {
-        await repos.photos.add(it.file, links, { maxDim: photoMaxDim, quality: photoQuality, keepOriginal: photoKeepOriginal, tags, caption: it.comment, shapes: it.shapes })
+        if (onTake) await onTake({ file: it.file, caption: it.comment, shapes: it.shapes })
+        else await repos.photos.add(it.file, links, { maxDim: photoMaxDim, quality: photoQuality, keepOriginal: photoKeepOriginal, tags, caption: it.comment, shapes: it.shapes })
         left = left.filter((x) => x.key !== it.key)
       }
       setItems([])
@@ -97,7 +101,7 @@ export function PhotoPicker({ links, defaultTags = [], big, onAdded, direct }: {
         <Button big={big} mutates icon={ImageIcon} disabled={busy} onClick={() => gal.current?.click()}>{t('photos.gallery')}</Button>
       </div>}
       <input ref={cam} type="file" accept="image/*" capture="environment" className="hidden" aria-label={t('photos.camera')} data-testid="photo-camera-input" onChange={(e) => picked(e.target.files, 'camera')} />
-      <input ref={gal} type="file" accept="image/*" multiple className="hidden" aria-label={t('photos.gallery')} data-testid="photo-gallery-input" onChange={(e) => picked(e.target.files, 'gallery')} />
+      <input ref={gal} type="file" accept="image/*" multiple={!onTake} className="hidden" aria-label={t('photos.gallery')} data-testid="photo-gallery-input" onChange={(e) => picked(e.target.files, 'gallery')} />
       {camOpen && <CameraCapture title={direct?.title} onClose={() => { setCamOpen(false); direct?.onClose() }} onGallery={direct && (() => gal.current?.click())}
         onCapture={(file) => { setCamOpen(false); picked([file], 'camera') }}
         onUsePhoneCamera={() => { if (!direct) setCamOpen(false); cam.current?.click() }} />}

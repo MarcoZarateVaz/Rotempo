@@ -1,7 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie'
 import { newId } from './ids'
 import type {
-  AuditEntry, Customer, Job, JobItem, JobStage, JobType, Model, PauseReason, SecurityRecord,
+  AuditEntry, Customer, Job, JobItem, Measure, JobStage, JobType, Model, PauseReason, SecurityRecord,
   Settings, StageConfig, StageTemplate, TimeEntry, TimerEvent,
   ModelAttachment, ReferenceSpec, SheetFieldConfig, ItemSheet, LaserMark, LaserPreset, Photo,
   ChecklistTemplate, ChecklistResult, PartUsed, Approval, Person, TorqueMeasurement,
@@ -31,6 +31,7 @@ export class RotempoDB extends Dexie {
   customers!: EntityTable<Customer, 'id'>
   jobs!: EntityTable<Job, 'id'>
   jobItems!: EntityTable<JobItem, 'id'>
+  measures!: EntityTable<Measure, 'id'>
   jobStages!: EntityTable<JobStage, 'id'>
   timeEntries!: EntityTable<TimeEntry, 'id'>
   timerEvents!: EntityTable<TimerEvent, 'id'>
@@ -132,6 +133,10 @@ export class RotempoDB extends Dexie {
       await tx.table('torqueMeasurements')
         .filter((m: TorqueMeasurement) => !m.spindle?.trim() && !!m.controllerSn?.trim())
         .modify((m: TorqueMeasurement) => { m.spindle = m.controllerSn!.trim(); delete m.controllerSn })
+    })
+    // v8 (1.55.0): gripper measurements per job. Only adds a table.
+    this.version(8).stores({
+      measures: 'id, jobId',
     })
   }
 }

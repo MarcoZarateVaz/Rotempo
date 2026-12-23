@@ -11,6 +11,11 @@ export function storedOpen(id: string, fallback = false): boolean {
   } catch { return fallback }
 }
 
+/** Leaves a section open for when it shows up. */
+export function rememberOpen(id: string) {
+  try { localStorage.setItem(KEY + id, '1') } catch { /* private mode: just not remembered */ }
+}
+
 /**
  * A card that opens and closes like Change history. The choice is remembered on this device,
  * so a section stays the way the lead left it on every job.

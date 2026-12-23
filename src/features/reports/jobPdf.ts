@@ -1,3 +1,5 @@
+import { isHeadType } from '../torque/isHeadType'
+import { byCreated, pieceCount } from '../../domain/measures'
 import { springLabel } from '../../domain/springs'
 import type { RotempoDB } from '../../data/db'
 import { resolveFields } from '../../data/repositories/sheetRepo'
@@ -108,6 +110,9 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
   const approval = all.approvals.filter((a) => a.jobId === jobId).sort((a, b) => b.at - a.at)[0]
   const lasers = (await db.laserMarks.where('jobId').equals(jobId).toArray()).filter((l) => !l.deletedAt)
   const photos = o.includePhotos ? (await db.photos.where('jobId').equals(jobId).toArray()).filter((p) => !p.deletedAt).sort((a, b) => a.createdAt - b.createdAt) : []
+  const jobPhotos = photos.filter((p) => !p.measureId)
+  const measures = (await db.measures.where('jobId').equals(jobId).toArray()).filter((m) => !m.deletedAt).sort(byCreated)
+    .map((m) => ({ ...m, photo: photos.find((p) => p.measureId === m.id) })).filter((m) => m.photo || m.values.some((v) => v != null))
   const fields = await resolveFields(db, job.jobTypeId, job.modelId)
   const lists = (await db.checklistTemplates.toArray()).filter((l) => !l.deletedAt)
   const results = await db.checklistResults.where('jobId').equals(jobId).toArray()
@@ -484,6 +489,39 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
         springLabel(it.spring1Color, t) ?? '-', it.spring2Lines === undefined ? '-' : String(it.spring2Lines)]),
       { columnStyles: { 2: { halign: 'right' }, 3: { halign: 'right', fontStyle: 'bold' }, 5: { halign: 'right' } } })
   }
+  // ---------- Measurements (1.55): one column each, then their reference photos ----------
+  if (measures.length) {
+    const rows = pieceCount(job.quantity, measures)
+    heading(t('measures.title'), 'mm', Math.min(rows, 10) * 7 + 18)
+    const COLS = 5
+    for (let i = 0; i < measures.length; i += COLS) {
+      const part = measures.slice(i, i + COLS)
+      table([t(isHeadType(await db.jobTypes.get(job.jobTypeId)) ? 'measures.head' : 'measures.gripper'), ...part.map((m) => m.name)],
+        Array.from({ length: rows }, (_, r) => [String(r + 1), ...part.map((m) => (m.values[r] == null ? '-' : nf(m.values[r], 3)))]),
+        { columnStyles: { 0: { cellWidth: 24, textColor: MUTED }, ...Object.fromEntries(part.map((_, k) => [k + 1, { halign: 'right', fontStyle: 'bold' }])) } })
+    }
+    const shown = measures.filter((m) => m.photo)
+    const gap = 6, PER = 3, w = (W - 2 * M - gap * (PER - 1)) / PER, frame = w * 0.9
+    for (let i = 0; i < shown.length; i += PER) {
+      const row = shown.slice(i, i + PER)
+      font('bold', 8.5)
+      const names = row.map((m) => doc.splitTextToSize(S(m.name), w) as string[])
+      const cap = Math.max(...names.map((n) => n.length)) * 3.8
+      ensure(frame + cap + 6)
+      for (const [k, m] of row.entries()) {
+        const x = M + k * (w + gap), p = m.photo!
+        const pw = Math.min(1400, p.width)
+        const img = await toJpeg(p.shapes.length ? await renderAnnotated(p.blob, p.shapes, pw, Math.round(pw * (p.height / p.width))) : p.blob)
+        fill(SOFT)
+        doc.roundedRect(x, y, w, frame, 2, 2, 'F')
+        const sc = Math.min((w - 4) / img.w, (frame - 4) / img.h)
+        doc.addImage(img.url, 'JPEG', x + (w - img.w * sc) / 2, y + (frame - img.h * sc) / 2, img.w * sc, img.h * sc)
+        font('bold', 8.5)
+        doc.text(names[k]!, x, y + frame + 4)
+      }
+      y += frame + cap + 6
+    }
+  }
   const wrenchRows = torque.filter((m) => rowMode(m) === 'wrench')
   const machineRows = torque.filter((m) => rowMode(m) === 'machine')
   if (wrenchRows.length) {
@@ -606,14 +644,14 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
   }
 
   // ---------- Photos, grouped by stage ----------
-  if (photos.length) {
+  if (jobPhotos.length) {
     const groups: Array<{ name: string; list: Photo[] }> = []
     const shown = stages.filter((st) => st.status !== 'skipped')
     for (const [i, st] of shown.entries()) {
-      const list = photos.filter((p) => p.jobStageId === st.id)
+      const list = jobPhotos.filter((p) => p.jobStageId === st.id)
       if (list.length) groups.push({ name: `${String(i + 1).padStart(2, '0')}  ${c.stage(st.stageTemplateId)}`, list })
     }
-    const general = photos.filter((p) => !p.jobStageId || !shown.some((s) => s.id === p.jobStageId))
+    const general = jobPhotos.filter((p) => !p.jobStageId || !shown.some((s) => s.id === p.jobStageId))
     if (general.length) groups.push({ name: t('jobs.generalPhotos'), list: general })
     const gap = 6
     const fw = (W - 2 * M - gap) / 2
@@ -641,7 +679,7 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
       const frame = Math.min(upright ? fw * 1.1 : fh, BOTTOM - TOP - capH - 14)
       return { lines, capH, frame }
     }
-    heading(t('photos.title'), t('pdf.photoCount', { count: photos.length }), fh + 16)
+    heading(t('photos.title'), t('pdf.photoCount', { count: jobPhotos.length }), fh + 16)
     for (const g of groups) {
       const first = rowLayout(g.list.slice(0, 2))
       ensure(first.frame + first.capH + 12) // keep the stage name with its first row

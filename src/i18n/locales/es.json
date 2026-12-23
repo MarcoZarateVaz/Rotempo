@@ -557,6 +557,7 @@
       "purge": "borrado para siempre"
     },
     "entity": {
+      "measure": "Medida",
       "job": "Trabajo",
       "timeEntry": "Sesión",
       "jobStage": "Etapa",
@@ -1377,6 +1378,29 @@
     "spring1": "Resorte 1 (color · kg)",
     "spring2": "Líneas del resorte 2",
     "missing": "Faltan {{n}} de {{total}}"
+  },
+  "measures": {
+    "title": "Medidas",
+    "first": "Punta a collar",
+    "gripper": "Gripper",
+    "value": "Gripper {{n}} (mm)",
+    "headValue": "Cabezal {{n}} (mm)",
+    "head": "Cabezal",
+    "addToHead": "Agregar medidas",
+    "missing": "Faltan {{n}} de {{total}}",
+    "takePhoto": "Tomar foto de referencia",
+    "photoHint": "Para saber cuál medida es",
+    "photo": "Foto de referencia",
+    "openPhoto": "Ver la foto de {{name}}",
+    "add": "Agregar otra medida",
+    "newTitle": "Nueva medida",
+    "editTitle": "Cambiar medida",
+    "name": "Nombre",
+    "next": "Medida {{n}}",
+    "edit": "Cambiar {{name}}",
+    "delete": "Borrar medida",
+    "deleteMessage": "Se borran también sus números y su foto de este trabajo.",
+    "badNumber": "Escribe solo el número, en mm."
   },
   "springs": {
     "none": "Sin color",

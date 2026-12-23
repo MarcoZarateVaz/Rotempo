@@ -7,9 +7,10 @@ import { decodeValue, encodeValue, gunzip, gzip } from './backup'
 import { splitLegacyGroups } from './legacyGroups'
 import { repairJobDates } from './repairJobDates'
 import { oneOpenPerPerson } from './oneOpen'
-import type { Job, JobItem, JobSource, JobStage, Person, TimeEntry, WorkSchedule } from '../domain/types'
+import type { Job, JobItem, Measure, JobSource, JobStage, Person, TimeEntry, WorkSchedule } from '../domain/types'
 import { effectiveMs } from '../domain/worktime'
 import { exactName, findByName, knownPerson } from '../domain/names'
+import { joinValues } from '../domain/measures'
 import { orderKey } from '../domain/workOrder'
 
 /**
@@ -25,7 +26,7 @@ export const JOB_SHARE_FORMAT = 1
 export const JOB_SHARE_EXT = '.rtjob'
 
 /** Tables whose rows belong to one job (by jobId). */
-export const OWNED = ['jobItems', 'jobStages', 'timeEntries', 'itemSheets', 'laserMarks', 'photos', 'checklistResults', 'parts', 'approvals', 'torqueMeasurements'] as const
+export const OWNED = ['jobItems', 'jobStages', 'timeEntries', 'itemSheets', 'laserMarks', 'photos', 'checklistResults', 'parts', 'approvals', 'torqueMeasurements', 'measures'] as const
 type Owned = (typeof OWNED)[number]
 const CATALOGS = ['jobTypes', 'models', 'customers', 'stageTemplates', 'pauseReasons', 'people', 'checklistTemplates'] as const
 type Catalog = (typeof CATALOGS)[number]
@@ -454,9 +455,20 @@ export async function importJobShare(db: RotempoDB, payload: JobSharePayload, in
       if (same) { used.add(same.id); bySerial.set(r.id, same) }
       else if (localItems.length && isBlank(r) && !r.deletedAt) skipItems.add(r.id)
     }
+    // Gripper measurements: the same name on two phones is the same one, unless they disagree on a gripper (both stay, to be seen).
+    const byName = new Set<string>()
+    const localMeasures = target ? live(await db.measures.where('jobId').equals(jobId).toArray()) : []
+    const measured = new Set(localMeasures.filter((l) => tables.measures.some((r) => r.id === l.id)).map((l) => l.id))
+    for (const r of tables.measures as unknown as Measure[]) {
+      if (localMeasures.some((l) => l.id === r.id)) continue
+      const same = localMeasures.find((l) => l.mergedFrom?.includes(r.id)) ??
+        (r.deletedAt || (await db.measures.get(r.id))?.jobId === jobId ? undefined : findByName(localMeasures.filter((l) => !measured.has(l.id) && joinValues(l.values, r.values)), r.name))
+      if (same) { measured.add(same.id); byName.add(r.id); ids.set(r.id, same.id); existing.set(r.id, same as unknown as Row) }
+    }
     for (const n of OWNED) {
       if (n === 'jobStages') continue
       for (const r of tables[n]) {
+        if (byName.has(r.id)) continue
         const piece = n === 'jobItems' ? bySerial.get(r.id) : undefined
         if (piece) { ids.set(r.id, piece.id); existing.set(r.id, piece as unknown as Row); continue }
         const cur = (await db.table(n).get(r.id)) as Row | undefined
@@ -489,11 +501,12 @@ export async function importJobShare(db: RotempoDB, payload: JobSharePayload, in
       },
       itemSheets: (r) => ({ ...r, jobItemId: own(r.jobItemId) }),
       laserMarks: (r) => ({ ...r, jobItemId: own(r.jobItemId) }),
-      photos: (r) => ({ ...r, jobItemId: own(r.jobItemId), jobStageId: own(r.jobStageId), laserMarkId: own(r.laserMarkId), modelId: modelId(r.modelId) }),
+      photos: (r) => ({ ...r, jobItemId: own(r.jobItemId), jobStageId: own(r.jobStageId), laserMarkId: own(r.laserMarkId), measureId: own(r.measureId), modelId: modelId(r.modelId) }),
       checklistResults: (r) => ({ ...r, templateId: str(r.templateId) ? map.checklistTemplates.get(r.templateId as string) ?? r.templateId : r.templateId, jobStageId: own(r.jobStageId) }),
       parts: (r) => r,
       approvals: (r) => r,
       torqueMeasurements: (r) => r,
+      measures: (r) => r,
     }
     let reopened = false
     const times: NonNullable<JobSource['times']> = {}
@@ -534,6 +547,20 @@ export async function importJobShare(db: RotempoDB, payload: JobSharePayload, in
           if (!from.includes(r.id)) next.mergedFrom = [...from, r.id]
           else if (ITEM_FIELDS.every((k) => next[k] === cur[k])) continue
           await table.put({ ...next, updatedAt: Math.max(Number(r.updatedAt ?? 0), Number(cur.updatedAt ?? 0)) })
+          result.updated++
+          continue
+        }
+        if (n === 'measures' && cur && !cur.deletedAt && (byName.has(r.id) || (cur.mergedFrom as string[] | undefined)?.length)) {
+          if (r.deletedAt) continue
+          // Measured on two phones: each one's grippers stay, and what one of them corrected later is taken.
+          const mine = cur as unknown as Measure, theirs = r as unknown as Measure
+          const later = Number(theirs.updatedAt ?? 0) > Number(mine.updatedAt ?? 0)
+          const values = joinValues(mine.values, theirs.values, later ? 'theirs' : 'mine')!
+          const name = later && !byName.has(r.id) ? theirs.name : mine.name
+          const from = mine.mergedFrom ?? []
+          const known = !byName.has(r.id) || from.includes(r.id)
+          if (known && name === mine.name && JSON.stringify(values) === JSON.stringify(mine.values)) continue
+          await table.put({ ...mine, name, values, mergedFrom: known ? from : [...from, r.id], updatedAt: Math.max(Number(theirs.updatedAt ?? 0), Number(mine.updatedAt ?? 0)) })
           result.updated++
           continue
         }

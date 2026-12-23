@@ -21,6 +21,7 @@ import { AuditTrail } from './AuditTrail'
 import { Collapsible, SectionList } from '../../ui/Collapsible'
 import { isComplete } from '../../data/punchService'
 import { JobExtras } from './JobExtras'
+import { MeasuresPanel } from '../measures/MeasuresPanel'
 import { ArrivalPanel } from '../torque/ArrivalPanel'
 import { PunchDialog } from '../punch/PunchDialog'
 import { punch as guard } from '../punch/guard'
@@ -211,6 +212,7 @@ export function JobDetail() {
       )}
 
       <ArrivalPanel job={job} />
+      <MeasuresPanel key={`m${job.id}`} job={job} />
 
       <JobExtras job={job} stages={stages} />
 
