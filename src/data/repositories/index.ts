@@ -8,6 +8,7 @@ import { createPeopleRepo } from './peopleRepo'
 import { createSheetRepo } from './sheetRepo'
 import { createPhotoRepo } from './photoRepo'
 import { createTorqueRepo } from './torqueRepo'
+import { createMeasureRepo } from './measureRepo'
 
 /** Single entry point the UI uses for data. Swap implementations here for a future sync layer. */
 export const repos = {
@@ -21,4 +22,5 @@ export const repos = {
   sheets: createSheetRepo(db),
   photos: createPhotoRepo(db),
   torque: createTorqueRepo(db),
+  measures: createMeasureRepo(db),
 }

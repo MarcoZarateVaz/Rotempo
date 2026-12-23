@@ -66,7 +66,7 @@ export function useToSend(tech: boolean): Job[] {
 }
 const NONE: Job[] = []
 
-const JOB_TABLES = ['jobItems', 'jobStages', 'timeEntries', 'photos', 'parts', 'torqueMeasurements', 'checklistResults', 'itemSheets', 'laserMarks', 'approvals'] as const
+const JOB_TABLES = ['jobItems', 'jobStages', 'timeEntries', 'photos', 'parts', 'torqueMeasurements', 'checklistResults', 'itemSheets', 'laserMarks', 'approvals', 'measures'] as const
 
 /** Watches every write to a job or its rows. Installed once by the app (not in tests). */
 export function trackJobChanges(db: RotempoDB) {

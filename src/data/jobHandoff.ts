@@ -123,7 +123,7 @@ function toShare(h: Handoff): JobSharePayload {
     ...row({}), jobId: job.id, stageTemplateId: templates.find((x) => x.r === r)!.row.id, order: i, status: STATUS[code], excludeFromStats: false,
     ...(code === 'd' ? { byOther: { name: (by ?? h.from) || undefined, at: t } } : {}),
   }))
-  const none = { jobItems: [], timeEntries: [], itemSheets: [], laserMarks: [], photos: [], checklistResults: [], parts: [], approvals: [], torqueMeasurements: [] }
+  const none = { jobItems: [], timeEntries: [], itemSheets: [], laserMarks: [], photos: [], checklistResults: [], parts: [], approvals: [], torqueMeasurements: [], measures: [] }
   return {
     format: JOB_SHARE_FORMAT, app: 'rotempo', kind: 'job', createdAt: t, schemaVersion: 0,
     job: job as unknown as JobSharePayload['job'],

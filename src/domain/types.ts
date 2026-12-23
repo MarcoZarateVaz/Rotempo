@@ -201,6 +201,16 @@ export interface JobItem extends BaseEntity {
   mergedFrom?: string[]
 }
 
+/** Grippers and some heads (1.55): one measurement of the job, in mm for each piece. Its reference photo is a Photo with this measureId. */
+export interface Measure extends BaseEntity {
+  jobId: string
+  name: string
+  /** One per piece, in order: null = not measured yet. */
+  values: Array<number | null>
+  /** Ids of the same measurement (same name) on other phones, joined into this one. */
+  mergedFrom?: string[]
+}
+
 export interface Customer extends BaseEntity {
   name: string
   code?: string
@@ -384,6 +394,8 @@ export interface Photo extends BaseEntity {
   jobStageId?: string
   modelId?: string
   laserMarkId?: string
+  /** Reference photo of a gripper measurement (1.55): shown there, not among the job's photos. */
+  measureId?: string
 }
 
 export type { TorqueUnit }

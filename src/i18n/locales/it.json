@@ -557,6 +557,7 @@
       "purge": "eliminato per sempre"
     },
     "entity": {
+      "measure": "Misura",
       "job": "Lavoro",
       "timeEntry": "Sessione",
       "jobStage": "Fase",
@@ -1377,6 +1378,29 @@
     "spring1": "Molla 1 (colore · kg)",
     "spring2": "Linee della molla 2",
     "missing": "Mancano {{n}} di {{total}}"
+  },
+  "measures": {
+    "title": "Misure all'arrivo",
+    "first": "Punta-collare",
+    "gripper": "Gripper",
+    "value": "Gripper {{n}} (mm)",
+    "headValue": "Testa {{n}} (mm)",
+    "head": "Testa",
+    "addToHead": "Aggiungi misure",
+    "missing": "Mancano {{n}} di {{total}}",
+    "takePhoto": "Scatta foto di riferimento",
+    "photoHint": "Per sapere quale misura è",
+    "photo": "Foto di riferimento",
+    "openPhoto": "Vedi la foto di {{name}}",
+    "add": "Aggiungi un'altra misura",
+    "newTitle": "Nuova misura",
+    "editTitle": "Cambia misura",
+    "name": "Nome",
+    "next": "Misura {{n}}",
+    "edit": "Cambia {{name}}",
+    "delete": "Elimina misura",
+    "deleteMessage": "Si eliminano anche i suoi numeri e la sua foto da questo lavoro.",
+    "badNumber": "Scrivi solo il numero, in mm."
   },
   "springs": {
     "none": "Senza colore",

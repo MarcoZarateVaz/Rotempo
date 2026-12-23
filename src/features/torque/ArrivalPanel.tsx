@@ -10,13 +10,11 @@ import { useFormat } from '../../ui/hooks'
 import { Collapsible } from '../../ui/Collapsible'
 import { Modal } from '../../ui/Modal'
 import { Button } from '../../ui/Button'
+import { isHeadType } from './isHeadType'
+import { AddHeadMeasure } from '../measures/MeasuresPanel'
 import { SPRINGS, springByKey } from '../../domain/springs'
 
 let queue: Promise<unknown> = Promise.resolve()
-
-/** A head type: the built-in one, or one the user created and named "Cabezal…" / "Head…". */
-export const isHeadType = (type?: { builtinKey?: string; name?: string }) =>
-  !!type && (type.builtinKey === 'head' || (!type.builtinKey && /cabezal|head|testa/i.test(type.name ?? '')))
 
 const parse = (v: string) => {
   const n = Number(v.trim().replace(',', '.'))
@@ -94,6 +92,7 @@ export function ArrivalPanel({ job }: { job: Job }) {
           ]
         })}
       </div>
+      <AddHeadMeasure job={job} />
     </Collapsible>
   )
 }
