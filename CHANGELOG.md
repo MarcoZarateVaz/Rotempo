@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.53.0] - 2026-12-23 · Logo e icono nuevos
+
+### Cambiado
+- **El logo y el icono ahora son un resorte de cabezal con forma de reloj de arena:** la pieza que se repara y el tiempo que se mide. El icono es de color coral para encontrarlo rápido en el teléfono.
+- Cambia en la pantalla del teléfono, al abrir la app, en la computadora, en la pestaña del navegador y en el PDF. Si pusiste tu propio logo en los reportes, el PDF sigue usando el tuyo.
+- Android puede tardar unos días en cambiar el icono de la app ya instalada. En iPhone hay que quitarla de la pantalla de inicio y volver a agregarla; **antes de quitarla, haz un respaldo**.
+
 ## [1.52.0] - 2026-12-23 · Mi tiempo es la lista, Control rápido es el reloj
 
 ### Cambiado
