@@ -42,20 +42,6 @@ const blobToDataUrl = (b: Blob) => new Promise<string>((res, rej) => {
   r.readAsDataURL(b)
 })
 
-/** The logo set in Settings, or Rotempo's; undefined when it can't be read. */
-async function reportLogo(settings: Settings): Promise<string | undefined> {
-  try {
-    return await blobToDataUrl(settings.reportLogo ?? await (await fetch('./icons/logo-pdf.png')).blob())
-  } catch { return undefined }
-}
-
-/** Logo size in the header, mm: 15 high, at most 40 wide, never stretched. */
-function logoSize(doc: Doc, logo: string) {
-  const { width, height, fileType } = doc.getImageProperties(logo)
-  const k = Math.min(15 / height, 40 / width)
-  return { fileType, lw: width * k, lh: height * k }
-}
-
 /** Any image blob as a JPEG data URL no larger than `max` px on its long side. */
 async function toJpeg(blob: Blob, max = 1400): Promise<{ url: string; w: number; h: number }> {
   const bmp = await createImageBitmap(blob)
@@ -120,7 +106,7 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
   const nf = (n: number, d = 1) => new Intl.NumberFormat(locale, { maximumFractionDigits: d }).format(n)
   const hrs = (ms: number) => formatHours(ms, locale)
   const fmtDate = (ms?: number) => (ms ? new Date(ms).toLocaleDateString(locale, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }) : '-')
-  const fmtDay = (ms: number) => new Date(ms).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
+  const fmtDay = (ms: number, year = false) => new Date(ms).toLocaleDateString(locale, { day: 'numeric', month: 'short', ...(year ? { year: 'numeric' } : {}) })
   const fmtTime = (ms?: number) => (ms ? new Date(ms).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }) : '-')
   const fmtDateTime = (ms?: number) => (ms ? `${fmtDate(ms)} ${fmtTime(ms)}` : '-')
   const title = `${c.jobType(job.jobTypeId)}${job.modelId ? ` - ${c.model(job.modelId)}` : ''}${job.quantity > 1 ? ` x${job.quantity}` : ''}`
@@ -248,12 +234,18 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
   // ---------- Header ----------
   fill(CORAL)
   doc.rect(M, 50, W - 2 * M, 1.4, 'F')
-  const logo = await reportLogo(o.settings)
+  let logo: string | undefined
+  try {
+    logo = await blobToDataUrl(o.settings.reportLogo ?? await (await fetch('./icons/logo-pdf.png')).blob())
+  } catch { /* the header works without a logo */ }
   let tx = M
   if (logo) {
-    const { fileType, lw, lh } = logoSize(doc, logo)
-    doc.addImage(logo, fileType, M, 11, lw, lh)
-    tx = M + lw + 6
+    const props = doc.getImageProperties(logo)
+    const k = Math.min(15 / props.height, 40 / props.width)
+    const lw = props.width * k
+    const lh = props.height * k
+    doc.addImage(logo, props.fileType, M + 2, 11, lw, lh)
+    tx = M + lw + 10
   }
   font('bold', 8, CORAL_TEXT)
   doc.text(S(t('pdf.title').toUpperCase()), tx, 13, { charSpace: 0.6 })
@@ -303,13 +295,12 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
     [t('jobs.waitHours'), hrs(waitMs)],
     [t('jobs.extraHours'), hrs(extraMs)],
     [t('jobs.crew'), String(crewIds.length)],
-    [t('pdf.workingDays'), first && last ? String(workingDaysBetween(first, last, ws)) : '-',
-      first && last ? `${fmtDay(first)} - ${fmtDay(last)} · ${t('pdf.calendarDays', { count: calendarDaysBetween(first, last) })}` : undefined],
+    [t('pdf.workingDays'), first && last ? `${workingDaysBetween(first, last, ws)} / ${calendarDaysBetween(first, last)}` : '-', first && last ? `${fmtDay(first)} - ${fmtDay(last, true)}` : undefined],
   ]
   const tw = (W - 2 * M - 3 * 4) / 4
   tiles.forEach(([label, value, sub, color], i) => {
     const x = M + (i % 4) * (tw + 4)
-    const yy = y + Math.floor(i / 4) * 23
+    const yy = y + Math.floor(i / 4) * 24
     draw(LINE)
     doc.setLineWidth(0.35).roundedRect(x, yy, tw, 20, 2.5, 2.5, 'S')
     font('bold', 6.8, MUTED)
@@ -318,7 +309,7 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
     doc.text(S(value), x + 3.5, yy + 13)
     if (sub) { font('normal', 6.8, MUTED); doc.text(S(sub), x + 3.5, yy + 17.3, { maxWidth: tw - 6 }) }
   })
-  y += 47
+  y += 50
 
   // ---------- Job data ----------
   heading(t('pdf.jobData'))
@@ -753,23 +744,16 @@ export async function buildOrderPdf(db: RotempoDB, jobIds: string[], o: PdfOptio
   const H = doc.internal.pageSize.getHeight()
   const M = 14
   const font = (style: 'normal' | 'bold', size: number, col: RGB = INK) => { doc.setFont('helvetica', style).setFontSize(size); doc.setTextColor(col[0], col[1], col[2]) }
-  // Cover: the order and its jobs, under the same header as each job's report.
+  // Cover: the order and its jobs.
+  font('bold', 8, CORAL_TEXT); doc.text(S(t('pdf.orderKicker')), M, 13)
+  font('bold', 18); doc.text(S(order ? `${t('jobs.orderNumber')}: ${order}` : t('pdf.orderKicker')), M, 23)
+  font('normal', 10, MUTED)
   const customers = [...new Set(jobs.map((j) => c.customer(j.customerId)).filter(Boolean))].join(', ')
-  const logo = await reportLogo(o.settings)
-  let tx = M
-  if (logo) {
-    const { fileType, lw, lh } = logoSize(doc, logo)
-    doc.addImage(logo, fileType, M, 11, lw, lh)
-    tx = M + lw + 6
-  }
-  font('bold', 8, CORAL_TEXT); doc.text(S(t('pdf.orderKicker')), tx, 13, { charSpace: 0.6 })
-  font('bold', 18); doc.text(S(order || t('pdf.orderKicker')), tx, 21)
-  font('bold', 12.5); doc.text((doc.splitTextToSize(S(customers), W - tx - M) as string[]).slice(0, 2), tx, 29)
+  doc.text(S([customers, t('pdf.orderJobs', { count: jobs.length })].filter(Boolean).join('  -  ')), M, 31)
   font('normal', 7.5, MUTED)
-  if (o.settings.reportCompanyName) doc.text(S(o.settings.reportCompanyName), W - M, 13, { align: 'right' })
-  doc.text(S(`${t('pdf.generated')}: ${fmtDate(now)}`), W - M, 18, { align: 'right' })
-  doc.text(S(t('pdf.orderJobs', { count: jobs.length })), W - M, 23, { align: 'right' })
-  doc.setFillColor(CORAL[0], CORAL[1], CORAL[2]); doc.rect(M, 40, W - 2 * M, 1.4, 'F')
+  if (o.settings.reportCompanyName) doc.text(S(o.settings.reportCompanyName), W - M, 24, { align: 'right' })
+  doc.text(S(`${t('pdf.generated')}: ${fmtDate(now)}`), W - M, 31, { align: 'right' })
+  doc.setFillColor(CORAL[0], CORAL[1], CORAL[2]); doc.rect(0, 40, W, 1.2, 'F')
   const pieces = jobs.reduce((a, j) => a + j.quantity, 0)
   const hours = health.reduce((a, h) => a + h.manHours, 0)
   autoTable(doc, {
@@ -784,9 +768,8 @@ export async function buildOrderPdf(db: RotempoDB, jobIds: string[], o: PdfOptio
     headStyles: { fillColor: INK, textColor: WHITE, fontStyle: 'bold', fontSize: 8.5 },
     alternateRowStyles: { fillColor: SOFT },
     columnStyles: { 2: { halign: 'right' }, 5: { halign: 'right' } },
-    didParseCell: (d: { section: string; row: { index: number }; column: { index: number }; cell: { styles: { fontStyle: string; halign: string; fillColor: unknown } } }) => {
-      // The order's total is what accounting bills: same coral as the totals of the time log.
-      if (d.section === 'body' && d.row.index === jobs.length) { d.cell.styles.fontStyle = 'bold'; d.cell.styles.fillColor = CORAL }
+    didParseCell: (d: { section: string; row: { index: number }; column: { index: number }; cell: { styles: { fontStyle: string; halign: string } } }) => {
+      if (d.section === 'body' && d.row.index === jobs.length) d.cell.styles.fontStyle = 'bold'
       if (d.section === 'head' && (d.column.index === 2 || d.column.index === 5)) d.cell.styles.halign = 'right'
     },
   })

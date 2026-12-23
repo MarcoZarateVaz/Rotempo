@@ -919,9 +919,7 @@
     "orderJobs_other": "{{count}} lavori",
     "orderTotal": "Totale",
     "orderHelp": "Ogni lavoro segue nelle pagine successive con il suo report: fasi, tempi, foto e misure.",
-    "workingDays": "Giorni lavorativi",
-    "calendarDays_one": "{{count}} di calendario",
-    "calendarDays_other": "{{count}} di calendario",
+    "workingDays": "Giorni lav. / cal.",
     "testConditions": "Condizioni della prova",
     "timeLogTotal": "Totale ore del registro ({{count}} persone)"
   },
