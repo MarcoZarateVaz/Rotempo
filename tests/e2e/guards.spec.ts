@@ -52,15 +52,13 @@ test('work left open: one question in the morning, and the days before are taken
   expect((await range(page)).every((r) => r[1] !== undefined)).toBe(true)
 })
 
-test('every morning it asks once whether to go on with the last stage', async ({ page }) => {
+test('work left open: the morning question is asked until it is answered, and each answer does its part', async ({ page }) => {
   await start(page, at(15, 8)) // Tuesday
   await inOut(page, 'Entrada').click()
   await expect(inOut(page, 'Salida')).toBeVisible()
-  await later(page, at(15, 10))
-  if (await page.getByRole('heading', { name: 'Ingresa tu PIN' }).isVisible()) await unlock(page)
+  await openAt(page, at(15, 10))
+  await expect(inOut(page, 'Salida')).toBeVisible()
   await expect(morning(page)).toBeHidden() // The same day: nothing to ask.
-  await inOut(page, 'Salida').click()
-  await expect(inOut(page, 'Entrada')).toBeVisible()
   // Wednesday: closed without answering, it is asked again on the next opening. Then "not today", and no more.
   await openAt(page, at(16, 7, 10))
   await expect(morning(page).getByRole('listitem')).toHaveCount(0)
@@ -72,7 +70,9 @@ test('every morning it asks once whether to go on with the last stage', async ({
   await openAt(page, at(16, 7, 14))
   await expect(inOut(page, 'Entrada')).toBeVisible()
   await expect(morning(page)).toBeHidden()
-  expect(await range(page)).toHaveLength(1)
+  expect((await range(page)).map((r) => r[1])).toEqual([at(15, 16).getTime()])
+  await inOut(page, 'Entrada').click()
+  await expect(inOut(page, 'Salida')).toBeVisible()
   // Thursday, arrived at 7:30.
   await openAt(page, at(17, 7, 45))
   await expect(page.getByTestId('resume')).toContainText('Entrada: 7:00')
@@ -82,18 +82,44 @@ test('every morning it asks once whether to go on with the last stage', async ({
   await expect(morning(page).getByRole('alert')).toContainText('no puede ser más tarde')
   await morning(page).getByLabel('Hora de entrada').fill('07:30')
   await morning(page).getByRole('button', { name: 'Sí, sigo en esto' }).click()
-  await expect(inOut(page, 'Salida')).toBeVisible()
-  expect((await range(page)).at(-1)).toEqual([at(17, 7, 30).getTime(), undefined])
-  await inOut(page, 'Salida').click()
-  await expect(inOut(page, 'Entrada')).toBeVisible()
-  // Friday: something else. It goes to My time and nothing is punched. On Saturday nothing is asked.
+  await expect(morning(page)).toBeHidden()
+  await expect.poll(async () => (await range(page)).at(-1)).toEqual([at(17, 7, 30).getTime(), undefined])
+  // Friday: something else. It goes to My time and nothing is left open.
   await openAt(page, at(18, 7, 5))
   await morning(page).getByRole('button', { name: 'No, voy a otra etapa o trabajo' }).click()
   await expect(page.getByRole('heading', { name: 'Mi tiempo' })).toBeAttached()
-  await openAt(page, at(19, 9))
-  await expect(page.getByRole('heading', { name: 'Mi tiempo' })).toBeAttached()
-  await expect(morning(page)).toBeHidden()
-  expect(await range(page)).toHaveLength(2)
+  await expect.poll(async () => (await range(page)).map((r) => r[1])).toEqual([at(15, 16).getTime(), at(16, 16).getTime(), at(17, 16).getTime()])
+})
+
+test('with no punch in open it never asks whether they are still on it', async ({ page }) => {
+  await start(page, at(16, 8)) // Wednesday
+  await inOut(page, 'Entrada').click()
+  await expect(inOut(page, 'Salida')).toBeVisible()
+  await inOut(page, 'Salida').click()
+  await expect(inOut(page, 'Entrada')).toBeVisible()
+  // Thursday, before the shift and during it: just the app.
+  for (const when of [at(17, 6, 34), at(17, 7, 8), at(17, 10)]) {
+    await openAt(page, when)
+    await expect(inOut(page, 'Entrada')).toBeVisible()
+    await page.waitForTimeout(500)
+    await expect(page.locator('dialog[open]')).toHaveCount(0)
+  }
+  expect(await range(page)).toHaveLength(1)
+})
+
+test('work left open: it is not asked before the shift starts, and with the app open it comes by itself at 7:00', async ({ page }) => {
+  await start(page, at(17, 8)) // Thursday
+  await inOut(page, 'Entrada').click()
+  await expect(inOut(page, 'Salida')).toBeVisible()
+  await openAt(page, at(18, 6, 34))
+  await expect(inOut(page, 'Salida')).toBeVisible()
+  await page.waitForTimeout(500)
+  await expect(page.locator('dialog[open]')).toHaveCount(0)
+  expect((await range(page)).map((r) => r[1])).toEqual([undefined])
+  await page.clock.setSystemTime(at(18, 7))
+  await page.clock.runFor(61_000)
+  if (await page.getByRole('heading', { name: 'Ingresa tu PIN' }).isVisible()) await unlock(page)
+  await expect(morning(page)).toContainText('Ayer: salida a las 4:00')
 })
 
 test('work left open: a day that was different is corrected from the morning question', async ({ page }) => {
@@ -164,8 +190,6 @@ test('outside the shift it asks if it is overtime, on the way in and on the way 
   expect((await sessions(page)).map((s) => s.overtime)).toEqual([true, true])
   // Monday 15:00, out at 18:30.
   await openAt(page, at(21, 15))
-  await expect(morning(page)).toBeVisible()
-  await page.keyboard.press('Escape')
   await inOut(page, 'Entrada').click()
   await expect(inOut(page, 'Salida')).toBeVisible()
   await later(page, at(21, 18, 30))
@@ -175,9 +199,11 @@ test('outside the shift it asks if it is overtime, on the way in and on the way 
   await overtimeQuestion(page).getByRole('button', { name: 'Sí, es extra' }).click()
   await expect(inOut(page, 'Entrada')).toBeVisible()
   expect((await sessions(page)).at(-1)).toMatchObject({ overtime: true })
-  // Tuesday 5:45: going on with the same stage, well before the shift.
+  // Tuesday 5:45, well before the shift: nothing is asked on opening, only when punching in.
   await openAt(page, at(22, 5, 45))
-  await morning(page).getByRole('button', { name: 'Sí, sigo en esto' }).click()
+  await expect(inOut(page, 'Entrada')).toBeVisible()
+  await expect(morning(page)).toBeHidden()
+  await inOut(page, 'Entrada').click()
   await overtimeQuestion(page).getByRole('button', { name: 'Sí, es extra' }).click()
   await expect(inOut(page, 'Salida')).toBeVisible()
   const last = (await sessions(page)).at(-1)!
@@ -288,9 +314,11 @@ test('a night shift: in at 22:00, still in after midnight, and the next night it
   await openAt(page, at(16, 3))
   await expect(inOut(page, 'Salida')).toBeVisible()
   await expect(morning(page)).toBeHidden()
-  await openAt(page, at(16, 21, 50))
-  await expect(morning(page)).toContainText('Ayer: salida a las 6:00')
+  await openAt(page, at(16, 21, 50)) // Not started yet.
+  await expect(inOut(page, 'Salida')).toBeVisible()
+  await expect(morning(page)).toBeHidden()
   await openAt(page, at(16, 22, 5))
+  await expect(morning(page)).toContainText('Ayer: salida a las 6:00')
   await morning(page).getByRole('button', { name: 'Sí, sigo en esto' }).click()
   await expect.poll(() => range(page)).toEqual([[first, at(16, 6).getTime()], [at(16, 22).getTime(), undefined]])
 })

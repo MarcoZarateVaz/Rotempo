@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.54.2] - 2026-12-23 · Sin preguntas si no hay entrada
+
+### Cambiado
+- **«¿Sigues trabajando en esto?» solo sale si dejaste una entrada abierta de otro día.** Si no hay entrada marcada, la app no pregunta nada.
+- Con una entrada abierta, espera a la hora de entrada de tu horario (7:00), también en el turno de noche. Antes salía desde las 5:00 a. m.
+
 ## [1.54.1] - 2026-12-23 · Guía paso a paso nueva
 
 ### Cambiado
