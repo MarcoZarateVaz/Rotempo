@@ -78,6 +78,8 @@ export interface Settings {
   greaseStageOpenJobs?: boolean
   /** 1.48: the company's holidays (2026 list and the same days of 2027) were added to the work schedule once. */
   companyHolidays2027?: boolean
+  /** 1.58: why each day off was added ("PTO"…), by "YYYY-MM-DD". Not in the work schedule, which goes to the lead with every job. */
+  holidayReasons?: Record<string, string>
   updatedAt: number
 }
 

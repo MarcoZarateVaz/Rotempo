@@ -59,12 +59,21 @@ test('holidays and closures in the work schedule', async ({ page }) => {
   await page.goto('./#/admin/settings/schedule')
   // Closed at first; it stays open once opened.
   await expect(page.getByLabel('Fecha', { exact: true })).toBeHidden()
-  await page.getByRole('heading', { name: 'Días festivos y cierres' }).click()
+  await page.getByRole('heading', { name: 'Días festivos, PTO y cierres' }).click()
   // Open, the long names still fit in the card.
   expect(await page.locator('section[aria-labelledby="work-h"]').evaluate((e) => e.getBoundingClientRect().right <= document.documentElement.clientWidth)).toBe(true)
   await page.getByLabel('Fecha', { exact: true }).fill('2027-12-27')
   await page.getByRole('button', { name: 'Agregar día' }).click()
-  const chip = page.getByRole('button', { name: /^Borrar: .*27 (de )?dic (de )?2027/ })
+  // It asks why: PTO with one tap, or anything else.
+  const why = page.getByRole('dialog', { name: '¿Por qué es día libre?' })
+  await why.getByRole('button', { name: 'PTO' }).click()
+  await expect(why.getByLabel('Motivo')).toHaveValue('PTO')
+  await why.getByRole('button', { name: 'Guardar' }).click()
+  await expect(why).toBeHidden()
+  await page.getByRole('button', { name: /^Cambiar motivo: .*27 (de )?dic (de )?2027 · PTO$/ }).click()
+  await why.getByLabel('Motivo').fill('Cita médica')
+  await why.getByRole('button', { name: 'Guardar' }).click()
+  const chip = page.getByRole('button', { name: /^Borrar: .*27 (de )?dic (de )?2027 · Cita médica$/ })
   await expect(chip).toBeVisible()
   // The company's own days are there from the start, with their name.
   const christmas = page.getByRole('button', { name: /^Borrar: .*25 (de )?dic (de )?2027 · Navidad/ })
@@ -77,7 +86,7 @@ test('holidays and closures in the work schedule', async ({ page }) => {
   await expect(christmas).toHaveCount(0)
   await chip.click()
   await expect(chip).toHaveCount(0)
-  await page.getByRole('heading', { name: 'Días festivos y cierres' }).click()
+  await page.getByRole('heading', { name: 'Días festivos, PTO y cierres' }).click()
   await expect(page.getByLabel('Fecha', { exact: true })).toBeHidden()
 })
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.58.0] - 2026-12-23 · PTO y días libres con su motivo
+
+### Agregado
+- **Al agregar un día libre, la app pregunta el motivo:** toca **PTO** o escribe otro (permiso, vacaciones…). También se puede dejar vacío. Está en **Ajustes > Horario y feriados**, y ese día no cuenta, igual que un feriado.
+- Toca un día de la lista para ponerle o cambiarle el motivo.
+- Si ese día ya tenía horas marcadas, la app avisa cuántas dejan de contar antes de guardarlo. Un trabajo ya enviado que cambie por eso vuelve a salir por enviar.
+- El motivo se queda en el teléfono: el líder recibe las horas correctas, pero no el motivo.
+
 ## [1.57.0] - 2026-12-23 · Buscar trabajo y día sin lunch
 
 ### Agregado
