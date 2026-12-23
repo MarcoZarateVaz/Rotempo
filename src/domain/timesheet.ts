@@ -1,7 +1,7 @@
 import type { TimeEntry, WorkSchedule } from './types'
 import { addDays, dayKey, splitByDay } from './time'
 import { isOvernight, shiftDay, shiftDayStart, shiftStartOn } from './schedule'
-import { entryWork, waitingMs } from './worktime'
+import { entryWork, shiftOf, waitingMs } from './worktime'
 
 export interface TimesheetRow {
   day: string
@@ -41,7 +41,7 @@ export function buildTimesheet(entries: TimeEntry[], from: number, to: number, n
   const rows = new Map<string, TimesheetRow>()
   for (const e of entries) {
     if (e.deletedAt) continue
-    const shift = schedule && (e.shift ?? schedule)
+    const shift = schedule && shiftOf(e, schedule)
     // The week of a night shift runs from the first shift that starts in it to the end of the last one.
     const own = (t: number) => (shift && isOvernight(shift) ? shiftDayStart(shiftStartOn(t, shift), shift) : t)
     const s = Math.max(e.startAt, own(from))

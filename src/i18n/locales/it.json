@@ -1503,7 +1503,10 @@
     "sentLeaves_one": "Quando lo invii, esce dall'elenco.",
     "sendOne": "Invia solo questo",
     "sentLeaves_other": "Vanno insieme, in un solo invio. Quelli inviati escono dall'elenco.",
-    "swipeHint": "Scorri ◀ ▶ per cambiare lavoro"
+    "swipeHint": "Scorri ◀ ▶ per cambiare lavoro",
+    "search": "Cerca lavoro",
+    "searchLabel": "Cliente, ordine o modello",
+    "searchNone": "Nessun lavoro corrisponde."
   },
   "lateIn": {
     "open": "Ho dimenticato l'entrata",
@@ -1614,5 +1617,12 @@
     "receive": "Ricevi da un collega",
     "working": "Al lavoro",
     "hoursToday": "{{hours}} oggi"
+  },
+  "lunch": {
+    "skip": "Oggi non ho fatto pranzo",
+    "skipped": "Oggi senza pranzo.",
+    "counts": "Dalle {{from}} alle {{to}} conta come lavorato.",
+    "undo": "Togli",
+    "undoLabel": "Togli «Oggi non ho fatto pranzo»"
   }
 }

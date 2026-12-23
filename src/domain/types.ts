@@ -29,6 +29,8 @@ export interface WorkSchedule {
   mealEnd?: string
   /** Days off on a work day (public holidays, shop closed), "YYYY-MM-DD" local. */
   holidays?: string[]
+  /** Days someone worked through lunch (1.57): the meal is not taken off their time that day, "YYYY-MM-DD" local. */
+  noLunch?: Array<{ day: string; personId: string }>
 }
 
 export interface Settings {

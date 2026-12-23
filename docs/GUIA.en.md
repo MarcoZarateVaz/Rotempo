@@ -1,8 +1,8 @@
 # Rotempo step-by-step guide
 
-_For anyone opening the app for the first time. Every step has an animation recorded from the real app with demo data._ · Guide for version 1.56.0
+_For anyone opening the app for the first time. Every step has an animation recorded from the real app with demo data._ · Guide for version 1.57.0
 
-**Rotempo** measures how long each rebuild of heads, spindles and grippers takes. **Each technician** uses it on **their own phone**: they **punch in** and **punch out** on each **stage** of the job (disassembly, cleaning, inspection…), take photos and write down torque, grease and how the pieces arrived.
+**Rotempo** measures how long each rebuild of heads, spindles and grippers takes. **Each technician** uses it on **their own phone**: they **punch in** and **punch out** on each **stage** of the job (disassembly, inspection, polishing…), take photos and write down torque, grease and how the pieces arrived.
 
 When they finish a job, the technician taps **Send to lead**. The **area lead** does not punch: they import everyone's files and the app joins them into **one job per order and model**, with its **PDF**.
 
@@ -95,7 +95,7 @@ One job's screen, with big buttons, like a music player.
 1. In **My time** tap a job (or its name in the bar at the bottom).
 2. The big button is **Punch in** and **Punch out**. In the centre you see your time today on that job; each mark on the gauge is a stage.
 3. The **◀ ▶** arrows beside the stage show the others. You are only looking: your time does not move until you tap **Punch in** there.
-4. The **◀ ▶** arrows at the top, or a swipe, move between your jobs. The **1/2** says which one you are on and how many there are.
+4. The **◀ ▶** arrows at the top, or a swipe, move between your jobs. The **1/2** says which one you are on and how many there are. The **magnifier** finds one by customer, order or model.
 5. **Photo**, **On hold** (parts, approval) and **Undo** are at the bottom. What you seldom need is in **⋯**.
 
 > **Tip:** If the order has several kinds of piece, tap **Head**, **Spindle** or **Gripper** to turn the card. If it turns out to be two orders, **Split order** gives each piece its number and keeps its time.
@@ -252,6 +252,9 @@ Data lives only on the phone. If it is lost or wiped, the backup brings it back.
 **I forgot to punch in on time.**  
 In **Quick control**, at the very bottom, tap **I forgot to punch in** (step 9). If it is already over, open the job > **Hours** and correct or add the time there.
 
+**I worked through lunch.**  
+In **Quick control**, at the very bottom, tap **I skipped lunch today**. Lunch is not taken off that day; **Remove** puts it back.
+
 **I tapped a button by mistake.**  
 **Undo**, in My time and Quick control, reverts the last action for 10 minutes.
 
@@ -280,7 +283,7 @@ Yes. Internet is only needed to install it and to send the file to the lead.
 
 - **My time:** The technician's main screen: the list of their open jobs.
 - **Quick control:** One job's screen, with the big Punch in, Finish and Photo buttons.
-- **Stage:** Each step of the job: disassembly, cleaning, inspection, assembly, test…
+- **Stage:** Each step of the job: disassembly, inspection, polishing, assembly, test…
 - **Punch in / Punch out:** When you start or stop working on a stage.
 - **Send to lead:** Makes an .rtjob file with your job so the lead can join it with the others.
 - **Delivered to warehouse:** The last status: the shop has handed the piece to the warehouse.

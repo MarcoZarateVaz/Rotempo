@@ -6,7 +6,7 @@ import { addGreaseStage, addGreaseStageToOpenJobs } from './greaseStage'
 
 export const BUILTIN_JOB_TYPES = ['head', 'spindle', 'chuck'] as const
 export const BUILTIN_STAGES = [
-  'disassembly', 'cleaning', 'inspection', 'partsCheck', 'assembly', 'calibration', 'laserMarking', 'finalTest',
+  'disassembly', 'inspection', 'cleaning', 'partsCheck', 'assembly', 'calibration', 'laserMarking', 'finalTest',
 ] as const
 export const BUILTIN_PAUSE_REASONS: ReadonlyArray<[string, PauseCategory]> = [
   ['missingParts', 'waiting'],

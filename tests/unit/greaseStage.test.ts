@@ -21,7 +21,7 @@ describe('grease filling stage (1.38)', () => {
     const db = await freshDb()
     await ensureSeeded(db)
     const sp = await newJob(db, 'spindle')
-    expect(await keysOf(db, sp.id)).toEqual(['disassembly', 'cleaning', 'inspection', 'partsCheck', 'assembly', 'greaseFill', 'calibration', 'laserMarking', 'finalTest'])
+    expect(await keysOf(db, sp.id)).toEqual(['disassembly', 'inspection', 'cleaning', 'partsCheck', 'assembly', 'greaseFill', 'calibration', 'laserMarking', 'finalTest'])
     const head = await newJob(db, 'head')
     expect(await keysOf(db, head.id)).not.toContain('greaseFill')
     expect(await keysOf(db, head.id)).toHaveLength(8)
@@ -45,9 +45,9 @@ describe('grease filling stage (1.38)', () => {
     expect(await addGreaseStage(db)).toBe(false)
     expect(await keysOf(db, old.id)).not.toContain('greaseFill')
     const sp = await newJob(db, 'spindle')
-    expect(await keysOf(db, sp.id)).toEqual(['disassembly', 'cleaning', 'inspection', 'partsCheck', 'assembly', 'greaseFill', 'calibration', 'laserMarking', 'finalTest'])
+    expect(await keysOf(db, sp.id)).toEqual(['disassembly', 'inspection', 'cleaning', 'partsCheck', 'assembly', 'greaseFill', 'calibration', 'laserMarking', 'finalTest'])
     const m = await createJobRepo(db).create({ jobTypeId: type.id, modelId: 'm1', quantity: 1, timingMode: 'stages', status: 'received', isRework: false, excludeFromStats: false, receivedAt: Date.now() })
-    expect(await keysOf(db, m.id)).toEqual(['disassembly', 'cleaning', 'inspection', 'partsCheck', 'assembly', 'greaseFill', 'laserMarking', 'finalTest'])
+    expect(await keysOf(db, m.id)).toEqual(['disassembly', 'inspection', 'cleaning', 'partsCheck', 'assembly', 'greaseFill', 'laserMarking', 'finalTest'])
     expect(await keysOf(db, (await newJob(db, 'chuck')).id)).not.toContain('greaseFill')
   })
 
@@ -84,13 +84,13 @@ describe('grease filling stage (1.38)', () => {
 
     expect(await addGreaseStageToOpenJobs(db)).toBe(1)
     expect(await addGreaseStageToOpenJobs(db)).toBe(0)
-    expect(await keysOf(db, open.id)).toEqual(['disassembly', 'cleaning', 'inspection', 'partsCheck', 'assembly', 'greaseFill', 'calibration', 'laserMarking', 'finalTest'])
+    expect(await keysOf(db, open.id)).toEqual(['disassembly', 'inspection', 'cleaning', 'partsCheck', 'assembly', 'greaseFill', 'calibration', 'laserMarking', 'finalTest'])
     const added = (await db.jobStages.where('jobId').equals(open.id).toArray()).find((s) => s.stageTemplateId === grease.id)!
     expect(added.status).toBe('pending')
     expect(await keysOf(db, shipped.id)).not.toContain('greaseFill')
     expect(await keysOf(db, head.id)).not.toContain('greaseFill')
     const c = await createJobRepo(db).create({ jobTypeId: custom.id, quantity: 1, timingMode: 'stages', status: 'received', isRework: false, excludeFromStats: false, receivedAt: Date.now() })
-    expect(await keysOf(db, c.id)).toEqual(['disassembly', 'cleaning', 'inspection', 'partsCheck', 'assembly', 'greaseFill', 'calibration', 'laserMarking', 'finalTest'])
+    expect(await keysOf(db, c.id)).toEqual(['disassembly', 'inspection', 'cleaning', 'partsCheck', 'assembly', 'greaseFill', 'calibration', 'laserMarking', 'finalTest'])
   })
 
   it('1.40: finishing the grease stage answers yes, skipping it answers no, and undo takes it back', async () => {

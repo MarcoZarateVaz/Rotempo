@@ -1503,7 +1503,10 @@
     "sentLeaves_one": "Once you send it, it leaves the list.",
     "sendOne": "Send only this one",
     "sentLeaves_other": "They go together, in one send. What is sent leaves the list.",
-    "swipeHint": "Swipe ◀ ▶ to change job"
+    "swipeHint": "Swipe ◀ ▶ to change job",
+    "search": "Find a job",
+    "searchLabel": "Customer, order or model",
+    "searchNone": "No job matches."
   },
   "lateIn": {
     "open": "I forgot to punch in",
@@ -1614,5 +1617,12 @@
     "receive": "Receive from a teammate",
     "working": "Working",
     "hoursToday": "{{hours}} today"
+  },
+  "lunch": {
+    "skip": "I skipped lunch today",
+    "skipped": "No lunch today.",
+    "counts": "{{from}} to {{to}} counts as worked.",
+    "undo": "Remove",
+    "undoLabel": "Remove “I skipped lunch today”"
   }
 }

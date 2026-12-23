@@ -1,6 +1,7 @@
 import { followMerged } from './nameList'
 import type { RotempoDB } from './db'
 import { oneOpenPerPerson } from './oneOpen'
+import { INSPECTION_FIRST, inspectionFirst } from './stageOrder'
 import { findByName, knownPerson } from '../domain/names'
 import { orderKey } from '../domain/workOrder'
 import type { Job } from '../domain/types'
@@ -191,6 +192,7 @@ export type RestoreMode = 'replace' | 'merge'
  */
 export async function restoreBackup(db: RotempoDB, payload: BackupPayload, mode: RestoreMode): Promise<number> {
   let twins: Array<{ into: string; job: JobSharePayload }> = []
+  if ((payload.schemaVersion ?? 0) < INSPECTION_FIRST) payload = { ...payload, tables: inspectionFirst(payload.tables, payload.tables.stageTemplates ?? []) }
   // A table the file doesn't carry (photos in a data-only backup) is left as it is, even when replacing.
   const tables = db.tables.filter((t) => !EXCLUDED.has(t.name) && t.name in payload.tables)
   await db.transaction('rw', tables, async () => {

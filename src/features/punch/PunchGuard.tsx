@@ -99,7 +99,7 @@ function DaysDialog({ ask, job, answer }: { ask: Extract<Ask, { kind: 'forgotten
     return { startAt: d.start, endAt, ...(endAt > shiftEndOn(shiftDay(d.start, shift), shift) ? { overtime: true } : {}) }
   }
   const result = days.map((d, i) => worked(d, rows[i]!))
-  const ms = (w: WorkedDay | null | undefined, i: number) => (w ? effectiveMs({ ...w, overtime: w.overtime || (i === 0 && entry?.overtime) }, now, shift) : 0)
+  const ms = (w: WorkedDay | null | undefined, i: number) => (w ? effectiveMs({ ...w, overtime: w.overtime || (i === 0 && entry?.overtime), personId: entry?.personId }, now, shift) : 0)
   /** Full days in a row without opening the app: maybe they were not there at all (1.42). */
   const away = days.filter((d, i) => i > 0 && !d.running)
   const allOff = days.every((d, i) => i === 0 || !!d.running || !!rows[i]!.off)

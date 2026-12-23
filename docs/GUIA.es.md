@@ -1,8 +1,8 @@
 # Guía paso a paso de Rotempo
 
-_Para quien abre la app por primera vez. Cada paso trae una animación grabada de la app real con datos de prueba._ · Guía para la versión 1.56.0
+_Para quien abre la app por primera vez. Cada paso trae una animación grabada de la app real con datos de prueba._ · Guía para la versión 1.57.0
 
-**Rotempo** mide cuánto tarda cada reconstrucción de cabezales, spindles y grippers. **Cada técnico** la usa en **su propio teléfono**: marca su **entrada** y **salida** en cada **etapa** del trabajo (desarmado, limpieza, inspección…), toma fotos y anota torque, grasa y cómo llegaron las piezas.
+**Rotempo** mide cuánto tarda cada reconstrucción de cabezales, spindles y grippers. **Cada técnico** la usa en **su propio teléfono**: marca su **entrada** y **salida** en cada **etapa** del trabajo (desarmado, inspección, pulido…), toma fotos y anota torque, grasa y cómo llegaron las piezas.
 
 Cuando termina un trabajo, el técnico toca **Enviar al líder**. El **líder de área** no marca tiempo: importa los archivos de todos y la app los junta en **un solo trabajo por orden y modelo**, con su **PDF**.
 
@@ -95,7 +95,7 @@ La pantalla de un trabajo, con botones grandes, como un reproductor de música.
 1. En **Mi tiempo** toca un trabajo (o el nombre en la barra de abajo).
 2. El botón grande es **Entrada** y **Salida**. En el centro ves cuánto llevas hoy en ese trabajo; cada raya del medidor es una etapa.
 3. Con las flechas **◀ ▶** junto a la etapa ves las demás. Solo miras: tu tiempo no se mueve hasta que toques **Entrada** ahí.
-4. Con las flechas **◀ ▶** de arriba, o deslizando, cambias entre tus trabajos. El **1/2** dice en cuál estás y cuántos hay.
+4. Con las flechas **◀ ▶** de arriba, o deslizando, cambias entre tus trabajos. El **1/2** dice en cuál estás y cuántos hay. Con la **lupa** buscas uno por cliente, orden o modelo.
 5. **Foto**, **En espera** (partes, visto bueno) y **Deshacer** están abajo. Lo que se usa poco está en **⋯**.
 
 > **Consejo:** Si la orden tiene varios tipos de pieza, toca **Cabezal**, **Spindle** o **Gripper** para voltear la tarjeta. Si resulta que eran dos órdenes, **Separar orden** le pone a cada pieza su número y conserva su tiempo.
@@ -252,6 +252,9 @@ Los datos viven solo en el teléfono. Si se pierde o se borra, el respaldo los r
 **Se me olvidó marcar la entrada a tiempo.**  
 En **Control rápido**, hasta abajo, toca **Olvidé marcar entrada** (paso 9). Si ya pasó, abre el trabajo > **Horas** y corrige o agrega el tiempo ahí.
 
+**Trabajé sin tomar lunch.**  
+En **Control rápido**, hasta abajo, toca **Hoy no tomé lunch**. Ese día no se te descuenta; **Quitar** lo regresa.
+
 **Toqué un botón por error.**  
 **Deshacer**, en Mi tiempo y en Control rápido, corrige la última acción durante 10 minutos.
 
@@ -280,7 +283,7 @@ Sí. Solo se necesita internet para instalarla y para mandar el archivo al líde
 
 - **Mi tiempo:** La pantalla principal del técnico: la lista de sus trabajos abiertos.
 - **Control rápido:** La pantalla de un trabajo, con los botones grandes de Entrada, Terminar y Foto.
-- **Etapa:** Cada paso del trabajo: desarmado, limpieza, inspección, armado, prueba…
+- **Etapa:** Cada paso del trabajo: desarmado, inspección, pulido, armado, prueba…
 - **Entrada / Salida:** Cuando empiezas o dejas de trabajar en una etapa.
 - **Enviar al líder:** Crea un archivo .rtjob con tu trabajo para que el líder lo junte con los demás.
 - **Entregado a almacén:** El último estado: el taller ya entregó la pieza a almacén.
