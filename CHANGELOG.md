@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.54.0] - 2026-12-23 · PDF con encabezado blanco
+
+### Cambiado
+- **El PDF de los trabajos usa los colores de la app, turquesa y coral, con encabezado blanco.** Las secciones y su orden son los mismos. El coral marca la orden y los totales de horas.
+- La portada de toda la orden también lleva el logo. Si pusiste tu propio logo en los reportes, sale el tuyo.
+
+### Corregido
+- **Etapas ahora muestra el total de horas de cada etapa**, y suman lo mismo que el trabajo. Antes salían por pieza sin decirlo.
+- El nombre largo de un cliente ya no se encima con el renglón de abajo, y el recuadro de días ya no se sale.
+- Los títulos, los renglones y el total de horas ya no quedan cortados o solos en otra hoja.
+- Los títulos de las columnas quedan sobre sus números.
+
 ## [1.53.0] - 2026-12-23 · Logo e icono nuevos
 
 ### Cambiado

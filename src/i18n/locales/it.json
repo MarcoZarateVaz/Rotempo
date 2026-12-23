@@ -918,7 +918,9 @@
     "orderJobs_one": "{{count}} lavoro",
     "orderJobs_other": "{{count}} lavori",
     "orderTotal": "Totale",
-    "orderHelp": "Ogni lavoro segue nelle pagine successive con il suo report: fasi, tempi, foto, misure e il confronto con la media del suo tipo e modello.",
+    "orderHelp": "Ogni lavoro segue nelle pagine successive con il suo report: fasi, tempi, foto e misure.",
+    "workingDays": "Giorni lav. / cal.",
+    "testConditions": "Condizioni della prova",
     "timeLogTotal": "Totale ore del registro ({{count}} persone)"
   },
   "qr": {
