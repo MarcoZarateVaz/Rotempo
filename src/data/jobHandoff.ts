@@ -21,6 +21,8 @@ type StageCode = [ref: string, status: 'p' | 'a' | 's' | 'd', by?: string]
 export interface Handoff {
   /** Who passes it on. */
   from: string
+  /** Database version of the phone it comes from (1.57). Unset = older, with Polishing before Inspection. */
+  v?: number
   order?: string
   customer?: string
   type: string
@@ -36,7 +38,7 @@ export interface Handoff {
   /** The other kinds of piece of the same order (1.43): order, customer and sender are the ones above. */
   more?: Piece[]
 }
-type Piece = Omit<Handoff, 'from' | 'order' | 'customer' | 'more'>
+type Piece = Omit<Handoff, 'from' | 'v' | 'order' | 'customer' | 'more'>
 
 const CODE = { pending: 'p', active: 'a', skipped: 's', done: 'd' } as const
 const STATUS = { p: 'pending', a: 'active', s: 'skipped', d: 'done' } as const
@@ -51,6 +53,7 @@ export async function buildHandoff(db: RotempoDB, jobId: string, from: string): 
   const templates = await db.stageTemplates.bulkGet(stages.map((s) => s.stageTemplateId))
   return {
     from,
+    v: db.verno,
     order: job.orderNumber || undefined,
     customer: job.customerId ? (await db.customers.get(job.customerId))?.name : undefined,
     type: ref(await db.jobTypes.get(job.jobTypeId)),
@@ -73,11 +76,11 @@ export async function buildOrderHandoff(db: RotempoDB, jobIds: string[], from: s
   const [first, ...rest] = await Promise.all(jobIds.map((id) => buildHandoff(db, id, from)))
   if (!first) throw new Error('job-not-found')
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  return rest.length ? { ...first, more: rest.map(({ from: _f, order: _o, customer: _c, ...piece }) => piece) } : first
+  return rest.length ? { ...first, more: rest.map(({ from: _f, v: _v, order: _o, customer: _c, ...piece }) => piece) } : first
 }
 
 /** Each kind of piece as a hand-off of its own. */
-export const handoffPieces = ({ more = [], ...first }: Handoff): Handoff[] => [first, ...more.map((p) => ({ ...p, from: first.from, order: first.order, customer: first.customer }))]
+export const handoffPieces = ({ more = [], ...first }: Handoff): Handoff[] => [first, ...more.map((p) => ({ ...p, from: first.from, v: first.v, order: first.order, customer: first.customer }))]
 
 export const handoffText = (h: Handoff) => `${HEADER}\n${JSON.stringify(h)}`
 
@@ -91,7 +94,7 @@ export function readHandoff(text: string): Handoff | undefined {
     const h = JSON.parse(s.slice(HEADER.length)) as Handoff
     if (h.more !== undefined && !Array.isArray(h.more)) return undefined
     const valid = (h: Handoff) => typeof h.from === 'string' && typeof h.type === 'string' && !!h.type && Number.isInteger(h.qty) && h.qty > 0 &&
-      optional(h.order, 'string') && optional(h.customer, 'string') && optional(h.model, 'string') &&
+      optional(h.v, 'number') && optional(h.order, 'string') && optional(h.customer, 'string') && optional(h.model, 'string') &&
       (h.received === undefined || Number.isFinite(h.received)) && Array.isArray(h.stages) &&
       h.stages.every((x) => Array.isArray(x) && typeof x[0] === 'string' && !!x[0] && Object.hasOwn(STATUS, x[1]) && optional(x[2] ?? undefined, 'string'))
     return handoffPieces(h).every(valid) ? h : undefined
@@ -125,7 +128,7 @@ function toShare(h: Handoff): JobSharePayload {
   }))
   const none = { jobItems: [], timeEntries: [], itemSheets: [], laserMarks: [], photos: [], checklistResults: [], parts: [], approvals: [], torqueMeasurements: [], measures: [] }
   return {
-    format: JOB_SHARE_FORMAT, app: 'rotempo', kind: 'job', createdAt: t, schemaVersion: 0,
+    format: JOB_SHARE_FORMAT, app: 'rotempo', kind: 'job', createdAt: t, schemaVersion: h.v ?? 0,
     job: job as unknown as JobSharePayload['job'],
     tables: { ...none, jobStages: stages as unknown as JobSharePayload['tables']['jobStages'] },
     catalogs: {

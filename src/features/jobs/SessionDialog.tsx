@@ -4,7 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
 import type { TimeEntry } from '../../domain/types'
 import { fromLocalInput, toLocalInput, MS_HOUR, MS_MIN, startOfDay } from '../../domain/time'
-import { addWorkTime, dayWindows } from '../../domain/worktime'
+import { addWorkTime, dayWindows, shiftOf } from '../../domain/worktime'
 import { repos } from '../../data/repositories'
 import { useSettings } from '../../stores/settingsStore'
 import { Modal } from '../../ui/Modal'
@@ -96,7 +96,7 @@ export function SessionDialog({ open, jobId, entry, stageId: presetStage, onClos
       if (!ms || ms < MS_MIN || Number.isNaN(d0)) return setError(t('sessions.invalid'))
       // Start at the shift start of that day (or the next work day) and follow the schedule.
       // On the lead's phone, with the shift of whoever it is.
-      const shift = (who[0] && (await db.people.get(who[0]))?.shift) || schedule
+      const shift = shiftOf({ personId: who[0], shift: who[0] ? (await db.people.get(who[0]))?.shift : undefined }, schedule)
       const first = dayWindows(d0, shift)[0]
       if (first) {
         s = first[0]

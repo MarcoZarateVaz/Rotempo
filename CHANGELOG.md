@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.57.0] - 2026-12-23 · Buscar trabajo y día sin lunch
+
+### Agregado
+- **Buscar en Control rápido:** la lupa de arriba abre la lista de tus trabajos. Escribe parte del cliente, la orden o el modelo, la lista se filtra y tocas el que buscas. Buscar no marca entrada ni salida. Sale cuando tienes dos trabajos o más.
+- **Hoy no tomé lunch:** un botón al final de Control rápido. Ese día no se te descuenta el lunch: si tenías la entrada marcada a esa hora, cuenta como trabajada, también en el PDF y en lo que recibe el líder. Vale solo para ti y solo por ese día. **Quitar** lo regresa. Si ya habías enviado un trabajo de esa hora, vuelve a salir por enviar.
+
+### Cambiado
+- **Inspección va antes de Pulido** en todos los trabajos, abiertos y terminados, y en las listas de etapas. Los tiempos, fotos y etapas ya marcados no cambian. Lo que llega de un teléfono sin actualizar, o de un respaldo viejo, también se acomoda.
+
 ## [1.56.0] - 2026-12-23 · Cotas en las fotos
 
 ### Agregado

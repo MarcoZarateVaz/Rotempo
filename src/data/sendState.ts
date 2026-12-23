@@ -1,3 +1,4 @@
+import Dexie from 'dexie'
 import { useSyncExternalStore } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, type RotempoDB } from './db'
@@ -70,12 +71,14 @@ const JOB_TABLES = ['jobItems', 'jobStages', 'timeEntries', 'photos', 'parts', '
 
 /** Watches every write to a job or its rows. Installed once by the app (not in tests). */
 export function trackJobChanges(db: RotempoDB) {
-  db.jobs.hook('creating', (pk) => { markChanged(pk) })
-  db.jobs.hook('updating', (_m, pk) => { markChanged(pk) })
+  // An app update rearranging what is stored is not a change of the job: nothing to send again.
+  const mark = (jobId: unknown) => { if (Dexie.currentTransaction?.idbtrans?.mode !== 'versionchange') markChanged(jobId) }
+  db.jobs.hook('creating', (pk) => { mark(pk) })
+  db.jobs.hook('updating', (_m, pk) => { mark(pk) })
   for (const name of JOB_TABLES) {
     const table = db.table(name)
-    table.hook('creating', (_pk, obj: { jobId?: string }) => { markChanged(obj?.jobId) })
-    table.hook('updating', (mods: { jobId?: string }, _pk, obj: { jobId?: string }) => { markChanged(mods?.jobId ?? obj?.jobId) })
-    table.hook('deleting', (_pk, obj: { jobId?: string }) => { markChanged(obj?.jobId) })
+    table.hook('creating', (_pk, obj: { jobId?: string }) => { mark(obj?.jobId) })
+    table.hook('updating', (mods: { jobId?: string }, _pk, obj: { jobId?: string }) => { mark(mods?.jobId ?? obj?.jobId) })
+    table.hook('deleting', (_pk, obj: { jobId?: string }) => { mark(obj?.jobId) })
   }
 }

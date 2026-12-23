@@ -8,10 +8,11 @@ import { splitLegacyGroups } from './legacyGroups'
 import { repairJobDates } from './repairJobDates'
 import { oneOpenPerPerson } from './oneOpen'
 import type { Job, JobItem, Measure, JobSource, JobStage, Person, TimeEntry, WorkSchedule } from '../domain/types'
-import { effectiveMs } from '../domain/worktime'
+import { effectiveMs, shiftOf } from '../domain/worktime'
 import { exactName, findByName, knownPerson } from '../domain/names'
 import { joinValues } from '../domain/measures'
 import { orderKey } from '../domain/workOrder'
+import { INSPECTION_FIRST, inspectionFirst } from './stageOrder'
 
 /**
  * Sharing ONE job with another device (1.30): its stages, sessions, waits, photos, sheets, parts,
@@ -58,6 +59,8 @@ const uniq = (a: Array<string | undefined>) => [...new Set(a.filter((x): x is st
 export async function buildJobShare(db: RotempoDB, jobId: string, from?: string, owner?: { id: string; shift: WorkSchedule }): Promise<JobSharePayload> {
   const job = await db.jobs.get(jobId)
   if (!job || job.deletedAt) throw new Error('job-not-found')
+  // Their days without lunch, not those of someone else who had this phone.
+  if (owner?.shift.noLunch) owner = { ...owner, shift: shiftOf({ personId: owner.id }, owner.shift) }
   const tables = {} as Record<Owned, Row[]>
   // Deleted rows go too, as bare ids, so a device that already has them deletes them as well (1.40).
   const own = (r: Row): Row => (owner && r.personId === owner.id ? { ...r, shift: owner.shift } : r)
@@ -326,8 +329,9 @@ const JOB_RANK: Record<Job['status'], number> = { received: 0, in_progress: 1, w
  */
 export async function importJobShare(db: RotempoDB, payload: JobSharePayload, into?: string | null, { people: answers }: { people?: PeopleAnswers } = {}): Promise<JobImportResult> {
   const job = decodeValue(payload.job) as Job
-  const tables = decodeTables(payload)
   const cats = decodeCatalogs(payload)
+  // From a phone not updated yet: its stages come in the old order.
+  const tables = (payload.schemaVersion ?? 0) < INSPECTION_FIRST ? inspectionFirst(decodeTables(payload), cats.stageTemplates) : decodeTables(payload)
   // Files from before 1.42 don't name the person: with only one in it, that one.
   const sender = payload.sender?.id ?? (payload.from && cats.people.length === 1 ? cats.people[0]!.id : undefined)
   const target = into === undefined ? (await findMergeTarget(db, payload))?.job.id : into ?? undefined

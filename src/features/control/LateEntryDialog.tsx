@@ -74,7 +74,7 @@ export function LateEntryDialog({ ownerId, job, stageId, where, mine, today, job
           {!Number.isNaN(typed) && <WeekdayHint value={toLocalInput(typed)} />}
         </label>
         {problem && <p role="alert" className="text-sm text-alert">{problem}</p>}
-        {ok && <p data-testid="late-in-total">{t('lateIn.soFar', { hours: formatHours(effectiveMs({ startAt: at, overtime: mine?.overtime }, now, schedule), f.locale) })}</p>}
+        {ok && <p data-testid="late-in-total">{t('lateIn.soFar', { hours: formatHours(effectiveMs({ startAt: at, overtime: mine?.overtime, personId: ownerId }, now, schedule), f.locale) })}</p>}
         {ok && limit && running && <p className="text-sm text-muted">{t('lateIn.leaves', { job: otherName, time: f.time(at) })}</p>}
       </div>
     </Modal>

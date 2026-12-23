@@ -1,8 +1,8 @@
 # Guida passo passo di Rotempo
 
-_Per chi apre l'app per la prima volta. Ogni passo ha un'animazione registrata dall'app vera con dati di prova._ · Guida per la versione 1.56.0
+_Per chi apre l'app per la prima volta. Ogni passo ha un'animazione registrata dall'app vera con dati di prova._ · Guida per la versione 1.57.0
 
-**Rotempo** misura quanto dura ogni ricostruzione di teste, spindle e gripper. **Ogni tecnico** la usa sul **proprio telefono**: registra **entrata** e **uscita** in ogni **fase** del lavoro (smontaggio, pulizia, ispezione…), scatta foto e annota coppia, grasso e come sono arrivati i pezzi.
+**Rotempo** misura quanto dura ogni ricostruzione di teste, spindle e gripper. **Ogni tecnico** la usa sul **proprio telefono**: registra **entrata** e **uscita** in ogni **fase** del lavoro (smontaggio, ispezione, lucidatura…), scatta foto e annota coppia, grasso e come sono arrivati i pezzi.
 
 Quando finisce un lavoro, il tecnico tocca **Invia al capo reparto**. Il **capo reparto** non timbra: importa i file di tutti e l'app li unisce in **un solo lavoro per ordine e modello**, con il suo **PDF**.
 
@@ -95,7 +95,7 @@ La schermata di un lavoro, con tasti grandi, come un lettore musicale.
 1. In **Il mio tempo** tocca un lavoro (o il nome nella barra in basso).
 2. Il tasto grande è **Entrata** e **Uscita**. Al centro vedi quanto hai fatto oggi su quel lavoro; ogni tacca del quadrante è una fase.
 3. Con le frecce **◀ ▶** accanto alla fase vedi le altre. Stai solo guardando: il tuo tempo non si sposta finché non tocchi **Entrata** lì.
-4. Con le frecce **◀ ▶** in alto, o scorrendo, passi tra i tuoi lavori. **1/2** dice a quale sei e quanti sono.
+4. Con le frecce **◀ ▶** in alto, o scorrendo, passi tra i tuoi lavori. **1/2** dice a quale sei e quanti sono. Con la **lente** ne cerchi uno per cliente, ordine o modello.
 5. **Foto**, **In attesa** (ricambi, approvazione) e **Annulla azione** sono in basso. Quello che usi poco è in **⋯**.
 
 > **Consiglio:** Se l'ordine ha più tipi di pezzo, tocca **Testa**, **Mandrino** o **Gripper** per girare la scheda. Se risulta che erano due ordini, **Dividi ordine** dà a ogni pezzo il suo numero e conserva il tempo.
@@ -252,6 +252,9 @@ I dati vivono solo sul telefono. Se si perde o si cancella, il backup li recuper
 **Ho dimenticato di timbrare in tempo.**  
 Nel **Controllo rapido**, in fondo, tocca **Ho dimenticato l'entrata** (passo 9). Se è già passato, apri il lavoro > **Ore** e correggi o aggiungi il tempo lì.
 
+**Ho lavorato senza fare pranzo.**  
+Nel **Controllo rapido**, in fondo, tocca **Oggi non ho fatto pranzo**. Quel giorno il pranzo non viene tolto; **Togli** lo rimette.
+
 **Ho toccato un tasto per errore.**  
 **Annulla azione**, in Il mio tempo e nel Controllo rapido, annulla l'ultima azione per 10 minuti.
 
@@ -280,7 +283,7 @@ Sì. Internet serve solo per installarla e per mandare il file al capo reparto.
 
 - **Il mio tempo:** La schermata principale del tecnico, con i suoi lavori aperti.
 - **Controllo rapido:** La schermata di un lavoro, con i tasti grandi Entrata, Finisci e Foto.
-- **Fase:** Ogni passo del lavoro: smontaggio, pulizia, ispezione, montaggio, prova…
+- **Fase:** Ogni passo del lavoro: smontaggio, ispezione, lucidatura, montaggio, prova…
 - **Entrata / Uscita:** Quando inizi o smetti di lavorare in una fase.
 - **Invia al capo reparto:** Crea un file .rtjob con il tuo lavoro perché il capo reparto lo unisca agli altri.
 - **Consegnato al magazzino:** L'ultimo stato: l'officina ha consegnato il pezzo al magazzino.

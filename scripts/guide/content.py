@@ -63,17 +63,17 @@ UI = {
 
 INTRO = {
     'es': [
-        '**Rotempo** mide cuánto tarda cada reconstrucción de cabezales, spindles y grippers. **Cada técnico** la usa en **su propio teléfono**: marca su **entrada** y **salida** en cada **etapa** del trabajo (desarmado, limpieza, inspección…), toma fotos y anota torque, grasa y cómo llegaron las piezas.',
+        '**Rotempo** mide cuánto tarda cada reconstrucción de cabezales, spindles y grippers. **Cada técnico** la usa en **su propio teléfono**: marca su **entrada** y **salida** en cada **etapa** del trabajo (desarmado, inspección, pulido…), toma fotos y anota torque, grasa y cómo llegaron las piezas.',
         'Cuando termina un trabajo, el técnico toca **Enviar al líder**. El **líder de área** no marca tiempo: importa los archivos de todos y la app los junta en **un solo trabajo por orden y modelo**, con su **PDF**.',
         'Funciona **sin internet** y guarda todo **solo en ese teléfono**. No hay cuentas ni nube: por eso importan el envío al líder y el **respaldo** semanal (paso 15).',
     ],
     'en': [
-        '**Rotempo** measures how long each rebuild of heads, spindles and grippers takes. **Each technician** uses it on **their own phone**: they **punch in** and **punch out** on each **stage** of the job (disassembly, cleaning, inspection…), take photos and write down torque, grease and how the pieces arrived.',
+        '**Rotempo** measures how long each rebuild of heads, spindles and grippers takes. **Each technician** uses it on **their own phone**: they **punch in** and **punch out** on each **stage** of the job (disassembly, inspection, polishing…), take photos and write down torque, grease and how the pieces arrived.',
         'When they finish a job, the technician taps **Send to lead**. The **area lead** does not punch: they import everyone\'s files and the app joins them into **one job per order and model**, with its **PDF**.',
         'It works **offline** and keeps everything **only on that phone**. There are no accounts and no cloud: that is why sending to the lead and the weekly **backup** (step 15) matter.',
     ],
     'it': [
-        "**Rotempo** misura quanto dura ogni ricostruzione di teste, spindle e gripper. **Ogni tecnico** la usa sul **proprio telefono**: registra **entrata** e **uscita** in ogni **fase** del lavoro (smontaggio, pulizia, ispezione…), scatta foto e annota coppia, grasso e come sono arrivati i pezzi.",
+        "**Rotempo** misura quanto dura ogni ricostruzione di teste, spindle e gripper. **Ogni tecnico** la usa sul **proprio telefono**: registra **entrata** e **uscita** in ogni **fase** del lavoro (smontaggio, ispezione, lucidatura…), scatta foto e annota coppia, grasso e come sono arrivati i pezzi.",
         "Quando finisce un lavoro, il tecnico tocca **Invia al capo reparto**. Il **capo reparto** non timbra: importa i file di tutti e l'app li unisce in **un solo lavoro per ordine e modello**, con il suo **PDF**.",
         "Funziona **senza internet** e salva tutto **solo su quel telefono**. Non ci sono account né cloud: per questo contano l'invio al capo reparto e il **backup** settimanale (passo 15).",
     ],
@@ -170,21 +170,21 @@ SECTIONS = [
             'En **Mi tiempo** toca un trabajo (o el nombre en la barra de abajo).',
             'El botón grande es **Entrada** y **Salida**. En el centro ves cuánto llevas hoy en ese trabajo; cada raya del medidor es una etapa.',
             'Con las flechas **◀ ▶** junto a la etapa ves las demás. Solo miras: tu tiempo no se mueve hasta que toques **Entrada** ahí.',
-            'Con las flechas **◀ ▶** de arriba, o deslizando, cambias entre tus trabajos. El **1/2** dice en cuál estás y cuántos hay.',
+            'Con las flechas **◀ ▶** de arriba, o deslizando, cambias entre tus trabajos. El **1/2** dice en cuál estás y cuántos hay. Con la **lupa** buscas uno por cliente, orden o modelo.',
             '**Foto**, **En espera** (partes, visto bueno) y **Deshacer** están abajo. Lo que se usa poco está en **⋯**.',
         ], 'Si la orden tiene varios tipos de pieza, toca **Cabezal**, **Spindle** o **Gripper** para voltear la tarjeta. Si resulta que eran dos órdenes, **Separar orden** le pone a cada pieza su número y conserva su tiempo.'),
         'en': ('Quick control', "One job's screen, with big buttons, like a music player.", [
             'In **My time** tap a job (or its name in the bar at the bottom).',
             'The big button is **Punch in** and **Punch out**. In the centre you see your time today on that job; each mark on the gauge is a stage.',
             'The **◀ ▶** arrows beside the stage show the others. You are only looking: your time does not move until you tap **Punch in** there.',
-            'The **◀ ▶** arrows at the top, or a swipe, move between your jobs. The **1/2** says which one you are on and how many there are.',
+            'The **◀ ▶** arrows at the top, or a swipe, move between your jobs. The **1/2** says which one you are on and how many there are. The **magnifier** finds one by customer, order or model.',
             '**Photo**, **On hold** (parts, approval) and **Undo** are at the bottom. What you seldom need is in **⋯**.',
         ], 'If the order has several kinds of piece, tap **Head**, **Spindle** or **Gripper** to turn the card. If it turns out to be two orders, **Split order** gives each piece its number and keeps its time.'),
         'it': ('Controllo rapido', 'La schermata di un lavoro, con tasti grandi, come un lettore musicale.', [
             'In **Il mio tempo** tocca un lavoro (o il nome nella barra in basso).',
             'Il tasto grande è **Entrata** e **Uscita**. Al centro vedi quanto hai fatto oggi su quel lavoro; ogni tacca del quadrante è una fase.',
             'Con le frecce **◀ ▶** accanto alla fase vedi le altre. Stai solo guardando: il tuo tempo non si sposta finché non tocchi **Entrata** lì.',
-            'Con le frecce **◀ ▶** in alto, o scorrendo, passi tra i tuoi lavori. **1/2** dice a quale sei e quanti sono.',
+            'Con le frecce **◀ ▶** in alto, o scorrendo, passi tra i tuoi lavori. **1/2** dice a quale sei e quanti sono. Con la **lente** ne cerchi uno per cliente, ordine o modello.',
             '**Foto**, **In attesa** (ricambi, approvazione) e **Annulla azione** sono in basso. Quello che usi poco è in **⋯**.',
         ], "Se l'ordine ha più tipi di pezzo, tocca **Testa**, **Mandrino** o **Gripper** per girare la scheda. Se risulta che erano due ordini, **Dividi ordine** dà a ogni pezzo il suo numero e conserva il tempo."),
     }),
@@ -407,6 +407,7 @@ SECTIONS = [
 FAQ = {
     'es': [
         ('Se me olvidó marcar la entrada a tiempo.', 'En **Control rápido**, hasta abajo, toca **Olvidé marcar entrada** (paso 9). Si ya pasó, abre el trabajo > **Horas** y corrige o agrega el tiempo ahí.'),
+        ('Trabajé sin tomar lunch.', 'En **Control rápido**, hasta abajo, toca **Hoy no tomé lunch**. Ese día no se te descuenta; **Quitar** lo regresa.'),
         ('Toqué un botón por error.', '**Deshacer**, en Mi tiempo y en Control rápido, corrige la última acción durante 10 minutos.'),
         ('¿Cuenta las horas de la noche si me quedo marcado?', 'No. Solo cuenta lo que cae dentro del horario laboral, sin la comida.'),
         ('Dos técnicos trabajamos la misma orden.', 'Uno lo crea y se lo pasa al otro con **Pasar a un compañero** (paso 10). Cada quien marca su tiempo y lo envía. El líder importa los dos archivos y quedan en un solo trabajo con el tiempo de ambos.'),
@@ -418,6 +419,7 @@ FAQ = {
     ],
     'en': [
         ('I forgot to punch in on time.', 'In **Quick control**, at the very bottom, tap **I forgot to punch in** (step 9). If it is already over, open the job > **Hours** and correct or add the time there.'),
+        ('I worked through lunch.', 'In **Quick control**, at the very bottom, tap **I skipped lunch today**. Lunch is not taken off that day; **Remove** puts it back.'),
         ('I tapped a button by mistake.', '**Undo**, in My time and Quick control, reverts the last action for 10 minutes.'),
         ('Does it count night hours if I stay punched in?', 'No. Only time inside the work schedule counts, without lunch.'),
         ('Two of us work the same order.', 'One creates it and passes it to the other with **Pass to a coworker** (step 10). Each one punches their time and sends it. The lead imports both files and they become one job with both people\'s time.'),
@@ -429,6 +431,7 @@ FAQ = {
     ],
     'it': [
         ('Ho dimenticato di timbrare in tempo.', "Nel **Controllo rapido**, in fondo, tocca **Ho dimenticato l'entrata** (passo 9). Se è già passato, apri il lavoro > **Ore** e correggi o aggiungi il tempo lì."),
+        ('Ho lavorato senza fare pranzo.', 'Nel **Controllo rapido**, in fondo, tocca **Oggi non ho fatto pranzo**. Quel giorno il pranzo non viene tolto; **Togli** lo rimette.'),
         ('Ho toccato un tasto per errore.', "**Annulla azione**, in Il mio tempo e nel Controllo rapido, annulla l'ultima azione per 10 minuti."),
         ('Conta le ore di notte se resto timbrato?', "No. Conta solo il tempo dentro l'orario di lavoro, senza pranzo."),
         ('Lavoriamo in due sullo stesso ordine.', 'Uno lo crea e lo passa a un altro con **Passa a un collega** (passo 10). Ognuno timbra il suo tempo e lo invia. Il capo reparto importa i due file e diventano un solo lavoro con il tempo di entrambi.'),
@@ -444,7 +447,7 @@ GLOSSARY = {
     'es': [
         ('Mi tiempo', 'La pantalla principal del técnico: la lista de sus trabajos abiertos.'),
         ('Control rápido', 'La pantalla de un trabajo, con los botones grandes de Entrada, Terminar y Foto.'),
-        ('Etapa', 'Cada paso del trabajo: desarmado, limpieza, inspección, armado, prueba…'),
+        ('Etapa', 'Cada paso del trabajo: desarmado, inspección, pulido, armado, prueba…'),
         ('Entrada / Salida', 'Cuando empiezas o dejas de trabajar en una etapa.'),
         ('Enviar al líder', 'Crea un archivo .rtjob con tu trabajo para que el líder lo junte con los demás.'),
         ('Entregado a almacén', 'El último estado: el taller ya entregó la pieza a almacén.'),
@@ -454,7 +457,7 @@ GLOSSARY = {
     'en': [
         ('My time', "The technician's main screen: the list of their open jobs."),
         ('Quick control', "One job's screen, with the big Punch in, Finish and Photo buttons."),
-        ('Stage', 'Each step of the job: disassembly, cleaning, inspection, assembly, test…'),
+        ('Stage', 'Each step of the job: disassembly, inspection, polishing, assembly, test…'),
         ('Punch in / Punch out', 'When you start or stop working on a stage.'),
         ('Send to lead', 'Makes an .rtjob file with your job so the lead can join it with the others.'),
         ('Delivered to warehouse', 'The last status: the shop has handed the piece to the warehouse.'),
@@ -464,7 +467,7 @@ GLOSSARY = {
     'it': [
         ('Il mio tempo', 'La schermata principale del tecnico, con i suoi lavori aperti.'),
         ('Controllo rapido', 'La schermata di un lavoro, con i tasti grandi Entrata, Finisci e Foto.'),
-        ('Fase', 'Ogni passo del lavoro: smontaggio, pulizia, ispezione, montaggio, prova…'),
+        ('Fase', 'Ogni passo del lavoro: smontaggio, ispezione, lucidatura, montaggio, prova…'),
         ('Entrata / Uscita', 'Quando inizi o smetti di lavorare in una fase.'),
         ('Invia al capo reparto', 'Crea un file .rtjob con il tuo lavoro perché il capo reparto lo unisca agli altri.'),
         ('Consegnato al magazzino', "L'ultimo stato: l'officina ha consegnato il pezzo al magazzino."),

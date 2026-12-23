@@ -9,6 +9,12 @@ export const exactName = (s: unknown) => String(s ?? '').trim().toLowerCase()
 export const looseName = (s: unknown) =>
   exactName(s).normalize('NFD').replace(/\p{M}+/gu, '').replace(/[\s\-_\u2010-\u2015]+/g, '') || exactName(s)
 
+/** Every word typed is somewhere in these texts. Accents, dashes and spaces don't count: "vp730" finds "VP 730". */
+export const matchesSearch = (typed: string, texts: readonly unknown[]) => {
+  const all = texts.map(looseName).join('|')
+  return exactName(typed).split(/\s+/).every((w) => all.includes(looseName(w)))
+}
+
 /** The item with that name: written exactly the same if there is one, else the same but for accents, spaces and dashes. */
 export function findByName<T>(list: readonly T[], name: unknown, get: (x: T) => unknown = (x) => (x as { name?: string }).name): T | undefined {
   if (!exactName(name)) return undefined

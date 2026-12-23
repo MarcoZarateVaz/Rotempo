@@ -1,12 +1,12 @@
 import type { TimeEntry, WorkSchedule } from './types'
 import { addDays, startOfDay, MS_MIN } from './time'
-import { isOvernight, isWorkDay, shiftDay, shiftDayStart, shiftEndOn, shiftStartOn } from './schedule'
+import { isOvernight, isWorkDay, localDayKey, shiftDay, shiftDayStart, shiftEndOn, shiftStartOn } from './schedule'
 
 /**
  * Working-time arithmetic. Only time inside the schedule (work days, start–end,
  * minus the meal break) counts as ordinary time. Time outside it counts only
  * when the session is marked as overtime, and then as extra hours. The meal
- * break never counts.
+ * break never counts, except on a day someone said they skipped it (1.57).
  */
 
 const hm = (s?: string) => {
@@ -20,7 +20,7 @@ const overlap = (a0: number, a1: number, b0: number, b1: number) => Math.max(0, 
 
 /** Meal break of the day containing `day`, clipped to the shift (null when none or not a work day). */
 export function mealWindow(day: number, s: WorkSchedule): [number, number] | null {
-  if (!isWorkDay(day, s)) return null
+  if (!isWorkDay(day, s) || s.noLunch?.some((x) => x.day === localDayKey(day))) return null
   const d0 = startOfDay(day)
   const st = shiftStartOn(day, s)
   const en = shiftEndOn(day, s)
@@ -167,7 +167,16 @@ export function addWorkTime(start: number, ms: number, s: WorkSchedule): number 
 }
 
 /** What is needed of a session to count it. */
-type Counted = Pick<TimeEntry, 'startAt' | 'endAt' | 'overtime' | 'deletedAt' | 'shift'>
+type Counted = Pick<TimeEntry, 'startAt' | 'endAt' | 'overtime' | 'deletedAt' | 'shift' | 'personId'>
+
+/**
+ * The shift a session is counted with: the one it came with from another phone (1.42), or this device's, where the days
+ * without lunch are only for whoever skipped it (1.57). Waiting time is nobody's, so it always leaves the lunch out.
+ */
+export function shiftOf(e: Pick<TimeEntry, 'shift' | 'personId'>, s: WorkSchedule): WorkSchedule {
+  if (e.shift) return e.shift
+  return s.noLunch?.length ? { ...s, noLunch: s.noLunch.filter((x) => x.personId === e.personId) } : s
+}
 
 export interface WorkMs {
   ordinary: number
@@ -185,7 +194,7 @@ export function entryWork(e: Counted, now: number, s?: WorkSchedule): WorkMs {
   if (e.deletedAt) return { ordinary: 0, extra: 0 }
   const fin = end(e, now)
   if (!s) return { ordinary: fin - e.startAt, extra: 0 }
-  const sp = splitBySchedule(e.startAt, fin, e.shift ?? s)
+  const sp = splitBySchedule(e.startAt, fin, shiftOf(e, s))
   return { ordinary: sp.inside, extra: e.overtime ? sp.outside : 0 }
 }
 
@@ -212,7 +221,7 @@ export const sumEffective = (entries: TimeEntry[], now: number, s: WorkSchedule 
 
 /** Waiting time counts working hours only (a weekend waiting for parts is not 48 h lost). */
 export const waitingMs = (e: Pick<TimeEntry, 'startAt' | 'endAt' | 'deletedAt'>, now: number, s?: WorkSchedule) =>
-  e.deletedAt ? 0 : s ? splitBySchedule(e.startAt, end(e, now), s).inside : end(e, now) - e.startAt
+  e.deletedAt ? 0 : s ? splitBySchedule(e.startAt, end(e, now), shiftOf({}, s)).inside : end(e, now) - e.startAt
 
 function union(intervals: Array<[number, number]>): Array<[number, number]> {
   const sorted = intervals.filter(([a, b]) => b > a).sort((x, y) => x[0] - y[0])
@@ -233,7 +242,7 @@ export function elapsedEffective(entries: TimeEntry[], now: number, s?: WorkSche
   const live = entries.filter((e) => !e.deletedAt)
   const total = (list: Array<[number, number]>) => union(list).reduce((a, [x, y]) => a + y - x, 0)
   if (!s) return total(live.map((e) => [e.startAt, end(e, now)]))
-  return total(live.flatMap((e) => counted(e, end(e, now), e.shift ?? s)))
+  return total(live.flatMap((e) => counted(e, end(e, now), shiftOf(e, s))))
 }
 
 /** The stretches of a session that count: inside its shift, and what is outside too if it is overtime (never the meal). */
@@ -273,7 +282,7 @@ export interface DaySegment {
  * Stored punches are not touched.
  */
 export function splitEntryByDay(e: Counted, now: number, shop?: WorkSchedule): DaySegment[] {
-  const s = shop && (e.shift ?? shop)
+  const s = shop && shiftOf(e, shop)
   const fin = end(e, now)
   const whole = (): DaySegment[] => [{ from: e.startAt, to: fin, ms: effectiveMs(e, now, s), last: true }]
   if (e.deletedAt || !s || shiftDay(e.startAt, s) === shiftDay(fin, s)) return whole()

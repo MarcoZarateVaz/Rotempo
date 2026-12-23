@@ -21,7 +21,7 @@ import { useDevice } from '../../ui/useDevice'
 import { ActionMenu, MenuItem } from '../../ui/ActionMenu'
 import { Button } from '../../ui/Button'
 import {
-  BackIcon, CameraIcon, CheckCircleIcon, CheckIcon, ClockIcon, HourglassIcon, JobsIcon, NextChevronIcon, PauseIcon, PencilIcon, PlayIcon, PlusIcon, PrevIcon, QrIcon, UndoIcon,
+  BackIcon, CameraIcon, CheckCircleIcon, CheckIcon, ClockIcon, HourglassIcon, JobsIcon, NextChevronIcon, PauseIcon, PencilIcon, PlayIcon, PlusIcon, PrevIcon, QrIcon, SearchIcon, UndoIcon,
   UsersIcon,
 } from '../../ui/icons'
 import { punch } from '../punch/guard'
@@ -29,6 +29,8 @@ import { PassJobDialog } from '../handoff/HandoffDialogs'
 import { FinishJobDialog } from '../jobs/FinishJobDialog'
 import { SessionDialog } from '../jobs/SessionDialog'
 import { SendToLeadButton } from '../jobs/ShareJob'
+import { JobSearch } from './JobSearch'
+import { LunchToday } from './LunchToday'
 import { useActions, useTodayOnJob } from './useActions'
 import { byStages, selectControlJob, useControlData, useSelectedJob, type ControlData } from './useControl'
 
@@ -96,13 +98,20 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
   const [finishId, setFinishId] = useState<string | null>(null)
   const [pass, setPass] = useState<Job[] | null>(null)
   const [manual, setManual] = useState(false)
+  const [searching, setSearching] = useState(false)
   const go = (d: number) => {
     const page = pages[(i + d + pages.length) % pages.length]
-    // The side they are working on, or the first one left to do.
-    const n = page?.find((j) => j.id === data.mine?.jobId) ?? page?.find((j) => !isFinished(j)) ?? page?.[0]
+    const n = page && sideOf(page)
     if (n) { a.show(); setSaved(''); setFlip(null); setSlide({ id: n.id, to: d > 0 ? 'next' : 'prev' }); pick(n.id) }
   }
+  /** The side they are working on, or the first one left to do. */
+  const sideOf = (page: Job[]) => page.find((j) => j.id === data.mine?.jobId) ?? page.find((j) => !isFinished(j)) ?? page[0]
+  const found = (card: Job[], side = sideOf(card)) => {
+    setSearching(false)
+    if (side) { a.show(); setSaved(''); setFlip(null); setSlide(null); pick(side.id) }
+  }
   const savedNote = saved && <p role="status" className="notice text-sm" data-testid="share-downloaded">{t('jobShare.downloaded', { name: saved })}</p>
+  const cards = [...pages.slice(0, pending.length ? -1 : undefined), ...pending]
   const waiting = job ? data.waiting.get(job.id) : undefined
   const busyElsewhere = data.mine && data.mine.jobId !== job?.id ? data.jobs.find((j) => j.id === data.mine!.jobId) : undefined
 
@@ -110,12 +119,16 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
   const allDone = !!job && !a.whole && !a.stage
 
   const header = (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-1 min-[360px]:gap-2">
       <Button variant="ghost" icon={BackIcon} className="px-2" onClick={() => nav('/work')} aria-label={t('common.back')} />
-      <p className="mr-auto text-sm font-semibold text-muted">{owner.name} · {t('quick.title')}</p>
+      <p className="mr-auto min-w-0 text-sm font-semibold leading-tight text-muted">
+        <span className="block truncate">{owner.name}</span>{' '}
+        <span className="block truncate max-[359px]:text-xs">{t('quick.title')}</span>
+      </p>
+      {cards.length > 1 && <Button variant="ghost" icon={SearchIcon} className="px-2" onClick={() => setSearching(true)} aria-label={t('quick.search')} />}
       {job && (
         <p role="img" data-testid="quick-count" aria-label={t('quick.jobOf', { n: i + 1, total: pages.length })}
-          className="rounded-full border border-border bg-surface-2 px-4 py-1.5 font-mono text-xl font-bold shadow-panel">{i + 1}/{pages.length}</p>
+          className="rounded-full border border-border bg-surface-2 px-4 py-1.5 max-[359px]:px-2.5 font-mono text-xl font-bold shadow-panel">{i + 1}/{pages.length}</p>
       )}
       {job && !sending && (
         <ActionMenu title={[names.customer(job.customerId), job.orderNumber].filter(Boolean).join(' · ') || names.jobTitle(job)}>
@@ -136,6 +149,7 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
           <p>{t('timer.noOpenJobs')}</p>
           <Link to="/work/new" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-accent px-4 font-semibold text-on-accent"><PlusIcon size={18} />{t('jobs.new')}</Link>
         </div>
+        <LunchToday ownerId={owner.id} now={now} />
       </section>
     )
   }
@@ -281,6 +295,7 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
       )}
       </>)}
       </div>
+      <LunchToday ownerId={owner.id} now={now} />
       {pages.length > 1 && <p className="text-center text-xs text-muted">{t('quick.swipeHint')}</p>}
       {several && !finished && allDone && (
         <div className="notice flex-col" data-testid="quick-side-ready">
@@ -296,6 +311,7 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
         </div>
       )}
       {a.dialogs}
+      {searching && <JobSearch cards={cards} workingOn={data.mine?.jobId} onPick={found} onClose={() => setSearching(false)} />}
       <FinishJobDialog jobId={finishId} onClose={() => setFinishId(null)} />
       <PassJobDialog jobs={pass} from={owner.name} onClose={() => setPass(null)} />
       <SessionDialog open={manual} jobId={job.id} onClose={() => setManual(false)} />

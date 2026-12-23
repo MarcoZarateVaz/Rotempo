@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie'
 import { newId } from './ids'
+import { INSPECTION_FIRST, tradeConfigs, tradeJobStages, tradeTemplates } from './stageOrder'
 import type {
   AuditEntry, Customer, Job, JobItem, Measure, JobStage, JobType, Model, PauseReason, SecurityRecord,
   Settings, StageConfig, StageTemplate, TimeEntry, TimerEvent,
@@ -137,6 +138,17 @@ export class RotempoDB extends Dexie {
     // v8 (1.55.0): gripper measurements per job. Only adds a table.
     this.version(8).stores({
       measures: 'id, jobId',
+    })
+    // v9 (1.57.0): Inspection goes before Polishing in every stage list and every job. Only their places change: status,
+    // times and photos hang from the stage itself. updatedAt stays, so nothing looks edited or waiting to be sent.
+    this.version(INSPECTION_FIRST).stores({}).upgrade(async (tx) => {
+      const templates = await tx.table('stageTemplates').toArray()
+      const changed = {
+        stageTemplates: tradeTemplates(templates),
+        stageConfigs: tradeConfigs(await tx.table('stageConfigs').toArray(), templates),
+        jobStages: tradeJobStages(await tx.table('jobStages').toArray(), templates),
+      }
+      for (const [name, rows] of Object.entries(changed)) if (rows.length) await tx.table(name).bulkPut(rows)
     })
   }
 }
