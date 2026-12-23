@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.58.1] - 2026-12-23 · El logo nuevo llega a los teléfonos
+
+### Corregido
+- **El icono de la app instalada se puede actualizar:** el logo cambió en la 1.53.0, pero los archivos conservaban la misma dirección y Chrome no notaba el cambio. Ahora la dirección cambia cada vez que cambia el dibujo. No hay que desinstalar la app; los trabajos guardados no se tocan.
+
 ## [1.58.0] - 2026-12-23 · PTO y días libres con su motivo
 
 ### Agregado

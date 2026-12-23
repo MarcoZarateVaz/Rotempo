@@ -1,4 +1,6 @@
 /// <reference types="vitest/config" />
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -19,6 +21,11 @@ import pkg from './package.json' with { type: 'json' }
 
 // VITE_CHANNEL=beta builds the test copy published at /beta/ (see .github/workflows/pages.yml).
 const beta = process.env.VITE_CHANNEL === 'beta'
+
+// Chrome only looks at the icon addresses in the manifest, never at the pictures: a new picture under the same
+// address leaves installed apps with the old icon. The ?v= comes from the file itself, so it changes with the picture.
+const icon = (file: string) =>
+  `icons/${file}?v=${createHash('sha256').update(readFileSync(new URL(`./public/icons/${file}`, import.meta.url))).digest('hex').slice(0, 8)}`
 
 export default defineConfig({
   base: './',
@@ -46,14 +53,14 @@ export default defineConfig({
         theme_color: '#0C2629',
         background_color: '#0C2629',
         icons: [
-          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-          { src: 'icons/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
+          { src: icon('icon-192.png'), sizes: '192x192', type: 'image/png' },
+          { src: icon('icon-512.png'), sizes: '512x512', type: 'image/png' },
+          { src: icon('maskable-512.png'), sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: icon('favicon.svg'), sizes: 'any', type: 'image/svg+xml' },
         ],
         shortcuts: [
-          { name: 'Nuevo trabajo', short_name: 'Nuevo', url: './#/jobs/new', icons: [{ src: 'icons/shortcut-new-96.png', sizes: '96x96', type: 'image/png' }] },
-          { name: 'Trabajo actual', short_name: 'Actual', url: './#/work', icons: [{ src: 'icons/shortcut-current-96.png', sizes: '96x96', type: 'image/png' }] },
+          { name: 'Nuevo trabajo', short_name: 'Nuevo', url: './#/jobs/new', icons: [{ src: icon('shortcut-new-96.png'), sizes: '96x96', type: 'image/png' }] },
+          { name: 'Trabajo actual', short_name: 'Actual', url: './#/work', icons: [{ src: icon('shortcut-current-96.png'), sizes: '96x96', type: 'image/png' }] },
         ],
       },
       workbox: {
