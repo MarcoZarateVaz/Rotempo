@@ -9,7 +9,7 @@ import {
   Package, PackageCheck, Pause, PenLine, Pencil, Play, Plus, Printer, RefreshCw, Settings, Shield,
   SkipForward, Square, Star, Sun, Type, Undo2, Wrench, X, AlarmClock, Microscope, Cog, Bolt, Timer, BookOpen, File,
   Users, UserRound, LogIn, LogOut, ArrowRightLeft, Trash2, Minus, Activity, Table2, Share2, Ellipsis, RotateCcw, FlaskConical,
-  Droplet, ChevronDown, ChevronUp, ScanQrCode, MessageSquareText, Brush, Redo2, Eraser, RectangleHorizontal, Move, FileSpreadsheet, Upload, House, Split,
+  Droplet, ChevronDown, ChevronUp, ScanQrCode, MessageSquareText, Brush, Redo2, Eraser, RectangleHorizontal, RulerDimensionLine, Move, FileSpreadsheet, Upload, House, Split,
   Search, SlidersHorizontal, Send, Smartphone, HardDriveDownload, Ruler,
 } from 'lucide-react'
 
@@ -100,6 +100,7 @@ export const BrushIcon = make(Brush)
 export const RedoIcon = make(Redo2)
 export const EraserIcon = make(Eraser)
 export const RectIcon = make(RectangleHorizontal)
+export const DimensionIcon = make(RulerDimensionLine)
 export const MoveIcon = make(Move)
 export const CalendarIcon = make(CalendarDays)
 export const SpreadsheetIcon = make(FileSpreadsheet)

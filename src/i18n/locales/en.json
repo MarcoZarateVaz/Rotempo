@@ -649,6 +649,7 @@
       "arrow": "Arrow",
       "ellipse": "Circle",
       "rect": "Box",
+      "dim": "Measure",
       "text": "Text"
     },
     "downloadOriginal": "Download original",
@@ -701,16 +702,21 @@
       "thick": "Thick",
       "textPlaceholder": "Type the text",
       "addText": "Place text",
+      "dimPlaceholder": "Type the measurement, e.g. 51.4",
+      "addDim": "Place measurement",
       "hint": {
         "draw": "Drag your finger over the photo to draw.",
         "text": "Tap the photo where the text goes, then type it.",
-        "move": "Tap a mark to pick it, and drag it to move it."
+        "move": "Tap a mark to pick it, and drag it to move it.",
+        "dim": "Drag from one point to the other of what you measure.",
+        "dimAdjust": "Drag the circle at each end to adjust it."
       },
       "discardTitle": "Discard the marks?",
       "discardMessage": "The changes you made to this photo will not be saved.",
       "discard": "Discard",
       "saveError": "The marks could not be saved. Try again.",
       "editText": "Edit text",
+      "editDim": "Correct the measurement",
       "deleteMark": "Delete this mark"
     },
     "cam": {

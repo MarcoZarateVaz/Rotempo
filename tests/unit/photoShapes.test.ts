@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hitShape, moveShape, shapeBounds, shapeIsVisible, type Shape } from '../../src/domain/photos'
+import { dimLayout, dimPart, hitShape, moveDimEnd, moveShape, shapeBounds, shapeIsVisible, type Dim, type Shape } from '../../src/domain/photos'
 
 const measure = (text: string, fs: number) => text.length * fs * 0.6
 const W = 1000
@@ -47,5 +47,41 @@ describe('photo marks', () => {
     expect(hitShape([arrow], 300, 200, W, H, 10, measure)).toBe(-1)
     const b = shapeBounds(text, W, H, measure)
     expect(b.w).toBeCloseTo(8 * 0.035 * 1000 * 0.6)
+  })
+})
+
+describe('dimensions', () => {
+  const dim = (o: Partial<Dim> = {}): Dim => ({ kind: 'dim', x1: 0.2, y1: 0.5, x2: 0.8, y2: 0.5, text: '51.4', color: '#FFC21A', ...o })
+
+  it('puts the value right in the middle of the line', () => {
+    const { label } = dimLayout(dim({ y2: 0.7 }), W, H, measure)
+    expect(label!.cx).toBeCloseTo(500)
+    expect(label!.cy).toBeCloseTo(300)
+  })
+
+  it('on a line too short for the value, puts it beside the middle and on the photo', () => {
+    for (const s of [dim({ x1: 0.5, x2: 0.54 }), dim({ x1: 0.95, y1: 0.5, x2: 0.95, y2: 0.56 }), dim({ x1: 0.5, y1: 0.01, x2: 0.54, y2: 0.01 })]) {
+      const b = dimLayout(s, W, H, measure).label!
+      expect(b.x).toBeGreaterThanOrEqual(0)
+      expect(b.x + b.w).toBeLessThanOrEqual(W)
+      expect(b.y).toBeGreaterThanOrEqual(0)
+      // The middle of the line stays in sight.
+      const [mx, my] = [((s.x1 + s.x2) / 2) * W, ((s.y1 + s.y2) / 2) * H]
+      expect(mx > b.x && mx < b.x + b.w && my > b.y && my < b.y + b.h).toBe(false)
+    }
+  })
+
+  it('moves one end and leaves the other, without leaving the photo', () => {
+    expect(moveDimEnd(dim(), 'start', 0.1, -0.1)).toMatchObject({ x1: expect.closeTo(0.3), y1: expect.closeTo(0.4), x2: 0.8, y2: 0.5 })
+    expect(moveDimEnd(dim(), 'end', 0.9, 0)).toMatchObject({ x1: 0.2, x2: 1 })
+  })
+
+  it('a tap takes the value, the nearest end or nothing, and picks the dimension along its line', () => {
+    expect(dimPart(dim(), 500, 250, W, H, 20, measure)).toBe('label')
+    expect(dimPart(dim(), 210, 255, W, H, 20, measure)).toBe('start')
+    expect(dimPart(dim(), 805, 255, W, H, 20, measure)).toBe('end')
+    expect(dimPart(dim(), 350, 250, W, H, 20, measure)).toBe(null)
+    expect(hitShape([dim()], 350, 255, W, H, 10, measure)).toBe(0)
+    expect(hitShape([dim()], 350, 300, W, H, 10, measure)).toBe(-1)
   })
 })

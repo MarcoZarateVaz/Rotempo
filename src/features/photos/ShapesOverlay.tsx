@@ -1,5 +1,5 @@
-import { arrowHead, DEFAULT_SHAPE_W, DEFAULT_TEXT_SIZE, penPath, type Shape } from '../../domain/photos'
-import { SHAPE_FONT as FONT, textOutline as outline } from './renderShapes'
+import { arrowHead, DEFAULT_SHAPE_W, DEFAULT_TEXT_SIZE, dimLayout, penPath, type Shape } from '../../domain/photos'
+import { measureText, SHAPE_FONT as FONT, textOutline as outline } from './renderShapes'
 
 /** Renders annotations (relative coords) as SVG on top of an image. */
 export function ShapesOverlay({ shapes, width, height }: { shapes: Shape[]; width: number; height: number }) {
@@ -12,6 +12,17 @@ export function ShapesOverlay({ shapes, width, height }: { shapes: Shape[]; widt
           return (
             <text key={i} x={s.x * width} y={s.y * height} fill={s.color} stroke={outline(s.color)} strokeWidth={fs * 0.14} strokeLinejoin="round" paintOrder="stroke"
               fontSize={fs} fontWeight={700} fontFamily={FONT} dominantBaseline="middle">{s.text}</text>
+          )
+        }
+        if (s.kind === 'dim') {
+          const { sw, start, end, label: b } = dimLayout(s, width, height, measureText)
+          return (
+            <g key={i} data-dim={s.text}>
+              <line x1={start.shaftEnd[0]} y1={start.shaftEnd[1]} x2={end.shaftEnd[0]} y2={end.shaftEnd[1]} stroke={s.color} strokeWidth={sw} strokeLinecap="round" />
+              {[start, end].map(({ pts }, k) => <polygon key={k} points={pts.map((p) => p.join(',')).join(' ')} fill={s.color} />)}
+              {b && <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={b.h * 0.25} fill={outline(s.color)} />}
+              {b && <text x={b.cx} y={b.cy} fill={s.color} fontSize={b.fs} fontWeight={700} fontFamily={FONT} textAnchor="middle" dominantBaseline="middle">{s.text}</text>}
+            </g>
           )
         }
         const sw = (s.w ?? DEFAULT_SHAPE_W) * L

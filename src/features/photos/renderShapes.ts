@@ -1,4 +1,4 @@
-import { arrowHead, DEFAULT_SHAPE_W, DEFAULT_TEXT_SIZE, penPath, type Shape } from '../../domain/photos'
+import { arrowHead, DEFAULT_SHAPE_W, DEFAULT_TEXT_SIZE, dimLayout, penPath, type Shape } from '../../domain/photos'
 
 export const SHAPE_FONT = 'Inter Variable, Inter, Helvetica, Arial, sans-serif'
 const FONT = SHAPE_FONT
@@ -6,6 +6,15 @@ const FONT = SHAPE_FONT
 /** Dark outline for light text, light outline for dark text, so it reads on any photo. */
 export const textOutline = (c: string) => (c.toUpperCase() === '#111111' ? '#FFFFFF' : '#000000')
 const outline = textOutline
+
+let measureCtx: CanvasRenderingContext2D | null = null
+/** Width of a text in the font marks are drawn with. */
+export function measureText(text: string, fontPx: number): number {
+  measureCtx ??= document.createElement('canvas').getContext('2d')
+  if (!measureCtx) return text.length * fontPx * 0.6
+  measureCtx.font = `700 ${fontPx}px ${SHAPE_FONT}`
+  return measureCtx.measureText(text).width
+}
 
 /** Burns annotations into a JPEG (for reports). The stored photo is not changed. */
 export async function renderAnnotated(blob: Blob, shapes: Shape[], width: number, height: number): Promise<Blob> {
@@ -37,6 +46,28 @@ export function drawShapes(ctx: CanvasRenderingContext2D, shapes: Shape[], width
       ctx.strokeStyle = outline(s.color)
       ctx.strokeText(s.text, s.x * width, s.y * height)
       ctx.fillText(s.text, s.x * width, s.y * height)
+      continue
+    }
+    if (s.kind === 'dim') {
+      const { sw, start, end, label: b } = dimLayout(s, width, height, measureText)
+      ctx.lineWidth = sw
+      ctx.beginPath()
+      ctx.moveTo(...start.shaftEnd); ctx.lineTo(...end.shaftEnd); ctx.stroke()
+      for (const { pts } of [start, end]) {
+        ctx.beginPath()
+        ctx.moveTo(...pts[0]!); ctx.lineTo(...pts[1]!); ctx.lineTo(...pts[2]!); ctx.closePath()
+        ctx.fill()
+      }
+      if (b) {
+        ctx.fillStyle = outline(s.color)
+        ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, b.h * 0.25); ctx.fill()
+        ctx.fillStyle = s.color
+        ctx.font = `700 ${b.fs}px ${FONT}`
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        ctx.fillText(s.text, b.cx, b.cy)
+        ctx.textAlign = 'start'
+      }
       continue
     }
     const sw = (s.w ?? DEFAULT_SHAPE_W) * L
