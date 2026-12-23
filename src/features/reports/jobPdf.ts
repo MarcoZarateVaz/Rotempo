@@ -768,6 +768,7 @@ export async function buildOrderPdf(db: RotempoDB, jobIds: string[], o: PdfOptio
   font('normal', 7.5, MUTED)
   if (o.settings.reportCompanyName) doc.text(S(o.settings.reportCompanyName), W - M, 13, { align: 'right' })
   doc.text(S(`${t('pdf.generated')}: ${fmtDate(now)}`), W - M, 18, { align: 'right' })
+  doc.text(S(t('pdf.orderJobs', { count: jobs.length })), W - M, 23, { align: 'right' })
   doc.setFillColor(CORAL[0], CORAL[1], CORAL[2]); doc.rect(M, 40, W - 2 * M, 1.4, 'F')
   const pieces = jobs.reduce((a, j) => a + j.quantity, 0)
   const hours = health.reduce((a, h) => a + h.manHours, 0)
