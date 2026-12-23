@@ -42,6 +42,19 @@ const blobToDataUrl = (b: Blob) => new Promise<string>((res, rej) => {
   r.readAsDataURL(b)
 })
 
+type Doc = InstanceType<typeof import('jspdf').jsPDF>
+
+/** Draws the logo (the one set in Settings, or Rotempo's) at the top left; returns where the header text starts. */
+async function drawLogo(doc: Doc, settings: Settings, left: number): Promise<number> {
+  try {
+    const logo = await blobToDataUrl(settings.reportLogo ?? await (await fetch('./icons/logo-pdf.png')).blob())
+    const { width, height, fileType } = doc.getImageProperties(logo)
+    const k = Math.min(15 / height, 40 / width) // 15 mm high, at most 40 wide, never stretched
+    doc.addImage(logo, fileType, left + 2, 11, width * k, height * k)
+    return left + width * k + 10
+  } catch { return left } // the header works without a logo
+}
+
 /** Any image blob as a JPEG data URL no larger than `max` px on its long side. */
 async function toJpeg(blob: Blob, max = 1400): Promise<{ url: string; w: number; h: number }> {
   const bmp = await createImageBitmap(blob)
@@ -70,7 +83,6 @@ export async function buildJobPdf(db: RotempoDB, jobId: string, o: PdfOptions): 
   return doc.output('blob')
 }
 
-type Doc = InstanceType<typeof import('jspdf').jsPDF>
 /** Where a job goes inside a work-order PDF: the shared document (the job starts on a new page; the order adds the footers). */
 interface Into { doc: Doc }
 
@@ -234,19 +246,7 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
   // ---------- Header ----------
   fill(CORAL)
   doc.rect(M, 50, W - 2 * M, 1.4, 'F')
-  let logo: string | undefined
-  try {
-    logo = await blobToDataUrl(o.settings.reportLogo ?? await (await fetch('./icons/logo-pdf.png')).blob())
-  } catch { /* the header works without a logo */ }
-  let tx = M
-  if (logo) {
-    const props = doc.getImageProperties(logo)
-    const k = Math.min(15 / props.height, 40 / props.width)
-    const lw = props.width * k
-    const lh = props.height * k
-    doc.addImage(logo, props.fileType, M + 2, 11, lw, lh)
-    tx = M + lw + 10
-  }
+  const tx = await drawLogo(doc, o.settings, M)
   font('bold', 8, CORAL_TEXT)
   doc.text(S(t('pdf.title').toUpperCase()), tx, 13, { charSpace: 0.6 })
   font('bold', 18)
@@ -745,14 +745,15 @@ export async function buildOrderPdf(db: RotempoDB, jobIds: string[], o: PdfOptio
   const M = 14
   const font = (style: 'normal' | 'bold', size: number, col: RGB = INK) => { doc.setFont('helvetica', style).setFontSize(size); doc.setTextColor(col[0], col[1], col[2]) }
   // Cover: the order and its jobs.
-  font('bold', 8, CORAL_TEXT); doc.text(S(t('pdf.orderKicker')), M, 13)
-  font('bold', 18); doc.text(S(order ? `${t('jobs.orderNumber')}: ${order}` : t('pdf.orderKicker')), M, 23)
+  const tx = await drawLogo(doc, o.settings, M)
+  font('bold', 8, CORAL_TEXT); doc.text(S(t('pdf.orderKicker')), tx, 13)
+  font('bold', 18); doc.text(S(order ? `${t('jobs.orderNumber')}: ${order}` : t('pdf.orderKicker')), tx, 22)
   font('normal', 10, MUTED)
   const customers = [...new Set(jobs.map((j) => c.customer(j.customerId)).filter(Boolean))].join(', ')
-  doc.text(S([customers, t('pdf.orderJobs', { count: jobs.length })].filter(Boolean).join('  -  ')), M, 31)
+  doc.text(S([customers, t('pdf.orderJobs', { count: jobs.length })].filter(Boolean).join('  -  ')), tx, 29)
   font('normal', 7.5, MUTED)
   if (o.settings.reportCompanyName) doc.text(S(o.settings.reportCompanyName), W - M, 24, { align: 'right' })
-  doc.text(S(`${t('pdf.generated')}: ${fmtDate(now)}`), W - M, 31, { align: 'right' })
+  doc.text(S(`${t('pdf.generated')}: ${fmtDate(now)}`), W - M, 29, { align: 'right' })
   doc.setFillColor(CORAL[0], CORAL[1], CORAL[2]); doc.rect(0, 40, W, 1.2, 'F')
   const pieces = jobs.reduce((a, j) => a + j.quantity, 0)
   const hours = health.reduce((a, h) => a + h.manHours, 0)
