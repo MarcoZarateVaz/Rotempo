@@ -1,8 +1,14 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/albert-sans";
+@import "@fontsource-variable/manrope";
+@import "@fontsource/barlow-condensed/500.css";
+@import "@fontsource/barlow-condensed/600.css";
+@import "@fontsource/barlow-condensed/700.css";
 
 /* Dark mode is driven by data-theme on <html>, not by the OS preference alone. */
+@import "./looks.css";
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /*
@@ -11,6 +17,7 @@
  * Components use the semantic tokens below, never raw hex values.
  */
 :root {
+  --ff: "Inter Variable", system-ui, sans-serif; --fm: "JetBrains Mono Variable", monospace;
   color-scheme: light; /* the browser's own parts: calendar icon, lists, scroll bars */
   accent-color: var(--safety-yellow);
   --steel: #4a5561;
@@ -71,8 +78,8 @@
 }
 
 @theme inline {
-  --font-sans: "Inter Variable", "Roboto", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, "Cascadia Mono", monospace;
+  --font-sans: var(--ff);
+  --font-mono: var(--fm);
   /* The smallest text in the app: 13 px, readable at arm's length on the bench (12 px before 1.50). */
   --text-xs: 0.8125rem;
   --color-steel: var(--steel);
@@ -101,7 +108,7 @@ html, body, #root { height: 100%; }
 body {
   background: var(--surface);
   color: var(--text);
-  font-family: var(--font-sans);
+  font-family: var(--ff);
   font-feature-settings: "tnum" 1, "cv11" 1; /* tabular numbers keep timers from jumping */
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;

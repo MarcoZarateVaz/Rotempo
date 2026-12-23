@@ -31,7 +31,10 @@ import { SendToLeadButton } from '../jobs/ShareJob'
 import { BackupNotice } from '../settings/BackupNotice'
 import { punch } from '../punch/guard'
 import { clock, useActions } from './useActions'
+import { LookReadout } from './LookReadout'
 import { byStages, currentStage, selectControlJob, useControlData, useSelectedJob, type ControlData } from './useControl'
+
+const LOOK = localStorage.getItem('look')
 
 /**
  * "My time" on a technician's phone, on one screen (1.50, Joker): the job they are on, big, with In/Out, Finish and
@@ -204,7 +207,7 @@ function Current({ owner, data, sides, base, onManual, onUndo }: { owner: Person
   const toControl = () => { selectControlJob(job.id); nav('/work/control') }
 
   return (
-    <article data-testid="my-job" className={`flex flex-col gap-4 rounded-xl border bg-surface-2 p-4 shadow-panel ${waiting ? 'border-accent/70' : a.working ? 'border-ok/60' : 'border-border'}`}>
+    <article data-testid="my-job" data-state={waiting ? 'wait' : a.working ? 'on' : 'off'} className={`my-job flex flex-col gap-4 rounded-xl border bg-surface-2 p-4 shadow-panel ${waiting ? 'border-accent/70' : a.working ? 'border-ok/60' : 'border-border'}`}>
       <div>
         <div className="-mt-1 flex items-center gap-2">
           <p role="status" className={`flex min-w-0 flex-1 flex-wrap items-center gap-2 font-semibold ${waiting ? 'text-warn' : a.working ? 'text-ok' : 'text-muted'}`}>
@@ -241,6 +244,12 @@ function Current({ owner, data, sides, base, onManual, onUndo }: { owner: Person
           <p className="text-sm text-muted">{t('sides.waitAll')}</p>
         </div>
       ) : (<>
+        {LOOK ? (
+          <LookReadout look={LOOK} state={waiting ? 'wait' : a.working ? 'on' : 'off'} n={n} total={a.stages.length}
+            stage={a.whole ? t('quick.wholeJob') : a.stage ? names.stage(a.stage.stageTemplateId) : t('quick.allDone')}
+            of={a.stage ? t('quick.stageOf', { n, total: a.stages.length }) : ''}
+            time={clock(a.working && data.mine ? timerMs(data.mine, now, schedule) : ms(job.id))} today={t('myTime.today', { hours: formatHours(ms(), f.locale) })} />
+        ) : (<>
         <div>
           <div className="flex items-baseline justify-between gap-3">
             <p className="min-w-0 break-words text-xl font-bold" data-testid="my-stage">{a.whole ? t('quick.wholeJob') : a.stage ? names.stage(a.stage.stageTemplateId) : t('quick.allDone')}</p>
@@ -255,6 +264,7 @@ function Current({ owner, data, sides, base, onManual, onUndo }: { owner: Person
           <p className="mt-1.5 text-sm text-muted">{t('myTime.today', { hours: formatHours(ms(), f.locale) })}</p>
           {elsewhere && <p className="mt-1 text-sm text-warn">{t('quick.busyElsewhere', { job: names.jobTitle(elsewhere) })}</p>}
         </div>
+        </>)}
         {allDone ? (
           <Button big mutates variant="go" icon={CheckCircleIcon} className="w-full" onClick={() => setFinish(true)}>{t('timer.finishJob')}</Button>
         ) : (
