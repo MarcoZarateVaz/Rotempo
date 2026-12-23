@@ -232,7 +232,7 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
   doc.rect(0, 50, W, 1.4, 'F')
   let logo: string | undefined
   try {
-    logo = o.settings.reportLogo ? await blobToDataUrl(o.settings.reportLogo) : await blobToDataUrl(await (await fetch('./icons/icon-192.png')).blob())
+    logo = o.settings.reportLogo ? await blobToDataUrl(o.settings.reportLogo) : await blobToDataUrl(await (await fetch('./icons/logo-pdf.png')).blob())
   } catch { /* no logo */ }
   let tx = M
   if (logo) {
