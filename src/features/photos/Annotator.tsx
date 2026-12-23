@@ -1,37 +1,35 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowIcon, BrushIcon, CircleIcon, EraserIcon, MoveIcon, PencilIcon, RectIcon, RedoIcon, TextIcon, TrashIcon, UndoIcon } from '../../ui/icons'
+import { ArrowIcon, BrushIcon, CircleIcon, DimensionIcon, EraserIcon, MoveIcon, PencilIcon, RectIcon, RedoIcon, TextIcon, TrashIcon, UndoIcon } from '../../ui/icons'
 import {
-  SHAPE_COLORS, SHAPE_TEXT_MAX, SHAPE_WIDTHS, TEXT_SIZES, hitShape, moveShape, shapeBounds, shapeIsVisible, type Shape,
+  DIM_TEXT_MAX, SHAPE_COLORS, SHAPE_TEXT_MAX, SHAPE_WIDTHS, TEXT_SIZES, dimPart, hitShape, moveDimEnd, moveShape, shapeBounds, shapeIsVisible, type Dim, type Shape,
 } from '../../domain/photos'
 import { useBlobUrl } from '../../ui/useBlobUrl'
 import { Modal } from '../../ui/Modal'
 import { Button } from '../../ui/Button'
 import { ConfirmDialog } from '../../ui/ConfirmDialog'
 import { ShapesOverlay } from './ShapesOverlay'
-import { SHAPE_FONT } from './renderShapes'
+import { measureText } from './renderShapes'
 
-type Tool = 'move' | 'pen' | 'arrow' | 'ellipse' | 'rect' | 'text'
+type Tool = 'move' | 'pen' | 'arrow' | 'ellipse' | 'rect' | 'dim' | 'text'
 const TOOLS: { id: Tool; icon: typeof ArrowIcon }[] = [
   { id: 'move', icon: MoveIcon },
   { id: 'pen', icon: BrushIcon },
   { id: 'arrow', icon: ArrowIcon },
   { id: 'ellipse', icon: CircleIcon },
   { id: 'rect', icon: RectIcon },
+  { id: 'dim', icon: DimensionIcon },
   { id: 'text', icon: TextIcon },
 ]
 const SIZE_KEYS = ['thin', 'medium', 'thick'] as const
 /** How far from a mark a fingertip still picks it, in screen pixels. */
 const TOUCH_TOL = 22
 
-let measureCtx: CanvasRenderingContext2D | null = null
-/** Width of a text in the font marks are drawn with. */
-function measureText(text: string, fontPx: number): number {
-  measureCtx ??= document.createElement('canvas').getContext('2d')
-  if (!measureCtx) return text.length * fontPx * 0.6
-  measureCtx.font = `700 ${fontPx}px ${SHAPE_FONT}`
-  return measureCtx.measureText(text).width
-}
+/** Magnifier shown while an end of a dimension is placed: the finger hides the exact spot. */
+const LOUPE_PX = 96
+const LOUPE_ZOOM = 3
+/** Corners of the photo as [right, top, classes], in order of preference. */
+const CORNERS = [[true, true, 'right-1.5 top-1.5'], [false, true, 'left-1.5 top-1.5'], [true, false, 'right-1.5 bottom-1.5'], [false, false, 'left-1.5 bottom-1.5']] as const
 
 /** Photo size after EXIF rotation, when the caller does not know it yet (a photo not saved). */
 function useImageSize(blob: Blob, known?: { width: number; height: number }) {
@@ -46,8 +44,9 @@ function useImageSize(blob: Blob, known?: { width: number; height: number }) {
 }
 
 /**
- * Small photo editor: freehand pen, arrows, circles, boxes and text, in six colors and three
- * sizes, with undo and redo. With Move, a mark is picked by tapping it, then dragged, recolored,
+ * Small photo editor: freehand pen, arrows, circles, boxes, dimensions and text, in six colors and
+ * three sizes, with undo and redo. A dimension is a line whose value is typed on release; its ends
+ * can be moved one by one, with a magnifier. With Move, a mark is picked by tapping it, then dragged, recolored,
  * resized, edited (text) or deleted. The original pixels are never changed: the marks are saved as
  * shapes on top and burned into the photo only for the PDF.
  */
@@ -69,13 +68,17 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
   const [future, setFuture] = useState<Shape[][]>([])
   const [selected, setSelected] = useState<number | null>(null)
   const [editIx, setEditIx] = useState<number | null>(null)
-  const drag = useRef<{ start: { x: number; y: number }; idx: number; orig: Shape; before: Shape[]; moved: boolean } | null>(null)
+  // `end`: only that end of a dimension moves. `idx` -1: the dimension still waiting for its value.
+  const drag = useRef<{ start: { x: number; y: number }; idx: number; orig: Shape; before: Shape[]; moved: boolean; end?: 'start' | 'end' } | null>(null)
   const [tool, setTool] = useState<Tool>('pen')
   const [color, setColor] = useState<string>(SHAPE_COLORS[0])
   const [sizeIx, setSizeIx] = useState(1)
   const [draft, setDraft] = useState<Shape | null>(null)
   const [textAt, setTextAt] = useState<{ x: number; y: number } | null>(null)
   const [text, setText] = useState('')
+  /** A dimension drawn and waiting for its value. Its ends can already be adjusted. */
+  const [pending, setPending] = useState<Dim | null>(null)
+  const [loupe, setLoupe] = useState<{ x: number; y: number; w: number; h: number } | null>(null)
   const [discard, setDiscard] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState(false)
@@ -85,12 +88,25 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
 
   const W = size?.width ?? 4
   const H = size?.height ?? 3
-  const changed = JSON.stringify(shapes) !== JSON.stringify(initial)
+  const changed = pending !== null || JSON.stringify(shapes) !== JSON.stringify(initial)
   /** Every change goes through here so it can be undone. */
   const commit = (next: Shape[], before = shapes) => { setPast((p) => [...p, before]); setFuture([]); setShapes(next) }
   const push = (s: Shape) => commit([...shapes, s])
   const patchSelected = (f: (s: Shape) => Shape) => { if (selected !== null && shapes[selected]) commit(shapes.map((s, i) => (i === selected ? f(s) : s))) }
   const w = SHAPE_WIDTHS[sizeIx]!
+  const sel = selected !== null ? shapes[selected] : undefined
+  /** The dimension whose ends show handles: the one being made, edited or picked. */
+  const activeDim = pending ?? (sel?.kind === 'dim' ? sel : null)
+  const focusText = () => setTimeout(() => textInput.current?.focus(), 0)
+  const openEdit = (ix: number) => {
+    const s = shapes[ix]
+    if (s?.kind !== 'text' && s?.kind !== 'dim') return
+    setSelected(ix)
+    setEditIx(ix)
+    setText(s.text)
+    if (s.kind === 'text') setTextAt({ x: s.x, y: s.y })
+    focusText()
+  }
 
   const rel = (e: React.PointerEvent) => {
     const r = box.current!.getBoundingClientRect()
@@ -101,18 +117,33 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
     pointer.current = e.pointerId
     box.current?.setPointerCapture?.(e.pointerId)
     const p = rel(e)
+    const r = box.current!.getBoundingClientRect()
+    const tol = TOUCH_TOL * (W / r.width)
+    if (activeDim) {
+      const part = dimPart(activeDim, p.x * W, p.y * H, W, H, tol, measureText)
+      if (part === 'start' || part === 'end') {
+        drag.current = { start: p, idx: pending ? -1 : selected!, orig: activeDim, before: shapes, moved: false, end: part }
+        const [x, y] = part === 'start' ? [activeDim.x1, activeDim.y1] : [activeDim.x2, activeDim.y2]
+        setLoupe({ x, y, w: r.width, h: r.height })
+        return
+      }
+      if (part === 'label' && !pending && editIx === null) {
+        drag.current = { start: p, idx: selected!, orig: activeDim, before: shapes, moved: false }
+        return
+      }
+    }
     // While a text is being edited the photo is still: save or cancel the text first, so the
     // edit can't land on another mark or be lost.
     if (editIx !== null) { pointer.current = null; return }
     if (tool === 'move') {
-      const r = box.current!.getBoundingClientRect()
-      const ix = hitShape(shapes, p.x * W, p.y * H, W, H, TOUCH_TOL * (W / r.width), measureText)
+      if (pending) return // its value first
+      const ix = hitShape(shapes, p.x * W, p.y * H, W, H, tol, measureText)
       setSelected(ix >= 0 ? ix : null)
       const picked = shapes[ix]
       if (picked) {
         // The color and size buttons show the picked mark's own.
         setColor(picked.color)
-        const k = picked.kind === 'text'
+        const k: number = picked.kind === 'text'
           ? TEXT_SIZES.findIndex((v) => v === picked.size)
           : SHAPE_WIDTHS.findIndex((v) => v === picked.w)
         if (k >= 0) setSizeIx(k)
@@ -123,6 +154,11 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
     if (tool === 'text') return
     setTextAt(null)
     if (tool === 'pen') setDraft({ kind: 'pen', pts: [p.x, p.y], color, w })
+    else if (tool === 'dim') {
+      setSelected(null)
+      setDraft({ kind: 'dim', x1: p.x, y1: p.y, x2: p.x, y2: p.y, text: '', color, w, size: TEXT_SIZES[sizeIx] })
+      setLoupe({ ...p, w: r.width, h: r.height })
+    }
     else setDraft({ kind: tool, x1: p.x, y1: p.y, x2: p.x, y2: p.y, color, w })
   }
   const move = (e: React.PointerEvent) => {
@@ -133,6 +169,13 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
       const [dx, dy] = [p.x - d.start.x, p.y - d.start.y]
       if (!d.moved && Math.hypot(dx, dy) < 0.004) return
       d.moved = true
+      if (d.end && d.orig.kind === 'dim') {
+        const next = moveDimEnd(d.orig, d.end, dx, dy)
+        setLoupe((l) => l && { ...l, x: d.end === 'start' ? next.x1 : next.x2, y: d.end === 'start' ? next.y1 : next.y2 })
+        if (d.idx < 0) setPending(next)
+        else setShapes(d.before.map((s, i) => (i === d.idx ? next : s)))
+        return
+      }
       setShapes(d.before.map((s, i) => (i === d.idx ? moveShape(d.orig, dx, dy) : s)))
       return
     }
@@ -142,8 +185,9 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
       // Skip points closer than ~0.4 % of the photo: smoother lines, smaller data.
       if (Math.hypot(p.x - draft.pts[n - 2]!, p.y - draft.pts[n - 1]!) < 0.004) return
       setDraft({ ...draft, pts: [...draft.pts, p.x, p.y] })
-    } else if (draft.kind === 'arrow' || draft.kind === 'ellipse' || draft.kind === 'rect') {
+    } else if (draft.kind === 'dim' || draft.kind === 'arrow' || draft.kind === 'ellipse' || draft.kind === 'rect') {
       setDraft({ ...draft, x2: p.x, y2: p.y })
+      if (draft.kind === 'dim') setLoupe((l) => l && { ...l, ...p })
     }
   }
   const up = (e: React.PointerEvent) => {
@@ -151,37 +195,77 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
     pointer.current = null
     const d = drag.current
     drag.current = null
-    if (tool === 'move') {
-      if (d?.moved) { setPast((x) => [...x, d.before]); setFuture([]) }
+    setLoupe(null)
+    if (d) {
+      if (d.moved && d.idx >= 0) { setPast((x) => [...x, d.before]); setFuture([]) }
+      // A tap on a dimension's value opens it to correct it.
+      if (!d.moved && !d.end && d.orig.kind === 'dim') {
+        const p = rel(e)
+        const tol = TOUCH_TOL * (W / box.current!.getBoundingClientRect().width)
+        if (dimPart(d.orig, p.x * W, p.y * H, W, H, tol, measureText) === 'label') openEdit(d.idx)
+      }
       return
     }
+    if (tool === 'move') return
     if (tool === 'text') {
       const p = rel(e)
       setTextAt(p)
-      setTimeout(() => textInput.current?.focus(), 0)
+      focusText()
       return
     }
-    if (draft && shapeIsVisible(draft)) push(draft)
+    if (draft?.kind === 'dim') {
+      if (shapeIsVisible(draft)) {
+        // Drawn again before typing the value: the new line replaces the first one.
+        setPending(draft)
+        focusText()
+      } else if (!pending) {
+        // A tap picks a dimension already there, and opens its value if that is what was tapped.
+        const [px, py] = [draft.x1 * W, draft.y1 * H]
+        const tol = TOUCH_TOL * (W / box.current!.getBoundingClientRect().width)
+        const ix = hitShape(shapes, px, py, W, H, tol, measureText)
+        const hit = shapes[ix]
+        if (hit?.kind === 'dim') {
+          setColor(hit.color)
+          const k = SHAPE_WIDTHS.findIndex((v) => v === hit.w)
+          if (k >= 0) setSizeIx(k)
+          if (dimPart(hit, px, py, W, H, tol, measureText) === 'label') openEdit(ix)
+          else setSelected(ix)
+        }
+      }
+    } else if (draft && shapeIsVisible(draft)) push(draft)
     setDraft(null)
   }
   const cancelPointer = () => {
     pointer.current = null
     setDraft(null)
+    setLoupe(null)
     const d = drag.current
     drag.current = null
-    if (d?.moved) setShapes(d.before)
+    if (!d?.moved) return
+    if (d.idx < 0) setPending(d.orig as Dim)
+    else setShapes(d.before)
   }
-  const addText = () => {
+  /** The marks with what is typed in the box applied, or null when there is nothing to apply. */
+  const withTyped = (): Shape[] | null => {
     const v = text.trim()
+    if (!v) return null
+    if (pending) return [...shapes, { ...pending, text: v }]
     // The edit goes to the mark it was opened on (editIx), whatever is picked now.
-    if (editIx !== null && v) { if (shapes[editIx]?.kind === 'text') commit(shapes.map((s, i) => (i === editIx && s.kind === 'text' ? { ...s, text: v } : s))) }
-    else if (textAt && v) push({ kind: 'text', x: textAt.x, y: textAt.y, text: v, color, size: TEXT_SIZES[sizeIx] })
-    setText('')
-    setTextAt(null)
-    setEditIx(null)
+    if (editIx !== null) return shapes.map((s, i) => (i === editIx && (s.kind === 'text' || s.kind === 'dim') ? { ...s, text: v } : s))
+    if (textAt) return [...shapes, { kind: 'text', x: textAt.x, y: textAt.y, text: v, color, size: TEXT_SIZES[sizeIx] }]
+    return null
+  }
+  const closeText = () => { setText(''); setTextAt(null); setEditIx(null); setPending(null) }
+  const addText = () => {
+    const next = withTyped()
+    if (next) commit(next)
+    // The new dimension stays picked, so its ends can be fine-tuned right away.
+    if (next && pending) setSelected(next.length - 1)
+    closeText()
   }
   const editingText = editIx !== null
   const undo = () => {
+    if (pending) { closeText(); return }
     if (!past.length || editingText) return
     setFuture([...future, shapes])
     setShapes(past[past.length - 1]!)
@@ -189,7 +273,7 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
     setSelected(null)
   }
   const redoOne = () => {
-    if (!future.length || editingText) return
+    if (!future.length || editingText || pending) return
     setPast([...past, shapes])
     setShapes(future[future.length - 1]!)
     setFuture(future.slice(0, -1))
@@ -197,32 +281,36 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
   }
   const pickTool = (id: Tool) => {
     setTool(id)
-    if (id !== 'text') { setTextAt(null); setEditIx(null) }
-    if (id !== 'move') setSelected(null)
+    // Move adjusts the ends of a dimension still waiting for its value; any other tool keeps it only if it has one.
+    if (pending) {
+      if (id === 'move' || id === 'dim') return
+      if (text.trim()) addText()
+      else closeText()
+    } else if (id !== 'text') closeText()
+    if (id !== 'move' && !(id === 'dim' && sel?.kind === 'dim')) setSelected(null)
   }
-  const pickColor = (c: string) => { setColor(c); patchSelected((s) => ({ ...s, color: c })) }
+  const pickColor = (c: string) => {
+    setColor(c)
+    if (pending) setPending({ ...pending, color: c })
+    else patchSelected((s) => ({ ...s, color: c }))
+  }
   const pickSize = (i: number) => {
     setSizeIx(i)
-    patchSelected((s) => (s.kind === 'text' ? { ...s, size: TEXT_SIZES[i] } : { ...s, w: SHAPE_WIDTHS[i] }))
+    if (pending) setPending({ ...pending, w: SHAPE_WIDTHS[i], size: TEXT_SIZES[i] })
+    else patchSelected((s) => (s.kind === 'text' ? { ...s, size: TEXT_SIZES[i] } : s.kind === 'dim' ? { ...s, w: SHAPE_WIDTHS[i], size: TEXT_SIZES[i] } : { ...s, w: SHAPE_WIDTHS[i] }))
   }
   const removeSelected = () => {
     if (selected === null || editingText) return
     commit(shapes.filter((_, i) => i !== selected))
     setSelected(null)
   }
-  const sel = selected !== null ? shapes[selected] : undefined
-  const editSelectedText = () => {
-    if (sel?.kind !== 'text') return
-    setEditIx(selected)
-    setText(sel.text)
-    setTextAt({ x: sel.x, y: sel.y })
-    setTimeout(() => textInput.current?.focus(), 0)
-  }
   const save = async () => {
+    // What is typed counts even without tapping Add first; a dimension with no value asks for it.
+    if (pending && !text.trim()) { focusText(); return }
     setSaving(true)
     setSaveError(false)
     try {
-      await onSave(shapes)
+      await onSave(withTyped() ?? shapes)
     } catch (e) {
       console.error(e)
       setSaveError(true)
@@ -233,7 +321,20 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
   const close = () => (changed ? setDiscard(true) : onClose())
 
   const marker = textAt && editIx === null && { left: `${textAt.x * 100}%`, top: `${textAt.y * 100}%` }
-  const selBox = sel && shapeBounds(sel, W, H, measureText)
+  const selBox = sel && sel.kind !== 'dim' && shapeBounds(sel, W, H, measureText)
+  const typed = text.trim()
+  // The value shows on the line while it is typed.
+  const shown: Shape[] = [
+    ...(editIx !== null && typed ? withTyped()! : shapes),
+    ...(pending && !draft ? [{ ...pending, text: typed }] : []),
+    ...(draft ? [draft] : []),
+  ]
+  const forDim = pending !== null || (editIx !== null && shapes[editIx]?.kind === 'dim')
+  const formOpen = textAt !== null || forDim
+  const hint = activeDim ? 'dimAdjust' : tool === 'text' || tool === 'move' || tool === 'dim' ? tool : 'draw'
+  // The buttons of the picked mark go in the first corner that covers no end of a dimension.
+  const corner = CORNERS.find(([right, top]) => !activeDim || ![[activeDim.x1, activeDim.y1], [activeDim.x2, activeDim.y2]]
+    .some(([x, y]) => (right ? x! > 0.45 : x! < 0.55) && (top ? y! < 0.22 : y! > 0.78))) ?? CORNERS[0]
 
   return (
     <Modal open={open} wide title={t('photos.editor.title')} onClose={close}
@@ -241,10 +342,10 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
         <Button onClick={close}>{t('common.cancel')}</Button>
         <Button variant="primary" mutates disabled={saving} onClick={() => void save()} data-testid="editor-save">{saving ? t('common.working') : t('common.save')}</Button>
       </>}>
-      <div className="mb-2 grid grid-cols-6 gap-1" role="group" aria-label={t('photos.editor.tools')}>
+      <div className="mb-2 flex flex-wrap gap-1" role="group" aria-label={t('photos.editor.tools')}>
         {TOOLS.map(({ id, icon: Icon }) => (
           <button key={id} type="button" aria-pressed={tool === id} onClick={() => pickTool(id)}
-            className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-lg border px-0.5 text-xs font-medium transition-colors sm:flex-row sm:gap-2 sm:text-sm ${tool === id ? 'border-transparent bg-accent text-on-accent' : 'border-border bg-surface-2 hover:bg-surface-3'}`}>
+            className={`flex min-h-14 flex-auto flex-col items-center justify-center gap-0.5 rounded-lg border text-xs font-medium tracking-tight transition-colors sm:flex-row sm:gap-2 sm:text-sm ${tool === id ? 'border-transparent bg-accent text-on-accent' : 'border-border bg-surface-2 hover:bg-surface-3'}`}>
             <Icon size={20} aria-hidden />{t(`photos.tool.${id}`)}
           </button>
         ))}
@@ -265,37 +366,52 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
           ))}
         </div>
         <span className="mx-1 h-6 w-px bg-border" aria-hidden />
-        <Button icon={UndoIcon} className="!min-h-10 !px-2.5" onClick={undo} disabled={!past.length || editingText} aria-label={t('timer.undo')} title={t('timer.undo')} />
-        <Button icon={RedoIcon} className="!min-h-10 !px-2.5" onClick={redoOne} disabled={!future.length || editingText} aria-label={t('photos.editor.redo')} title={t('photos.editor.redo')} />
-        <Button icon={EraserIcon} className="!min-h-10 !px-2.5" onClick={() => { commit([]); setSelected(null) }} disabled={!shapes.length || editingText} aria-label={t('photos.clear')} title={t('photos.clear')} />
+        <Button icon={UndoIcon} className="!min-h-10 !px-2.5" onClick={undo} disabled={(!past.length && !pending) || editingText} aria-label={t('timer.undo')} title={t('timer.undo')} />
+        <Button icon={RedoIcon} className="!min-h-10 !px-2.5" onClick={redoOne} disabled={!future.length || editingText || pending !== null} aria-label={t('photos.editor.redo')} title={t('photos.editor.redo')} />
+        <Button icon={EraserIcon} className="!min-h-10 !px-2.5" onClick={() => { commit([]); setSelected(null) }} disabled={!shapes.length || editingText || pending !== null} aria-label={t('photos.clear')} title={t('photos.clear')} />
 
       </div>
-      {textAt && (
+      {formOpen && (
         <form className="mb-3 flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); addText() }}>
-          <input ref={textInput} className="input min-w-0 flex-1" value={text} maxLength={SHAPE_TEXT_MAX} enterKeyHint="done"
-            onChange={(e) => setText(e.target.value)} placeholder={t('photos.editor.textPlaceholder')} aria-label={t('photos.editor.textPlaceholder')} data-testid="editor-text" />
-          <Button type="submit" variant="primary" disabled={!text.trim()}>{editIx !== null ? t('common.save') : t('photos.editor.addText')}</Button>
-          <Button onClick={() => { setTextAt(null); setText(''); setEditIx(null) }}>{t('common.cancel')}</Button>
+          <input ref={textInput} className="input min-w-0 flex-1" value={text} maxLength={forDim ? DIM_TEXT_MAX : SHAPE_TEXT_MAX} enterKeyHint="done"
+            onChange={(e) => setText(e.target.value)} placeholder={t(forDim ? 'photos.editor.dimPlaceholder' : 'photos.editor.textPlaceholder')} aria-label={t(forDim ? 'photos.editor.dimPlaceholder' : 'photos.editor.textPlaceholder')} data-testid="editor-text" />
+          <Button type="submit" variant="primary" disabled={!text.trim()}>{editIx !== null ? t('common.save') : t(pending ? 'photos.editor.addDim' : 'photos.editor.addText')}</Button>
+          <Button onClick={closeText}>{t('common.cancel')}</Button>
         </form>
       )}
-      <p className="mb-2 text-xs text-muted">{t(`photos.editor.hint.${tool === 'text' || tool === 'move' ? tool : 'draw'}`)}</p>
-      {/* The photo fits under the toolbars without scrolling: the dialog is 85vh tall and its other parts take ~330 px. */}
+      {!forDim && <p className="mb-2 text-xs text-muted">{t(`photos.editor.hint.${hint}`)}</p>}
+      {/* The photo fits under the toolbars without scrolling: the dialog is 85vh tall and its other parts take ~360 px. */}
       {size && (
         <div ref={box} data-testid="editor-canvas" className="relative mx-auto touch-none select-none overflow-hidden rounded-lg bg-surface-3"
-          style={{ aspectRatio: `${W}/${H}`, width: `min(100%, max(12rem, calc((85vh - 330px) * ${W / H})))`, cursor: tool === 'text' ? 'text' : tool === 'move' ? 'move' : 'crosshair' }}
+          style={{ aspectRatio: `${W}/${H}`, width: `min(100%, max(12rem, calc((85vh - 360px) * ${W / H})))`, cursor: tool === 'text' ? 'text' : tool === 'move' ? 'move' : 'crosshair' }}
           onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancelPointer}>
           {url && <img src={url} alt="" className="h-full w-full" draggable={false}
             onLoad={(e) => { const { naturalWidth: nw, naturalHeight: nh } = e.currentTarget; if (nw && nh && (nw !== W || nh !== H) && !(width && height)) setSize({ width: nw, height: nh }) }} />}
-          <ShapesOverlay shapes={draft ? [...shapes, draft] : shapes} width={W} height={H} />
+          <ShapesOverlay shapes={shown} width={W} height={H} />
           {selBox && (
             <span aria-hidden data-testid="editor-selection" className="pointer-events-none absolute rounded border-2 border-dashed border-accent shadow-[0_0_0_1px_rgba(0,0,0,.6)]"
               style={{ left: `${(selBox.x / W) * 100}%`, top: `${(selBox.y / H) * 100}%`, width: `${(selBox.w / W) * 100}%`, height: `${(selBox.h / H) * 100}%`, margin: -4, padding: 4, boxSizing: 'content-box' }} />
           )}
-          {sel && !editingText && (
-            // Actions for the picked mark, over the photo's corner: the toolbars do not move.
-            <div className="absolute right-1.5 top-1.5 flex gap-1.5" onPointerDown={(e) => e.stopPropagation()}>
-              {sel.kind === 'text' && (
-                <Button icon={PencilIcon} className="!min-h-10 !px-2.5 shadow-lg" onClick={editSelectedText} aria-label={t('photos.editor.editText')} title={t('photos.editor.editText')} />
+          {activeDim && !draft && ([[activeDim.x1, activeDim.y1], [activeDim.x2, activeDim.y2]] as const).map(([x, y], i) => (
+            // Hollow, so the tip of the arrow stays in sight.
+            <span key={i} aria-hidden data-testid="editor-dim-end" className="pointer-events-none absolute h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_2px_rgba(0,0,0,.6),inset_0_0_0_1px_rgba(0,0,0,.6)]"
+              style={{ left: `${x * 100}%`, top: `${y * 100}%` }} />
+          ))}
+          {loupe && url && (
+            // In the corner away from the finger.
+            <div aria-hidden data-testid="editor-loupe" className={`pointer-events-none absolute overflow-hidden rounded-full border-2 border-white bg-black shadow-[0_0_0_2px_rgba(0,0,0,.6)] ${loupe.x > 0.5 ? 'left-1.5' : 'right-1.5'} ${loupe.y > 0.5 ? 'top-1.5' : 'bottom-1.5'}`}
+              style={{ width: LOUPE_PX, height: LOUPE_PX, boxSizing: 'content-box' }}>
+              <img src={url} alt="" draggable={false} className="absolute max-w-none"
+                style={{ width: loupe.w * LOUPE_ZOOM, height: loupe.h * LOUPE_ZOOM, left: LOUPE_PX / 2 - loupe.x * loupe.w * LOUPE_ZOOM, top: LOUPE_PX / 2 - loupe.y * loupe.h * LOUPE_ZOOM }} />
+              <span className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-white shadow-[0_0_0_1px_rgba(0,0,0,.45)]" />
+              <span className="absolute left-0 top-1/2 h-px w-full -translate-y-1/2 bg-white shadow-[0_0_0_1px_rgba(0,0,0,.45)]" />
+            </div>
+          )}
+          {sel && !editingText && !loupe && !draft && !pending && (
+            // Actions for the picked mark, over a corner of the photo: the toolbars do not move.
+            <div className={`absolute flex gap-1.5 ${corner[2]}`} onPointerDown={(e) => e.stopPropagation()}>
+              {(sel.kind === 'text' || sel.kind === 'dim') && (
+                <Button icon={PencilIcon} className="!min-h-10 !px-2.5 shadow-lg" onClick={() => openEdit(selected!)} aria-label={t(sel.kind === 'dim' ? 'photos.editor.editDim' : 'photos.editor.editText')} title={t(sel.kind === 'dim' ? 'photos.editor.editDim' : 'photos.editor.editText')} />
               )}
               <Button icon={TrashIcon} variant="danger" className="!min-h-10 !px-2.5 shadow-lg" onClick={removeSelected} aria-label={t('photos.editor.deleteMark')} title={t('photos.editor.deleteMark')} />
             </div>

@@ -223,3 +223,53 @@ test('the gallery is inside the camera, and closing the camera leaves the photo 
   await expect(preview).toBeHidden()
   await expect(cam).toBeHidden()
 })
+
+test('a dimension takes its value in the middle, and each end can be moved on its own', async ({ page }) => {
+  test.setTimeout(60_000)
+  await openEditorOnNewPhoto(page)
+  await page.getByTestId('photo-camera-input').setInputFiles({ name: 'part.png', mimeType: 'image/png', buffer: PNG })
+  const preview = page.getByRole('dialog', { name: '¿Usar esta foto?' })
+  await preview.getByRole('button', { name: 'Marcar o escribir en la foto' }).click()
+  const editor = page.getByRole('dialog', { name: 'Marcar la foto' })
+  const canvas = editor.getByTestId('editor-canvas')
+  const line = canvas.locator('svg g[data-dim] line')
+  const at = async (a: string) => Number(await line.getAttribute(a)) / (a.startsWith('x') ? 40 : 30)
+  await editor.getByRole('button', { name: 'Cota' }).click()
+  await drag(page, canvas, [0.1, 0.5], [0.7, 0.5])
+  await expect(editor.getByTestId('editor-loupe')).toHaveCount(0)
+
+  // Save without a value asks for it instead of dropping the line.
+  await editor.getByTestId('editor-save').click()
+  await expect(editor.getByTestId('editor-text')).toBeFocused()
+  // An end can be adjusted before the value is typed; the magnifier shows while it moves.
+  const b = (await canvas.boundingBox())!
+  await page.mouse.move(b.x + b.width * 0.7, b.y + b.height * 0.5)
+  await page.mouse.down()
+  await expect(editor.getByTestId('editor-loupe')).toBeVisible()
+  await page.mouse.move(b.x + b.width * 0.9, b.y + b.height * 0.5, { steps: 4 })
+  await page.mouse.up()
+  expect(await at('x2')).toBeGreaterThan(0.8)
+  await editor.getByTestId('editor-text').fill('51.4')
+  await editor.getByRole('button', { name: 'Poner cota' }).click()
+  const value = canvas.locator('svg g[data-dim] text')
+  await expect(value).toHaveText('51.4')
+  expect(Number(await value.getAttribute('x')) / 40).toBeCloseTo(0.5, 1)
+
+  // The start moves alone and the value follows the middle; undo brings it back.
+  const x2 = await at('x2')
+  await drag(page, canvas, [0.1, 0.5], [0.3, 0.5])
+  expect(await at('x1')).toBeGreaterThan(0.25)
+  expect(await at('x2')).toBeCloseTo(x2, 2)
+  expect(Number(await value.getAttribute('x')) / 40).toBeCloseTo(0.6, 1)
+  await editor.getByRole('button', { name: 'Deshacer' }).click()
+  expect(await at('x1')).toBeLessThan(0.2)
+
+  // Tapping the number corrects it. Save keeps what is typed.
+  const c = (await canvas.boundingBox())!
+  await canvas.click({ position: { x: c.width * 0.5, y: c.height * 0.5 } })
+  await expect(editor.getByTestId('editor-text')).toHaveValue('51.4')
+  await editor.getByTestId('editor-text').fill('51.6')
+  await editor.getByTestId('editor-save').click()
+  await expect(editor).toBeHidden()
+  await expect(preview.locator('svg g[data-dim="51.6"]')).toBeVisible()
+})

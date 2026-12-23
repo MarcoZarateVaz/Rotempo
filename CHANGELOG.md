@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.56.0] - 2026-12-23 · Cotas en las fotos
+
+### Agregado
+- **Cota**, un botón nuevo al marcar una foto: arrastras de un punto al otro de lo que mides, escribes el número y queda una línea con flecha en cada punta y el número en medio. Si la línea es muy corta, el número va al lado para no taparla. Sale igual en el PDF.
+- **Cada punta se mueve sola:** arrastra su círculo para ponerla exacta. Mientras la mueves, una lupa enseña el punto que tapa el dedo.
+- Toca el número de una cota para corregirlo. También se le cambian el color y el grosor, y con **Mover** se arrastra completa.
+
+### Cambiado
+- Si escribes un texto o una medida y tocas **Guardar** sin haberlo puesto, ya no se pierde: se guarda en la foto.
+
 ## [1.55.0] - 2026-12-23 · Medidas con foto
 
 ### Agregado

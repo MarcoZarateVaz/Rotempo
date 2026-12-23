@@ -48,6 +48,13 @@ export type Shape =
   | { kind: 'rect'; x1: number; y1: number; x2: number; y2: number; color: string; w?: number }
   | { kind: 'pen'; pts: number[]; color: string; w?: number }
   | { kind: 'text'; x: number; y: number; text: string; color: string; size?: number }
+  | Dim
+
+/** A dimension: a line with an arrowhead at each end and the measured value in the middle. */
+export interface Dim { kind: 'dim'; x1: number; y1: number; x2: number; y2: number; text: string; color: string; w?: number; size?: number }
+
+/** Gives the width of a text, in pixels, in the font marks are drawn with. */
+export type MeasureText = (text: string, fontPx: number) => number
 
 /** Line widths (share of the long side) for the thin / medium / thick choices. */
 export const SHAPE_WIDTHS = [0.004, 0.007, 0.012] as const
@@ -57,14 +64,16 @@ export const DEFAULT_SHAPE_W = 0.006
 export const DEFAULT_TEXT_SIZE = 0.035
 /** Longest text on a photo. */
 export const SHAPE_TEXT_MAX = 80
+/** Longest value on a dimension. */
+export const DIM_TEXT_MAX = 20
 /** Colors offered in the editor: yellow, red, green, blue, white, black. */
 export const SHAPE_COLORS = ['#FFC21A', '#FF3B3B', '#3CCB7F', '#3D8BFF', '#FFFFFF', '#111111'] as const
 
-/** Arrowhead triangle (pixel coords) for a line ending at (x2, y2), and where the shaft should stop. */
-export function arrowHead(x1: number, y1: number, x2: number, y2: number, sw: number) {
+/** Arrowhead triangle (pixel coords) for a line ending at (x2, y2), and where the shaft should stop. `share` caps the head's part of the line. */
+export function arrowHead(x1: number, y1: number, x2: number, y2: number, sw: number, share = 0.6) {
   const a = Math.atan2(y2 - y1, x2 - x1)
   const len = Math.hypot(x2 - x1, y2 - y1)
-  const h = Math.min(sw * 4.5, len * 0.6)
+  const h = Math.min(sw * 4.5, len * share)
   const spread = 0.45
   const pts: [number, number][] = [
     [x2, y2],
@@ -73,6 +82,69 @@ export function arrowHead(x1: number, y1: number, x2: number, y2: number, sw: nu
   ]
   const back = h * Math.cos(spread) * 0.8
   return { pts, shaftEnd: [x2 - back * Math.cos(a), y2 - back * Math.sin(a)] as [number, number] }
+}
+
+/**
+ * Everything needed to draw a dimension, in pixels of a photo width×height. The value sits on
+ * the middle of the line, upright. When the line is so short that the value would hide it,
+ * the value goes beside the middle instead, on a side where it fits.
+ */
+export function dimLayout(s: Dim, width: number, height: number, measure: MeasureText) {
+  const L = Math.max(width, height)
+  const sw = (s.w ?? DEFAULT_SHAPE_W) * L
+  const [x1, y1, x2, y2] = [s.x1 * width, s.y1 * height, s.x2 * width, s.y2 * height]
+  const line = {
+    sw,
+    start: arrowHead(x2, y2, x1, y1, sw, 0.3),
+    end: arrowHead(x1, y1, x2, y2, sw, 0.3),
+  }
+  if (!s.text) return { ...line, label: null }
+  const fs = (s.size ?? DEFAULT_TEXT_SIZE) * L
+  const w = measure(s.text, fs) + fs * 0.7
+  const h = fs * 1.35
+  const len = Math.hypot(x2 - x1, y2 - y1)
+  const [ux, uy] = len ? [(x2 - x1) / len, (y2 - y1) / len] : [1, 0]
+  let [cx, cy] = [(x1 + x2) / 2, (y1 + y2) / 2]
+  // How much of the line the value covers when centered on it.
+  const covered = Math.min(ux ? w / Math.abs(ux) : Infinity, uy ? h / Math.abs(uy) : Infinity)
+  const head = Math.min(sw * 4.5, len * 0.3)
+  if (covered + head * 3 > len) {
+    // Clear of the arrowheads: half the box seen from the line, plus the width of a head.
+    const off = (w / 2) * Math.abs(uy) + (h / 2) * Math.abs(ux) + sw * 2.6
+    const fits = (side: number) => {
+      const [x, y] = [cx - uy * off * side, cy + ux * off * side]
+      return x - w / 2 >= 0 && x + w / 2 <= width && y - h / 2 >= 0 && y + h / 2 <= height
+    }
+    // To the right of the line, or above it when it lies flat.
+    const first = Math.abs(uy) > Math.abs(ux) ? (uy < 0 ? 1 : -1) : (ux < 0 ? 1 : -1)
+    const side = !fits(first) && fits(-first) ? -first : first
+    cx -= uy * off * side
+    cy += ux * off * side
+  }
+  // Near the edge the value stays whole on the photo.
+  cx = w >= width ? width / 2 : Math.min(width - w / 2, Math.max(w / 2, cx))
+  cy = Math.min(height - h / 2, Math.max(h / 2, cy))
+  return { ...line, label: { x: cx - w / 2, y: cy - h / 2, w, h, cx, cy, fs } }
+}
+
+/** What a tap at (px, py) takes of a dimension: its value, one of its ends (the nearest), or nothing. */
+export function dimPart(s: Dim, px: number, py: number, width: number, height: number, tol: number, measure: MeasureText): 'label' | 'start' | 'end' | null {
+  const { label: b } = dimLayout(s, width, height, measure)
+  const d1 = Math.hypot(px - s.x1 * width, py - s.y1 * height)
+  const d2 = Math.hypot(px - s.x2 * width, py - s.y2 * height)
+  const d = Math.min(d1, d2)
+  const end = d1 < d2 ? 'start' : 'end'
+  if (d <= tol * 0.5) return end
+  // The value is small for a fingertip: a little around it counts too.
+  const pad = tol * 0.35
+  if (b && px >= b.x - pad && px <= b.x + b.w + pad && py >= b.y - pad && py <= b.y + b.h + pad) return 'label'
+  return d <= tol ? end : null
+}
+
+/** The dimension with one end shifted by (dx, dy), kept on the photo. The other end does not move. */
+export function moveDimEnd(s: Dim, end: 'start' | 'end', dx: number, dy: number): Dim {
+  const on = (v: number) => Math.min(1, Math.max(0, v))
+  return end === 'start' ? { ...s, x1: on(s.x1 + dx), y1: on(s.y1 + dy) } : { ...s, x2: on(s.x2 + dx), y2: on(s.y2 + dy) }
 }
 
 /** Smooth path through freehand points (pixel coords), as SVG path data. */
@@ -151,7 +223,7 @@ export interface Box { x: number; y: number; w: number; h: number }
  * Bounding box of a shape in pixels of a photo width×height. Text needs its width measured
  * in the font it is drawn with: `measure(text, fontPx)` gives it.
  */
-export function shapeBounds(s: Shape, width: number, height: number, measure: (text: string, fontPx: number) => number): Box {
+export function shapeBounds(s: Shape, width: number, height: number, measure: MeasureText): Box {
   const L = Math.max(width, height)
   if (s.kind === 'text') {
     const fs = (s.size ?? DEFAULT_TEXT_SIZE) * L
@@ -170,16 +242,20 @@ export function shapeBounds(s: Shape, width: number, height: number, measure: (t
     ;[x0, x1] = [Math.min(s.x1, s.x2) * width, Math.max(s.x1, s.x2) * width]
     ;[y0, y1] = [Math.min(s.y1, s.y2) * height, Math.max(s.y1, s.y2) * height]
   }
+  if (s.kind === 'dim') {
+    const { label: b } = dimLayout(s, width, height, measure)
+    if (b) [x0, y0, x1, y1] = [Math.min(x0, b.x), Math.min(y0, b.y), Math.max(x1, b.x + b.w), Math.max(y1, b.y + b.h)]
+  }
   return { x: x0 - pad, y: y0 - pad, w: x1 - x0 + pad * 2, h: y1 - y0 + pad * 2 }
 }
 
 /**
  * Which shape a tap at (px, py) picks, in pixels of a photo width×height, with a tolerance
- * `tol` (a fingertip). Lines (pen, arrow) are hit near the line; boxes, circles and text
+ * `tol` (a fingertip). Lines (pen, arrow, dimension) are hit near the line; boxes, circles and text
  * anywhere inside. When several are hit, the smallest wins, so a big box drawn around
  * a detail does not hide the marks inside it. Returns the index or -1.
  */
-export function hitShape(shapes: Shape[], px: number, py: number, width: number, height: number, tol: number, measure: (text: string, fontPx: number) => number): number {
+export function hitShape(shapes: Shape[], px: number, py: number, width: number, height: number, tol: number, measure: MeasureText): number {
   let best = -1
   let bestArea = Infinity
   shapes.forEach((s, i) => {
@@ -192,8 +268,9 @@ export function hitShape(shapes: Shape[], px: number, py: number, width: number,
         const b = P(Math.min(k + 1, n - 1))
         hit = distToSegment(px, py, a[0], a[1], b[0], b[1]) <= tol
       }
-    } else if (s.kind === 'arrow') {
+    } else if (s.kind === 'arrow' || s.kind === 'dim') {
       hit = distToSegment(px, py, s.x1 * width, s.y1 * height, s.x2 * width, s.y2 * height) <= tol
+        || (s.kind === 'dim' && dimPart(s, px, py, width, height, tol, measure) === 'label')
     } else {
       const b = shapeBounds(s, width, height, measure)
       hit = px >= b.x - tol && px <= b.x + b.w + tol && py >= b.y - tol && py <= b.y + b.h + tol
