@@ -2,8 +2,7 @@ import { create } from 'zustand'
 import { db } from '../../data/db'
 import { repos } from '../../data/repositories'
 import { isComplete } from '../../data/punchService'
-import { dayKey } from '../../domain/time'
-import { isWorkDay, shiftDay, shiftDayStart, shiftEndOn, shiftStartOn } from '../../domain/schedule'
+import { isWorkDay, shiftDay, shiftEndOn, shiftStartOn } from '../../domain/schedule'
 import type { PunchOptions } from '../../data/punchService'
 import type { Job, JobStage, TimeEntry } from '../../domain/types'
 import { MS_HOUR, startOfDay } from '../../domain/time'
@@ -19,7 +18,7 @@ import { useSettings } from '../../stores/settingsStore'
  */
 export type Ask =
   | { kind: 'forgotten'; entry: TimeEntry; days: OpenDay[]; now: number }
-  | { kind: 'morning'; resume: Resume; entry?: TimeEntry; days: OpenDay[]; now: number }
+  | { kind: 'morning'; resume: Resume; entry: TimeEntry; days: OpenDay[]; now: number }
   | { kind: 'overtimeIn' }
   | { kind: 'overtimeOut'; entry: TimeEntry; ms: number }
 /** What the technician was on last, to go on with it today with one tap. */
@@ -108,30 +107,18 @@ async function settleEach(list: TimeEntry[], at = Date.now(), { forgotten = true
 
 const openWork = async (pred: (e: TimeEntry) => boolean) => (await repos.punch.openEntries()).filter((e) => e.kind === 'work' && pred(e))
 
-/** "Still working on this?" is asked once a day: the day it was answered, on this phone. */
-const ASKED_KEY = `rotempo${__APP_CHANNEL__ === 'beta' ? '-beta' : ''}.morningAsked`
-const askedToday = () => { try { return localStorage.getItem(ASKED_KEY) === dayKey(shiftDay(Date.now(), schedule())) } catch { return false } }
-const markAsked = () => { try { localStorage.setItem(ASKED_KEY, dayKey(shiftDay(Date.now(), schedule()))) } catch { /* private mode: it asks again */ } }
 /** Closed without answering: not asked again until the app is opened (or unlocked) again. */
 let putOff = false
 
-/** The job and stage to go on with today, or nothing when the question makes no sense. */
-async function resumeToday(personId: string, now: number, forgotten?: TimeEntry): Promise<Resume | undefined> {
+/** The job and stage of the work left open, to go on with today, or nothing when the question makes no sense. */
+async function resumeToday(now: number, last: TimeEntry): Promise<Resume | undefined> {
   const s = schedule()
   const today = shiftDay(now, s)
   // Before the shift starts nobody is "still" working: not asked until then (the app looks again every minute).
   const from = shiftStartOn(today, s)
   if (putOff || !isWorkDay(today, s) || now < from || now >= shiftEndOn(today, s)) return undefined
-  let last = forgotten
-  if (!last) {
-    if (askedToday()) return undefined
-    const all = (await db.timeEntries.where('personId').equals(personId).toArray()).filter((e) => !e.deletedAt && e.kind === 'work')
-    // Already punched in today, or still in.
-    if (all.some((e) => (e.endAt ?? Infinity) > shiftDayStart(now, s))) return undefined
-    last = all.sort((a, b) => b.startAt - a.startAt)[0]
-  }
-  const job = last && (await db.jobs.get(last.jobId))
-  if (!last || !job || job.deletedAt || job.status === 'done' || job.status === 'shipped') return undefined
+  const job = await db.jobs.get(last.jobId)
+  if (!job || job.deletedAt || job.status === 'done' || job.status === 'shipped') return undefined
   // On hold: there is nothing to go on with until it is taken off.
   if ((await repos.punch.openEntries()).some((e) => e.jobId === job.id && e.kind === 'pause')) return undefined
   if (job.timingMode !== 'stages') return { job, n: 0, total: 0, from }
@@ -209,7 +196,8 @@ export const punch = {
   /** The app is locked or was put away: what was closed without answering may be asked again. */
   reopened() { putOff = false },
   /**
-   * On opening the app (a technician's phone), one question: do they go on today with what they were doing?
+   * On opening the app (a technician's phone), one question: do they go on today with the work they left open?
+   * With no punch in open nothing is asked (Joker, 1.54.2).
    * Work left open keeps counting the shift of each day, also if they never answer.
    */
   async review(personId: string) {
@@ -219,9 +207,9 @@ export const punch = {
     try {
       const now = Date.now()
       const entry = (await openWork((e) => e.personId === personId)).find((e) => isForgotten(e, now, schedule()))
-      const resume = await resumeToday(personId, now, entry)
+      const resume = entry && (await resumeToday(now, entry))
       if (!resume) return
-      const days = entry ? openDays(entry.startAt, now, schedule()).filter((d) => !d.running) : []
+      const days = openDays(entry.startAt, now, schedule()).filter((d) => !d.running)
       const a = await ask({ kind: 'morning', resume, entry, days, now })
       if (!a || a === true) return
       if (a.closed) { putOff = true; return }
@@ -233,9 +221,7 @@ export const punch = {
         if (overtime) saidYes = Date.now()
         today.push({ startAt: at, ...(overtime ? { overtime } : {}) })
       }
-      if (entry) await repos.punch.splitForgotten(entry.id, [...a.days, ...today])
-      else if (today[0]) await repos.punch.punchIn([personId], resume.job.id, { stageId: resume.stage?.id, at: today[0].startAt, overtime: today[0].overtime })
-      markAsked()
+      await repos.punch.splitForgotten(entry.id, [...a.days, ...today])
     } finally { settling-- }
   },
   /** Before sending a job: a punch out forgotten on another day would send whole days of work. false = don't send. */
