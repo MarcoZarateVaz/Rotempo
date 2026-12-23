@@ -10,7 +10,7 @@ test.describe('app shell', () => {
       if (!url.startsWith(origin) && !url.startsWith('data:') && !url.startsWith('blob:')) external.push(url)
     })
     await completeSetup(page, { demo: true })
-    for (const path of ['work', 'admin', 'admin/jobs', 'admin/timesheet', 'admin/stats', 'admin/catalogs', 'admin/reports', 'admin/settings', 'admin/settings/phone', 'admin/settings/backup']) {
+    for (const path of ['work', 'admin', 'admin/jobs', 'admin/stats', 'admin/catalogs', 'admin/reports', 'admin/settings', 'admin/settings/phone', 'admin/settings/backup']) {
       await page.goto(`./#/${path}`)
       await page.waitForTimeout(300)
     }

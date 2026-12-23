@@ -13,8 +13,8 @@ export function Layout() {
   const update = useSettings((s) => s.update)
   // Writing a job down: its own Save stays at the bottom.
   const form = /\/(new|edit)$/.test(path)
-  // A technician's phone: the mini control sits at the bottom of every screen but the two that already show the job with its big buttons.
-  const mini = useSettings((s) => s.settings.deviceRole === 'tech') && path !== '/work' && path !== '/work/control' && !form
+  // A technician's phone: the mini control sits at the bottom of every screen but Quick control, which has the big buttons.
+  const mini = useSettings((s) => s.settings.deviceRole === 'tech') && path !== '/work/control' && !form
   // Remember the last view so the app reopens where the user left it.
   useEffect(() => {
     const current = path.startsWith('/admin') ? 'admin' : path.startsWith('/work') ? 'work' : null

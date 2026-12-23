@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { completeSetup, jobMenu, myJobMenu } from './helpers.ts'
+import { completeSetup, jobMenu, controlMenu } from './helpers.ts'
 
 test.describe.configure({ timeout: 90_000 })
 
@@ -33,10 +33,10 @@ test('one order with three kinds of piece is one card: each side has its stages 
   await completeSetup(page, { tech: 'Ana Técnica' })
   await order(page)
   await page.goto('./#/work')
-  const card = page.getByTestId('my-job')
-  await expect(card).toContainText('WO-104777')
-  await expect(page.getByTestId('other-jobs')).toHaveCount(0)
-  await expect(card.getByTestId('sides').getByRole('button')).toHaveCount(3)
+  const row = page.getByTestId('open-jobs').getByRole('listitem')
+  await expect(row).toHaveCount(1)
+  await expect(row).toContainText('WO-104777')
+  for (const [type] of KINDS) await expect(row).toContainText(type)
   await shot(page, '6-mi-tiempo')
 
   await page.goto('./#/work/control')
@@ -118,8 +118,7 @@ test('without an order they share the card too, and a second job of that order j
 test('the whole order passes to another technician in one code', async ({ page }) => {
   await completeSetup(page, { tech: 'Ana Técnica' })
   await order(page)
-  await page.goto('./#/work')
-  await myJobMenu(page, 'Pasar a un compañero')
+  await controlMenu(page, 'Pasar a un compañero')
   const dlg = page.getByRole('dialog', { name: 'Pasar a un compañero' })
   await expect(dlg.getByTestId('handoff-qr')).toBeVisible()
   for (const [, m] of KINDS) await expect(dlg).toContainText(m)

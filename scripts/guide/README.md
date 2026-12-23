@@ -19,7 +19,7 @@ Necesita Node, Python 3 con Pillow, ffmpeg y pdftoppm (poppler).
 npm run build && npx vite preview --port 4173 --strictPort &   # la app en http://localhost:4173/
 python3 scripts/guide/fakecam.py                               # dibuja la pieza para la cámara de prueba
 for l in es en it; do
-  node scripts/guide/record-tech.mjs $l     # GIFs 01 a 09 y 14: teléfono de técnico (primer uso, trabajo, entrada/salida, cómo llegaron, fotos, torque, enviar al líder, hoja de horas, control rápido)
+  node scripts/guide/record-tech.mjs $l     # GIFs 01 a 08 y 14: teléfono de técnico (primer uso, trabajo, entrada/salida, cómo llegaron, fotos, torque, enviar al líder, control rápido)
   node scripts/guide/record-lead.mjs $l     # GIFs 10 a 13: teléfono del líder (importar archivos, PDF, entregado a almacén, respaldo)
 done
 python3 scripts/guide/build.py

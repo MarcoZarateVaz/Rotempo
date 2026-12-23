@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { completeSetup, finishJob, myJobMenu, openJob } from './helpers.ts'
+import { completeSetup, finishJob, controlMenu, openControl, openJob } from './helpers.ts'
 
 test.describe.configure({ timeout: 90_000 })
 
@@ -41,14 +41,14 @@ const show = (page: Page, src: string) => page.evaluate(async (s) => {
 test('a job passes to another technician by QR code, without its time', async ({ browser, page }) => {
   await completeSetup(page, { tech: 'Marco' })
   await newJob(page, '104501', 'PK 870')
+  await openControl(page, '104501')
   await page.getByRole('button', { name: 'Entrada: Marco' }).click()
   await expect(page.getByRole('button', { name: 'Salida: Marco' })).toBeVisible()
   await page.goto('./#/work/control')
   await page.getByRole('button', { name: 'Terminar', exact: true }).click()
   await page.getByRole('button', { name: 'Terminar y seguir' }).click()
   await expect(page.getByText('Etapa 2 de')).toBeVisible()
-  await page.goto('./#/work')
-  await myJobMenu(page, 'Pasar a un compañero')
+  await controlMenu(page, 'Pasar a un compañero')
   const qr = page.getByTestId('handoff-qr')
   await expect(qr).toBeVisible()
   await expect(page.getByRole('dialog', { name: 'Pasar a un compañero' })).toContainText('No lleva tus horas')
@@ -67,12 +67,11 @@ test('a job passes to another technician by QR code, without its time', async ({
   await expect(got).toContainText('Va en la etapa 2:')
   await expect(got).toContainText('La etapa 1 ya la hizo Marco.')
   await got.getByRole('button', { name: 'Agregar a mis trabajos' }).click()
-  // Nobody is punched in: it is the job on screen, at zero.
+  // Nobody is punched in: it is in the list, at zero.
   await expect(luis).toHaveURL(/#\/work$/)
-  const mine = luis.getByTestId('my-job')
-  await expect(mine).toContainText('WO-104501')
-  await expect(mine).toContainText('Etapa 2 de')
-  await expect(luis.getByTestId('my-timer')).toHaveText('00:00:00')
+  await openControl(luis, '104501')
+  await expect(luis.getByText('Etapa 2 de')).toBeVisible()
+  await expect(luis.getByTestId('quick-timer')).toHaveText('0 min')
 
   // The file says the same, and the job is not added twice.
   await luis.evaluate(() => { delete (window as unknown as { seen?: HTMLImageElement }).seen })
@@ -86,11 +85,12 @@ test('a job passes to another technician by QR code, without its time', async ({
 test('receiving while punched in keeps that one on screen; another code or file is refused', async ({ browser, page }) => {
   await completeSetup(page, { tech: 'Marco' })
   await newJob(page, '104502', 'VP 955')
-  await myJobMenu(page, 'Pasar a un compañero')
+  await controlMenu(page, 'Pasar a un compañero')
   const src = (await page.getByTestId('handoff-qr').getAttribute('src'))!
 
   const luis = await phone(browser, 'Luis')
   await newJob(luis, '104503', 'VP 730')
+  await openControl(luis, '104503')
   await luis.getByRole('button', { name: 'Entrada: Luis' }).click()
   // Outside the shift it asks about overtime first: wait until the time is running.
   await expect(luis.getByRole('button', { name: 'Salida: Luis' }).first()).toBeVisible()

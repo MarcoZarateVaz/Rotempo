@@ -1,5 +1,5 @@
 import { PunchRing } from '../../ui/Moving'
-import { Digits, StageDial } from './StageDial'
+import { StageDial } from './StageDial'
 import { AddOrder } from '../jobs/OrderNumber'
 import { SplitOrder } from '../jobs/SplitOrder'
 import { SideTabs, useJobHours, useSideName } from '../jobs/OrderSides'
@@ -13,25 +13,31 @@ import { isComplete } from '../../data/punchService'
 import { isFinished, useToSend } from '../../data/sendState'
 import type { Job, JobStage, Person } from '../../domain/types'
 import { formatHours } from '../../domain/time'
-import { timerMs, isForgotten } from '../../domain/worktime'
+import { isForgotten } from '../../domain/worktime'
 import { useSettings } from '../../stores/settingsStore'
 import { useFormat, useNow, useWakeLock } from '../../ui/hooks'
 import { useNames } from '../../ui/useNames'
 import { useDevice } from '../../ui/useDevice'
+import { ActionMenu, MenuItem } from '../../ui/ActionMenu'
 import { Button } from '../../ui/Button'
 import {
-  BackIcon, CameraIcon, CheckIcon, ClockIcon, HourglassIcon, NextChevronIcon, PauseIcon, PlayIcon, PlusIcon, PrevIcon, UndoIcon, UsersIcon,
+  BackIcon, CameraIcon, CheckCircleIcon, CheckIcon, ClockIcon, HourglassIcon, JobsIcon, NextChevronIcon, PauseIcon, PencilIcon, PlayIcon, PlusIcon, PrevIcon, QrIcon, UndoIcon,
+  UsersIcon,
 } from '../../ui/icons'
 import { punch } from '../punch/guard'
+import { PassJobDialog } from '../handoff/HandoffDialogs'
+import { FinishJobDialog } from '../jobs/FinishJobDialog'
+import { SessionDialog } from '../jobs/SessionDialog'
 import { SendToLeadButton } from '../jobs/ShareJob'
-import { clock, useActions, useTodayOnJob } from './useActions'
-import { byStages, useControlData, useSelectedJob, type ControlData } from './useControl'
+import { useActions, useTodayOnJob } from './useActions'
+import { byStages, selectControlJob, useControlData, useSelectedJob, type ControlData } from './useControl'
 
 /**
  * Quick control for technicians (1.40): a full screen like a media player for the open jobs.
  * Swipe or ◀ ▶ to change job, like pages (2/3, 1.42): the open ones and then one page with the finished ones not sent to the lead yet; one big button punches in and out; Finish, "Someone else did it",
  * One page per work order (1.43): with several kinds of piece, each is a side of the card with its own stages and timer.
- * photo, waiting and undo at hand. ◀ ▶ beside the stage (1.46) look at the others without moving any time. It replaces nothing: the board and the job page still do it all.
+ * photo, waiting and undo at hand. ◀ ▶ beside the stage (1.46) look at the others without moving any time. Since 1.52 it is where a job touched in
+ * "My time" opens; what is seldom used is in ⋯.
  */
 export function QuickControlPage() {
   const { t } = useTranslation()
@@ -40,7 +46,7 @@ export function QuickControlPage() {
   const toSend = useToSend(true)
   // Open ones first; a job just finished can be in both lists for a moment.
   const all = data ? [...data.jobs, ...toSend.filter((j) => !data.jobs.some((o) => o.id === j.id))] : []
-  const [job, pick] = useSelectedJob(data && { jobs: all, mine: data.mine })
+  const [job, pick] = useSelectedJob(data && { jobs: all, mine: data.mine }, true)
   useWakeLock(useSettings((s) => s.settings.wakeLock))
   if (owner === undefined || data === undefined) return null
   if (!owner || !data) {
@@ -87,6 +93,9 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
   const [slide, setSlide] = useState<{ id: string; to: 'next' | 'prev' } | null>(null)
   /** Name of the file saved when there was no share sheet: its page is gone, so it is said here. */
   const [saved, setSaved] = useState('')
+  const [finishId, setFinishId] = useState<string | null>(null)
+  const [pass, setPass] = useState<Job[] | null>(null)
+  const [manual, setManual] = useState(false)
   const go = (d: number) => {
     const page = pages[(i + d + pages.length) % pages.length]
     // The side they are working on, or the first one left to do.
@@ -97,6 +106,9 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
   const waiting = job ? data.waiting.get(job.id) : undefined
   const busyElsewhere = data.mine && data.mine.jobId !== job?.id ? data.jobs.find((j) => j.id === data.mine!.jobId) : undefined
 
+  const finished = !!job && isFinished(job)
+  const allDone = !!job && !a.whole && !a.stage
+
   const header = (
     <div className="flex items-center gap-2">
       <Button variant="ghost" icon={BackIcon} className="px-2" onClick={() => nav('/work')} aria-label={t('common.back')} />
@@ -104,6 +116,14 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
       {job && (
         <p role="img" data-testid="quick-count" aria-label={t('quick.jobOf', { n: i + 1, total: pages.length })}
           className="rounded-full border border-border bg-surface-2 px-4 py-1.5 font-mono text-xl font-bold shadow-panel">{i + 1}/{pages.length}</p>
+      )}
+      {job && !sending && (
+        <ActionMenu title={[names.customer(job.customerId), job.orderNumber].filter(Boolean).join(' · ') || names.jobTitle(job)}>
+          <MenuItem icon={PencilIcon} mutates onClick={() => setManual(true)}>{t('punch.manual')}</MenuItem>
+          {!finished && <MenuItem icon={QrIcon} onClick={() => setPass(sides.filter((j) => !isFinished(j)))}>{t('handoff.pass')}</MenuItem>}
+          <MenuItem icon={JobsIcon} onClick={() => nav(`/admin/jobs/${job.id}`)}>{t('quick.openJob')}</MenuItem>
+          {!finished && !a.whole && <MenuItem icon={CheckCircleIcon} mutates onClick={() => setFinishId(job.id)}>{t('timer.finishJob')}</MenuItem>}
+        </ActionMenu>
       )}
     </div>
   )
@@ -121,8 +141,6 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
   }
   const slid = slide?.id === job.id ? `slide-${slide.to}` : ''
   const stageIdx = a.stage ? a.stages.indexOf(a.stage) : -1
-  const allDone = !a.whole && !a.stage
-  const finished = isFinished(job)
   const several = sides.length > 1
   /** Sides with something left to do, this one aside. */
   const left = sides.filter((j) => j.id !== job.id && !isFinished(j))
@@ -131,7 +149,6 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
   /** Their time runs on this job, on the stage shown or on another one. */
   const running = a.working || a.away
   const complete = !!a.stage && isComplete(a.stage)
-  const sessionMs = running && data.mine ? timerMs(data.mine, now, schedule) : 0
   const model = names.jobTitle(job)
   const stageName = a.stage ? names.stage(a.stage.stageTemplateId) : ''
   const stageState = (s: JobStage) => (s.status === 'done' && s.byOther ? t('quick.byOtherDone', { name: s.byOther.name || t('quick.someone') }) : t(`stageStatus.${s.status}`))
@@ -219,17 +236,15 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
             : a.away ? t('quick.runningOn', { n: a.currentNo, stage: a.currentName })
             : a.working && data.mine ? t('quick.workingSince', { time: isForgotten(data.mine, now, schedule) ? f.dateTime(data.mine.startAt) : f.time(data.mine.startAt) })
             : a.started ? t('quick.stopped') : t('sides.notStarted')}
+          {running && data.mine?.overtime && <span className="chip chip-warn">{t('punch.overtimeTag')}</span>}
         </p>
         <div className="mt-2 [--dial:min(16.5rem,max(12rem,31dvh))]">
-          <StageDial on={running} seconds={Math.floor((running ? sessionMs : today) / 1000)} label={t('punch.stagesOf', { job: names.jobTitle(job) })} stages={a.whole ? [] : a.stages.map((s) => ({
+          <StageDial on={running} seconds={running && data.mine ? Math.floor((now - data.mine.startAt) / 1000) : 0} label={t('punch.stagesOf', { job: names.jobTitle(job) })} stages={a.whole ? [] : a.stages.map((s) => ({
             key: s.id, label: `${names.stage(s.stageTemplateId)}: ${stageState(s)}`,
             state: s.id === a.stage?.id ? (a.away ? 'seen' : 'now') : running && s.id === a.current?.id ? 'now' : isComplete(s) ? (s.byOther ? 'other' : 'done') : 'next',
           }))}>
-            <p className={`dial-time ${running ? '' : 'text-muted'}`} data-testid="quick-timer"
-              aria-label={running ? t('quick.sessionTime', { time: clock(sessionMs) }) : undefined}>
-              <Digits time={clock(running ? sessionMs : today)} />
-            </p>
-            <p className="max-w-[9.5rem] text-balance text-sm leading-tight text-muted">{t('quick.todayOnJob', { hours: formatHours(today, f.locale) })}</p>
+            <p className={`dial-time ${running ? '' : 'text-muted'}`} data-testid="quick-timer">{formatHours(today, f.locale)}</p>
+            <p className="max-w-[9.5rem] text-balance text-sm leading-tight text-muted">{t('quick.todayOnJob')}</p>
           </StageDial>
         </div>
         {busyElsewhere && <p className="mt-2 text-sm text-warn">{t('quick.busyElsewhere', { job: (!sides.includes(busyElsewhere) && busyElsewhere.orderNumber) || names.jobTitle(busyElsewhere) })}</p>}
@@ -274,8 +289,16 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
             : <Button big mutates variant="go" icon={CheckIcon} className="w-full" onClick={() => void finishOrder()}>{t('sides.finish')}</Button>}
         </div>
       )}
-      {!several && !finished && allDone && <p className="notice">{t('quick.allDoneHelp')} <Link to={`/admin/jobs/${job.id}`} className="underline">{t('quick.openJob')}</Link></p>}
+      {!several && !finished && allDone && (
+        <div className="notice flex-col">
+          <p>{t('quick.allDoneHelp')}</p>
+          <Button big mutates variant="go" icon={CheckCircleIcon} className="w-full" onClick={() => setFinishId(job.id)}>{t('timer.finishJob')}</Button>
+        </div>
+      )}
       {a.dialogs}
+      <FinishJobDialog jobId={finishId} onClose={() => setFinishId(null)} />
+      <PassJobDialog jobs={pass} from={owner.name} onClose={() => setPass(null)} />
+      <SessionDialog open={manual} jobId={job.id} onClose={() => setManual(false)} />
     </section>
   )
 }
@@ -361,10 +384,10 @@ function Mini({ owner, data, job }: { owner: Person; data: ControlData; job: Job
   const { t } = useTranslation()
   const names = useNames()
   const nav = useNavigate()
+  const f = useFormat()
   const now = useNow(1000)
   const a = useActions(owner, data, job)
   const today = useTodayOnJob(data, job.id, now)
-  const schedule = useSettings((s) => s.settings.workSchedule)
   const total = a.stages.length
   const done = a.stages.filter(isComplete).length
   const allDone = !a.whole && !a.stage
@@ -375,11 +398,11 @@ function Mini({ owner, data, job }: { owner: Person; data: ControlData; job: Job
     <div className="mini-in fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface-2/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgb(0_0_0/0.25)] backdrop-blur" data-testid="mini-control">
       {total > 0 && <div aria-hidden className="h-0.5 bg-border"><div className="h-full bg-accent transition-[width] duration-500" style={{ width: `${(done / total) * 100}%` }} /></div>}
       <div className="mx-auto flex max-w-5xl items-center gap-1 px-2 py-1.5">
-        <button type="button" onClick={() => nav('/work/control')} className="flex min-h-12 min-w-0 flex-1 flex-col items-start rounded-lg px-2 text-left hover:bg-surface-3"
+        <button type="button" onClick={() => { selectControlJob(job.id); nav('/work/control') }} className="flex min-h-12 min-w-0 flex-1 flex-col items-start rounded-lg px-2 text-left hover:bg-surface-3"
           aria-label={`${t('quick.open')}: ${where}`}>
           <span className="w-full truncate text-sm font-semibold">{where}</span>
           <span className={`readout text-xs tabular-nums ${a.working ? 'text-ok' : 'text-muted'}`}>
-            {a.working && data.mine ? clock(timerMs(data.mine, now, schedule)) : a.started ? `${t('quick.stopped')} · ${clock(today)}` : t('sides.notStarted')}
+            {a.working || a.started ? [!a.working && t('quick.stopped'), t('myTime.hoursToday', { hours: formatHours(today, f.locale) })].filter(Boolean).join(' · ') : t('sides.notStarted')}
           </span>
         </button>
         <Button variant="ghost" icon={CameraIcon} className="min-h-12 px-3" onClick={a.photo} aria-label={`${t('punch.photo')} · ${t('quick.title')}`} />

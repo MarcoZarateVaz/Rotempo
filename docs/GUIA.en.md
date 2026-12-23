@@ -1,6 +1,6 @@
 # Rotempo step-by-step guide
 
-_For anyone opening the app for the first time. Every step has an animation recorded from the real app with demo data._ · Guide for version 1.49.1
+_For anyone opening the app for the first time. Every step has an animation recorded from the real app with demo data._ · Guide for version 1.52.0
 
 **Rotempo** measures how long each rebuild of heads, spindles and grippers takes. **Each technician** uses it on **their own phone**: they **punch in** and **punch out** on each **stage** of the job (disassembly, cleaning, inspection…), take photos and write down torque, grease and how the pieces arrived.
 
@@ -24,11 +24,10 @@ It works **offline** and keeps everything **only on that phone**. There are no a
 7. [Take photos and mark them](#7-take-photos-and-mark-them)
 8. [Measure torque](#8-measure-torque)
 9. [Send to the lead](#9-send-to-the-lead)
-10. [Your timesheet](#10-your-timesheet)
-11. [Lead: gather the technicians' files](#11-lead-gather-the-technicians-files)
-12. [Get the job PDF](#12-get-the-job-pdf)
-13. [Deliver to the warehouse](#13-deliver-to-the-warehouse)
-14. [Weekly backup (every phone)](#14-weekly-backup-every-phone)
+10. [Lead: gather the technicians' files](#10-lead-gather-the-technicians-files)
+11. [Get the job PDF](#11-get-the-job-pdf)
+12. [Deliver to the warehouse](#12-deliver-to-the-warehouse)
+13. [Weekly backup (every phone)](#13-weekly-backup-every-phone)
 - [Frequently asked questions](#frequently-asked-questions)
 - [Words the app uses](#words-the-app-uses)
 
@@ -79,11 +78,11 @@ One tap to go in and one to go out. You only punch your own time.
 <img src="../public/guia/gifs/en/03-entrada-salida.gif" alt="Punch in and out" width="320">
 
 1. Tap **Punch in** on the stage you will work on. Nothing else to pick.
-2. At the top, the **Hello** card shows the job, the stage and since when.
-3. For lunch or to switch tasks, tap **Punch out** on that card.
+2. The job you are on comes first in **My time**, with the stage and your time today.
+3. For lunch or to switch tasks, tap **Punch out** in the bar at the bottom.
 4. To go on, tap **Punch in** again. The times add up.
 
-> **Tip:** Forgot to punch? **Manual entry** (top of My time) adds a time with the real hours. **Undo** fixes a tap made by mistake.
+> **Tip:** Forgot to punch? **Manual entry** (in ⋯ in Quick control) adds a time with the real hours. **Undo** fixes a tap made by mistake.
 
 ## 4. Finish a stage and go on
 
@@ -100,13 +99,13 @@ This is how the job moves stage by stage.
 
 ## 5. Quick control
 
-The everyday taps with one finger, like a music player. It replaces nothing: My time and the job page stay the same.
+The everyday taps with one finger, like a music player.
 
 <img src="../public/guia/gifs/en/14-control-rapido.gif" alt="Quick control" width="320">
 
-1. In **My time** tap **Quick control** (or the **mini control** at the bottom, which is on every screen).
+1. In **My time** tap a job (or the **mini control** at the bottom, which is on every screen).
 2. The job is at the top. With **◀ ▶** or a swipe you move between your jobs; the **2/3** at the top says which one you are on and how many there are. Finished ones not sent to the lead are together on the last card, as a list: send them all together or one by one. If the order has several kinds of piece, tap **Head**, **Spindle** or **Gripper** to turn the card. If it turns out to be two orders or more, tap **Split order** and give each piece its number: each one keeps its time.
-3. Tap the big **Punch in** button. The timer runs and below you see your time today on that job. The same button is **Punch out**.
+3. Tap the big **Punch in** button. In the centre you see your time today on that job. The same button is **Punch out**.
 4. **Finish** asks once and takes you straight to the next stage, with your time running there.
 5. If someone else did the stage and you don't know their time, tap **Someone else did it** (you can say who). It is finished without adding time on your phone.
 6. **Photo**, **On hold** and **Undo** are at hand too.
@@ -167,23 +166,11 @@ Your time lives on your phone until you send it. The lead only sees what you sen
 
 > **Tip:** No need to send every day. With several finished jobs, one button sends them together.
 
-## 10. Your timesheet
-
-To check how much you worked this week.
-
-<img src="../public/guia/gifs/en/09-hoja-de-horas.gif" alt="Your timesheet" width="320">
-
-1. Tap the **Jobs** button (top) and then **Timesheet**.
-2. Each day shows your punches per job and the **day total**.
-3. The arrows move to the **previous** or **next week**.
-
-> **Tip:** Only time inside the work schedule counts, without lunch.
-
 ---
 
 **Part 2 · Area lead: gather, report and back up**
 
-## 11. Lead: gather the technicians' files
+## 10. Lead: gather the technicians' files
 
 The area lead does not punch. They receive the files and the app builds one job per order and model.
 
@@ -197,7 +184,7 @@ The area lead does not punch. They receive the files and the app builds one job 
 
 > **Tip:** **Settings > Change technician / lead** switches the phone's role if you picked the wrong one.
 
-## 12. Get the job PDF
+## 11. Get the job PDF
 
 The report with hours per technician, how they arrived, torque, grease and photos.
 
@@ -209,7 +196,7 @@ The report with hours per technician, how they arrived, torque, grease and photo
 
 > **Tip:** If an order has several models, there is also a **PDF of the whole order**.
 
-## 13. Deliver to the warehouse
+## 12. Deliver to the warehouse
 
 The shop cares about handing it to the warehouse; what happens next is the warehouse's job.
 
@@ -221,7 +208,7 @@ The shop cares about handing it to the warehouse; what happens next is the wareh
 
 > **Tip:** In the Jobs list, the **Status** filter shows only delivered, done or in-progress jobs.
 
-## 14. Weekly backup (every phone)
+## 13. Weekly backup (every phone)
 
 Data lives only on the phone. If it is lost or wiped, the backup brings it back.
 
@@ -239,10 +226,10 @@ Data lives only on the phone. If it is lost or wiped, the backup brings it back.
 ## Frequently asked questions
 
 **I forgot to punch in on time.**  
-In **My time** tap **Manual entry** and add the time with the real hours. If it is already punched, open the job > **Sessions** and edit it.
+In **Quick control** tap **⋯ > Manual entry** and add the time with the real hours. If it is already punched, open the job > **Sessions** and edit it.
 
 **I tapped a button by mistake.**  
-**Undo**, at the top of My time, reverts the last action for 10 minutes.
+**Undo**, in My time and Quick control, reverts the last action for 10 minutes.
 
 **Does it count night hours if I stay punched in?**  
 No. Only time inside the work schedule counts, without lunch.

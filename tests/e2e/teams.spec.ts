@@ -1,5 +1,5 @@
-import { expect, test, type Browser, type Page } from '@playwright/test'
-import { completeSetup, finishJob } from './helpers.ts'
+import { expect, test, type Browser } from '@playwright/test'
+import { completeSetup, finishJob, openControl } from './helpers.ts'
 
 /** A technician's phone that finishes one job and saves its file. */
 async function sentBy(browser: Browser, name: string, order: string) {
@@ -10,6 +10,7 @@ async function sentBy(browser: Browser, name: string, order: string) {
   await page.getByLabel('Número de orden').fill(order)
   await page.getByLabel('Modelo', { exact: true }).fill('VP-730')
   await page.getByRole('button', { name: 'Guardar' }).click()
+  await openControl(page, order)
   await page.getByRole('button', { name: `Entrada: ${name}` }).click()
   await expect(page.getByRole('button', { name: `Salida: ${name}` })).toBeVisible()
   await finishJob(page, order, 'Solo terminé mi parte')
@@ -19,9 +20,8 @@ async function sentBy(browser: Browser, name: string, order: string) {
   await ctx.close()
   return path
 }
-const people = (page: Page) => page.getByTestId('team-row')
 
-test('two technicians called Juan: the lead is asked, and the team page shows each one', async ({ browser, page }) => {
+test('two technicians called Juan: the lead is asked, and each one keeps their own time', async ({ browser, page }) => {
   test.setTimeout(120_000)
   const files = [await sentBy(browser, 'Juan', '200101'), await sentBy(browser, 'Juan', '200102')]
   await completeSetup(page)
@@ -42,17 +42,4 @@ test('two technicians called Juan: the lead is asked, and the team page shows ea
   await page.getByTestId('job-card').filter({ hasText: 'WO-200101' }).click()
   await expect(page.getByTestId('parts-done')).toHaveText('Ya terminaron su parte: Juan')
   await expect(page.getByRole('button', { name: 'Enviar avance al equipo' })).toBeVisible()
-
-  // A team for one of them, and the week of everyone.
-  await page.goto('./#/admin/people')
-  await page.getByLabel('Equipo: Juan P.').fill('Tarde')
-  await page.getByLabel('Equipo: Juan P.').blur()
-  await page.goto('./#/admin/timesheet')
-  await page.getByRole('link', { name: 'Equipo', exact: true }).click()
-  await expect(people(page)).toHaveCount(2)
-  await expect(people(page).first()).toContainText('Último envío:')
-  await page.getByRole('combobox', { name: 'Equipo' }).selectOption('Tarde')
-  await expect(people(page)).toHaveCount(1)
-  await people(page).getByRole('link', { name: 'Juan P.' }).click()
-  await expect(page.getByRole('combobox', { name: 'Persona' }).locator('option:checked')).toHaveText('Juan P.')
 })

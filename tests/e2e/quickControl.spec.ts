@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { completeSetup, openJob, openSection } from './helpers.ts'
+import { completeSetup, openJob, openSection, unlockIfNeeded } from './helpers.ts'
 
 const newJob = async (page: Page, order: string, model: string, customer?: string) => {
   await page.goto('./#/work')
@@ -15,13 +15,13 @@ test('quick control: punch in, finish and go on, "someone else did it", mini bar
   await completeSetup(page, { tech: 'Ana Técnica' })
   await newJob(page, '100230', 'Modelo Control')
 
-  // The mini control sits at the bottom of the technician's other screens; it and the card open the full one.
+  // The mini control sits at the bottom of the technician's other screens; it and the list open the full one.
   const mini = page.getByTestId('mini-control')
-  await expect(mini).toHaveCount(0)
+  await expect(mini).toContainText('WO-100230')
   await page.goto('./#/admin/jobs')
   await expect(mini).toContainText('WO-100230')
   await page.goto('./#/work')
-  await page.getByTestId('my-job').getByRole('link', { name: /WO-100230/ }).click()
+  await openJob(page, '100230').getByRole('link').click()
   await expect(page).toHaveURL(/#\/work\/control$/)
   await expect(page.getByTestId('mini-control')).toHaveCount(0)
   await expect(page.getByText('Etapa 1 de')).toBeVisible()
@@ -56,8 +56,8 @@ test('quick control: punch in, finish and go on, "someone else did it", mini bar
   await page.getByRole('button', { name: 'Salida: Ana Técnica' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'En pausa' })).toBeVisible()
   await page.getByRole('button', { name: 'Atrás' }).click()
-  await expect(page.getByTestId('my-job')).toContainText('En pausa')
-  await page.goto('./#/admin/timesheet')
+  await expect(openJob(page, '100230')).toContainText('En pausa')
+  await page.goto('./#/admin/settings')
   await expect(mini).toContainText('En pausa')
   // In from the mini bar, out again.
   await mini.getByRole('button', { name: 'Entrada · Control rápido' }).click()
@@ -91,4 +91,80 @@ test('quick control: ◀ ▶ changes between open jobs', async ({ page }) => {
   await expect(customer).toHaveText('Embotelladora del Norte de Baja California')
   await page.getByRole('button', { name: 'Trabajo siguiente' }).click()
   await expect(customer).toHaveText('Sin cliente')
+})
+
+test('quick control opens on the job touched in the list, even while working on another', async ({ page }) => {
+  await completeSetup(page, { tech: 'Ana' })
+  await newJob(page, '100233', 'Modelo Uno')
+  await newJob(page, '100234', 'Modelo Dos')
+  await openJob(page, '100233').getByRole('button', { name: /^Entrada: / }).click()
+  // The one they are on goes first, says so and has no green button; Out is in the bar at the bottom.
+  const rows = page.getByTestId('open-jobs').getByRole('listitem')
+  await expect(rows.first()).toContainText('WO-100233')
+  await expect(rows.first()).toContainText('Trabajando')
+  await expect(rows.first().getByRole('button')).toHaveCount(0)
+  await expect(page.getByTestId('mini-control').getByRole('button', { name: /^Salida/ })).toBeVisible()
+
+  const order = page.getByRole('region', { name: 'Control rápido' }).getByRole('link', { name: /WO-1002/ })
+  await openJob(page, '100234').getByRole('link').click()
+  await expect(order).toContainText('WO-100234')
+  await expect(page.getByText(/Ahora estás trabajando en/)).toBeVisible()
+  await page.reload()
+  await expect(order).toContainText('WO-100234')
+  // The bar always goes to the one they are on.
+  await page.getByRole('button', { name: 'Atrás' }).click()
+  await page.getByRole('button', { name: /^Abrir control rápido: WO-100233/ }).click()
+  await expect(order).toContainText('WO-100233')
+  // Punching in on the other one from there moves the time to it.
+  await page.getByRole('button', { name: 'Trabajo siguiente' }).click()
+  await expect(order).toContainText('WO-100234')
+  await page.getByRole('button', { name: 'Entrada: Ana' }).click()
+  await expect(page.getByText(/Trabajando · desde/)).toBeVisible()
+  await expect(order).toContainText('WO-100234')
+  await page.getByRole('button', { name: 'Atrás' }).click()
+  await expect(rows.first()).toContainText('WO-100234')
+  await expect(openJob(page, '100233')).toContainText('En pausa')
+  // A punch by mistake is undone right on the list.
+  await page.getByRole('button', { name: 'Deshacer' }).click()
+  await expect(rows.first()).toContainText('WO-100233')
+})
+
+test('the time shown is today on the job, the same in and out, without the lunch', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 11, 17, 10, 30) }) // Thursday, shift 7:00 to 16:00, lunch at 12:00
+  await completeSetup(page, { tech: 'Ana' })
+  await newJob(page, '100235', 'Modelo Hora')
+  await openJob(page, '100235').getByRole('button', { name: /^Entrada: / }).click()
+  await expect(openJob(page, '100235')).toContainText('Trabajando')
+  await page.waitForTimeout(500)
+  await page.clock.setSystemTime(new Date(2026, 11, 17, 13, 20, 30))
+  await page.reload()
+  await unlockIfNeeded(page)
+  await expect(openJob(page, '100235')).toContainText(/1 h 5\d min hoy/)
+  await openJob(page, '100235').getByRole('link').click()
+  const time = page.getByTestId('quick-timer')
+  await expect(time).toHaveText(/^1 h 5\d min$/)
+  const shown = await time.innerText()
+  await page.getByRole('button', { name: 'Salida: Ana' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'En pausa' })).toBeVisible()
+  await expect(time).toHaveText(shown)
+})
+
+test('nothing of the old card is lost: every stage done offers to finish, and ⋯ has the rest', async ({ page }) => {
+  await completeSetup(page, { tech: 'Ana' })
+  await newJob(page, '100236', 'Modelo Menú')
+  await openJob(page, '100236').getByRole('link').click()
+  await page.getByRole('region', { name: 'Control rápido' }).getByRole('button', { name: 'Más opciones' }).click()
+  const menu = page.getByRole('dialog')
+  for (const name of ['Captura manual', 'Pasar a un compañero', 'Abrir el trabajo', 'Terminar trabajo']) await expect(menu.getByRole('button', { name, exact: true })).toBeVisible()
+  await menu.getByRole('button', { name: 'Cerrar' }).click()
+  const finish = page.getByRole('button', { name: 'Terminar trabajo', exact: true })
+  for (let i = 0; i < 12 && !(await finish.isVisible()); i++) {
+    await page.getByRole('button', { name: 'Terminar', exact: true }).click()
+    await page.getByRole('dialog').getByRole('button', { name: /^Terminar/ }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await page.waitForTimeout(200)
+  }
+  await finish.click()
+  await page.getByRole('dialog', { name: 'Terminar trabajo' }).getByRole('button', { name: 'Terminar trabajo' }).click()
+  await expect(page.getByRole('dialog', { name: 'Trabajo terminado' })).toContainText('WO-100236')
 })

@@ -12,7 +12,7 @@ const TICKS = Array.from({ length: 61 }, (_, i) => { const a = FROM + i * 4.5, b
  * The timer inside a gauge like the shop's torque wrench (1.51, Joker): one mark per stage, filled as they are finished.
  * A job timed as a whole has no stages: its ring is a single mark. The words are always there too, never colour alone.
  */
-export function StageDial({ stages, label, on, seconds, children, foot }: { stages: DialStage[]; /** Name of the list of stages, for screen readers. */ label?: string; on: boolean; /** Seconds on the timer: the ticks light up with them, once around each minute. */ seconds: number; children: ReactNode; foot?: ReactNode }) {
+export function StageDial({ stages, label, on, seconds, children }: { stages: DialStage[]; /** Name of the list of stages, for screen readers. */ label?: string; on: boolean; /** Seconds since they punched in: the ticks light up with them, once around each minute. */ seconds: number; children: ReactNode }) {
   const marks: DialStage[] = stages.length ? stages : [{ key: 'whole', state: on ? 'now' : 'next' }]
   const step = SWEEP / marks.length
   const gap = marks.length > 1 ? Math.min(GAP, step / 4) / 2 : 0
@@ -40,12 +40,6 @@ export function StageDial({ stages, label, on, seconds, children, foot }: { stag
         </ol>
       )}
       <div className="dial-face">{children}</div>
-      {foot && <div className="dial-foot">{foot}</div>}
     </div>
   )
-}
-
-/** Every digit takes the same room, so the timer does not shake as it runs; the one that changes rolls in. */
-export function Digits({ time }: { time: string }) {
-  return <>{[...time].map((c, i) => <span key={`${i}${c}`} className={c === ':' ? 'digit-sep' : 'digit'}>{c}</span>)}</>
 }

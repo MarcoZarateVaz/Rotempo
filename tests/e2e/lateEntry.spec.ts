@@ -39,7 +39,7 @@ test('a forgotten punch in counts from the hour entered, can be corrected and un
   await dialog(page).getByRole('button', { name: /Entrar desde las 0?8:15/ }).click()
   await expect(dialog(page)).toBeHidden()
   await expect(page.getByText(/Trabajando · desde 0?8:15/)).toBeVisible()
-  await expect(page.getByTestId('quick-timer')).toContainText('01:4')
+  await expect(page.getByTestId('quick-timer')).toHaveText(/^1 h 4\d min$/)
   expect(await sessions(page)).toEqual([[at(8, 15).getTime(), undefined]])
 
   // Already in: the same button corrects that punch in.

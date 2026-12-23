@@ -148,22 +148,22 @@ SECTIONS = [
     ('entrada-salida', '03-entrada-salida', 1, {
         'es': ('Marcar entrada y salida', 'Un toque para entrar y uno para salir. Solo marcas tu propio tiempo.', [
             'Toca **Entrada** en la etapa en la que vas a trabajar. No hay que elegir nada más.',
-            'Arriba, la tarjeta **Hola** dice en qué trabajo y etapa estás y desde qué hora.',
-            'Para la comida o para cambiar de tarea, toca **Salida** en esa tarjeta.',
+            'El trabajo en el que estás sale primero en **Mi tiempo**, con la etapa y lo que llevas hoy.',
+            'Para la comida o para cambiar de tarea, toca **Salida** en la barra de abajo.',
             'Para seguir, toca **Entrada** otra vez. Los tiempos se suman.',
-        ], '¿Se te olvidó marcar? **Captura manual** (arriba en Mi tiempo) agrega un tiempo con la hora real. **Deshacer** corrige un toque por error.'),
+        ], '¿Se te olvidó marcar? **Captura manual** (en ⋯ de Control rápido) agrega un tiempo con la hora real. **Deshacer** corrige un toque por error.'),
         'en': ('Punch in and out', 'One tap to go in and one to go out. You only punch your own time.', [
             'Tap **Punch in** on the stage you will work on. Nothing else to pick.',
-            'At the top, the **Hello** card shows the job, the stage and since when.',
-            'For lunch or to switch tasks, tap **Punch out** on that card.',
+            'The job you are on comes first in **My time**, with the stage and your time today.',
+            'For lunch or to switch tasks, tap **Punch out** in the bar at the bottom.',
             'To go on, tap **Punch in** again. The times add up.',
-        ], 'Forgot to punch? **Manual entry** (top of My time) adds a time with the real hours. **Undo** fixes a tap made by mistake.'),
+        ], 'Forgot to punch? **Manual entry** (in ⋯ in Quick control) adds a time with the real hours. **Undo** fixes a tap made by mistake.'),
         'it': ('Timbrare entrata e uscita', 'Un tocco per entrare e uno per uscire. Timbri solo il tuo tempo.', [
             'Tocca **Entrata** nella fase su cui lavori. Non serve scegliere altro.',
-            'In alto, la scheda **Ciao** mostra lavoro, fase e da che ora.',
-            'Per il pranzo o per cambiare attività, tocca **Uscita** su quella scheda.',
+            'Il lavoro su cui sei è il primo in **Il mio tempo**, con la fase e il tempo di oggi.',
+            'Per il pranzo o per cambiare attività, tocca **Uscita** nella barra in basso.',
             'Per continuare, tocca di nuovo **Entrata**. I tempi si sommano.',
-        ], "Dimenticato di timbrare? **Inserimento manuale** (in alto in Il mio tempo) aggiunge un tempo con l'ora vera. **Annulla** corregge un tocco sbagliato."),
+        ], "Dimenticato di timbrare? **Inserimento manuale** (in ⋯ del Controllo rapido) aggiunge un tempo con l'ora vera. **Annulla** corregge un tocco sbagliato."),
     }),
     ('terminar-etapa', '04-terminar-etapa', 1, {
         'es': ('Terminar una etapa y seguir', 'Así el trabajo avanza etapa por etapa.', [
@@ -186,30 +186,30 @@ SECTIONS = [
         ], 'Il tasto **⋯** di ogni fase serve per saltarla o aggiungere straordinari.'),
     }),
     ('control-rapido', '14-control-rapido', 1, {
-        'es': ('Control rápido', 'Lo de todos los días con un dedo, como un reproductor de música. No reemplaza nada: Mi tiempo y el trabajo siguen igual.', [
-            'En **Mi tiempo** toca **Control rápido** (o el **mini control** de abajo, que está en todas las pantallas).',
+        'es': ('Control rápido', 'Lo de todos los días con un dedo, como un reproductor de música.', [
+            'En **Mi tiempo** toca un trabajo (o el **mini control** de abajo, que está en todas las pantallas).',
             'Arriba está el trabajo. Con **◀ ▶** o deslizando cambias entre tus trabajos; el **2/3** de arriba dice en cuál estás y cuántos hay. Los terminados que falta enviar al líder salen juntos en la última tarjeta, en una lista: envíalos todos juntos o uno por uno. Si la orden tiene varios tipos de pieza, toca **Cabezal**, **Spindle** o **Gripper** para voltear la tarjeta. Si resulta que eran dos órdenes o más, toca **Separar orden** y ponle a cada pieza su número: cada una conserva su tiempo.',
-            'Toca el botón grande **Entrada**. El cronómetro corre y abajo ves cuánto llevas hoy en ese trabajo. El mismo botón es **Salida**.',
+            'Toca el botón grande **Entrada**. En el centro ves cuánto llevas hoy en ese trabajo. El mismo botón es **Salida**.',
             '**Terminar** pregunta una vez y te pasa directo a la siguiente etapa, con tu tiempo corriendo ahí.',
             'Si la etapa la hizo otra persona y no sabes su tiempo, toca **Lo hizo otro** (puedes decir quién). Queda terminada sin sumar tiempo en tu teléfono.',
             '**Foto**, **En espera** y **Deshacer** también están a la mano.',
             'Con las **flechas ◀ ▶** a los lados de la etapa ves las demás. Solo miras: tu tiempo no se mueve hasta que toques **Entrada** en la etapa que está en pantalla.',
             '¿Se te olvidó marcar la entrada? Abajo de todo está **Olvidé marcar entrada**: pon la hora en que empezaste y tu tiempo cuenta desde ahí. Si ya estás dentro, el mismo botón dice **Corregir hora de entrada**.',
         ], 'Con "Lo hizo otro", si esa persona envía su tiempo al líder, cuenta el tiempo real. Si nadie lo envía, sale "sin tiempo registrado" y no baja los promedios. Saltar una etapa sigue en el menú ⋯.'),
-        'en': ('Quick control', 'The everyday taps with one finger, like a music player. It replaces nothing: My time and the job page stay the same.', [
-            'In **My time** tap **Quick control** (or the **mini control** at the bottom, which is on every screen).',
+        'en': ('Quick control', 'The everyday taps with one finger, like a music player.', [
+            'In **My time** tap a job (or the **mini control** at the bottom, which is on every screen).',
             'The job is at the top. With **◀ ▶** or a swipe you move between your jobs; the **2/3** at the top says which one you are on and how many there are. Finished ones not sent to the lead are together on the last card, as a list: send them all together or one by one. If the order has several kinds of piece, tap **Head**, **Spindle** or **Gripper** to turn the card. If it turns out to be two orders or more, tap **Split order** and give each piece its number: each one keeps its time.',
-            'Tap the big **Punch in** button. The timer runs and below you see your time today on that job. The same button is **Punch out**.',
+            'Tap the big **Punch in** button. In the centre you see your time today on that job. The same button is **Punch out**.',
             '**Finish** asks once and takes you straight to the next stage, with your time running there.',
             'If someone else did the stage and you don\'t know their time, tap **Someone else did it** (you can say who). It is finished without adding time on your phone.',
             '**Photo**, **On hold** and **Undo** are at hand too.',
             'The **arrows ◀ ▶** beside the stage show the others. You are only looking: your time does not move until you tap **Punch in** on the stage on screen.',
             'Forgot to punch in? At the very bottom is **I forgot to punch in**: enter the time you started and your time counts from there. If you are already in, the same button says **Correct punch in time**.',
         ], 'With "Someone else did it", if that person sends their time to the lead, the real time counts. If nobody does, it shows "no time recorded" and does not pull the averages down. Skipping a stage is still in the ⋯ menu.'),
-        'it': ('Controllo rapido', 'Le azioni di ogni giorno con un dito, come un lettore musicale. Non sostituisce niente: Il mio tempo e il lavoro restano uguali.', [
-            'In **Il mio tempo** tocca **Controllo rapido** (o il **mini controllo** in basso, presente in tutte le schermate).',
+        'it': ('Controllo rapido', 'Le azioni di ogni giorno con un dito, come un lettore musicale.', [
+            'In **Il mio tempo** tocca un lavoro (o il **mini controllo** in basso, presente in tutte le schermate).',
             'In alto c\'è il lavoro. Con **◀ ▶** o scorrendo passi tra i tuoi lavori; il **2/3** in alto dice a quale sei e quanti sono. Quelli finiti da inviare al capo reparto sono insieme nell\'ultima scheda, in un elenco: inviali tutti insieme o uno per uno. Se l\'ordine ha più tipi di pezzo, tocca **Testa**, **Mandrino** o **Gripper** per girare la scheda. Se risulta che erano due ordini o più, tocca **Dividi ordine** e dai a ogni pezzo il suo numero: ognuno conserva il suo tempo.',
-            'Tocca il tasto grande **Entrata**. Il cronometro corre e sotto vedi quanto hai fatto oggi su quel lavoro. Lo stesso tasto è **Uscita**.',
+            'Tocca il tasto grande **Entrata**. Al centro vedi quanto hai fatto oggi su quel lavoro. Lo stesso tasto è **Uscita**.',
             '**Finisci** chiede una volta e ti porta subito alla fase successiva, con il tempo che continua lì.',
             'Se la fase l\'ha fatta un altro e non sai il suo tempo, tocca **L\'ha fatto un altro** (puoi dire chi). Resta finita senza aggiungere tempo sul tuo telefono.',
             'Anche **Foto**, **In attesa** e **Annulla** sono a portata di mano.',
@@ -297,23 +297,6 @@ SECTIONS = [
             "Il lavoro passa tra i finiti. Se poi correggi qualcosa, l'etichetta torna: invialo di nuovo. Il capo reparto riceve solo le novità, senza doppioni.",
         ], 'Non serve inviare ogni giorno. Con più lavori finiti, un solo pulsante li manda insieme.'),
     }),
-    ('hoja-de-horas', '09-hoja-de-horas', 1, {
-        'es': ('Tu hoja de horas', 'Para revisar cuánto trabajaste en la semana.', [
-            'Toca el botón de **Trabajos** (arriba) y luego **Hoja de horas**.',
-            'Cada día muestra tus entradas y salidas por trabajo y el **total del día**.',
-            'Con las flechas pasas a la **semana anterior** o **siguiente**.',
-        ], 'Solo cuenta el tiempo dentro del horario, sin la comida.'),
-        'en': ('Your timesheet', 'To check how much you worked this week.', [
-            'Tap the **Jobs** button (top) and then **Timesheet**.',
-            'Each day shows your punches per job and the **day total**.',
-            'The arrows move to the **previous** or **next week**.',
-        ], 'Only time inside the work schedule counts, without lunch.'),
-        'it': ('Il tuo foglio ore', 'Per controllare quanto hai lavorato in settimana.', [
-            'Tocca il tasto **Lavori** (in alto) e poi **Foglio ore**.',
-            'Ogni giorno mostra entrate e uscite per lavoro e il **totale del giorno**.',
-            'Con le frecce passi alla settimana **precedente** o **successiva**.',
-        ], "Conta solo il tempo dentro l'orario, senza pranzo."),
-    }),
     ('lider-importar', '10-lider-importar', 2, {
         'es': ('Líder: juntar los archivos de los técnicos', 'El líder de área no marca tiempo. Recibe los archivos y la app arma un solo trabajo por orden y modelo.', [
             'En su teléfono, el líder elige **Soy líder de área** la primera vez.',
@@ -395,8 +378,8 @@ SECTIONS = [
 
 FAQ = {
     'es': [
-        ('Se me olvidó marcar la entrada a tiempo.', 'En **Mi tiempo** toca **Captura manual** y agrega el tiempo con la hora real. Si ya está marcado, abre el trabajo > **Sesiones** y edítalo.'),
-        ('Toqué un botón por error.', '**Deshacer**, arriba en Mi tiempo, corrige la última acción durante 10 minutos.'),
+        ('Se me olvidó marcar la entrada a tiempo.', 'En **Control rápido** toca **⋯ > Captura manual** y agrega el tiempo con la hora real. Si ya está marcado, abre el trabajo > **Sesiones** y edítalo.'),
+        ('Toqué un botón por error.', '**Deshacer**, en Mi tiempo y en Control rápido, corrige la última acción durante 10 minutos.'),
         ('¿Cuenta las horas de la noche si me quedo marcado?', 'No. Solo cuenta lo que cae dentro del horario laboral, sin la comida.'),
         ('Dos técnicos trabajamos la misma orden.', 'Cada uno crea el trabajo en su teléfono con la **misma orden y modelo** y lo envía. El líder importa los dos archivos y quedan en un solo trabajo con el tiempo de ambos.'),
         ('Mandé el archivo dos veces.', 'No pasa nada: al importarlo otra vez solo entra lo nuevo, sin duplicar.'),
@@ -406,8 +389,8 @@ FAQ = {
         ('¿Funciona sin internet?', 'Sí. Solo se necesita internet para instalarla y para mandar el archivo al líder.'),
     ],
     'en': [
-        ('I forgot to punch in on time.', 'In **My time** tap **Manual entry** and add the time with the real hours. If it is already punched, open the job > **Sessions** and edit it.'),
-        ('I tapped a button by mistake.', '**Undo**, at the top of My time, reverts the last action for 10 minutes.'),
+        ('I forgot to punch in on time.', 'In **Quick control** tap **⋯ > Manual entry** and add the time with the real hours. If it is already punched, open the job > **Sessions** and edit it.'),
+        ('I tapped a button by mistake.', '**Undo**, in My time and Quick control, reverts the last action for 10 minutes.'),
         ('Does it count night hours if I stay punched in?', 'No. Only time inside the work schedule counts, without lunch.'),
         ('Two of us work the same order.', 'Each one creates the job on their phone with the **same order and model** and sends it. The lead imports both files and they become one job with both people\'s time.'),
         ('I sent the file twice.', 'No problem: importing it again only brings in what is new, with no duplicates.'),
@@ -417,8 +400,8 @@ FAQ = {
         ('Does it work offline?', 'Yes. Internet is only needed to install it and to send the file to the lead.'),
     ],
     'it': [
-        ('Ho dimenticato di timbrare in tempo.', "In **Il mio tempo** tocca **Inserimento manuale** e aggiungi il tempo con l'ora vera. Se è già timbrato, apri il lavoro > **Sessioni** e modificalo."),
-        ('Ho toccato un tasto per errore.', "**Annulla**, in alto in Il mio tempo, annulla l'ultima azione per 10 minuti."),
+        ('Ho dimenticato di timbrare in tempo.', "Nel **Controllo rapido** tocca **⋯ > Inserimento manuale** e aggiungi il tempo con l'ora vera. Se è già timbrato, apri il lavoro > **Sessioni** e modificalo."),
+        ('Ho toccato un tasto per errore.', "**Annulla**, in Il mio tempo e nel Controllo rapido, annulla l'ultima azione per 10 minuti."),
         ('Conta le ore di notte se resto timbrato?', "No. Conta solo il tempo dentro l'orario di lavoro, senza pranzo."),
         ('Lavoriamo in due sullo stesso ordine.', 'Ognuno crea il lavoro sul suo telefono con lo **stesso ordine e modello** e lo invia. Il capo reparto importa i due file e diventano un solo lavoro con il tempo di entrambi.'),
         ('Ho inviato il file due volte.', 'Nessun problema: importandolo di nuovo entra solo la novità, senza doppioni.'),

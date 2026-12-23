@@ -100,7 +100,7 @@ test('punches in at a forgotten time and creates a job with order and customer i
   await expect(page.getByText(new RegExp(`desde .*?\\d{1,2}:${p(d.getMinutes())}`)).first()).toBeVisible()
 })
 
-test('timesheet and averages show demo data', async ({ page }) => {
+test('averages show demo data', async ({ page }) => {
   await completeSetup(page, { demo: true })
   await page.goto('./#/admin/stats')
   await expect(page.getByRole('heading', { name: 'Por etapa (por pieza)' })).toBeVisible()
@@ -110,14 +110,7 @@ test('timesheet and averages show demo data', async ({ page }) => {
   await expect(page.getByRole('cell', { name: 'Pulido' }).first()).toBeVisible()
   await page.getByLabel('Tipo').selectOption({ label: 'Cabezal' })
   await expect(page.getByText(/Rango probable/)).toBeVisible()
+  // The page of hours is gone (1.52): an old link to it opens the home of the phone.
   await page.goto('./#/admin/timesheet')
-  await expect(page.getByRole('heading', { name: 'Hoja de horas' })).toBeVisible()
-  // One person at a time (1.40): no "everyone" option and no job-waiting rows.
-  await expect(page.getByLabel('Persona').locator('option', { hasText: 'Todo el personal' })).toHaveCount(0)
-  await expect(page.getByText('Trabajo en espera')).toHaveCount(0)
-  // This week only up to today (1.50); a past week, whole.
-  const days = page.getByRole('list', { name: 'Días de la semana' }).getByRole('heading')
-  await expect(days).toHaveCount(((new Date().getDay() + 6) % 7) + 1)
-  await page.getByRole('button', { name: 'Semana anterior' }).click()
-  await expect(days).toHaveCount(7)
+  await expect(page).toHaveURL(/#\/admin\/jobs$/)
 })

@@ -16,18 +16,12 @@ import { LateEntryDialog } from './LateEntryDialog'
 import { TakePhoto } from '../photos/PhotoPicker'
 import { byStages, currentStage, nextStage, type ControlData } from './useControl'
 
-/** 01:24:36 */
-export const clock = (ms: number) => {
-  const s = Math.max(0, Math.floor(ms / 1000))
-  return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((n) => String(n).padStart(2, '0')).join(':')
-}
-
 const buzz = () => { try { navigator.vibrate?.(15) } catch { /* no vibration on this phone */ } }
 
 type Ask = { kind: 'finish' | 'other' | 'photo' | 'wait' | 'late' } | null
 
 /**
- * Everything the control's buttons do, shared by the full screen, My time and the mini bar.
+ * Everything the control's buttons do, shared by the full screen and the mini bar.
  * The same actions as the board's stage buttons; they only ask one confirmation.
  */
 export function useActions(owner: Person, data: ControlData, job: Job | undefined) {

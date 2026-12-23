@@ -1,6 +1,6 @@
 # Guida passo passo di Rotempo
 
-_Per chi apre l'app per la prima volta. Ogni passo ha un'animazione registrata dall'app vera con dati di prova._ · Guida per la versione 1.49.1
+_Per chi apre l'app per la prima volta. Ogni passo ha un'animazione registrata dall'app vera con dati di prova._ · Guida per la versione 1.52.0
 
 **Rotempo** misura quanto dura ogni ricostruzione di teste, spindle e gripper. **Ogni tecnico** la usa sul **proprio telefono**: registra **entrata** e **uscita** in ogni **fase** del lavoro (smontaggio, pulizia, ispezione…), scatta foto e annota coppia, grasso e come sono arrivati i pezzi.
 
@@ -24,11 +24,10 @@ Funziona **senza internet** e salva tutto **solo su quel telefono**. Non ci sono
 7. [Scattare foto e segnarle](#7-scattare-foto-e-segnarle)
 8. [Misurare la coppia](#8-misurare-la-coppia)
 9. [Inviare al capo reparto](#9-inviare-al-capo-reparto)
-10. [Il tuo foglio ore](#10-il-tuo-foglio-ore)
-11. [Capo reparto: raccogliere i file dei tecnici](#11-capo-reparto-raccogliere-i-file-dei-tecnici)
-12. [Ottenere il PDF del lavoro](#12-ottenere-il-pdf-del-lavoro)
-13. [Consegnare al magazzino](#13-consegnare-al-magazzino)
-14. [Backup settimanale (tutti i telefoni)](#14-backup-settimanale-tutti-i-telefoni)
+10. [Capo reparto: raccogliere i file dei tecnici](#10-capo-reparto-raccogliere-i-file-dei-tecnici)
+11. [Ottenere il PDF del lavoro](#11-ottenere-il-pdf-del-lavoro)
+12. [Consegnare al magazzino](#12-consegnare-al-magazzino)
+13. [Backup settimanale (tutti i telefoni)](#13-backup-settimanale-tutti-i-telefoni)
 - [Domande frequenti](#domande-frequenti)
 - [Parole che usa l'app](#parole-che-usa-lapp)
 
@@ -79,11 +78,11 @@ Un tocco per entrare e uno per uscire. Timbri solo il tuo tempo.
 <img src="../public/guia/gifs/it/03-entrada-salida.gif" alt="Timbrare entrata e uscita" width="320">
 
 1. Tocca **Entrata** nella fase su cui lavori. Non serve scegliere altro.
-2. In alto, la scheda **Ciao** mostra lavoro, fase e da che ora.
-3. Per il pranzo o per cambiare attività, tocca **Uscita** su quella scheda.
+2. Il lavoro su cui sei è il primo in **Il mio tempo**, con la fase e il tempo di oggi.
+3. Per il pranzo o per cambiare attività, tocca **Uscita** nella barra in basso.
 4. Per continuare, tocca di nuovo **Entrata**. I tempi si sommano.
 
-> **Consiglio:** Dimenticato di timbrare? **Inserimento manuale** (in alto in Il mio tempo) aggiunge un tempo con l'ora vera. **Annulla** corregge un tocco sbagliato.
+> **Consiglio:** Dimenticato di timbrare? **Inserimento manuale** (in ⋯ del Controllo rapido) aggiunge un tempo con l'ora vera. **Annulla** corregge un tocco sbagliato.
 
 ## 4. Finire una fase e continuare
 
@@ -100,13 +99,13 @@ Così il lavoro avanza fase per fase.
 
 ## 5. Controllo rapido
 
-Le azioni di ogni giorno con un dito, come un lettore musicale. Non sostituisce niente: Il mio tempo e il lavoro restano uguali.
+Le azioni di ogni giorno con un dito, come un lettore musicale.
 
 <img src="../public/guia/gifs/it/14-control-rapido.gif" alt="Controllo rapido" width="320">
 
-1. In **Il mio tempo** tocca **Controllo rapido** (o il **mini controllo** in basso, presente in tutte le schermate).
+1. In **Il mio tempo** tocca un lavoro (o il **mini controllo** in basso, presente in tutte le schermate).
 2. In alto c'è il lavoro. Con **◀ ▶** o scorrendo passi tra i tuoi lavori; il **2/3** in alto dice a quale sei e quanti sono. Quelli finiti da inviare al capo reparto sono insieme nell'ultima scheda, in un elenco: inviali tutti insieme o uno per uno. Se l'ordine ha più tipi di pezzo, tocca **Testa**, **Mandrino** o **Gripper** per girare la scheda. Se risulta che erano due ordini o più, tocca **Dividi ordine** e dai a ogni pezzo il suo numero: ognuno conserva il suo tempo.
-3. Tocca il tasto grande **Entrata**. Il cronometro corre e sotto vedi quanto hai fatto oggi su quel lavoro. Lo stesso tasto è **Uscita**.
+3. Tocca il tasto grande **Entrata**. Al centro vedi quanto hai fatto oggi su quel lavoro. Lo stesso tasto è **Uscita**.
 4. **Finisci** chiede una volta e ti porta subito alla fase successiva, con il tempo che continua lì.
 5. Se la fase l'ha fatta un altro e non sai il suo tempo, tocca **L'ha fatto un altro** (puoi dire chi). Resta finita senza aggiungere tempo sul tuo telefono.
 6. Anche **Foto**, **In attesa** e **Annulla** sono a portata di mano.
@@ -167,23 +166,11 @@ Il tuo tempo resta sul tuo telefono finché non lo invii. Il capo reparto vede s
 
 > **Consiglio:** Non serve inviare ogni giorno. Con più lavori finiti, un solo pulsante li manda insieme.
 
-## 10. Il tuo foglio ore
-
-Per controllare quanto hai lavorato in settimana.
-
-<img src="../public/guia/gifs/it/09-hoja-de-horas.gif" alt="Il tuo foglio ore" width="320">
-
-1. Tocca il tasto **Lavori** (in alto) e poi **Foglio ore**.
-2. Ogni giorno mostra entrate e uscite per lavoro e il **totale del giorno**.
-3. Con le frecce passi alla settimana **precedente** o **successiva**.
-
-> **Consiglio:** Conta solo il tempo dentro l'orario, senza pranzo.
-
 ---
 
 **Parte 2 · Capo reparto: unire, rapporti e backup**
 
-## 11. Capo reparto: raccogliere i file dei tecnici
+## 10. Capo reparto: raccogliere i file dei tecnici
 
 Il capo reparto non timbra. Riceve i file e l'app crea un solo lavoro per ordine e modello.
 
@@ -197,7 +184,7 @@ Il capo reparto non timbra. Riceve i file e l'app crea un solo lavoro per ordine
 
 > **Consiglio:** **Impostazioni > Cambia tecnico / capo reparto** cambia il ruolo del telefono se hai sbagliato.
 
-## 12. Ottenere il PDF del lavoro
+## 11. Ottenere il PDF del lavoro
 
 Il rapporto con le ore per tecnico, come sono arrivati, coppia, grasso e foto.
 
@@ -209,7 +196,7 @@ Il rapporto con le ore per tecnico, come sono arrivati, coppia, grasso e foto.
 
 > **Consiglio:** Se un ordine ha più modelli, c'è anche il **PDF di tutto l'ordine**.
 
-## 13. Consegnare al magazzino
+## 12. Consegnare al magazzino
 
 All'officina importa consegnare al magazzino; il resto è compito del magazzino.
 
@@ -221,7 +208,7 @@ All'officina importa consegnare al magazzino; il resto è compito del magazzino.
 
 > **Consiglio:** Nella lista Lavori, il filtro **Stato** mostra solo i consegnati, terminati o in corso.
 
-## 14. Backup settimanale (tutti i telefoni)
+## 13. Backup settimanale (tutti i telefoni)
 
 I dati vivono solo sul telefono. Se si perde o si cancella, il backup li recupera.
 
@@ -239,10 +226,10 @@ I dati vivono solo sul telefono. Se si perde o si cancella, il backup li recuper
 ## Domande frequenti
 
 **Ho dimenticato di timbrare in tempo.**  
-In **Il mio tempo** tocca **Inserimento manuale** e aggiungi il tempo con l'ora vera. Se è già timbrato, apri il lavoro > **Sessioni** e modificalo.
+Nel **Controllo rapido** tocca **⋯ > Inserimento manuale** e aggiungi il tempo con l'ora vera. Se è già timbrato, apri il lavoro > **Sessioni** e modificalo.
 
 **Ho toccato un tasto per errore.**  
-**Annulla**, in alto in Il mio tempo, annulla l'ultima azione per 10 minuti.
+**Annulla**, in Il mio tempo e nel Controllo rapido, annulla l'ultima azione per 10 minuti.
 
 **Conta le ore di notte se resto timbrato?**  
 No. Conta solo il tempo dentro l'orario di lavoro, senza pranzo.

@@ -167,10 +167,7 @@ body {
 .dial-tick { stroke: var(--border-strong); stroke-width: 1.2; }
 .dial-tick-big { stroke: var(--text-muted); stroke-width: 2; }
 .dial-face { position: absolute; inset: 22% 12% 24%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-.dial-time { display: flex; width: 100%; justify-content: center; font-size: 16.2cqw; line-height: 1.25; font-weight: 700; }
-.dial-foot { position: absolute; inset: auto 27% 1%; text-align: center; font-size: 0.875rem; font-weight: 700; }
-.digit { display: inline-block; width: 0.6em; text-align: center; }
-.digit-sep { display: inline-block; width: 0.27em; text-align: center; }
+.dial-time { display: flex; width: 100%; justify-content: center; white-space: nowrap; font-size: 13cqw; line-height: 1.25; font-weight: 700; }
 .dial-tick { transition: stroke 0.3s; }
 .dial-tick-lit { stroke: var(--ok); stroke-width: 2.2; }
 
@@ -229,10 +226,9 @@ body {
    and all inside no-preference: with "reduce motion" on, everything just appears. */
 .punch-ring { display: none; }
 @media (prefers-reduced-motion: no-preference) {
-  /* The gauge fills on arrival and when a stage is finished; the digit that changes rolls in. */
+  /* The gauge fills on arrival and when a stage is finished. */
   .dial-fill { animation: dial-fill 0.5s cubic-bezier(0.3, 0.8, 0.3, 1) backwards; }
   .dial-fill[data-state="other"] { animation-name: page-fade; }
-  .digit { animation: digit-in 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
   .swap-in { animation: swap-in 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
   /* In / Out: the icon pops and a ring opens from the button. */
   .pop { animation: pop 0.32s cubic-bezier(0.3, 1.5, 0.5, 1); }
@@ -262,7 +258,6 @@ body {
   .modal-sheet[open] { animation-name: sheet-in; animation-duration: 0.34s; }
 }
 @keyframes dial-fill { from { stroke-dashoffset: 1; } }
-@keyframes digit-in { from { opacity: 0.2; transform: translateY(-0.28em); } }
 @keyframes swap-in { from { opacity: 0; transform: translateX(18px); } }
 @keyframes pop { from { transform: scale(0.4); } }
 @keyframes punch-ring { from { box-shadow: 0 0 0 0 color-mix(in oklab, var(--ok) 70%, transparent); } to { box-shadow: 0 0 0 26px transparent; } }

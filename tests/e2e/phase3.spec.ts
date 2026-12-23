@@ -12,7 +12,7 @@ test('checklist, parts, PDF report, Excel, history and insights', async ({ page 
   await expect(page.getByRole('heading', { name: 'Tendencias' })).toBeVisible()
   await expect(page.getByText('Errores de almacén: 1 de 4 refacciones')).toBeVisible()
   // One menu (1.50); summary, health and averages are tabs of "Taller", and the rest is inside "Más".
-  await expect(page.getByRole('navigation', { name: 'Menú' }).getByRole('link')).toHaveText(['Trabajos', 'Horas', 'Taller', 'Más'])
+  await expect(page.getByRole('navigation', { name: 'Menú' }).getByRole('link')).toHaveText(['Trabajos', 'Taller', 'Más'])
   await page.getByRole('navigation', { name: 'Salud del taller' }).getByRole('link', { name: 'Promedios' }).click()
   await expect(page).toHaveURL(/#\/admin\/stats$/)
   await expect(page.getByRole('navigation', { name: 'Menú' }).getByRole('link', { name: 'Taller' })).toHaveAttribute('aria-current', 'page')
