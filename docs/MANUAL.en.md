@@ -16,6 +16,8 @@ There is one menu at the top, with what each phone uses:
 - **Technician:** **My time** (the job you are on, and the others one tap away), **Jobs**, **Hours** and **Settings**.
 - **Lead:** **Jobs**, **Hours**, **Shop** (summary, health and averages) and **More** (staff, catalogs, punch board, trash and settings).
 - What is seldom used is in the **⋯** button of each screen.
+- **The gauge (1.51):** in **My time** and **Quick control** the time sits inside a gauge. Each mark on the rim is a stage: green when finished (dashed if someone else did it), coral for the current one and grey for those still to do. The small ticks light up with the seconds while the time runs.
+- **Animations:** they are short and you never have to wait for them to tap. Your phone's **reduce motion** setting turns them off.
 
 ## 3. Recording a job
 1. **New job** (from the board or from Admin): type, model, quantity, work order, customer, received date and due date (optional). **Duplicate**, on a job's page, starts a new one with the same type, model, quantity, customer and notes. On a job's page, **Save and back to jobs** (at the top, next to Punch in, and at the end of the page) saves what you were typing and takes you back to the **Jobs** list. Everything else on that page already saves as you change it. **Pieces of different models in the same order** (for example 13 spindles and 13 heads): create **one job per model** with the **same work order number**, so each one counts in the average of its type and model. On the page of any of them, **PDF of the whole order (N jobs)** makes one PDF with a cover listing the order's jobs (type, model, quantity, status and man-hours, with the total pieces) and then each job's full report.

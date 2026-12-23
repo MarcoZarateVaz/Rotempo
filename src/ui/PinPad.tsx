@@ -53,7 +53,7 @@ export function PinPad({ value, onChange, onSubmit, maxLength = 8, disabled, lab
       disabled={disabled}
       aria-label={aria}
       onClick={action}
-      className={`flex min-h-16 items-center justify-center rounded-xl border font-mono text-2xl font-semibold shadow-panel transition duration-100 active:scale-[0.97] active:bg-accent active:text-on-accent motion-reduce:transform-none disabled:opacity-40 ${
+      className={`flex min-h-16 items-center justify-center rounded-xl border font-mono text-2xl font-semibold shadow-panel transition duration-100 active:scale-90 active:bg-accent active:text-on-accent motion-reduce:transform-none disabled:opacity-40 ${
         tone === 'ok' ? 'border-transparent bg-accent text-on-accent hover:brightness-105' : tone === 'fn' ? 'border-border bg-surface-3 text-muted hover:text-text' : 'border-border bg-surface-2 hover:border-border-strong'
       }`}
     >
@@ -65,7 +65,7 @@ export function PinPad({ value, onChange, onSubmit, maxLength = 8, disabled, lab
       <p className="sr-only" aria-live="polite">{label}</p>
       <div className="mb-4 flex h-6 justify-center gap-3" aria-label={t('pin.digits', { count: value.length })}>
         {Array.from({ length: Math.max(4, value.length) }, (_, i) => (
-          <span key={i} className={`h-3.5 w-3.5 rounded-full border-2 transition-colors ${i < value.length ? 'border-accent bg-accent' : 'border-border-strong'}`} />
+          <span key={i} className={`h-3.5 w-3.5 rounded-full border-2 transition-colors ${i < value.length ? 'pop border-accent bg-accent' : 'border-border-strong'}`} />
         ))}
       </div>
       <div className="grid grid-cols-3 gap-3">

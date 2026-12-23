@@ -9,7 +9,7 @@ import opentype from 'opentype.js'
 const require = createRequire(import.meta.url)
 const BRAND = 'assets/brand'
 const OUT = 'public/icons'
-const GRAPHITE = '#1E2329'
+const GRAPHITE = '#0C2629'
 const SURFACE = '#F4F6F8'
 
 await mkdir(OUT, { recursive: true })
@@ -78,7 +78,7 @@ await writeFile(`${OUT}/apple-touch-icon.png`, await png(onBackground(inner(icon
 await writeFile(`${OUT}/mstile-150.png`, await png(onBackground(inner(iconDarkSvg), GRAPHITE, 0.6), 150))
 await writeFile(`${OUT}/mstile-310.png`, await png(onBackground(inner(iconDarkSvg), GRAPHITE, 0.6), 310))
 const badge = (fill, glyph) => `<circle cx="50" cy="50" r="12" fill="${fill}" stroke="${GRAPHITE}" stroke-width="2"/>${glyph}`
-const plus = badge('#E8A800', `<path d="M50 43v14M43 50h14" stroke="${GRAPHITE}" stroke-width="3.5" stroke-linecap="round"/>`)
+const plus = badge('#FF6A4D', `<path d="M50 43v14M43 50h14" stroke="${GRAPHITE}" stroke-width="3.5" stroke-linecap="round"/>`)
 const play = badge('#1F8A4C', `<path d="M46.5 44l9 6-9 6z" fill="#fff"/>`)
 await writeFile(`${OUT}/shortcut-new-96.png`, await png(onBackground(inner(iconSvg), SURFACE, 0.78, plus), 96))
 await writeFile(`${OUT}/shortcut-current-96.png`, await png(onBackground(inner(iconSvg), SURFACE, 0.78, play), 96))

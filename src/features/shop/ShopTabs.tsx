@@ -1,3 +1,4 @@
+import { SlidingMark } from '../../ui/Moving'
 import { NavLink } from 'react-router'
 import { useTranslation } from 'react-i18next'
 
@@ -8,11 +9,12 @@ import { useTranslation } from 'react-i18next'
 export function ShopTabs() {
   const { t } = useTranslation()
   const tab = ({ isActive }: { isActive: boolean }) =>
-    `min-h-11 inline-flex flex-1 items-center justify-center rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors ${
-      isActive ? 'bg-surface-2 text-text shadow-panel ring-1 ring-border' : 'text-muted hover:text-text'
+    `relative min-h-11 inline-flex flex-1 items-center justify-center rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors ${
+      isActive ? 'text-text' : 'text-muted hover:text-text'
     }`
   return (
-    <nav aria-label={t('nav.health')} className="flex gap-1 rounded-lg border border-border bg-surface p-1 sm:inline-flex">
+    <nav aria-label={t('nav.health')} className="relative flex gap-1 rounded-lg border border-border bg-surface p-1 sm:inline-flex">
+      <SlidingMark id="shop" className="rounded-md bg-surface-2 shadow-panel ring-1 ring-border" />
       <NavLink to="/admin" end className={tab}>{t('shop.summary')}</NavLink>
       <NavLink to="/admin/health" className={tab}>{t('shop.health')}</NavLink>
       <NavLink to="/admin/stats" className={tab}>{t('nav.stats')}</NavLink>

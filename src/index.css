@@ -1,41 +1,38 @@
 @import "tailwindcss";
-@import "@fontsource-variable/inter";
-@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/manrope";
 
 /* Dark mode is driven by data-theme on <html>, not by the OS preference alone. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /*
- * Brand palette: an industrial control panel. Steel and graphite surfaces,
- * safety colours (yellow, green, red) reserved for state and the main action.
+ * Brand palette: a workshop gauge. Pale or deep teal surfaces, teal for time running and done,
+ * coral for the main action and the stage in hand, red only for alerts.
  * Components use the semantic tokens below, never raw hex values.
  */
 :root {
   color-scheme: light; /* the browser's own parts: calendar icon, lists, scroll bars */
-  accent-color: var(--safety-yellow);
-  --steel: #4a5561;
-  --graphite: #171b21;
-  --surface: #eceff2;        /* page */
-  --surface-2: #ffffff;      /* panels */
-  --surface-3: #e1e6eb;      /* insets, tracks, hovers */
-  --border: #cfd6dd;
-  --border-strong: #a9b3bd;
-  --text: #14181d;
-  --text-muted: #56616c;
-  --safety-yellow: #f0b400;
-  --on-yellow: #14181d;
-  --warn-text: #8a5d00;      /* yellow as text on light panels */
-  --ok-green: #17804a;
+  accent-color: var(--ok);
+  --steel: #456b6d;
+  --surface: #e6f2f1;        /* page */
+  --surface-2: #fbfefe;      /* panels */
+  --surface-3: #d6e8e6;      /* insets, tracks, hovers */
+  --border: #cbe0de;
+  --border-strong: #8fb3b1;
+  --text: #0e3a3d;
+  --text-muted: #456b6d;
+  --accent: #ff6a4d;
+  --on-accent: #2a0b04;
+  --warn-text: #a93216;      /* coral as text on light panels */
+  --ok: #0b7a6b;
   --on-ok: #ffffff;
-  --alert-red: #c0261f;
+  --alert: #b3122f;
   --focus: #0b63c4;
-  --shadow: 0 1px 0 rgb(20 24 29 / 0.04), 0 1px 3px rgb(20 24 29 / 0.06);
-  /* The top bar is graphite in both themes: the panel's fixed header. */
-  --bar: #14181d;
-  --bar-2: #222932;
-  --bar-border: #2c343e;
-  --bar-text: #eef1f4;
-  --bar-muted: #9aa5b1;
+  --shadow: none;
+  --bar: #fbfefe;
+  --bar-2: #e6f2f1;
+  --bar-border: #cbe0de;
+  --bar-text: #0e3a3d;
+  --bar-muted: #456b6d;
   /* Chart series for part types: a validated 3-slot categorical set (CVD-safe on all pairs). */
   --series-1: #257de0;
   --series-2: #f47230;
@@ -44,26 +41,25 @@
 }
 [data-theme="dark"] {
   color-scheme: dark;
-  --steel: #8d99a6;
-  --graphite: #eef1f4;
-  --surface: #0e1115;
-  --surface-2: #161a20;
-  --surface-3: #1f252d;
-  --border: #29303a;
-  --border-strong: #3b4450;
-  --text: #eef1f4;
-  --text-muted: #9aa5b1;
-  --safety-yellow: #ffc21a;
-  --on-yellow: #14181d;
-  --warn-text: #ffc21a;
-  --ok-green: #3ccb7f;
-  --on-ok: #0b1f14;
-  --alert-red: #ff6b6b;
+  --steel: #93b7b8;
+  --surface: #06191b;
+  --surface-2: #0c2629;
+  --surface-3: #17393d;
+  --border: #1a3d41;
+  --border-strong: #356468;
+  --text: #e9f7f6;
+  --text-muted: #93b7b8;
+  --accent: #ff7a5f;
+  --warn-text: #ff9a83;
+  --ok: #4fd6c5;
+  --on-ok: #04211d;
+  --alert: #ff7d8c;
   --focus: #6cb4ff;
-  --shadow: none;
-  --bar: #090b0e;
-  --bar-2: #161a20;
-  --bar-border: #222932;
+  --bar: #041214;
+  --bar-2: #0c2629;
+  --bar-border: #123034;
+  --bar-text: #e9f7f6;
+  --bar-muted: #93b7b8;
   --series-1: #338ced;
   --series-2: #e76624;
   --series-3: #00a888;
@@ -71,8 +67,12 @@
 }
 
 @theme inline {
-  --font-sans: "Inter Variable", "Roboto", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, "Cascadia Mono", monospace;
+  --font-sans: "Manrope Variable", system-ui, sans-serif;
+  --font-mono: "Manrope Variable", system-ui, sans-serif; /* order numbers and times: same letter, even digits */
+  --radius-md: 11px;
+  --radius-lg: 14px;
+  --radius-xl: 22px;
+  --radius-2xl: 24px;
   /* The smallest text in the app: 13 px, readable at arm's length on the bench (12 px before 1.50). */
   --text-xs: 0.8125rem;
   --color-steel: var(--steel);
@@ -83,12 +83,12 @@
   --color-border-strong: var(--border-strong);
   --color-text: var(--text);
   --color-muted: var(--text-muted);
-  --color-accent: var(--safety-yellow);
-  --color-on-accent: var(--on-yellow);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
   --color-warn: var(--warn-text);
-  --color-ok: var(--ok-green);
+  --color-ok: var(--ok);
   --color-on-ok: var(--on-ok);
-  --color-alert: var(--alert-red);
+  --color-alert: var(--alert);
   --color-bar: var(--bar);
   --color-bar-2: var(--bar-2);
   --color-bar-border: var(--bar-border);
@@ -102,12 +102,12 @@ body {
   background: var(--surface);
   color: var(--text);
   font-family: var(--font-sans);
-  font-feature-settings: "tnum" 1, "cv11" 1; /* tabular numbers keep timers from jumping */
+  font-feature-settings: "tnum" 1; /* tabular numbers keep timers from jumping */
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-::selection { background: color-mix(in oklab, var(--safety-yellow) 45%, transparent); }
+::selection { background: color-mix(in oklab, var(--accent) 45%, transparent); }
 
 /* Logo: both files are in the page; the theme decides which one shows (no flash on switch). */
 .logo-light { display: block; }
@@ -142,18 +142,37 @@ body {
   .chip {
     @apply inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap;
   }
-  .chip-ok { color: var(--ok-green); border-color: color-mix(in oklab, var(--ok-green) 45%, transparent); background: color-mix(in oklab, var(--ok-green) 10%, transparent); }
-  .chip-warn { color: var(--warn-text); border-color: color-mix(in oklab, var(--safety-yellow) 60%, transparent); background: color-mix(in oklab, var(--safety-yellow) 14%, transparent); }
-  .chip-alert { color: var(--alert-red); border-color: color-mix(in oklab, var(--alert-red) 45%, transparent); background: color-mix(in oklab, var(--alert-red) 10%, transparent); }
+  .chip-ok { color: var(--ok); border-color: color-mix(in oklab, var(--ok) 45%, transparent); background: color-mix(in oklab, var(--ok) 10%, transparent); }
+  .chip-warn { color: var(--warn-text); border-color: color-mix(in oklab, var(--accent) 60%, transparent); background: color-mix(in oklab, var(--accent) 14%, transparent); }
+  .chip-alert { color: var(--alert); border-color: color-mix(in oklab, var(--alert) 45%, transparent); background: color-mix(in oklab, var(--alert) 10%, transparent); }
   .chip-neutral { color: var(--text-muted); border-color: var(--border); background: var(--surface-3); }
   /* Alert strip: a coloured edge on the left, the panel stays neutral. */
   .notice {
     @apply flex items-start gap-3 rounded-xl border border-border border-l-4 bg-surface-2 p-3 shadow-panel;
   }
-  .notice-warn { border-left-color: var(--safety-yellow); }
-  .notice-alert { border-left-color: var(--alert-red); }
-  .notice-ok { border-left-color: var(--ok-green); }
+  .notice-warn { border-left-color: var(--accent); }
+  .notice-alert { border-left-color: var(--alert); }
+  .notice-ok { border-left-color: var(--ok); }
 }
+
+/* Stage dial (src/features/control/StageDial.tsx): sizes follow the dial's own width, down to small phones. */
+.dial { position: relative; width: min(100%, var(--dial, 19.5rem)); margin-inline: auto; container-type: inline-size; }
+.dial > svg { display: block; width: 100%; }
+.dial-mark { fill: none; stroke: var(--surface-3); stroke-width: 17; }
+.dial-mark[data-state="done"] { stroke: var(--ok); }
+.dial-mark[data-state="other"] { stroke: var(--ok); stroke-dasharray: 5 4; }
+.dial-fill:not([data-state="other"]) { stroke-dasharray: 1; }
+.dial-mark[data-state="now"] { stroke: var(--accent); }
+.dial-mark[data-state="seen"] { stroke: var(--text); }
+.dial-tick { stroke: var(--border-strong); stroke-width: 1.2; }
+.dial-tick-big { stroke: var(--text-muted); stroke-width: 2; }
+.dial-face { position: absolute; inset: 22% 12% 24%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.dial-time { display: flex; width: 100%; justify-content: center; font-size: 16.2cqw; line-height: 1.25; font-weight: 700; }
+.dial-foot { position: absolute; inset: auto 27% 1%; text-align: center; font-size: 0.875rem; font-weight: 700; }
+.digit { display: inline-block; width: 0.6em; text-align: center; }
+.digit-sep { display: inline-block; width: 0.27em; text-align: center; }
+.dial-tick { transition: stroke 0.3s; }
+.dial-tick-lit { stroke: var(--ok); stroke-width: 2.2; }
 
 /* Printing: when a .print-area exists, print only it (QR labels). */
 @media print {
@@ -181,8 +200,8 @@ body {
    only, so it stays smooth on phones; "backwards" leaves no transform once it ends.
    Everything sits inside no-preference, so "reduce motion" turns all of it off. */
 @media (prefers-reduced-motion: no-preference) {
-  .page-fwd { animation: page-fwd 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
-  .page-back { animation: page-back 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .page-fwd { animation: page-fwd 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .page-back { animation: page-back 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
   .page-fade { animation: page-fade 0.25s ease-out backwards; }
   /* A card with a side per kind of piece (1.43): it turns over to the side touched. */
   .card-flip { animation: card-flip 0.38s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
@@ -200,8 +219,57 @@ body {
   [data-page-motion] > * > :nth-child(10):not(.rise) { animation-delay: 0.4s; }
   /* Past the tenth, the rest come in together right after (a long page is still quick). */
 }
-@keyframes page-fwd { from { opacity: 0; transform: translate3d(28px, 0, 0); } }
-@keyframes page-back { from { opacity: 0; transform: translate3d(-28px, 0, 0); } }
+@keyframes page-fwd { from { opacity: 0; transform: translate3d(56px, 0, 0); } }
+@keyframes page-back { from { opacity: 0; transform: translate3d(-56px, 0, 0); } }
 @keyframes page-fade { from { opacity: 0; transform: translate3d(0, 6px, 0); } }
 @keyframes card-flip { from { opacity: 0.2; transform: perspective(900px) rotateY(var(--flip-from, 90deg)); } }
 @keyframes page-item { from { opacity: 0; transform: translate3d(0, 8px, 0); } }
+
+/* What moves besides the pages (1.51, Joker: a livelier app). Short, never in the way of a tap,
+   and all inside no-preference: with "reduce motion" on, everything just appears. */
+.punch-ring { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  /* The gauge fills on arrival and when a stage is finished; the digit that changes rolls in. */
+  .dial-fill { animation: dial-fill 0.5s cubic-bezier(0.3, 0.8, 0.3, 1) backwards; }
+  .dial-fill[data-state="other"] { animation-name: page-fade; }
+  .digit { animation: digit-in 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+  .swap-in { animation: swap-in 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+  /* In / Out: the icon pops and a ring opens from the button. */
+  .pop { animation: pop 0.32s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .punch-ring { display: block; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; animation: punch-ring 0.6s ease-out forwards; }
+  .menu-hop { animation: menu-hop 0.36s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .mini-in { animation: mini-in 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .grow-x { transform-origin: 0 50%; animation: grow-x 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .slide-next { --from: 60px; animation: slide-job 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
+  .slide-prev { --from: -60px; animation: slide-job 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
+  /* Rows of a list, one after another; past the seventh they come in together. */
+  .cascade > li { animation: page-item 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.28s backwards; }
+  .cascade > li:nth-child(1) { animation-delay: 0.04s; }
+  .cascade > li:nth-child(2) { animation-delay: 0.08s; }
+  .cascade > li:nth-child(3) { animation-delay: 0.12s; }
+  .cascade > li:nth-child(4) { animation-delay: 0.16s; }
+  .cascade > li:nth-child(5) { animation-delay: 0.2s; }
+  .cascade > li:nth-child(6) { animation-delay: 0.24s; }
+  /* Windows: from the bottom edge on phones, growing in place elsewhere. */
+  .modal[open] { animation: modal-in 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
+  .modal[open]::backdrop { animation: fade-in 0.22s ease-out; }
+  /* Sections open and close with their real height, where the browser can; elsewhere at once. */
+  :root { interpolate-size: allow-keywords; }
+  details::details-content { height: 0; overflow: clip; transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1), content-visibility 0.28s allow-discrete, overflow 0.28s step-start allow-discrete; }
+  details[open]::details-content { height: auto; overflow: visible; transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1), content-visibility 0.28s allow-discrete, overflow 0.28s step-end allow-discrete; }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 639px) {
+  .modal-sheet[open] { animation-name: sheet-in; animation-duration: 0.34s; }
+}
+@keyframes dial-fill { from { stroke-dashoffset: 1; } }
+@keyframes digit-in { from { opacity: 0.2; transform: translateY(-0.28em); } }
+@keyframes swap-in { from { opacity: 0; transform: translateX(18px); } }
+@keyframes pop { from { transform: scale(0.4); } }
+@keyframes punch-ring { from { box-shadow: 0 0 0 0 color-mix(in oklab, var(--ok) 70%, transparent); } to { box-shadow: 0 0 0 26px transparent; } }
+@keyframes menu-hop { from { transform: translateY(5px) scale(0.8); } }
+@keyframes mini-in { from { transform: translateY(100%); } }
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes slide-job { from { opacity: 0; transform: translate3d(var(--from), 0, 0); } }
+@keyframes modal-in { from { opacity: 0; transform: translateY(10px) scale(0.95); } }
+@keyframes sheet-in { from { transform: translateY(60%); opacity: 0.4; } }
+@keyframes fade-in { from { opacity: 0; } }

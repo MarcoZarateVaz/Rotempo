@@ -1,3 +1,4 @@
+import { SlidingMark } from '../../ui/Moving'
 import { useMemo, useState, type ReactNode } from 'react'
 import { Button, buttonBase, buttonSize, buttonVariants } from '../../ui/Button'
 import { FilterIcon, PlusIcon, SearchIcon, TrashIcon } from '../../ui/icons'
@@ -108,10 +109,11 @@ export function JobsList() {
           {extra > 0 && <span aria-hidden className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-xs font-bold text-on-accent">{extra}</span>}
         </Button>
       </div>
-      <div role="group" aria-label={t('jobs.status')} className="flex flex-wrap gap-1.5">
+      <div role="group" aria-label={t('jobs.status')} className="relative flex flex-wrap gap-1.5">
+        <SlidingMark id="job-status" className="rounded-full bg-text" />
         {chips.map(([k, label]) => (
           <button key={k} type="button" aria-pressed={status === k} onClick={() => setStatus(k)}
-            className={`min-h-11 rounded-full border px-2.5 text-[0.8125rem] font-semibold transition-colors ${status === k ? 'border-text bg-text text-surface' : 'border-border-strong text-muted hover:text-text'}`}>{label}</button>
+            className={`relative min-h-11 rounded-full border px-2.5 text-[0.8125rem] font-semibold transition-colors ${status === k ? 'border-transparent text-surface' : 'border-border-strong text-muted hover:text-text'}`}>{label}</button>
         ))}
       </div>
       <Modal sheet open={filters} title={t('jobs.filters')} onClose={() => setFilters(false)}
@@ -150,7 +152,7 @@ export function JobsList() {
           {status !== '' && (q.trim() || extra > 0) && <Button onClick={() => setStatus('')}>{t('jobs.searchAll')}</Button>}
         </div>
       )}
-      <ul className="space-y-2">
+      <ul className="cascade space-y-2">
         {rows.map(({ job, sides, status, toSend, work, crew }) => (
           <li key={job.id}>
             {/* Customer and work order come first: the same models show up in many jobs, so those two tell

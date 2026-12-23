@@ -45,7 +45,7 @@ export function MenuItem({ icon: Icon, to, onClick, mutates, disabled, danger, c
 /** Secondary button beside or under the big one: icon over its name. `label`: the full name, for screen readers. */
 export function Tile({ icon: Icon, onClick, mutates, disabled, label, children }: { icon: Icon; onClick: () => void; mutates?: boolean; disabled?: boolean; label?: string; children: ReactNode }) {
   return (
-    <Button mutates={mutates} disabled={disabled} aria-label={label} title={label} className="min-h-16 min-w-0 flex-col !gap-1 rounded-xl !px-1 leading-tight" onClick={onClick}>
+    <Button mutates={mutates} disabled={disabled} aria-label={label} title={label} className="min-h-16 min-w-0 flex-col !gap-1 rounded-xl !px-1 leading-tight max-[359px]:text-sm" onClick={onClick}>
       <Icon size={22} className="shrink-0" />{children}
     </Button>
   )

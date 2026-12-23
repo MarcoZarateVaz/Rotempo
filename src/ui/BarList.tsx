@@ -14,7 +14,7 @@ export function BarList({ title, rows, format, empty }: { title: string; rows: A
             <li key={r.key} title={`${r.label}: ${format(r.value)}`} className="group grid grid-cols-[minmax(6rem,10rem)_1fr_auto] items-center gap-3 text-sm">
               <span className="truncate text-muted group-hover:text-text">{r.label}</span>
               <span className="h-2 overflow-hidden rounded-full bg-surface-3" aria-hidden>
-                <span className="block h-full rounded-full bg-steel transition-colors group-hover:bg-text" style={{ width: `${(r.value / max) * 100}%` }} />
+                <span className="grow-x block h-full rounded-full bg-steel transition-colors group-hover:bg-text" style={{ width: `${(r.value / max) * 100}%` }} />
               </span>
               <span className="min-w-[4.5rem] text-right font-mono text-xs tabular-nums">{format(r.value)}</span>
             </li>
