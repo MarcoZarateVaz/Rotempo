@@ -3,10 +3,10 @@
 ## [1.55.0] - 2026-12-23 · Medidas con foto
 
 ### Agregado
-- **Medidas:** los trabajos de grippers (chucks) tienen una sección nueva debajo de **Etapas**. Trae una primera medida, «Punta a collar», con su **foto de referencia** y un espacio en mm para cada gripper. El lápiz le cambia el nombre o la borra.
+- **Medidas al llegar:** los trabajos de grippers (chucks) tienen una sección nueva debajo de **Etapas**, para anotar cómo llegaron. Trae una primera medida, «Punta a collar», con su **foto de referencia** y un espacio en mm para cada gripper. El lápiz le cambia el nombre o la borra.
 - **Agregar otra medida:** agrega las que hagan falta, cada una con su nombre y su foto. A la foto se le pueden poner flechas y marcas, como a las demás.
 - **El siguiente trabajo del mismo modelo ya empieza con las mismas medidas y fotos**, y solo hay que escribir los números.
-- **En los cabezales también se puede:** al final de **Cómo llegaron** hay un botón pequeño, **Agregar medidas**. La sección **Medidas** solo aparece en los cabezales que las llevan.
+- **En los cabezales también se puede:** al final de **Cómo llegaron** hay un botón pequeño, **Agregar medidas**. La sección **Medidas al llegar** solo aparece en los cabezales que las llevan.
 - Las medidas viajan al enviar el trabajo al líder y salen en el PDF. Si dos técnicos midieron piezas distintas, se juntan. Si anotaron números distintos para la misma pieza, quedan las dos para revisarlas.
 
 ## [1.54.2] - 2026-12-23 · Sin preguntas si no hay entrada

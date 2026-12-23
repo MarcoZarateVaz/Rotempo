@@ -24,10 +24,10 @@ test('grippers: a measurement with its photo, another one added, and the next jo
   test.setTimeout(90_000)
   await completeSetup(page)
   await newJob(page, '100200', 'Gripper')
-  const panel = page.locator('section', { has: page.getByRole('heading', { name: 'Medidas', exact: true }) }).last()
+  const panel = page.locator('section', { has: page.getByRole('heading', { name: 'Medidas al llegar', exact: true }) }).last()
   await expect(panel.locator('xpath=preceding-sibling::*[1]')).toContainText('Etapas')
   await expect(panel.getByText('Faltan 4 de 4')).toBeVisible()
-  await openSection(page, 'Medidas')
+  await openSection(page, 'Medidas al llegar')
   const first = page.getByRole('region', { name: 'Punta a collar' })
 
   // One box after another, without stopping: the first save must not take the focus or lose anything.
@@ -82,7 +82,7 @@ test('grippers: a measurement with its photo, another one added, and the next jo
   const path = (await (await download).path())!
   if (process.env.SHOT) await copyFile(path, `${process.env.SHOT}/medidas.pdf`)
   const text = (await readFile(path)).toString('latin1')
-  for (const s of ['Medidas', 'Punta a collar', 'Largo del resorte', '51.55']) expect(text).toContain(s)
+  for (const s of ['Medidas al llegar', 'Punta a collar', 'Largo del resorte', '51.55']) expect(text).toContain(s)
 
   // Same model, another order: same measurements and photos, no numbers.
   await newJob(page, '100201', 'Gripper')
@@ -101,7 +101,7 @@ test('heads: measurements only when added, with a small button in "Cómo llegaro
   test.setTimeout(60_000)
   await completeSetup(page)
   await newJob(page, '100202', 'Cabezal')
-  const section = page.getByRole('heading', { name: 'Medidas', exact: true })
+  const section = page.getByRole('heading', { name: 'Medidas al llegar', exact: true })
   await expect(section).toHaveCount(0)
   await openSection(page, 'Cómo llegaron')
   const add = page.getByRole('button', { name: 'Agregar medidas' })

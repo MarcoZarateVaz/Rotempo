@@ -1380,7 +1380,7 @@
     "missing": "Faltan {{n}} de {{total}}"
   },
   "measures": {
-    "title": "Medidas",
+    "title": "Medidas al llegar",
     "first": "Punta a collar",
     "gripper": "Gripper",
     "value": "Gripper {{n}} (mm)",
