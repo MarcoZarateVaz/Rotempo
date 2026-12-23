@@ -3,13 +3,8 @@
     "name": "Rotempo"
   },
   "nav": {
-    "work": "Trabajo",
-    "admin": "Administración",
-    "dashboard": "Tablero",
     "jobs": "Trabajos",
     "settings": "Ajustes",
-    "switchToWork": "Ir a vista Trabajo",
-    "switchToAdmin": "Ir a vista Administrativa",
     "timesheet": "Hoja de horas",
     "stats": "Promedios",
     "catalogs": "Catálogos",
@@ -17,7 +12,11 @@
     "people": "Personal",
     "health": "Salud del taller",
     "myTime": "Mi tiempo",
-    "more": "Más"
+    "more": "Más",
+    "hours": "Horas",
+    "shop": "Taller",
+    "board": "Tablero",
+    "main": "Menú"
   },
   "lang": {
     "label": "Idioma",
@@ -28,8 +27,7 @@
   "theme": {
     "label": "Tema",
     "light": "Claro",
-    "dark": "Oscuro",
-    "toggle": "Cambiar tema claro/oscuro"
+    "dark": "Oscuro"
   },
   "work": {
     "title": "Tablero de punch",
@@ -54,7 +52,23 @@
     "notPersisted": "Almacenamiento persistente no concedido: el navegador podría borrar datos si falta espacio",
     "requestPersist": "Solicitar almacenamiento persistente",
     "lowSpace": "Queda poco espacio en este dispositivo",
-    "version": "Versión {{version}}"
+    "version": "Versión {{version}}",
+    "group": {
+      "phone": "Este teléfono",
+      "backup": "Respaldo y datos",
+      "pin": "PIN y bloqueo",
+      "schedule": "Horario y feriados",
+      "measures": "Fotos y torque",
+      "reports": "Reportes y Excel"
+    },
+    "groupHelp": {
+      "phone": "Técnico o líder, idioma y tema.",
+      "backup": "Guardar una copia, restaurarla y ver el espacio.",
+      "pin": "Cambiar el PIN y cuándo lo pide.",
+      "schedule": "Entrada, salida, lunch y días sin trabajo.",
+      "measures": "Calidad de las fotos y valores de torque.",
+      "reports": "Bajar todo a Excel y el encabezado del PDF."
+    }
   },
   "pwa": {
     "updateAvailable": "Hay una actualización disponible.",
@@ -113,7 +127,8 @@
     "yes": "Sí",
     "no": "No",
     "less": "Uno menos",
-    "more": "Uno más"
+    "more": "Uno más",
+    "moreOptions": "Más opciones"
   },
   "status": {
     "received": "Recibido",
@@ -231,7 +246,11 @@
     "addPhotosTitle": "¿Respaldar también las fotos?",
     "addPhotosMsg": "Hay {{count}} fotos en este teléfono. El archivo puede pesar mucho y tardar en crearse. ¿Seguro que quieres incluirlas?",
     "addPhotosYes": "Sí, incluir las fotos",
-    "containsNoPhotos": "Contiene {{jobs}} trabajos y {{entries}} sesiones, sin fotos. Las fotos de este teléfono se quedan como están."
+    "containsNoPhotos": "Contiene {{jobs}} trabajos y {{entries}} sesiones, sin fotos. Las fotos de este teléfono se quedan como están.",
+    "missing": "Falta tu respaldo",
+    "doIt": "Hacerlo",
+    "unprotected": "El navegador podría borrar tus datos",
+    "protectIt": "Protegerlos"
   },
   "data": {
     "title": "Datos",
@@ -300,7 +319,6 @@
     "searchHint": "Orden, cliente, tipo, modelo, notas…",
     "searchHintCompany": "Cliente, orden, modelo, serie…",
     "reworkTag": "Retrabajo",
-    "orderTag": "Orden {{order}}",
     "noCustomer": "Sin cliente",
     "noOrder": "Sin número de orden",
     "overdue": "Atrasado",
@@ -336,10 +354,9 @@
     "duplicate": "Duplicar",
     "duplicateTitle": "Nuevo trabajo (copia)",
     "saveAndHome": "Guardar y volver a trabajos",
-    "more": "Más",
     "hoursTitle": "Horas",
     "moreHours": "Ver más números",
-    "pickOrType": "Elige de la lista o escribe uno nuevo",
+    "pickOrType": "Elige o escribe uno nuevo",
     "willAdd": "Es nuevo: se agrega a la lista al guardar.",
     "moreOptions": "Más opciones (forma de medir, retrabajo, caso especial)",
     "receivedHelp": "Déjala vacía si no se sabe cuándo llegó.",
@@ -372,7 +389,17 @@
     "sameWorkJoin": "Unir con este",
     "sameWorkAsk": "¿Unir los dos trabajos?",
     "sameWorkDone": "Trabajos unidos.",
-    "sameWorkFailed": "No se pudieron unir. No se cambió nada."
+    "sameWorkFailed": "No se pudieron unir. No se cambió nada.",
+    "chipDone": "Terminados",
+    "chipShipped": "En almacén",
+    "filters": "Filtros",
+    "filtersClear": "Quitar filtros",
+    "filtersShow_one": "Ver {{count}} trabajo",
+    "filtersShow_other": "Ver {{count}} trabajos",
+    "nothingFound": "No se encontró ningún trabajo.",
+    "nothingHere": "No hay trabajos aquí.",
+    "searchAll": "Buscar en todos",
+    "nextStage": "sigue {{stage}}"
   },
   "sessions": {
     "count_one": "{{count}} sesión",
@@ -719,7 +746,8 @@
       "failed": "No se pudo tomar la foto. Intenta de nuevo.",
       "usePhoneCamera": "Usar la cámara del teléfono",
       "retry": "Intentar de nuevo"
-    }
+    },
+    "none": "Ninguna"
   },
   "laser": {
     "title": "Marcado láser",
@@ -814,7 +842,9 @@
     "wait": "Espera",
     "waitMin": "Espera (min)",
     "add": "Agregar refacción",
-    "none": "Sin refacciones."
+    "none": "Sin refacciones.",
+    "short": "Refacciones",
+    "noneShort": "Ninguna"
   },
   "approval": {
     "title": "Aprobación final",
@@ -877,7 +907,7 @@
     "page": "Página {{n}} de {{total}}",
     "language": "Idioma del reporte",
     "includePhotos": "Incluir fotos (con anotaciones)",
-    "help": "Se genera en este dispositivo con todo lo capturado: tiempos por etapa y por persona, esperas, fichas, refacciones, checklists, notas, fotos por etapa y firma.",
+    "help": "Se genera en este teléfono con todo lo capturado: tiempos por etapa y por persona, esperas, torque, grasa, refacciones, checklists, notas y fotos.",
     "download": "Descargar PDF",
     "generating": "Generando…",
     "error": "No se pudo generar el PDF.",
@@ -930,17 +960,17 @@
   },
   "people": {
     "title": "Personal",
-    "help": "Técnicos, jefes de área y managers. El jefe de área marca la entrada y salida de cada quien en el tablero de punch.",
+    "help": "Técnicos, líderes y managers. El líder junta los reportes de todos.",
     "add": "Agregar persona",
     "name": "Nombre",
     "role": "Puesto",
     "roles": {
       "technician": "Técnico",
-      "area_lead": "Jefe de área",
+      "area_lead": "Líder",
       "manager": "Manager"
     },
     "countsForStats": "Cuenta para promedios",
-    "countsHelp": "Por defecto solo los técnicos cuentan para los promedios individuales y por equipo. Los jefes de área y managers se pueden marcar en un trabajo; su tiempo queda registrado pero no altera los promedios salvo que actives esta opción.",
+    "countsHelp": "Por defecto solo los técnicos cuentan para los promedios individuales y por equipo. Los líderes y managers se pueden marcar en un trabajo; su tiempo queda registrado pero no altera los promedios salvo que actives esta opción.",
     "active": "Activo",
     "none": "Todavía no hay personal.",
     "nameRequired": "Escribe el nombre.",
@@ -1007,7 +1037,8 @@
     "daysIn_one": "marcado desde ayer",
     "daysIn_other": "marcado hace {{count}} días",
     "vsEstimate": "{{real}} de ~{{est}} estimadas",
-    "overEstimate": "arriba de lo usual"
+    "overEstimate": "arriba de lo usual",
+    "inTo": "Entrada a {{stage}}"
   },
   "health": {
     "title": "Salud del taller",
@@ -1104,13 +1135,13 @@
     "deletedOn": "Borrado el {{date}}",
     "restore": "Restaurar",
     "purge": "Borrar para siempre",
-    "purgeMessage": "Se borra el trabajo con sus sesiones, fotos y fichas. No se puede deshacer (solo desde un respaldo).",
+    "purgeMessage": "Se borra el trabajo con sus sesiones, fotos y mediciones. No se puede deshacer (solo desde un respaldo).",
     "empty": "Vaciar papelera",
-    "emptyMessage_one": "Se borra para siempre {{count}} trabajo con sus sesiones, fotos y fichas. No se puede deshacer (solo desde un respaldo).",
-    "emptyMessage_other": "Se borran para siempre {{count}} trabajos con sus sesiones, fotos y fichas. No se puede deshacer (solo desde un respaldo)."
+    "emptyMessage_one": "Se borra para siempre {{count}} trabajo con sus sesiones, fotos y mediciones. No se puede deshacer (solo desde un respaldo).",
+    "emptyMessage_other": "Se borran para siempre {{count}} trabajos con sus sesiones, fotos y mediciones. No se puede deshacer (solo desde un respaldo)."
   },
   "torque": {
-    "title": "Mediciones de torque",
+    "title": "Torque",
     "conditions": "Condiciones de la prueba (opcional)",
     "conditionsHint": "Programa, velocidad, carga… (ej. #20 · 400 · 200)",
     "spindle": "SN",
@@ -1223,7 +1254,10 @@
     "pdfYes": "Sí, se llenaron de grasa",
     "pdfNo": "No, se entregaron vacíos (sin grasa)",
     "excel": "Llenos de grasa",
-    "byStage": "Se contesta solo: terminar la etapa Llenado de grasa marca Sí, y saltarla marca No. Puedes cambiarlo aquí."
+    "byStage": "Se contesta solo: terminar la etapa Llenado de grasa marca Sí, y saltarla marca No. Puedes cambiarlo aquí.",
+    "none": "Sin contestar",
+    "shortYes": "Con grasa",
+    "shortNo": "Vacíos"
   },
   "guide": {
     "title": "Guía paso a paso",
@@ -1303,7 +1337,6 @@
     "sameOrderDone": "Ya tenías la orden {{order}} con otro tipo o modelo. Si es el mismo trabajo, importa este archivo solo y elige «Unir a otro trabajo».",
     "extraPieces": "Revisa las piezas: quedaron {{total}} anotadas y la cantidad es {{quantity}}.",
     "giveBack": "Enviar avance al equipo",
-    "giveBackHelp": "Le regresa el trabajo a los técnicos con las etapas y horas de todos.",
     "finishedTitle": "Trabajo terminado",
     "finishedText": "Envíalo al líder para que vea tus horas. Si lo dejas para después, se queda en Abiertos.",
     "later": "Después",
@@ -1328,20 +1361,22 @@
     "otherName": "Nombre para distinguirlo",
     "noOrderSimilar": "Llegó sin número de orden. Ya tienes abiertos de ese modelo: {{jobs}}. Si es el mismo trabajo, elige «Unir a otro trabajo».",
     "noOrderDone": "Llegó sin número de orden. Agrégala en el trabajo para poder juntarlo con los demás.",
-    "twin": "Ya hay otro trabajo con la misma orden y modelo. Abre este trabajo para unirlos."
+    "twin": "Ya hay otro trabajo con la misma orden y modelo. Abre este trabajo para unirlos.",
+    "importShort": "Importar",
+    "send": "Enviar"
   },
   "device": {
-    "title": "Este teléfono: técnico o líder de área",
+    "title": "¿Técnico o líder?",
     "question": "¿Quién usa este teléfono?",
-    "help": "Cada técnico marca su propio tiempo en su teléfono. El líder de área junta los reportes de todos.",
+    "help": "Cada técnico marca su propio tiempo en su teléfono. El líder junta los reportes de todos.",
     "tech": "Soy técnico",
     "techHelp": "Marco mi entrada y salida, tomo fotos y lleno torque y grasa.",
-    "lead": "Soy líder de área",
+    "lead": "Soy líder",
     "leadHelp": "Veo los trabajos de todos, los promedios y la salud del taller.",
     "yourName": "Tu nombre",
     "nameRequired": "Escribe tu nombre.",
     "roleTech": "Técnico: {{name}}",
-    "roleLead": "Líder de área",
+    "roleLead": "Líder",
     "change": "Cambiar técnico / líder",
     "whoAreYou": "¿Quién eres?",
     "pickYourself": "Elige tu nombre de la lista o escríbelo.",
@@ -1365,7 +1400,7 @@
     "piece": "Pieza",
     "spring1": "Resorte 1 (color · kg)",
     "spring2": "Líneas del resorte 2",
-    "summary": "{{filled}} de {{total}} piezas con datos"
+    "missing": "Faltan {{n}} de {{total}}"
   },
   "springs": {
     "none": "Sin color",
@@ -1543,7 +1578,6 @@
   },
   "names": {
     "title": "Clientes y piezas",
-    "open": "Editar o borrar",
     "settingsHelp": "Corrige o borra los nombres guardados en este teléfono.",
     "help": "Toca un nombre para corregirlo o borrarlo. El cambio es solo en este teléfono.",
     "models": "Modelos de pieza",
@@ -1569,5 +1603,20 @@
     "joinJobs_other": "Al unirlos, los {{count}} trabajos de «{{from}}» pasan a «{{into}}».",
     "joinFinal": "No se pueden separar después.",
     "join": "Unir"
+  },
+  "more": {
+    "people": "Quién trabaja en el taller y su papel.",
+    "catalogs": "Tipos de trabajo, etapas, modelos y clientes.",
+    "board": "Marcar la entrada y salida de alguien desde este teléfono.",
+    "trash": "Trabajos borrados que todavía puedes restaurar.",
+    "settings": "Tema, idioma, respaldo, horario, Excel y más."
+  },
+  "myTime": {
+    "others": "Otros trabajos",
+    "new": "Nuevo",
+    "empty": "No tienes trabajos abiertos. Toca Nuevo para empezar uno.",
+    "noOthers": "No hay más trabajos abiertos.",
+    "today": "Hoy en total: {{hours}}",
+    "receive": "Recibir de un compañero"
   }
 }

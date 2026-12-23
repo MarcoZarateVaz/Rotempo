@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.50.0] - 2026-12-22 · Pantallas más simples
+
+### Cambiado
+- **Un solo menú, con nombres.** El técnico ve Mi tiempo, Trabajos, Horas y Ajustes; el líder, Trabajos, Horas, Taller y Más. El tema y el idioma se cambian en **Ajustes > Este teléfono**.
+- **Mi tiempo en una sola pantalla:** arriba el trabajo en el que estás, con el cliente y la orden en grande, y Entrada o Salida, Terminar y Foto. Abajo los demás trabajos, cada uno con su botón de entrada. Lo que se usa poco está en **⋯**. **Recibir de un compañero** ahora está en Nuevo trabajo.
+- **Trabajos:** un buscador, cuatro botones de estado y **Filtros** para lo demás. La papelera está al final de la lista.
+- **Página del trabajo más corta:** el cliente es el título, hay un botón grande con lo que sigue y tres chicos (Foto, PDF y Enviar). Editar, En espera, Terminar trabajo, Duplicar y Borrar están en **⋯**. Las secciones son una lista que dice en amarillo lo que falta. Las sesiones están dentro de **Horas**, y **Fotos** muestra todas las del trabajo.
+- **Ajustes en grupos:** una lista corta y cada renglón abre lo suyo.
+- **Foto abre la cámara de una vez**, con la galería adentro.
+- En **Nuevo trabajo**, Guardar siempre está a la vista.
+- La letra más chica creció de 11 y 12 a 13 puntos.
+- La hoja de horas ya no muestra los días que faltan por llegar.
+- El Resumen del líder dice el cliente y la orden completa de cada trabajo.
+- Los botones de las ventanas ocupan todo el ancho en el teléfono, y Foto en Control rápido es gris: el amarillo queda para Salida.
+
+### Corregido
+- En el tema oscuro, el icono del calendario salía negro sobre negro.
+- Un trabajo sin tiempo decía «En pausa»; ahora dice «Sin empezar».
+- Salud del taller usa la misma letra que el resto de la app.
+- Se quitaron menciones a funciones que ya no existen (fichas y firma), y «jefe de área» y «líder de área» ahora son solo «líder».
+
 ## [1.49.1] - 2026-12-22 · El «WO-» se lee bien
 
 ### Corregido

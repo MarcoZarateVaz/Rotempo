@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
-import { completeSetup } from './helpers.ts'
+import { completeSetup, openPdf, openSection } from './helpers.ts'
 
 test('checklist, parts, PDF report, Excel, history and insights', async ({ page }) => {
   test.setTimeout(90_000)
@@ -11,17 +11,18 @@ test('checklist, parts, PDF report, Excel, history and insights', async ({ page 
   await expect(page.getByText(/vence en los próximos/)).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'Tendencias' })).toBeVisible()
   await expect(page.getByText('Errores de almacén: 1 de 4 refacciones')).toBeVisible()
-  // Six sections (1.40); summary, health and averages are tabs of "Salud del taller".
-  await expect(page.getByRole('navigation', { name: 'Administración' }).getByRole('link')).toHaveCount(6)
+  // One menu (1.50); summary, health and averages are tabs of "Taller", and the rest is inside "Más".
+  await expect(page.getByRole('navigation', { name: 'Menú' }).getByRole('link')).toHaveText(['Trabajos', 'Horas', 'Taller', 'Más'])
   await page.getByRole('navigation', { name: 'Salud del taller' }).getByRole('link', { name: 'Promedios' }).click()
   await expect(page).toHaveURL(/#\/admin\/stats$/)
-  await expect(page.getByRole('navigation', { name: 'Administración' }).getByRole('link', { name: 'Salud del taller' })).toHaveClass(/ring-1/)
+  await expect(page.getByRole('navigation', { name: 'Menú' }).getByRole('link', { name: 'Taller' })).toHaveAttribute('aria-current', 'page')
 
   await page.goto('./#/admin/jobs')
   await page.getByRole('link', { name: /ORD-DEMO-100/ }).click()
   await expect(page.getByText('Vence pronto')).toHaveCount(0)
 
   // Checklist
+  await openSection(page, /Checklist demo de cierre/)
   await expect(page.getByRole('heading', { name: /Checklist demo de cierre/ })).toBeVisible()
   await page.getByLabel('Pieza limpia (demo)').click()
   await expect(page.getByLabel('Pieza limpia (demo)')).toBeChecked()
@@ -29,6 +30,7 @@ test('checklist, parts, PDF report, Excel, history and insights', async ({ page 
 
   // Part delivered wrong: the form opens from its button (1.40).
   const parts = page.locator('section', { has: page.getByRole('heading', { name: 'Refacciones' }) })
+  await openSection(page, 'Refacciones')
   await expect(parts.getByLabel('Número de parte')).toHaveCount(0)
   await parts.getByRole('button', { name: 'Agregar refacción' }).click()
   await parts.getByLabel('Número de parte').fill('DEMO-P-777')
@@ -38,6 +40,7 @@ test('checklist, parts, PDF report, Excel, history and insights', async ({ page 
   await expect(page.getByText('Incorrecta: Cantidad incompleta (demo)')).toBeVisible()
 
   // PDF in Italian
+  await openPdf(page)
   await page.getByRole('link', { name: /^Más opciones del PDF/ }).click()
   await page.getByLabel('Idioma del reporte').selectOption('it')
   const [pdf] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Descargar PDF/ }).click()])
@@ -69,7 +72,7 @@ test('checklist, parts, PDF report, Excel, history and insights', async ({ page 
   // Excel (the change history lives on each job's page)
   // Excel lives in Settings since 1.40; the old address still leads there.
   await page.goto('./#/admin/reports')
-  await expect(page).toHaveURL(/#\/admin\/settings$/)
+  await expect(page).toHaveURL(/#\/admin\/settings\/reports$/)
   const [xlsx] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Descargar Excel/ }).click()])
   expect(xlsx.suggestedFilename()).toMatch(/\.xlsx$/)
   expect(readFileSync((await xlsx.path())!).subarray(0, 2).toString()).toBe('PK')

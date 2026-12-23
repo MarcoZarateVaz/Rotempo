@@ -44,6 +44,8 @@ export function TimesheetPage() {
     .filter((r) => r.personId === personId)
   const jobs = new Map(data.jobs.map((j) => [j.id, j]))
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i))
+    // Days still to come have nothing to show (1.50).
+    .filter((d) => d <= now || rows.some((r) => r.day === dayKey(d)))
   const sum = (k: 'workMs' | 'extraMs', list = rows) => list.reduce((a, r) => a + r[k], 0)
   const hrs = (ms: number) => formatHours(ms, f.locale)
 
@@ -54,7 +56,7 @@ export function TimesheetPage() {
       <div className="flex flex-wrap items-center gap-2">
         <Button className="px-2.5" onClick={() => setWeekStart(addDays(weekStart, -7))} aria-label={t('timesheet.prev')}><PrevIcon /></Button>
         <span className="flex-1 text-center text-sm font-medium sm:flex-none sm:min-w-48">{f.weekday(weekStart)} – {f.weekday(addDays(weekStart, 6))}</span>
-        <Button className="px-2.5" onClick={() => setWeekStart(addDays(weekStart, 7))} aria-label={t('timesheet.next')}><NextChevronIcon /></Button>
+        <Button className="px-2.5" disabled={weekEnd > now} onClick={() => setWeekStart(addDays(weekStart, 7))} aria-label={t('timesheet.next')}><NextChevronIcon /></Button>
         <Button onClick={() => setWeekStart(startOfWeek(Date.now()))}>{t('timesheet.thisWeek')}</Button>
       </div>
       {!owner && (

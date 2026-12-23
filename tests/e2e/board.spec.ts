@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { completeSetup, pickJob, unlockIfNeeded } from './helpers.ts'
+import { completeSetup, jobMenu, pickJob, unlockIfNeeded } from './helpers.ts'
 
 const p = (n: number) => String(n).padStart(2, '0')
 const input = (d: Date) => `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`
@@ -18,8 +18,7 @@ test('creates a job from the board without going to Admin, and duplicates it', a
 
   // Duplicate from the job page: same type and model, new order number.
   await card.getByRole('link').first().click()
-  await page.getByText('Más', { exact: true }).click()
-  await page.getByRole('link', { name: 'Duplicar' }).click()
+  await jobMenu(page, 'Duplicar')
   await expect(page.getByRole('heading', { name: 'Nuevo trabajo (copia)' })).toBeVisible()
   await expect(page.getByLabel('Número de orden')).toHaveValue('')
   await page.getByLabel('Número de orden').fill('100133')
@@ -57,7 +56,7 @@ test('shows the backup reminder and who has been punched in since yesterday, wit
 
 test('holidays and closures in the work schedule', async ({ page }) => {
   await completeSetup(page)
-  await page.goto('./#/admin/settings')
+  await page.goto('./#/admin/settings/schedule')
   // Closed at first; it stays open once opened.
   await expect(page.getByLabel('Fecha', { exact: true })).toBeHidden()
   await page.getByRole('heading', { name: 'Días festivos y cierres' }).click()
@@ -89,7 +88,7 @@ test('a photo taken from the board is confirmed with its comment before it is sa
   const card = page.getByRole('listitem').filter({ hasText: 'ORD-DEMO-100' })
   await card.getByRole('button', { name: 'Foto general del trabajo' }).click()
   const picker = page.getByRole('dialog', { name: 'Foto general del trabajo' }).or(page.getByRole('dialog', { name: 'Foto de la etapa actual' }))
-  await picker.getByTestId('photo-camera-input').setInputFiles({ name: 'board.png', mimeType: 'image/png', buffer: PNG })
+  await page.getByTestId('photo-camera-input').setInputFiles({ name: 'board.png', mimeType: 'image/png', buffer: PNG })
   const preview = page.getByRole('dialog', { name: '¿Usar esta foto?' })
   await preview.getByRole('textbox', { name: 'Comentario' }).fill('Llegó así (demo)')
   await preview.getByRole('button', { name: 'Confirmar' }).click()

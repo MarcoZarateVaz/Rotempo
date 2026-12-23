@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { completeSetup } from './helpers.ts'
+import { completeSetup, openSection } from './helpers.ts'
 
 // 1×1 PNG
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
@@ -9,7 +9,8 @@ test('job photos: take, retake, comment, mark up and pick several from the galle
   await completeSetup(page, { demo: true })
   await page.goto('./#/admin/jobs')
   await page.getByRole('link', { name: /ORD-DEMO-100/ }).click()
-  const gallery = page.locator('section').filter({ has: page.getByRole('heading', { name: /^Fotos generales del trabajo \(/ }) })
+  await openSection(page, /^Fotos$/)
+  const gallery = page.locator('section').filter({ has: page.getByRole('heading', { name: /^Galería del trabajo \(/ }) }).last()
   // A photo just taken is shown first: retake it, then confirm it with a comment.
   await gallery.getByTestId('photo-camera-input').setInputFiles({ name: 'take1.png', mimeType: 'image/png', buffer: PNG })
   const preview = page.getByRole('dialog', { name: '¿Usar esta foto?' })
@@ -21,29 +22,29 @@ test('job photos: take, retake, comment, mark up and pick several from the galle
   await expect(preview).toBeVisible()
   await preview.getByRole('textbox', { name: 'Comentario' }).fill('Tomada en la llegada (demo)')
   await preview.getByRole('button', { name: 'Confirmar' }).click()
-  await expect(gallery.getByRole('heading', { name: 'Fotos generales del trabajo (1)' })).toBeVisible()
+  await expect(gallery.getByRole('heading', { name: 'Galería del trabajo (1)' })).toBeVisible()
   await expect(gallery.locator('[data-commented]')).toBeVisible()
   await gallery.locator('ul button').first().click()
   await expect(page.getByRole('dialog', { name: 'Foto' }).getByText('Tomada en la llegada (demo)')).toBeVisible()
   await page.getByRole('dialog', { name: 'Foto' }).getByRole('button', { name: 'Borrar', exact: true }).click()
   await page.getByRole('dialog', { name: 'Borrar foto' }).getByRole('button', { name: 'Borrar' }).click()
-  await expect(gallery.getByRole('heading', { name: 'Fotos generales del trabajo (0)' })).toBeVisible()
+  await expect(gallery.getByRole('heading', { name: 'Galería del trabajo (0)' })).toBeVisible()
 
   // A file the browser cannot read is not lost silently: the preview stays open with a message.
   await gallery.getByTestId('photo-camera-input').setInputFiles({ name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from('not an image') })
   await preview.getByRole('button', { name: 'Confirmar' }).click()
   await expect(preview.getByRole('alert')).toHaveText(/No se pudo guardar la foto/)
   await preview.getByRole('button', { name: 'Cancelar' }).click()
-  await expect(gallery.getByRole('heading', { name: 'Fotos generales del trabajo (0)' })).toBeVisible()
+  await expect(gallery.getByRole('heading', { name: 'Galería del trabajo (0)' })).toBeVisible()
 
   // Cancel saves nothing; a gallery photo can be confirmed without a comment.
   await gallery.getByTestId('photo-gallery-input').setInputFiles({ name: 'skip.png', mimeType: 'image/png', buffer: PNG })
   await preview.getByRole('button', { name: 'Cancelar' }).click()
-  await expect(gallery.getByRole('heading', { name: 'Fotos generales del trabajo (0)' })).toBeVisible()
+  await expect(gallery.getByRole('heading', { name: 'Galería del trabajo (0)' })).toBeVisible()
   await gallery.getByTestId('photo-gallery-input').setInputFiles({ name: 'demo.png', mimeType: 'image/png', buffer: PNG })
   await expect(preview.getByRole('button', { name: 'Elegir otra' })).toBeVisible()
   await preview.getByRole('button', { name: 'Confirmar' }).click()
-  await expect(gallery.getByRole('heading', { name: 'Fotos generales del trabajo (1)' })).toBeVisible()
+  await expect(gallery.getByRole('heading', { name: 'Galería del trabajo (1)' })).toBeVisible()
   await expect(gallery.locator('[data-commented]')).toHaveCount(0)
   await gallery.locator('ul button').first().click()
   await page.getByRole('button', { name: 'Marcar en la foto' }).click()
@@ -82,6 +83,6 @@ test('job photos: take, retake, comment, mark up and pick several from the galle
   await expect(page.getByRole('dialog', { name: '¿Usar estas 2 fotos?' })).toBeVisible()
   await page.getByRole('textbox', { name: 'Comentario de la foto 1 (opcional)' }).fill('Primera de galería (demo)')
   await page.getByRole('button', { name: 'Guardar 2 fotos' }).click()
-  await expect(gallery.getByRole('heading', { name: 'Fotos generales del trabajo (3)' })).toBeVisible()
+  await expect(gallery.getByRole('heading', { name: 'Galería del trabajo (3)' })).toBeVisible()
   await expect(gallery.locator('[data-commented]')).toHaveCount(2)
 })

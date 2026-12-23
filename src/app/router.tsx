@@ -36,6 +36,7 @@ export const router = createHashRouter([
         element: <AdminLayout />,
         children: [
           { index: true, lazy: page('Dashboard', () => import('../views/admin/Dashboard')) },
+          { path: 'more', lazy: page('MorePage', () => import('../views/admin/MorePage')) },
           { path: 'jobs', lazy: page('JobsList', () => import('../features/jobs/JobsList')) },
           { path: 'jobs/new', lazy: page('JobForm', () => import('../features/jobs/JobForm')) },
           { path: 'jobs/trash', lazy: page('TrashPage', () => import('../features/jobs/TrashPage')) },
@@ -51,9 +52,10 @@ export const router = createHashRouter([
           { path: 'catalogs', lazy: page('CatalogsPage', () => import('../features/catalogs/CatalogsPage')) },
           { path: 'models/:id', lazy: page('ModelPage', () => import('../features/catalogs/ModelPage')) },
           // Excel and the PDF header live in Settings since 1.40.
-          { path: 'reports', element: <Navigate to="/admin/settings" replace /> },
+          { path: 'reports', element: <Navigate to="/admin/settings/reports" replace /> },
           { path: 'settings', lazy: page('SettingsPage', () => import('../views/admin/SettingsPage')) },
           { path: 'settings/pdf-samples', lazy: page('PdfSamplesPage', () => import('../features/settings/PdfSamplesPage')) },
+          { path: 'settings/:id', lazy: page('SettingsGroupPage', () => import('../views/admin/SettingsPage')) },
         ],
       },
       // Manifest shortcut "Nuevo trabajo"

@@ -7,6 +7,7 @@ import { newId, now } from '../../data/ids'
 import { audit } from '../../data/audit'
 import type { PartUsed } from '../../domain/types'
 import { Button } from '../../ui/Button'
+import { Collapsible } from '../../ui/Collapsible'
 import { useFormat } from '../../ui/hooks'
 
 const empty = { partNumber: '', description: '', quantity: '1', deliveredCorrect: true, errorReason: '', waitMinutes: '' }
@@ -41,8 +42,7 @@ export function PartsPanel({ jobId }: { jobId: string }) {
     await audit(db, 'part', p.id, 'delete', p, after)
   }
   return (
-    <section className="card">
-      <h2 className="mb-2 flex items-center gap-2 font-semibold"><BoltIcon size={18} className="text-muted" />{t('parts.title')}</h2>
+    <Collapsible id="job.parts" icon={BoltIcon} title={t('parts.short')} summary={parts?.length ? String(parts.reduce((n, p) => n + p.quantity, 0)) : t('parts.noneShort')}>
       {parts && parts.length > 0 && (
         <div className="mb-3 overflow-x-auto">
           <table className="w-full text-sm">
@@ -76,6 +76,6 @@ export function PartsPanel({ jobId }: { jobId: string }) {
         <Button type="submit" variant="primary" mutates>{t('common.save')}</Button>
         <Button onClick={() => { setForm(empty); setAdding(false) }}>{t('common.cancel')}</Button>
       </form>}
-    </section>
+    </Collapsible>
   )
 }

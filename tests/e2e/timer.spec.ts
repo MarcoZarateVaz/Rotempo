@@ -10,7 +10,7 @@ test('adds staff on an empty board', async ({ page }) => {
   await page.goto('./#/admin/people')
   await expect(page.getByRole('heading', { name: 'Personal' })).toBeVisible()
   await page.getByLabel('Nombre').first().fill('Jefe Prueba')
-  await page.getByLabel('Puesto').first().selectOption({ label: 'Jefe de área' })
+  await page.getByLabel('Puesto').first().selectOption({ label: 'Líder' })
   await page.getByRole('button', { name: 'Agregar persona' }).click()
   await expect(page.locator('input[value="Jefe Prueba"]')).toBeVisible()
 })
@@ -73,7 +73,7 @@ test('punches people in and out per stage, puts a job on hold, finishes a stage,
   await dlg.getByLabel('Fin (fecha y hora)').fill('2026-01-05T11:30')
   await dlg.getByRole('button', { name: 'Guardar' }).click()
   await job.getByRole('link').first().click()
-  await openSection(page, /^Sesiones/)
+  await openSection(page, 'Horas')
   await expect(page.getByText('4 h 30 min trabajadas')).toBeVisible()
 })
 
@@ -85,7 +85,8 @@ test('punches in at a forgotten time and creates a job with order and customer i
   await page.getByLabel('Número de orden').fill('100243')
   await page.getByLabel('Cliente', { exact: true }).fill('Cliente Prueba')
   await page.getByRole('button', { name: 'Guardar' }).click()
-  await expect(page.getByText(/WO-100243 · Cliente Prueba/)).toBeVisible()
+  await expect(page.locator('main h1')).toHaveText('Cliente Prueba')
+  await expect(page.getByRole('main').getByText('WO-100243', { exact: true })).toBeVisible()
 
   await page.goto('./#/work')
   await page.getByRole('button', { name: 'Entrada: Técnico Prueba 1' }).click()
@@ -114,5 +115,9 @@ test('timesheet and averages show demo data', async ({ page }) => {
   // One person at a time (1.40): no "everyone" option and no job-waiting rows.
   await expect(page.getByLabel('Persona').locator('option', { hasText: 'Todo el personal' })).toHaveCount(0)
   await expect(page.getByText('Trabajo en espera')).toHaveCount(0)
-  await expect(page.getByRole('list', { name: 'Días de la semana' }).getByRole('heading')).toHaveCount(7)
+  // This week only up to today (1.50); a past week, whole.
+  const days = page.getByRole('list', { name: 'Días de la semana' }).getByRole('heading')
+  await expect(days).toHaveCount(((new Date().getDay() + 6) % 7) + 1)
+  await page.getByRole('button', { name: 'Semana anterior' }).click()
+  await expect(days).toHaveCount(7)
 })

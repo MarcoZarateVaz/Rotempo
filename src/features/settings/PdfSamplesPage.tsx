@@ -40,7 +40,7 @@ export function PdfSamplesPage() {
   return (
     <div className="space-y-4">
       <div>
-        <Link to="/admin/settings" className="text-sm text-muted underline-offset-4 hover:underline">← {t('settings.title')}</Link>
+        <Link to="/admin/settings/backup" className="text-sm text-muted underline-offset-4 hover:underline">← {t('settings.title')}</Link>
         <h1 className="mt-1 flex items-center gap-2 text-2xl font-bold"><SampleIcon />{t('samples.title')}</h1>
         <p className="mt-1 text-muted">{t('samples.help')}</p>
       </div>

@@ -18,8 +18,7 @@ test('a new photo can be marked up (pen, arrow, circle, box, text) before it is 
   await page.goto('./#/work')
   const card = page.getByRole('listitem').filter({ hasText: 'ORD-DEMO-100' })
   await card.getByRole('button', { name: 'Foto general del trabajo' }).click()
-  const picker = page.getByRole('dialog', { name: 'Foto general del trabajo' }).or(page.getByRole('dialog', { name: 'Foto de la etapa actual' }))
-  await picker.getByTestId('photo-camera-input').setInputFiles({ name: 'part.png', mimeType: 'image/png', buffer: PNG })
+  await page.getByTestId('photo-camera-input').setInputFiles({ name: 'part.png', mimeType: 'image/png', buffer: PNG })
   const preview = page.getByRole('dialog', { name: '¿Usar esta foto?' })
   await preview.getByRole('button', { name: 'Marcar o escribir en la foto' }).click()
 
@@ -80,12 +79,11 @@ async function openEditorOnNewPhoto(page: Page) {
   return picker
 }
 
-test('the camera opens inside the app, so the app never leaves the screen and the photo is kept', async ({ page }) => {
+test('Photo goes straight to the camera, inside the app, so the app never leaves the screen and the photo is kept', async ({ page }) => {
   const picker = await openEditorOnNewPhoto(page)
   let chooser = false
   page.on('filechooser', () => { chooser = true })
-  await picker.getByRole('button', { name: 'Cámara' }).click()
-  const cam = page.getByRole('dialog', { name: 'Tomar foto' })
+  const cam = picker
   await expect(cam.getByTestId('camera-shoot')).toBeEnabled()
   await cam.getByTestId('camera-shoot').click()
   const preview = page.getByRole('dialog', { name: '¿Usar esta foto?' })
@@ -111,8 +109,7 @@ test('Cancel while the photo is being taken keeps nothing', async ({ page }) => 
     }
   })
   const picker = await openEditorOnNewPhoto(page)
-  await picker.getByRole('button', { name: 'Cámara' }).click()
-  const cam = page.getByRole('dialog', { name: 'Tomar foto' })
+  const cam = picker
   await expect(cam.getByTestId('camera-shoot')).toBeEnabled()
   await cam.getByTestId('camera-shoot').click()
   await cam.getByRole('button', { name: 'Cancelar' }).click()
@@ -130,8 +127,7 @@ test('a photo that fails to be taken can be tried again in the app', async ({ pa
     HTMLCanvasElement.prototype.toBlob = function (cb, ...rest) { if (fails-- > 0) return cb(null); return toBlob.call(this, cb, ...rest) }
   })
   const picker = await openEditorOnNewPhoto(page)
-  await picker.getByRole('button', { name: 'Cámara' }).click()
-  const cam = page.getByRole('dialog', { name: 'Tomar foto' })
+  const cam = picker
   await expect(cam.getByTestId('camera-shoot')).toBeEnabled()
   await cam.getByTestId('camera-shoot').click()
   await expect(cam.getByRole('alert')).toHaveText(/No se pudo tomar la foto/)
@@ -147,8 +143,7 @@ test('without camera access, the phone camera is offered instead', async ({ page
     navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('denied', 'NotAllowedError'))
   })
   const picker = await openEditorOnNewPhoto(page)
-  await picker.getByRole('button', { name: 'Cámara' }).click()
-  const cam = page.getByRole('dialog', { name: 'Tomar foto' })
+  const cam = picker
   await expect(cam.getByRole('alert')).toHaveText(/permiso de cámara/)
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), cam.getByRole('button', { name: 'Usar la cámara del teléfono' }).click()])
   await chooser.setFiles({ name: 'part.png', mimeType: 'image/png', buffer: PNG })
@@ -157,8 +152,8 @@ test('without camera access, the phone camera is offered instead', async ({ page
 
 test('a mark can be picked again to move it, recolor it, edit its text or delete it', async ({ page }) => {
   test.setTimeout(60_000)
-  const picker = await openEditorOnNewPhoto(page)
-  await picker.getByTestId('photo-camera-input').setInputFiles({ name: 'part.png', mimeType: 'image/png', buffer: PNG })
+  await openEditorOnNewPhoto(page)
+  await page.getByTestId('photo-camera-input').setInputFiles({ name: 'part.png', mimeType: 'image/png', buffer: PNG })
   const preview = page.getByRole('dialog', { name: '¿Usar esta foto?' })
   await preview.getByRole('button', { name: 'Marcar o escribir en la foto' }).click()
   const editor = page.getByRole('dialog', { name: 'Marcar la foto' })
@@ -214,4 +209,17 @@ test('a mark can be picked again to move it, recolor it, edit its text or delete
   await expect(editor.getByTestId('editor-selection')).toHaveCount(0)
   await editor.getByTestId('editor-save').click()
   await expect(preview.locator('svg[data-shapes="1"]')).toBeVisible()
+})
+
+test('the gallery is inside the camera, and closing the camera leaves the photo for later', async ({ page }) => {
+  const cam = await openEditorOnNewPhoto(page)
+  await expect(cam.getByTestId('camera-shoot')).toBeVisible()
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), cam.getByRole('button', { name: 'Galería' }).click()])
+  await chooser.setFiles({ name: 'part.png', mimeType: 'image/png', buffer: PNG })
+  const preview = page.getByRole('dialog', { name: '¿Usar esta foto?' })
+  await expect(preview).toBeVisible()
+  await expect(cam).toBeHidden()
+  await preview.getByRole('button', { name: 'Cancelar' }).click()
+  await expect(preview).toBeHidden()
+  await expect(cam).toBeHidden()
 })

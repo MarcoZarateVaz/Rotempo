@@ -3,13 +3,8 @@
     "name": "Rotempo"
   },
   "nav": {
-    "work": "Lavoro",
-    "admin": "Amministrazione",
-    "dashboard": "Cruscotto",
     "jobs": "Lavori",
     "settings": "Impostazioni",
-    "switchToWork": "Vai alla vista Lavoro",
-    "switchToAdmin": "Vai alla vista Amministrativa",
     "timesheet": "Foglio ore",
     "stats": "Medie",
     "catalogs": "Cataloghi",
@@ -17,7 +12,11 @@
     "people": "Personale",
     "health": "Salute officina",
     "myTime": "Il mio tempo",
-    "more": "Altro"
+    "more": "Altro",
+    "hours": "Ore",
+    "shop": "Officina",
+    "board": "Bacheca",
+    "main": "Menu"
   },
   "lang": {
     "label": "Lingua",
@@ -28,8 +27,7 @@
   "theme": {
     "label": "Tema",
     "light": "Chiaro",
-    "dark": "Scuro",
-    "toggle": "Cambia tema chiaro/scuro"
+    "dark": "Scuro"
   },
   "work": {
     "title": "Bacheca timbrature",
@@ -54,7 +52,23 @@
     "notPersisted": "Archiviazione persistente non concessa: il browser potrebbe eliminare dati se lo spazio è poco",
     "requestPersist": "Richiedi archiviazione persistente",
     "lowSpace": "Lo spazio su questo dispositivo sta finendo",
-    "version": "Versione {{version}}"
+    "version": "Versione {{version}}",
+    "group": {
+      "phone": "Questo telefono",
+      "backup": "Backup e dati",
+      "pin": "PIN e blocco",
+      "schedule": "Orario e festivi",
+      "measures": "Foto e coppia",
+      "reports": "Report ed Excel"
+    },
+    "groupHelp": {
+      "phone": "Tecnico o responsabile, lingua e tema.",
+      "backup": "Salvare una copia, ripristinarla e vedere lo spazio.",
+      "pin": "Cambiare il PIN e quando viene chiesto.",
+      "schedule": "Entrata, uscita, pranzo e giorni senza lavoro.",
+      "measures": "Qualità delle foto e valori di coppia.",
+      "reports": "Esportare tutto in Excel e intestazione del PDF."
+    }
   },
   "pwa": {
     "updateAvailable": "È disponibile un aggiornamento.",
@@ -113,7 +127,8 @@
     "yes": "Sì",
     "no": "No",
     "less": "Uno in meno",
-    "more": "Uno in più"
+    "more": "Uno in più",
+    "moreOptions": "Altre opzioni"
   },
   "status": {
     "received": "Ricevuto",
@@ -231,7 +246,11 @@
     "addPhotosTitle": "Salvare anche le foto?",
     "addPhotosMsg": "Ci sono {{count}} foto su questo telefono. Il file può essere molto grande e lento da creare. Includerle?",
     "addPhotosYes": "Sì, includi le foto",
-    "containsNoPhotos": "Contiene {{jobs}} lavori e {{entries}} sessioni, senza foto. Le foto di questo telefono restano come sono."
+    "containsNoPhotos": "Contiene {{jobs}} lavori e {{entries}} sessioni, senza foto. Le foto di questo telefono restano come sono.",
+    "missing": "Manca il tuo backup",
+    "doIt": "Fallo",
+    "unprotected": "Il browser potrebbe cancellare i dati",
+    "protectIt": "Proteggili"
   },
   "data": {
     "title": "Dati",
@@ -300,7 +319,6 @@
     "searchHint": "Ordine, cliente, tipo, modello, note…",
     "searchHintCompany": "Cliente, ordine, modello, serie…",
     "reworkTag": "Rilavorazione",
-    "orderTag": "Ordine {{order}}",
     "noCustomer": "Nessun cliente",
     "noOrder": "Nessun numero d'ordine",
     "overdue": "In ritardo",
@@ -336,10 +354,9 @@
     "duplicate": "Duplica",
     "duplicateTitle": "Nuovo lavoro (copia)",
     "saveAndHome": "Salva e torna ai lavori",
-    "more": "Altro",
     "hoursTitle": "Ore",
     "moreHours": "Vedi altri numeri",
-    "pickOrType": "Scegli dall'elenco o scrivine uno nuovo",
+    "pickOrType": "Scegli o scrivi",
     "willAdd": "È nuovo: si aggiunge all'elenco al salvataggio.",
     "moreOptions": "Altre opzioni (modo di misurare, rilavorazione, caso speciale)",
     "receivedHelp": "Lasciala vuota se non si sa quando è arrivato.",
@@ -372,7 +389,17 @@
     "sameWorkJoin": "Unisci con questo",
     "sameWorkAsk": "Unire i due lavori?",
     "sameWorkDone": "Lavori uniti.",
-    "sameWorkFailed": "Non è stato possibile unirli. Non è cambiato nulla."
+    "sameWorkFailed": "Non è stato possibile unirli. Non è cambiato nulla.",
+    "chipDone": "Finiti",
+    "chipShipped": "In magazzino",
+    "filters": "Filtri",
+    "filtersClear": "Togli filtri",
+    "filtersShow_one": "Mostra {{count}} lavoro",
+    "filtersShow_other": "Mostra {{count}} lavori",
+    "nothingFound": "Nessun lavoro trovato.",
+    "nothingHere": "Nessun lavoro qui.",
+    "searchAll": "Cerca in tutti",
+    "nextStage": "poi {{stage}}"
   },
   "sessions": {
     "count_one": "{{count}} sessione",
@@ -719,7 +746,8 @@
       "failed": "Non è stato possibile scattare la foto. Riprova.",
       "usePhoneCamera": "Usa la fotocamera del telefono",
       "retry": "Riprova"
-    }
+    },
+    "none": "Nessuna"
   },
   "laser": {
     "title": "Marcatura laser",
@@ -814,7 +842,9 @@
     "wait": "Attesa",
     "waitMin": "Attesa (min)",
     "add": "Aggiungi ricambio",
-    "none": "Nessun ricambio."
+    "none": "Nessun ricambio.",
+    "short": "Ricambi",
+    "noneShort": "Nessuno"
   },
   "approval": {
     "title": "Approvazione finale",
@@ -877,7 +907,7 @@
     "page": "Pagina {{n}} di {{total}}",
     "language": "Lingua del rapporto",
     "includePhotos": "Includi foto (con annotazioni)",
-    "help": "Generato su questo dispositivo con tutto ciò che è stato registrato: tempi per fase e per persona, attese, schede, ricambi, checklist, note, foto per fase e firma.",
+    "help": "Generato su questo telefono con tutto ciò che è stato registrato: tempi per fase e per persona, attese, coppia, grasso, ricambi, checklist, note e foto.",
     "download": "Scarica PDF",
     "generating": "Generazione…",
     "error": "Impossibile generare il PDF.",
@@ -930,17 +960,17 @@
   },
   "people": {
     "title": "Personale",
-    "help": "Tecnici, capi reparto e manager. Il capo reparto registra entrata e uscita di ognuno sulla bacheca timbrature.",
+    "help": "Tecnici, responsabili e manager. Il responsabile raccoglie i report di tutti.",
     "add": "Aggiungi persona",
     "name": "Nome",
     "role": "Ruolo",
     "roles": {
       "technician": "Tecnico",
-      "area_lead": "Capo reparto",
+      "area_lead": "Responsabile",
       "manager": "Manager"
     },
     "countsForStats": "Conta nelle medie",
-    "countsHelp": "Per impostazione predefinita solo i tecnici contano nelle medie individuali e di squadra. Capi reparto e manager possono essere timbrati su un lavoro; il loro tempo viene registrato ma non cambia le medie, a meno che tu non attivi questa opzione.",
+    "countsHelp": "Per impostazione predefinita solo i tecnici contano nelle medie individuali e di squadra. Responsabili e manager possono essere timbrati su un lavoro; il loro tempo viene registrato ma non cambia le medie, a meno che tu non attivi questa opzione.",
     "active": "Attivo",
     "none": "Nessun membro del personale.",
     "nameRequired": "Scrivi il nome.",
@@ -1007,7 +1037,8 @@
     "daysIn_one": "registrato da ieri",
     "daysIn_other": "registrato da {{count}} giorni",
     "vsEstimate": "{{real}} su ~{{est}} stimate",
-    "overEstimate": "sopra il solito"
+    "overEstimate": "sopra il solito",
+    "inTo": "Entrata: {{stage}}"
   },
   "health": {
     "title": "Salute officina",
@@ -1104,13 +1135,13 @@
     "deletedOn": "Eliminato il {{date}}",
     "restore": "Ripristina",
     "purge": "Elimina per sempre",
-    "purgeMessage": "Il lavoro viene cancellato con sessioni, foto e schede. Non si può annullare (solo da un backup).",
+    "purgeMessage": "Il lavoro viene cancellato con sessioni, foto e misure. Non si può annullare (solo da un backup).",
     "empty": "Svuota cestino",
-    "emptyMessage_one": "{{count}} lavoro viene cancellato per sempre con sessioni, foto e schede. Non si può annullare (solo da un backup).",
-    "emptyMessage_other": "{{count}} lavori vengono cancellati per sempre con sessioni, foto e schede. Non si può annullare (solo da un backup)."
+    "emptyMessage_one": "{{count}} lavoro viene cancellato per sempre con sessioni, foto e misure. Non si può annullare (solo da un backup).",
+    "emptyMessage_other": "{{count}} lavori vengono cancellati per sempre con sessioni, foto e misure. Non si può annullare (solo da un backup)."
   },
   "torque": {
-    "title": "Misure di coppia",
+    "title": "Coppia",
     "conditions": "Condizioni della prova (facoltativo)",
     "conditionsHint": "Programma, velocità, carico… (es. #20 · 400 · 200)",
     "spindle": "SN",
@@ -1223,7 +1254,10 @@
     "pdfYes": "Sì, riempiti di grasso",
     "pdfNo": "No, consegnati vuoti (senza grasso)",
     "excel": "Riempiti di grasso",
-    "byStage": "Si risponde da sola: finire la fase Riempimento di grasso segna Sì, saltarla segna No. Puoi cambiarlo qui."
+    "byStage": "Si risponde da sola: finire la fase Riempimento di grasso segna Sì, saltarla segna No. Puoi cambiarlo qui.",
+    "none": "Senza risposta",
+    "shortYes": "Con grasso",
+    "shortNo": "Vuoti"
   },
   "guide": {
     "title": "Guida passo passo",
@@ -1303,7 +1337,6 @@
     "sameOrderDone": "Avevi già l'ordine {{order}} con un altro tipo o modello. Se è lo stesso lavoro, importa questo file da solo e scegli «Unisci a un altro lavoro».",
     "extraPieces": "Controlla i pezzi: ne risultano {{total}} annotati e la quantità è {{quantity}}.",
     "giveBack": "Invia avanzamento al team",
-    "giveBackHelp": "Restituisce il lavoro ai tecnici con le fasi e le ore di tutti.",
     "finishedTitle": "Lavoro finito",
     "finishedText": "Invialo al capo reparto perché veda le tue ore. Se lo lasci per dopo, resta in Aperti.",
     "later": "Dopo",
@@ -1328,20 +1361,22 @@
     "otherName": "Nome per distinguerla",
     "noOrderSimilar": "È arrivato senza numero d'ordine. Hai già lavori aperti di quel modello: {{jobs}}. Se è lo stesso lavoro, scegli «Unisci a un altro lavoro».",
     "noOrderDone": "È arrivato senza numero d'ordine. Aggiungilo nel lavoro per poterlo unire agli altri.",
-    "twin": "C'è già un altro lavoro con lo stesso ordine e modello. Apri questo lavoro per unirli."
+    "twin": "C'è già un altro lavoro con lo stesso ordine e modello. Apri questo lavoro per unirli.",
+    "importShort": "Importa",
+    "send": "Invia"
   },
   "device": {
-    "title": "Questo telefono: tecnico o capo area",
+    "title": "Tecnico o responsabile?",
     "question": "Chi usa questo telefono?",
-    "help": "Ogni tecnico timbra il proprio tempo sul suo telefono. Il capo reparto raccoglie i report di tutti.",
+    "help": "Ogni tecnico timbra il proprio tempo sul suo telefono. Il responsabile raccoglie i report di tutti.",
     "tech": "Sono un tecnico",
     "techHelp": "Timbro entrata e uscita, scatto foto e compilo coppia e grasso.",
-    "lead": "Sono il capo reparto",
+    "lead": "Sono il responsabile",
     "leadHelp": "Vedo i lavori di tutti, le medie e la salute dell'officina.",
     "yourName": "Il tuo nome",
     "nameRequired": "Scrivi il tuo nome.",
     "roleTech": "Tecnico: {{name}}",
-    "roleLead": "Capo reparto",
+    "roleLead": "Responsabile",
     "change": "Cambia tecnico / capo",
     "whoAreYou": "Chi sei?",
     "pickYourself": "Scegli il tuo nome dalla lista o scrivilo.",
@@ -1365,7 +1400,7 @@
     "piece": "Pezzo",
     "spring1": "Molla 1 (colore · kg)",
     "spring2": "Linee della molla 2",
-    "summary": "{{filled}} di {{total}} pezzi compilati"
+    "missing": "Mancano {{n}} di {{total}}"
   },
   "springs": {
     "none": "Senza colore",
@@ -1543,7 +1578,6 @@
   },
   "names": {
     "title": "Clienti e pezzi",
-    "open": "Modifica o elimina",
     "settingsHelp": "Correggi o elimina i nomi salvati su questo telefono.",
     "help": "Tocca un nome per correggerlo o eliminarlo. La modifica vale solo su questo telefono.",
     "models": "Modelli di pezzo",
@@ -1569,5 +1603,20 @@
     "joinJobs_other": "Unendoli, i {{count}} lavori di «{{from}}» passano a «{{into}}».",
     "joinFinal": "Dopo non si possono separare.",
     "join": "Unisci"
+  },
+  "more": {
+    "people": "Chi lavora in officina e il suo ruolo.",
+    "catalogs": "Tipi di lavoro, fasi, modelli e clienti.",
+    "board": "Timbrare l'entrata o l'uscita di qualcuno da questo telefono.",
+    "trash": "Lavori eliminati che puoi ancora ripristinare.",
+    "settings": "Tema, lingua, backup, orario, Excel e altro."
+  },
+  "myTime": {
+    "others": "Altri lavori",
+    "new": "Nuovo",
+    "empty": "Non hai lavori aperti. Tocca Nuovo per iniziarne uno.",
+    "noOthers": "Non ci sono altri lavori aperti.",
+    "today": "Oggi in totale: {{hours}}",
+    "receive": "Ricevi da un collega"
   }
 }

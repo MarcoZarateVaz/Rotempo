@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { completeSetup } from './helpers.ts'
+import { completeSetup, jobMenu, myJobMenu } from './helpers.ts'
 
 test.describe.configure({ timeout: 90_000 })
 
@@ -33,9 +33,9 @@ test('one order with three kinds of piece is one card: each side has its stages 
   await completeSetup(page, { tech: 'Ana Técnica' })
   await order(page)
   await page.goto('./#/work')
-  const card = page.getByTestId('order-card')
-  await expect(card).toHaveCount(1)
-  await expect(card).toContainText('Total de la orden')
+  const card = page.getByTestId('my-job')
+  await expect(card).toContainText('WO-104777')
+  await expect(page.getByTestId('other-jobs')).toHaveCount(0)
   await expect(card.getByTestId('sides').getByRole('button')).toHaveCount(3)
   await shot(page, '6-mi-tiempo')
 
@@ -66,7 +66,7 @@ test('one order with three kinds of piece is one card: each side has its stages 
     await jobCard.getByRole('link', { name: model }).click()
     await expect(page.getByTestId('sides').getByRole('button')).toHaveCount(3)
     if (!i) await shot(page, '10-detalle')
-    await page.getByRole('button', { name: 'Terminar trabajo' }).first().click()
+    await jobMenu(page, 'Terminar trabajo')
     await page.getByRole('dialog', { name: 'Terminar trabajo' }).getByRole('button', { name: 'Terminé todo el trabajo' }).click()
     const sent = page.getByRole('dialog', { name: 'Trabajo terminado' })
     if (i < 2) {
@@ -119,7 +119,7 @@ test('the whole order passes to another technician in one code', async ({ page }
   await completeSetup(page, { tech: 'Ana Técnica' })
   await order(page)
   await page.goto('./#/work')
-  await page.getByRole('button', { name: /^Pasar a un compañero/ }).click()
+  await myJobMenu(page, 'Pasar a un compañero')
   const dlg = page.getByRole('dialog', { name: 'Pasar a un compañero' })
   await expect(dlg.getByTestId('handoff-qr')).toBeVisible()
   for (const [, m] of KINDS) await expect(dlg).toContainText(m)

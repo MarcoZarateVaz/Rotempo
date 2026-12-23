@@ -11,6 +11,8 @@
  * Components use the semantic tokens below, never raw hex values.
  */
 :root {
+  color-scheme: light; /* the browser's own parts: calendar icon, lists, scroll bars */
+  accent-color: var(--safety-yellow);
   --steel: #4a5561;
   --graphite: #171b21;
   --surface: #eceff2;        /* page */
@@ -41,6 +43,7 @@
   --series-other: #7a8590;
 }
 [data-theme="dark"] {
+  color-scheme: dark;
   --steel: #8d99a6;
   --graphite: #eef1f4;
   --surface: #0e1115;
@@ -70,8 +73,8 @@
 @theme inline {
   --font-sans: "Inter Variable", "Roboto", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, "Cascadia Mono", monospace;
-  /* Display serif for the health page headings: system fonts only, nothing downloaded. */
-  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  /* The smallest text in the app: 13 px, readable at arm's length on the bench (12 px before 1.50). */
+  --text-xs: 0.8125rem;
   --color-steel: var(--steel);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -129,7 +132,7 @@ body {
   }
   /* Small uppercase label used on panels and readouts (HMI style). */
   .eyebrow {
-    @apply text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-muted;
+    @apply text-xs font-semibold uppercase tracking-[0.06em] text-muted;
   }
   /* Numeric readouts: timers, gauges, counts. */
   .readout {
@@ -183,7 +186,6 @@ body {
   .page-fade { animation: page-fade 0.25s ease-out backwards; }
   /* A card with a side per kind of piece (1.43): it turns over to the side touched. */
   .card-flip { animation: card-flip 0.38s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
-  .page-zoom { animation: page-zoom 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; transform-origin: 50% 0; }
   /* Blocks that already rise on their own (.rise, Shop health) keep their own timing. */
   [data-page-motion] > * > :not(.rise) { animation: page-item 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; animation-delay: 0.44s; }
   [data-page-motion] > * > :nth-child(1):not(.rise) { animation-delay: 0.04s; }
@@ -202,5 +204,4 @@ body {
 @keyframes page-back { from { opacity: 0; transform: translate3d(-28px, 0, 0); } }
 @keyframes page-fade { from { opacity: 0; transform: translate3d(0, 6px, 0); } }
 @keyframes card-flip { from { opacity: 0.2; transform: perspective(900px) rotateY(var(--flip-from, 90deg)); } }
-@keyframes page-zoom { from { opacity: 0; transform: scale(0.97); } }
 @keyframes page-item { from { opacity: 0; transform: translate3d(0, 8px, 0); } }

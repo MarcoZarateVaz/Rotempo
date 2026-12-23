@@ -49,7 +49,7 @@ export function Dashboard() {
   const gauge = (label: string, value: string, tone: 'ok' | 'warn' | 'alert' | 'neutral', Icon: Icon) => (
     <div className="relative overflow-hidden rounded-xl border border-border bg-surface-2 p-4 pt-5 shadow-panel">
       <span aria-hidden className={`absolute inset-x-0 top-0 h-1 ${tone === 'ok' ? 'bg-ok' : tone === 'warn' ? 'bg-accent' : tone === 'alert' ? 'bg-alert' : 'bg-surface-3'}`} />
-      <p className="eyebrow flex items-center gap-2"><Icon size={15} className={tone === 'ok' ? 'text-ok' : tone === 'warn' ? 'text-warn' : tone === 'alert' ? 'text-alert' : ''} />{label}</p>
+      <p className="eyebrow flex items-center gap-2"><Icon size={15} className={'shrink-0 ' + (tone === 'ok' ? 'text-ok' : tone === 'warn' ? 'text-warn' : tone === 'alert' ? 'text-alert' : '')} />{label}</p>
       <p className="readout mt-3 text-[2rem] leading-none sm:text-4xl">{value}</p>
     </div>
   )
@@ -59,7 +59,7 @@ export function Dashboard() {
       <ShopTabs />
       <h1 className="text-2xl font-bold tracking-tight">{t('shop.summary')}</h1>
       {due && (
-        <Link to="/admin/settings" role="alert" className="notice notice-warn card-link items-center">
+        <Link to="/admin/settings/backup" role="alert" className="notice notice-warn card-link items-center">
           <AlertIcon className="shrink-0 text-warn" /> {settings.lastBackupAt ? t('backup.reminderDue', { date: f.date(settings.lastBackupAt) }) : t('backup.reminderNever')}
         </Link>
       )}
@@ -75,7 +75,7 @@ export function Dashboard() {
           <span className="min-w-0 flex-1">
             {working.map((e) => {
               const j = jobById.get(e.jobId)
-              return <span key={e.id} className="mr-3 inline-block"><b className="font-semibold">{data.people.find((p) => p.id === e.personId)?.name ?? '—'}</b> <span className="text-muted">· {j ? names.jobTitle(j) : '—'}</span></span>
+              return <span key={e.id} className="mr-3 inline-block"><b className="font-semibold">{data.people.find((p) => p.id === e.personId)?.name ?? '—'}</b> <span className="text-muted">· {j ? [names.customer(j.customerId), j.orderNumber].filter(Boolean).join(' ') || names.jobTitle(j) : '—'}</span></span>
             })}
             {waiting > 0 && <span className="text-warn">{t('dashboard.waitingJobs', { count: waiting })}</span>}
           </span>
@@ -88,8 +88,12 @@ export function Dashboard() {
         <ul className="divide-y divide-border">
           {open.slice(0, 12).map((j) => (
             <li key={j.id}>
-              <Link to={`/admin/jobs/${j.id}`} className="-mx-2 flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 rounded-lg px-2 py-2 transition-colors hover:bg-surface-3">
-                <span className="min-w-0 flex-1 truncate font-medium">{names.jobTitle(j)}{j.orderNumber && <span className="font-mono font-normal text-muted"> · {j.orderNumber}</span>}</span>
+              <Link to={`/admin/jobs/${j.id}`} className="-mx-2 flex min-h-11 items-start gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-surface-3">
+                <span className="min-w-0 flex-1">
+                  <span className={`block break-words font-semibold ${j.customerId ? '' : 'text-muted'}`}>{names.customer(j.customerId) || t('jobs.noCustomer')}</span>
+                  <span className={`block text-sm ${j.orderNumber ? 'font-mono' : 'text-muted'}`}>{j.orderNumber || t('jobs.noOrder')}</span>
+                  <span className="block break-words text-sm text-muted">{names.jobTitle(j)}</span>
+                </span>
                 <StatusBadge job={j} now={now} />
               </Link>
             </li>

@@ -22,7 +22,7 @@ export async function completeSetup(page: Page, opts: { demo?: boolean; tech?: s
     await page.getByRole('textbox', { name: 'Tu nombre' }).fill(opts.tech)
     await page.getByRole('button', { name: 'Guardar' }).click()
   } else {
-    await page.getByRole('button', { name: /Soy líder de área/ }).click()
+    await page.getByRole('button', { name: /Soy líder/ }).click()
   }
   // typePin checks every digit landed (under load a key can be lost and the step never advances).
   await expect(page.getByRole('heading', { name: 'Crea tu PIN' })).toBeVisible()
@@ -58,7 +58,7 @@ export async function punchIn(page: Page, person: string) {
 }
 
 export async function loadDemo(page: Page) {
-  await page.goto('./#/admin/settings')
+  await page.goto('./#/admin/settings/backup')
   await page.getByRole('button', { name: 'Cargar datos de prueba' }).click()
   await page.getByRole('dialog').getByRole('textbox').fill('DEMO')
   // The app reloads itself after loading the demo data.
@@ -91,6 +91,38 @@ export async function typePin(page: Page, pin: string) {
 /** Opens a job-page section (Etapas, Sesiones, Historial…) if it is closed. They start closed. */
 export async function openSection(page: Page, title: string | RegExp) {
   const details = page.locator('details', { has: page.getByRole('heading', { name: title }) })
-  if (!(await details.evaluate((d: HTMLDetailsElement) => d.open))) await details.locator('summary').click()
+  if (!(await details.evaluate((d: HTMLDetailsElement) => d.open))) await details.locator('> summary').click()
   await expect(details).toHaveJSProperty('open', true)
 }
+
+/** An open job on "My time" (a technician's phone): the card on screen or a row under it. */
+export const openJob = (page: Page, order: string) =>
+  page.locator('[data-testid="my-job"], [data-testid="other-jobs"] > li').filter({ hasText: `WO-${order}` })
+
+/** Something of the ⋯ menu of the job on screen in "My time". */
+export async function myJobMenu(page: Page, item: string) {
+  await page.getByTestId('my-job').getByRole('button', { name: 'Más opciones' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: item, exact: true }).click()
+}
+
+/** Finishes a job from "My time": from its card, or from its page when it is one of the others. */
+export async function finishJob(page: Page, order: string, how = 'Terminé todo el trabajo') {
+  await page.goto('./#/work')
+  await expect(openJob(page, order)).toBeVisible()
+  if ((await openJob(page, order).getAttribute('data-testid')) === 'my-job') await myJobMenu(page, 'Terminar trabajo')
+  else {
+    await openJob(page, order).getByRole('link').click()
+    await jobMenu(page, 'Terminar trabajo')
+  }
+  await page.getByRole('dialog', { name: 'Terminar trabajo' }).getByRole('button', { name: how }).click()
+}
+
+/** A row of the job page's ⋯ (1.50): Editar, En espera, Terminar trabajo, Duplicar, Borrar… */
+export async function jobMenu(page: Page, item: string) {
+  await page.getByRole('main').getByRole('button', { name: 'Más opciones', exact: true }).click()
+  const menu = page.getByRole('dialog')
+  await menu.getByRole('button', { name: item, exact: true }).or(menu.getByRole('link', { name: item, exact: true })).click()
+}
+
+/** The job page's "PDF" button opens the ways to get it. */
+export const openPdf = (page: Page) => page.getByRole('button', { name: 'PDF', exact: true }).click()

@@ -5,8 +5,8 @@ test('"Guardar y volver a trabajos" saves the field being typed and goes back to
   await completeSetup(page, { demo: true })
   await page.goto('./#/admin/jobs')
   await page.getByRole('link', { name: /ORD-DEMO-100/ }).click()
-  const panel = page.locator('section', { has: page.getByRole('heading', { name: 'Mediciones de torque' }) })
-  await openSection(page, 'Mediciones de torque')
+  const panel = page.locator('section', { has: page.getByRole('heading', { name: 'Torque', exact: true }) })
+  await openSection(page, /^Torque$/)
   await panel.getByRole('button', { name: /Medir spindles/ }).click()
   // Still in the field (it saves when you leave it).
   await panel.getByLabel('Condiciones de la prueba').fill('#20 · 400 · 200')
@@ -14,7 +14,7 @@ test('"Guardar y volver a trabajos" saves the field being typed and goes back to
   await expect(page).toHaveURL(/#\/admin\/jobs$/)
   await expect(page.locator('main h1')).toHaveText('Trabajos')
   await page.goBack()
-  await expect(page.locator('section', { has: page.getByRole('heading', { name: 'Mediciones de torque' }) }).getByLabel('Condiciones de la prueba')).toHaveValue('#20 · 400 · 200')
+  await expect(page.locator('section', { has: page.getByRole('heading', { name: 'Torque', exact: true }) }).getByLabel('Condiciones de la prueba')).toHaveValue('#20 · 400 · 200')
   // Only at the end of the page since 1.40.
   await expect(page.getByRole('button', { name: 'Guardar y volver a trabajos' })).toHaveCount(1)
 })

@@ -3,13 +3,8 @@
     "name": "Rotempo"
   },
   "nav": {
-    "work": "Work",
-    "admin": "Admin",
-    "dashboard": "Dashboard",
     "jobs": "Jobs",
     "settings": "Settings",
-    "switchToWork": "Go to Work view",
-    "switchToAdmin": "Go to Admin view",
     "timesheet": "Timesheet",
     "stats": "Averages",
     "catalogs": "Catalogs",
@@ -17,7 +12,11 @@
     "people": "Staff",
     "health": "Shop health",
     "myTime": "My time",
-    "more": "More"
+    "more": "More",
+    "hours": "Hours",
+    "shop": "Shop",
+    "board": "Board",
+    "main": "Menu"
   },
   "lang": {
     "label": "Language",
@@ -28,8 +27,7 @@
   "theme": {
     "label": "Theme",
     "light": "Light",
-    "dark": "Dark",
-    "toggle": "Toggle light/dark theme"
+    "dark": "Dark"
   },
   "work": {
     "title": "Punch board",
@@ -54,7 +52,23 @@
     "notPersisted": "Persistent storage not granted: the browser may delete data when space runs low",
     "requestPersist": "Request persistent storage",
     "lowSpace": "Storage on this device is running low",
-    "version": "Version {{version}}"
+    "version": "Version {{version}}",
+    "group": {
+      "phone": "This phone",
+      "backup": "Backup and data",
+      "pin": "PIN and lock",
+      "schedule": "Work hours and holidays",
+      "measures": "Photos and torque",
+      "reports": "Reports and Excel"
+    },
+    "groupHelp": {
+      "phone": "Technician or lead, language and theme.",
+      "backup": "Save a copy, restore it and see the space used.",
+      "pin": "Change the PIN and when it is asked for.",
+      "schedule": "Start, end, lunch and days off.",
+      "measures": "Photo quality and torque values.",
+      "reports": "Export everything to Excel, and the PDF header."
+    }
   },
   "pwa": {
     "updateAvailable": "An update is available.",
@@ -113,7 +127,8 @@
     "yes": "Yes",
     "no": "No",
     "less": "One less",
-    "more": "One more"
+    "more": "One more",
+    "moreOptions": "More options"
   },
   "status": {
     "received": "Received",
@@ -231,7 +246,11 @@
     "addPhotosTitle": "Back up the photos too?",
     "addPhotosMsg": "There are {{count}} photos on this phone. The file can be very large and slow to create. Include them?",
     "addPhotosYes": "Yes, include photos",
-    "containsNoPhotos": "Contains {{jobs}} jobs and {{entries}} sessions, no photos. Photos on this phone stay as they are."
+    "containsNoPhotos": "Contains {{jobs}} jobs and {{entries}} sessions, no photos. Photos on this phone stay as they are.",
+    "missing": "Your backup is missing",
+    "doIt": "Do it",
+    "unprotected": "The browser could clear your data",
+    "protectIt": "Protect them"
   },
   "data": {
     "title": "Data",
@@ -300,7 +319,6 @@
     "searchHint": "Order, customer, type, model, notes…",
     "searchHintCompany": "Customer, order, model, serial…",
     "reworkTag": "Rework",
-    "orderTag": "Order {{order}}",
     "noCustomer": "No customer",
     "noOrder": "No order number",
     "overdue": "Overdue",
@@ -336,10 +354,9 @@
     "duplicate": "Duplicate",
     "duplicateTitle": "New job (copy)",
     "saveAndHome": "Save and back to jobs",
-    "more": "More",
     "hoursTitle": "Hours",
     "moreHours": "See more numbers",
-    "pickOrType": "Pick from the list or type a new one",
+    "pickOrType": "Pick or type a new one",
     "willAdd": "It's new: it is added to the list when you save.",
     "moreOptions": "More options (timing, rework, special case)",
     "receivedHelp": "Leave it empty if nobody knows when it arrived.",
@@ -372,7 +389,17 @@
     "sameWorkJoin": "Join with this one",
     "sameWorkAsk": "Join the two jobs?",
     "sameWorkDone": "Jobs joined.",
-    "sameWorkFailed": "They couldn't be joined. Nothing was changed."
+    "sameWorkFailed": "They couldn't be joined. Nothing was changed.",
+    "chipDone": "Finished",
+    "chipShipped": "In warehouse",
+    "filters": "Filters",
+    "filtersClear": "Clear filters",
+    "filtersShow_one": "Show {{count}} job",
+    "filtersShow_other": "Show {{count}} jobs",
+    "nothingFound": "No jobs found.",
+    "nothingHere": "No jobs here.",
+    "searchAll": "Search all jobs",
+    "nextStage": "next: {{stage}}"
   },
   "sessions": {
     "count_one": "{{count}} session",
@@ -719,7 +746,8 @@
       "failed": "The photo could not be taken. Try again.",
       "usePhoneCamera": "Use the phone's camera",
       "retry": "Try again"
-    }
+    },
+    "none": "None"
   },
   "laser": {
     "title": "Laser marking",
@@ -814,7 +842,9 @@
     "wait": "Wait",
     "waitMin": "Wait (min)",
     "add": "Add part",
-    "none": "No parts."
+    "none": "No parts.",
+    "short": "Parts",
+    "noneShort": "None"
   },
   "approval": {
     "title": "Final approval",
@@ -877,7 +907,7 @@
     "page": "Page {{n}} of {{total}}",
     "language": "Report language",
     "includePhotos": "Include photos (with annotations)",
-    "help": "Built on this device with everything captured: time per stage and per person, waits, sheets, parts, checklists, notes, photos by stage and signature.",
+    "help": "Built on this phone with everything captured: time per stage and per person, waits, torque, grease, parts, checklists, notes and photos.",
     "download": "Download PDF",
     "generating": "Generating…",
     "error": "The PDF could not be generated.",
@@ -930,17 +960,17 @@
   },
   "people": {
     "title": "Staff",
-    "help": "Technicians, area leads and managers. The area lead punches everyone in and out on the punch board.",
+    "help": "Technicians, leads and managers. The lead gathers everyone's reports.",
     "add": "Add person",
     "name": "Name",
     "role": "Role",
     "roles": {
       "technician": "Technician",
-      "area_lead": "Area lead",
+      "area_lead": "Lead",
       "manager": "Manager"
     },
     "countsForStats": "Counts toward averages",
-    "countsHelp": "By default only technicians count toward individual and team averages. Area leads and managers can be punched into a job; their time is recorded but does not change the averages unless you turn this on.",
+    "countsHelp": "By default only technicians count toward individual and team averages. Leads and managers can be punched into a job; their time is recorded but does not change the averages unless you turn this on.",
     "active": "Active",
     "none": "No staff yet.",
     "nameRequired": "Enter the name.",
@@ -1007,7 +1037,8 @@
     "daysIn_one": "punched in since yesterday",
     "daysIn_other": "punched in {{count}} days ago",
     "vsEstimate": "{{real}} of ~{{est}} estimated",
-    "overEstimate": "above the usual"
+    "overEstimate": "above the usual",
+    "inTo": "Punch in: {{stage}}"
   },
   "health": {
     "title": "Shop health",
@@ -1104,13 +1135,13 @@
     "deletedOn": "Deleted {{date}}",
     "restore": "Restore",
     "purge": "Delete forever",
-    "purgeMessage": "The job is erased with its sessions, photos and sheets. This cannot be undone (only from a backup).",
+    "purgeMessage": "The job is erased with its sessions, photos and measurements. This cannot be undone (only from a backup).",
     "empty": "Empty trash",
-    "emptyMessage_one": "{{count}} job is erased for good with its sessions, photos and sheets. This cannot be undone (only from a backup).",
-    "emptyMessage_other": "{{count}} jobs are erased for good with their sessions, photos and sheets. This cannot be undone (only from a backup)."
+    "emptyMessage_one": "{{count}} job is erased for good with its sessions, photos and measurements. This cannot be undone (only from a backup).",
+    "emptyMessage_other": "{{count}} jobs are erased for good with their sessions, photos and measurements. This cannot be undone (only from a backup)."
   },
   "torque": {
-    "title": "Torque measurements",
+    "title": "Torque",
     "conditions": "Test conditions (optional)",
     "conditionsHint": "Program, speed, load… (e.g. #20 · 400 · 200)",
     "spindle": "SN",
@@ -1223,7 +1254,10 @@
     "pdfYes": "Yes, filled with grease",
     "pdfNo": "No, delivered empty (no grease)",
     "excel": "Filled with grease",
-    "byStage": "It answers itself: finishing the Grease filling stage marks Yes, and skipping it marks No. You can change it here."
+    "byStage": "It answers itself: finishing the Grease filling stage marks Yes, and skipping it marks No. You can change it here.",
+    "none": "Not answered",
+    "shortYes": "With grease",
+    "shortNo": "Empty"
   },
   "guide": {
     "title": "Step-by-step guide",
@@ -1303,7 +1337,6 @@
     "sameOrderDone": "You already had order {{order}} with another type or model. If it is the same job, import this file by itself and choose “Join to another job”.",
     "extraPieces": "Check the pieces: {{total}} are written down and the quantity is {{quantity}}.",
     "giveBack": "Send progress to the team",
-    "giveBackHelp": "Gives the job back to the technicians with everyone's stages and hours.",
     "finishedTitle": "Job finished",
     "finishedText": "Send it to the lead so they see your hours. If you leave it for later, it stays in Open.",
     "later": "Later",
@@ -1328,20 +1361,22 @@
     "otherName": "Name to tell them apart",
     "noOrderSimilar": "It came without an order number. You already have open jobs of that model: {{jobs}}. If it is the same job, pick “Join to another job”.",
     "noOrderDone": "It came without an order number. Add it on the job so it can be joined with the others.",
-    "twin": "Another job already has the same order and model. Open this job to join them."
+    "twin": "Another job already has the same order and model. Open this job to join them.",
+    "importShort": "Import",
+    "send": "Send"
   },
   "device": {
-    "title": "This phone: technician or area lead",
+    "title": "Technician or lead?",
     "question": "Who uses this phone?",
-    "help": "Each technician punches their own time on their phone. The area lead gathers everyone's reports.",
+    "help": "Each technician punches their own time on their phone. The lead gathers everyone's reports.",
     "tech": "I'm a technician",
     "techHelp": "I punch in and out, take photos and fill in torque and grease.",
-    "lead": "I'm the area lead",
+    "lead": "I'm the lead",
     "leadHelp": "I see everyone's jobs, the averages and the shop health.",
     "yourName": "Your name",
     "nameRequired": "Type your name.",
     "roleTech": "Technician: {{name}}",
-    "roleLead": "Area lead",
+    "roleLead": "Lead",
     "change": "Switch technician / lead",
     "whoAreYou": "Who are you?",
     "pickYourself": "Pick your name from the list or type it.",
@@ -1365,7 +1400,7 @@
     "piece": "Piece",
     "spring1": "Spring 1 (colour · kg)",
     "spring2": "Spring 2 lines",
-    "summary": "{{filled}} of {{total}} pieces filled in"
+    "missing": "{{n}} of {{total}} missing"
   },
   "springs": {
     "none": "Not colored",
@@ -1543,7 +1578,6 @@
   },
   "names": {
     "title": "Customers and pieces",
-    "open": "Edit or delete",
     "settingsHelp": "Correct or delete the names saved on this phone.",
     "help": "Tap a name to correct or delete it. The change is only on this phone.",
     "models": "Piece models",
@@ -1569,5 +1603,20 @@
     "joinJobs_other": "Joining them moves the {{count}} jobs of “{{from}}” to “{{into}}”.",
     "joinFinal": "They can't be separated afterwards.",
     "join": "Join"
+  },
+  "more": {
+    "people": "Who works in the shop and their role.",
+    "catalogs": "Job types, stages, models and customers.",
+    "board": "Punch someone in or out from this phone.",
+    "trash": "Deleted jobs you can still restore.",
+    "settings": "Theme, language, backup, schedule, Excel and more."
+  },
+  "myTime": {
+    "others": "Other jobs",
+    "new": "New",
+    "empty": "You have no open jobs. Tap New to start one.",
+    "noOthers": "No other open jobs.",
+    "today": "Today in total: {{hours}}",
+    "receive": "Receive from a teammate"
   }
 }

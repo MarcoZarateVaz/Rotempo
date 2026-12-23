@@ -244,7 +244,7 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
       <div className="mb-2 grid grid-cols-6 gap-1" role="group" aria-label={t('photos.editor.tools')}>
         {TOOLS.map(({ id, icon: Icon }) => (
           <button key={id} type="button" aria-pressed={tool === id} onClick={() => pickTool(id)}
-            className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-lg border px-0.5 text-[0.7rem] font-medium transition-colors sm:flex-row sm:gap-2 sm:text-sm ${tool === id ? 'border-transparent bg-accent text-on-accent' : 'border-border bg-surface-2 hover:bg-surface-3'}`}>
+            className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-lg border px-0.5 text-xs font-medium transition-colors sm:flex-row sm:gap-2 sm:text-sm ${tool === id ? 'border-transparent bg-accent text-on-accent' : 'border-border bg-surface-2 hover:bg-surface-3'}`}>
             <Icon size={20} aria-hidden />{t(`photos.tool.${id}`)}
           </button>
         ))}

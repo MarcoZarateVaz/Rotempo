@@ -1,6 +1,6 @@
 import { QuantityInput } from '../../ui/QuantityInput'
 import { Combobox } from '../../ui/Combobox'
-import { PlusIcon, TrashIcon } from '../../ui/icons'
+import { PlusIcon, QrIcon, TrashIcon } from '../../ui/icons'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
@@ -13,6 +13,9 @@ import { isHeadType } from '../torque/ArrivalPanel'
 import { fromLocalInput, toLocalInput } from '../../domain/time'
 import { useSettings } from '../../stores/settingsStore'
 import { useNames } from '../../ui/useNames'
+import { useDevice } from '../../ui/useDevice'
+import { selectControlJob } from '../control/useControl'
+import { ReceiveJobDialog } from '../handoff/HandoffDialogs'
 import { Button } from '../../ui/Button'
 import { estimate, type StatsInput } from '../../domain/stats'
 import { formatHours } from '../../domain/time'
@@ -49,6 +52,7 @@ export function JobForm({ back }: { back?: string } = {}) {
   const f = useFormat()
   const company = useSettings((s) => s.settings.dataMode === 'company')
   const names = useNames()
+  const { tech, owner } = useDevice()
   const existing = useLiveQuery(() => (id ? db.jobs.get(id) : undefined), [id])
   const source = useLiveQuery(() => (fromId ? db.jobs.get(fromId) : undefined), [fromId])
   const existingItems = useLiveQuery(() => (id ? repos.jobs.items(id) : Promise.resolve([] as JobItem[])), [id])
@@ -178,6 +182,8 @@ export function JobForm({ back }: { back?: string } = {}) {
     }
     const created: Job[] = []
     for (const p of added) created.push(await repos.jobs.create(await dataOf(p), itemsOf(p).map((i) => ({ serialNumber: i.serialNumber, position: i.position }))))
+    // On a technician's phone the new job is the one on screen (unless they are working on another).
+    if (tech && created[0]) selectControlJob(created[0].id)
     if (added.length && pieces.length > 1) nav(back ?? '/admin/jobs')
     else nav(existing ? `/admin/jobs/${existing.id}` : back ?? `/admin/jobs/${created[0]!.id}`)
   }
@@ -187,6 +193,7 @@ export function JobForm({ back }: { back?: string } = {}) {
     <>
     <form className="mx-auto max-w-2xl space-y-4" onSubmit={(e) => { e.preventDefault(); void save() }}>
       <h1 className="text-2xl font-bold">{existing ? t('jobs.edit') : source ? t('jobs.duplicateTitle') : t('jobs.new')}</h1>
+      {owner && !existing && !source && <ReceiveJob ownerId={owner.id} />}
       <div className="card grid gap-4 sm:grid-cols-2">
         <div className="space-y-2 sm:col-span-2">
           <OrderInput label={t('jobs.orderOptional')} value={form.orderNumber} onChange={(v) => set('orderNumber', v)}
@@ -286,10 +293,13 @@ export function JobForm({ back }: { back?: string } = {}) {
         <span className="label">{t('jobs.notes')}</span>
         <textarea className="input mt-1 min-h-24 py-2" value={form.notes} onChange={(e) => set('notes', e.target.value)} />
       </label>
-      {error && <p role="alert" className="text-alert">{error}</p>}
-      <div className="flex justify-end gap-2">
-        <Button onClick={() => nav(-1)}>{t('common.cancel')}</Button>
-        <Button type="submit" variant="primary" mutates>{t('common.save')}</Button>
+      {/* Always in sight, however long the form is (1.50). */}
+      <div className="sticky bottom-0 z-20 -mx-4 space-y-2 border-t border-border bg-surface/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:mx-0 sm:rounded-t-xl sm:border-x">
+        {error && <p role="alert" className="text-alert">{error}</p>}
+        <div className="flex justify-end gap-2 max-sm:[&>button]:flex-1">
+          <Button className="min-h-12" onClick={() => nav(-1)}>{t('common.cancel')}</Button>
+          <Button type="submit" variant="primary" mutates className="min-h-12">{t('common.save')}</Button>
+        </div>
       </div>
       <Modal open={!!twin} title={t('jobs.twinTitle')} onClose={() => setTwin(null)}
         footer={<>
@@ -310,4 +320,24 @@ function NameHint({ typed, found }: { typed: string; found?: string }) {
   const { t } = useTranslation()
   if (!typed.trim() || (found && exactName(found) === exactName(typed))) return null
   return <span className="mt-1 block text-xs text-muted">{found ? t('jobs.willUse', { name: found }) : t('jobs.willAdd')}</span>
+}
+
+/** A job a teammate already wrote down: read from their phone instead of typing it again (1.50: it was on My time). */
+function ReceiveJob({ ownerId }: { ownerId: string }) {
+  const { t } = useTranslation()
+  const nav = useNavigate()
+  const [open, setOpen] = useState(false)
+  const added = async (id: string) => {
+    selectControlJob(id)
+    // Working on another job, that one stays on top: say that the new one is in the list.
+    const busy = (await repos.punch.openEntries()).some((e) => e.kind === 'work' && e.personId === ownerId)
+    const job = busy ? await db.jobs.get(id) : undefined
+    nav('/work', { replace: true, state: busy ? { received: job?.orderNumber || t('handoff.theJob') } : undefined })
+  }
+  return (
+    <>
+      <Button mutates icon={QrIcon} className="w-full" onClick={() => setOpen(true)}>{t('myTime.receive')}</Button>
+      <ReceiveJobDialog open={open} onClose={() => setOpen(false)} onAdded={(id) => void added(id)} />
+    </>
+  )
 }

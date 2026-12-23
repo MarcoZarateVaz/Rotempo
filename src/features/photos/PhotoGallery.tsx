@@ -13,24 +13,25 @@ import { Button } from '../../ui/Button'
 import { ConfirmDialog } from '../../ui/ConfirmDialog'
 import { downloadBytes } from '../../ui/files'
 import { useFormat } from '../../ui/hooks'
+import { useNames } from '../../ui/useNames'
 import { ShapesOverlay } from './ShapesOverlay'
 import { Annotator } from './Annotator'
 import { PhotoPicker } from './PhotoPicker'
 
 /** Gallery for any link (job, piece, stage, model) with zoom. Tags and their filter were taken out in 1.40. */
-export function PhotoGallery({ links, title, defaultTags, noStage }: { links: PhotoLinks; title?: string; defaultTags?: PhotoTag[]; /** Only photos not tied to a stage. */ noStage?: boolean }) {
+export function PhotoGallery({ links, title, defaultTags, bare }: { links: PhotoLinks; title?: string; defaultTags?: PhotoTag[]; /** Inside a section that already is a card. */ bare?: boolean }) {
   const { t } = useTranslation()
   const [openId, setOpenId] = useState<string | null>(null)
   const [key, val] = Object.entries(links).find(([, v]) => v) ?? []
   const photos = useLiveQuery(async () => {
     if (!key || !val) return []
     const rows = await db.photos.where(key).equals(val as string).toArray()
-    return rows.filter((p) => !p.deletedAt && !(noStage && p.jobStageId) && Object.entries(links).every(([k, v]) => !v || (p as unknown as Record<string, unknown>)[k] === v)).sort((a, b) => a.createdAt - b.createdAt)
-  }, [key, val, JSON.stringify(links), noStage])
+    return rows.filter((p) => !p.deletedAt && Object.entries(links).every(([k, v]) => !v || (p as unknown as Record<string, unknown>)[k] === v)).sort((a, b) => a.createdAt - b.createdAt)
+  }, [key, val, JSON.stringify(links)])
   const shown = photos ?? []
   const open = photos?.find((p) => p.id === openId)
   return (
-    <section className="card space-y-3">
+    <section className={bare ? 'space-y-3' : 'card space-y-3'}>
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="mr-auto font-semibold">{title ?? t('photos.title')} ({photos?.length ?? 0})</h2>
       </div>
@@ -63,6 +64,8 @@ function Lightbox({ photo, onClose }: { photo: Photo; onClose: () => void }) {
   const { t } = useTranslation()
   const f = useFormat()
   const url = useBlobUrl(photo.blob)
+  const names = useNames()
+  const stage = useLiveQuery(() => (photo.jobStageId ? db.jobStages.get(photo.jobStageId) : undefined), [photo.jobStageId])
   const [annotate, setAnnotate] = useState(false)
   const [del, setDel] = useState(false)
   return (
@@ -77,7 +80,7 @@ function Lightbox({ photo, onClose }: { photo: Photo; onClose: () => void }) {
         {url && <img src={url} alt={photo.caption ?? ''} className="h-full w-full" />}
         <ShapesOverlay shapes={photo.shapes} width={photo.width} height={photo.height} />
       </div>
-      <p className="mt-2 text-sm text-muted">{f.dateTime(photo.createdAt)} · {photo.width}×{photo.height}{photo.original ? ` · ${t('photos.hasOriginal')}` : ''}</p>
+      <p className="mt-2 text-sm text-muted">{stage ? `${names.stage(stage.stageTemplateId)} · ` : ''}{f.dateTime(photo.createdAt)} · {photo.width}×{photo.height}{photo.original ? ` · ${t('photos.hasOriginal')}` : ''}</p>
       <PhotoComment photo={photo} />
       {annotate && <Annotator blob={photo.blob} width={photo.width} height={photo.height} shapes={photo.shapes} open onClose={() => setAnnotate(false)} onSave={async (shapes) => { await repos.photos.update(photo.id, { shapes }); setAnnotate(false) }} />}
       <ConfirmDialog open={del} danger title={t('photos.deleteTitle')} message={t('photos.deleteMessage')} confirmLabel={t('common.delete')}

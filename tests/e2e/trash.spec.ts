@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { completeSetup, PIN, typePin } from './helpers.ts'
+import { PIN, completeSetup, jobMenu, typePin } from './helpers.ts'
 
 test('deleting a job asks for the PIN, the trash restores it and deletes it forever with the PIN', async ({ page }) => {
   await completeSetup(page, { demo: true })
@@ -17,8 +17,7 @@ test('deleting a job asks for the PIN, the trash restores it and deletes it fore
   const jobUrl = page.url()
 
   // Delete: wrong PIN keeps the job, the right one sends it to the trash.
-  await page.getByText('Más', { exact: true }).click()
-  await page.getByRole('button', { name: 'Borrar', exact: true }).click()
+  await jobMenu(page, 'Borrar')
   const dlg = page.getByRole('dialog', { name: 'Borrar trabajo' })
   await expect(dlg.getByText('se va a la papelera')).toBeVisible()
   await typePin(page, '0000')
@@ -36,8 +35,7 @@ test('deleting a job asks for the PIN, the trash restores it and deletes it fore
   await expect(page.getByText('No se encontró el trabajo.')).toHaveCount(0)
 
   // Delete again and erase it for good (asks for the PIN, cancel first).
-  await page.getByText('Más', { exact: true }).click()
-  await page.getByRole('button', { name: 'Borrar', exact: true }).click()
+  await jobMenu(page, 'Borrar')
   await typePin(page, PIN)
   await expect(page).toHaveURL(/#\/admin\/jobs$/)
   await page.getByRole('link', { name: 'Papelera (1)' }).click()

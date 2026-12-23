@@ -7,8 +7,8 @@ test('spindle readings are imported from an Excel file, and the template downloa
   await completeSetup(page, { demo: true })
   await page.goto('./#/admin/jobs')
   await page.getByRole('link', { name: /ORD-DEMO-100/ }).click()
-  const panel = page.locator('section', { has: page.getByRole('heading', { name: 'Mediciones de torque' }) })
-  await openSection(page, 'Mediciones de torque')
+  const panel = page.locator('section', { has: page.getByRole('heading', { name: 'Torque', exact: true }) })
+  await openSection(page, /^Torque$/)
   await panel.getByRole('button', { name: /Medir spindles/ }).click()
   // One typed row first: its SN is already in the table.
   await panel.getByLabel('SN', { exact: true }).fill('2717')

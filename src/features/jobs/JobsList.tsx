@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { buttonBase, buttonSize, buttonVariants } from '../../ui/Button'
-import { PlusIcon, TrashIcon, UsersIcon } from '../../ui/icons'
+import { Button, buttonBase, buttonSize, buttonVariants } from '../../ui/Button'
+import { FilterIcon, PlusIcon, SearchIcon, TrashIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -13,13 +13,17 @@ import { useFormat } from '../../ui/hooks'
 import { STATUSES } from './JobForm'
 import { StatusBadge } from '../../ui/StatusBadge'
 import { useSettings } from '../../stores/settingsStore'
+import { Modal } from '../../ui/Modal'
 import { WeekdayHint } from '../../ui/WeekdayHint'
 import { ImportJobButton } from './ShareJob'
 import { isFinished, useUnsent } from '../../data/sendState'
 import { useDevice } from '../../ui/useDevice'
 import { cardKey, cardStatus, orderCards } from '../../domain/orderCards'
 
-/** History with search and filters (type, model, status, customer, order, serial, dates). */
+/**
+ * Every job, with search (customer, order, model, serial, notes). What is looked for all day is a chip away (open, finished,
+ * in the warehouse); the kind of piece, the exact status and the dates are behind the filter button (1.50).
+ */
 export function JobsList() {
   const { t } = useTranslation()
   const names = useNames()
@@ -31,6 +35,7 @@ export function JobsList() {
   const [q, setQ] = useState('')
   const [status, setStatus] = useState<'' | 'open' | JobStatus>('open')
   const [typeId, setTypeId] = useState('')
+  const [filters, setFilters] = useState(false)
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const data = useLiveQuery(async () => ({
@@ -41,8 +46,8 @@ export function JobsList() {
     people: await db.people.toArray(),
   }), [])
 
-  const rows = useMemo(() => {
-    if (!data) return []
+  const { rows, open } = useMemo(() => {
+    if (!data) return { rows: [], open: 0 }
     // One card per work order (1.43): a card with several kinds of piece counts as open until all of them are finished.
     const cards = new Map(orderCards(data.jobs).map((c) => [cardKey(c[0]!), c]))
     const sidesOf = (j: Job) => cards.get(cardKey(j)) ?? [j]
@@ -61,8 +66,9 @@ export function JobsList() {
       const name = e.personId && personName.get(e.personId)
       if (name) crewBy.set(e.jobId, (crewBy.get(e.jobId) ?? new Set()).add(name))
     }
+    const isOpen = (j: Job) => !isFinished({ status: statusOf(j) }) || toSend(j)
     const found = data.jobs
-      .filter((j) => !status || (status === 'open' ? !isFinished({ status: statusOf(j) }) || toSend(j) : statusOf(j) === status))
+      .filter((j) => !status || (status === 'open' ? isOpen(j) : statusOf(j) === status))
       .filter((j) => !typeId || j.jobTypeId === typeId)
       .filter((j) => !from || j.receivedAt >= new Date(from).getTime())
       .filter((j) => !to || j.receivedAt <= new Date(to).getTime() + 86_399_999)
@@ -73,46 +79,77 @@ export function JobsList() {
       })
       .sort((a, b) => Number(toSend(b)) - Number(toSend(a)) || b.receivedAt - a.receivedAt)
     // Finding one kind of piece brings its whole card.
-    return [...new Map(found.map((j) => [cardKey(j), sidesOf(j)])).values()].map((sides) => ({
+    const rows = [...new Map(found.map((j) => [cardKey(j), sidesOf(j)])).values()].map((sides) => ({
       job: sides.find((j) => !isFinished(j)) ?? sides[0]!, status: cardStatus(sides), toSend: toSend(sides[0]!),
       sides: sides.map((j) => ({ job: j, work: workBy.get(j.id) ?? 0 })),
       work: sides.reduce((a, j) => a + (workBy.get(j.id) ?? 0), 0), crew: [...new Set(sides.flatMap((j) => [...(crewBy.get(j.id) ?? [])]))],
     }))
+    return { rows, open: [...cards.values()].filter((c) => isOpen(c[0]!)).length }
   }, [data, q, status, typeId, from, to, names, schedule, tech, unsent])
 
+  const chips = [['open', `${t('jobs.openOnly')} ${open}`], ['done', t('jobs.chipDone')], ['shipped', t('jobs.chipShipped')], ['', t('common.all')]] as const
+  // How many choices of the filter window are on (a status that has its own chip is not one of them).
+  const extra = [typeId, from, to, chips.some(([k]) => k === status) ? '' : status].filter(Boolean).length
+  const clear = () => { setTypeId(''); setFrom(''); setTo(''); if (!chips.some(([k]) => k === status)) setStatus('open') }
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="mr-auto text-2xl font-bold tracking-tight">{t('nav.jobs')}</h1>
-        <Link to="/admin/jobs/trash" className={`${buttonBase} ${buttonSize()} ${buttonVariants.secondary}`}><TrashIcon size={18} aria-hidden />{t('trash.link', { count: data?.trashed ?? 0 })}</Link>
         <ImportJobButton />
-        <Link to="/admin/jobs/new" className={`${buttonBase} ${buttonSize()} ${buttonVariants.primary}`}><PlusIcon size={18} />{t('jobs.new')}</Link>
+        <Link to="/admin/jobs/new" aria-label={t('jobs.new')} className={`${buttonBase} ${buttonSize()} ${buttonVariants.primary}`}><PlusIcon size={18} />{t('myTime.new')}</Link>
       </div>
-      <div className="card grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <label className="label lg:col-span-2">{t('common.search')}
-          <input type="search" className="input mt-1" value={q} onChange={(e) => setQ(e.target.value)} placeholder={company ? t('jobs.searchHintCompany') : t('jobs.searchHint')} />
-        </label>
-        <label className="label">{t('jobs.status')}
-          <select className="input mt-1" value={status} onChange={(e) => setStatus(e.target.value as typeof status)}>
-            <option value="">{t('common.all')}</option>
-            <option value="open">{t('jobs.openOnly')}</option>
-            {STATUSES.map((s) => <option key={s} value={s}>{t(`status.${s}`)}</option>)}
-          </select>
-        </label>
-        <label className="label">{t('jobs.type')}
-          <select className="input mt-1" value={typeId} onChange={(e) => setTypeId(e.target.value)}>
-            <option value="">{t('common.all')}</option>
-            {names.data?.jobTypes.filter((x) => !x.deletedAt).map((x) => <option key={x.id} value={x.id}>{names.jobType(x.id)}</option>)}
-          </select>
-        </label>
-        <div className="grid grid-cols-2 gap-2">
-          <label className="label">{t('common.from')}<input type="date" className="input mt-1" value={from} onChange={(e) => setFrom(e.target.value)} />
-            <WeekdayHint value={from} /></label>
-          <label className="label">{t('common.to')}<input type="date" className="input mt-1" value={to} onChange={(e) => setTo(e.target.value)} />
-            <WeekdayHint value={to} /></label>
+      <div className="flex gap-2">
+        <div className="relative min-w-0 flex-1">
+          <SearchIcon size={20} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+          <input type="search" className="input min-h-12 !pl-10" aria-label={t('common.search')} value={q} onChange={(e) => setQ(e.target.value)} placeholder={company ? t('jobs.searchHintCompany') : t('jobs.searchHint')} />
         </div>
+        <Button className={`relative min-h-12 px-3.5 ${extra ? '!border-accent' : ''}`} icon={FilterIcon} onClick={() => setFilters(true)} aria-label={extra ? `${t('jobs.filters')} (${extra})` : t('jobs.filters')} title={t('jobs.filters')}>
+          {extra > 0 && <span aria-hidden className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-xs font-bold text-on-accent">{extra}</span>}
+        </Button>
       </div>
-      <p className="text-sm text-muted" aria-live="polite">{t('jobs.count', { count: rows.length })}</p>
+      <div role="group" aria-label={t('jobs.status')} className="flex flex-wrap gap-1.5">
+        {chips.map(([k, label]) => (
+          <button key={k} type="button" aria-pressed={status === k} onClick={() => setStatus(k)}
+            className={`min-h-11 rounded-full border px-2.5 text-[0.8125rem] font-semibold transition-colors ${status === k ? 'border-text bg-text text-surface' : 'border-border-strong text-muted hover:text-text'}`}>{label}</button>
+        ))}
+      </div>
+      <Modal sheet open={filters} title={t('jobs.filters')} onClose={() => setFilters(false)}
+        footer={<>
+          <Button disabled={!extra} onClick={clear}>{t('jobs.filtersClear')}</Button>
+          <Button variant="primary" onClick={() => setFilters(false)}>{t('jobs.filtersShow', { count: rows.length })}</Button>
+        </>}>
+        <div className="grid gap-3">
+          <label className="label">{t('jobs.type')}
+            <select className="input mt-1" value={typeId} onChange={(e) => setTypeId(e.target.value)}>
+              <option value="">{t('common.all')}</option>
+              {names.data?.jobTypes.filter((x) => !x.deletedAt).map((x) => <option key={x.id} value={x.id}>{names.jobType(x.id)}</option>)}
+            </select>
+          </label>
+          <label className="label">{t('jobs.status')}
+            <select className="input mt-1" value={status} onChange={(e) => setStatus(e.target.value as typeof status)}>
+              <option value="">{t('common.all')}</option>
+              <option value="open">{t('jobs.openOnly')}</option>
+              {STATUSES.map((s) => <option key={s} value={s}>{t(`status.${s}`)}</option>)}
+            </select>
+          </label>
+          <p className="text-sm font-semibold">{t('jobs.receivedAt')}</p>
+          <div className="grid grid-cols-2 gap-2">
+            <label className="label">{t('common.from')}<input type="date" className="input mt-1" value={from} onChange={(e) => setFrom(e.target.value)} />
+              <WeekdayHint value={from} /></label>
+            <label className="label">{t('common.to')}<input type="date" className="input mt-1" value={to} onChange={(e) => setTo(e.target.value)} />
+              <WeekdayHint value={to} /></label>
+          </div>
+        </div>
+      </Modal>
+      <p className="sr-only" aria-live="polite">{t('jobs.count', { count: rows.length })}</p>
+      {data && !rows.length && (
+        <div className="card space-y-2 text-muted">
+          <p>{q.trim() || extra ? t('jobs.nothingFound') : t('jobs.nothingHere')}</p>
+          {/* Looking for something old with "Open" on: one tap widens the search. */}
+          {status !== '' && (q.trim() || extra > 0) && <Button onClick={() => setStatus('')}>{t('jobs.searchAll')}</Button>}
+        </div>
+      )}
       <ul className="space-y-2">
         {rows.map(({ job, sides, status, toSend, work, crew }) => (
           <li key={job.id}>
@@ -128,8 +165,8 @@ export function JobsList() {
                   <StatusBadge job={{ ...job, status }} />
                 </span>
               </div>
-              <p className="mt-0.5 break-words font-semibold" data-testid="job-card-order">
-                {job.orderNumber ? t('jobs.orderTag', { order: job.orderNumber }) : <span className="font-normal text-muted">{t('jobs.noOrder')}</span>}
+              <p className="break-words font-semibold" data-testid="job-card-order">
+                {job.orderNumber ? <span className="font-mono">{job.orderNumber}</span> : <span className="font-normal text-muted">{t('jobs.noOrder')}</span>}
               </p>
               {sides.length > 1 ? (
                 <ul aria-label={t('sides.title')} className="mt-2 divide-y divide-border border-y border-border">
@@ -143,20 +180,20 @@ export function JobsList() {
                     </li>
                   ))}
                 </ul>
-              ) : <p className="mt-1 break-words"><span data-testid="job-card-title">{names.jobTitle(job)}</span>{job.isRework ? ` · ${t('jobs.reworkTag')}` : ''}</p>}
-              {crew.length > 0 && (
-                <p className="mt-0.5 flex items-start gap-1 break-words text-xs text-muted" data-testid="job-card-crew">
-                  <UsersIcon size={14} className="mt-px shrink-0" aria-hidden /><span><span className="sr-only">{t('jobs.crew')}: </span>{crew.join(', ')}</span>
+              ) : null}
+              {/* One line: the piece and who worked on it, with the time at the end. When it arrived is on the job's page. */}
+              <div className="mt-1 flex items-end justify-between gap-3">
+                <p className="min-w-0 break-words text-sm text-muted">
+                  {sides.length > 1 ? t('sides.total') : <><span data-testid="job-card-title">{names.jobTitle(job)}</span>{job.isRework ? ` · ${t('jobs.reworkTag')}` : ''}</>}
+                  {crew.length > 0 && <>{' · '}<span data-testid="job-card-crew"><span className="sr-only">{t('jobs.crew')}: </span>{crew.join(', ')}</span></>}
                 </p>
-              )}
-              <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 text-sm text-muted">
-                <span>{sides.length > 1 ? t('sides.total') : Number.isFinite(job.receivedAt) && !job.receivedUnknown ? f.date(job.receivedAt) : ''}</span>
-                <span className="text-base font-semibold tabular-nums text-text">{formatHours(work, f.locale)}</span>
+                <span className="shrink-0 font-semibold tabular-nums">{formatHours(work, f.locale)}</span>
               </div>
             </Card>
           </li>
         ))}
       </ul>
+      <Link to="/admin/jobs/trash" className="mx-auto flex min-h-11 w-fit items-center gap-2 px-3 text-sm text-muted underline-offset-4 hover:underline"><TrashIcon size={18} aria-hidden />{t('trash.link', { count: data?.trashed ?? 0 })}</Link>
     </div>
   )
 }

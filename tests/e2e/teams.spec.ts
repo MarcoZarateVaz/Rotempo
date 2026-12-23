@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { completeSetup } from './helpers.ts'
+import { completeSetup, finishJob } from './helpers.ts'
 
 /** A technician's phone that finishes one job and saves its file. */
 async function sentBy(browser: Browser, name: string, order: string) {
@@ -10,11 +10,9 @@ async function sentBy(browser: Browser, name: string, order: string) {
   await page.getByLabel('Número de orden').fill(order)
   await page.getByLabel('Modelo', { exact: true }).fill('VP-730')
   await page.getByRole('button', { name: 'Guardar' }).click()
-  const card = page.getByRole('listitem').filter({ hasText: `WO-${order}` }).first()
-  await card.getByRole('button', { name: /^Entrada: / }).first().click()
+  await page.getByRole('button', { name: `Entrada: ${name}` }).click()
   await expect(page.getByRole('button', { name: `Salida: ${name}` })).toBeVisible()
-  await card.getByRole('button', { name: 'Terminar trabajo' }).click()
-  await page.getByRole('dialog', { name: 'Terminar trabajo' }).getByRole('button', { name: 'Solo terminé mi parte' }).click()
+  await finishJob(page, order, 'Solo terminé mi parte')
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('dialog', { name: 'Trabajo terminado' }).getByRole('button', { name: 'Enviar al líder' }).click()])
   const path = test.info().outputPath(`${name}-${order}.rtjob`)
   await file.saveAs(path)
@@ -28,7 +26,7 @@ test('two technicians called Juan: the lead is asked, and the team page shows ea
   const files = [await sentBy(browser, 'Juan', '200101'), await sentBy(browser, 'Juan', '200102')]
   await completeSetup(page)
   await page.goto('./#/admin/jobs')
-  await page.getByLabel('Importar trabajo').setInputFiles(files)
+  await page.getByLabel('Importar trabajo', { exact: true }).setInputFiles(files)
   const dlg = page.getByRole('dialog', { name: 'Importar 2 archivos' })
   const all = dlg.getByRole('button', { name: 'Importar todos' })
   await expect(dlg.getByTestId('who-is-who')).toContainText('¿Es el mismo Juan?')
@@ -43,7 +41,6 @@ test('two technicians called Juan: the lead is asked, and the team page shows ea
   await done.getByRole('button', { name: 'Cerrar' }).click()
   await page.getByTestId('job-card').filter({ hasText: 'WO-200101' }).click()
   await expect(page.getByTestId('parts-done')).toHaveText('Ya terminaron su parte: Juan')
-  await page.getByText('Más', { exact: true }).click()
   await expect(page.getByRole('button', { name: 'Enviar avance al equipo' })).toBeVisible()
 
   // A team for one of them, and the week of everyone.

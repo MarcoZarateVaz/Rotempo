@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CameraIcon, BoltIcon } from '../../ui/icons'
+import { CameraIcon, BoltIcon, ImageIcon } from '../../ui/icons'
 import { Modal } from '../../ui/Modal'
 import { Button } from '../../ui/Button'
 
@@ -16,11 +16,15 @@ import { canUseInAppCamera } from './camera'
  * Uses the full camera resolution where the browser allows it (ImageCapture), otherwise the
  * largest video frame. Mount it only while it is open: it starts the camera when mounted.
  */
-export function CameraCapture({ onClose, onCapture, onUsePhoneCamera }: {
+export function CameraCapture({ title, onClose, onCapture, onUsePhoneCamera, onGallery }: {
+  /** What the photo is of; "Take photo" when not given. */
+  title?: string
   onClose: () => void
   onCapture: (file: File) => void
   /** Falls back to the phone's camera app (when this one cannot start). */
   onUsePhoneCamera: () => void
+  /** Pick one already taken instead (1.50: the camera opens first, without asking). */
+  onGallery?: () => void
 }) {
   const { t } = useTranslation()
   const video = useRef<HTMLVideoElement>(null)
@@ -113,9 +117,10 @@ export function CameraCapture({ onClose, onCapture, onUsePhoneCamera }: {
   }
 
   return (
-    <Modal open wide title={t('photos.cam.title')} onClose={onClose}
+    <Modal open wide title={title ?? t('photos.cam.title')} onClose={onClose}
       footer={<>
         <Button onClick={onClose}>{t('common.cancel')}</Button>
+        {onGallery && <Button icon={ImageIcon} onClick={onGallery}>{t('photos.gallery')}</Button>}
         {torch !== null && (
           <Button icon={BoltIcon} aria-pressed={torch} variant={torch ? 'primary' : 'secondary'} onClick={() => void toggleTorch()}>{t('photos.cam.torch')}</Button>
         )}

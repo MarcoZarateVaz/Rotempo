@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { completeSetup, openSection } from './helpers.ts'
+import { completeSetup, openJob, openSection } from './helpers.ts'
 
 const newJob = async (page: Page, order: string, model: string, customer?: string) => {
   await page.goto('./#/work')
@@ -8,17 +8,20 @@ const newJob = async (page: Page, order: string, model: string, customer?: strin
   await page.getByLabel('Modelo', { exact: true }).fill(model)
   if (customer) await page.getByLabel('Cliente', { exact: true }).fill(customer)
   await page.getByRole('button', { name: 'Guardar' }).click()
-  await expect(page.getByRole('listitem').filter({ hasText: `WO-${order}` }).first()).toBeVisible()
+  await expect(openJob(page, order)).toBeVisible()
 }
 
 test('quick control: punch in, finish and go on, "someone else did it", mini bar', async ({ page }) => {
   await completeSetup(page, { tech: 'Ana Técnica' })
   await newJob(page, '100230', 'Modelo Control')
 
-  // The mini control sits at the bottom of the technician's screens.
+  // The mini control sits at the bottom of the technician's other screens; it and the card open the full one.
   const mini = page.getByTestId('mini-control')
+  await expect(mini).toHaveCount(0)
+  await page.goto('./#/admin/jobs')
   await expect(mini).toContainText('WO-100230')
-  await page.getByRole('link', { name: 'Control rápido' }).click()
+  await page.goto('./#/work')
+  await page.getByTestId('my-job').getByRole('link', { name: /WO-100230/ }).click()
   await expect(page).toHaveURL(/#\/work\/control$/)
   await expect(page.getByTestId('mini-control')).toHaveCount(0)
   await expect(page.getByText('Etapa 1 de')).toBeVisible()
@@ -49,19 +52,21 @@ test('quick control: punch in, finish and go on, "someone else did it", mini bar
   await expect(page.getByText('Etapa 3 de')).toBeVisible()
   await expect(page.getByText(/Trabajando · desde/)).toBeVisible()
 
-  // Out, then back to the board: the mini bar shows the job paused.
+  // Out, then back: My time shows it paused, and so does the mini bar on another screen.
   await page.getByRole('button', { name: 'Salida: Ana Técnica' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'En pausa' })).toBeVisible()
   await page.getByRole('button', { name: 'Atrás' }).click()
+  await expect(page.getByTestId('my-job')).toContainText('En pausa')
+  await page.goto('./#/admin/timesheet')
   await expect(mini).toContainText('En pausa')
   // In from the mini bar, out again.
   await mini.getByRole('button', { name: 'Entrada · Control rápido' }).click()
   await expect(mini.getByRole('button', { name: 'Salida · Control rápido' })).toBeVisible()
   await mini.getByRole('button', { name: 'Salida · Control rápido' }).click()
-  // The link in the greeting goes away with the punch: only the job's own is left.
-  await expect(page.getByText(/^Fuera · /)).toBeVisible()
+  await expect(mini).toContainText('En pausa')
 
   // The job page says who did stage 2 and that it has no time.
+  await page.goto('./#/admin/jobs')
   await page.getByRole('link', { name: /Modelo Control/ }).first().click()
   await openSection(page, 'Etapas')
   await expect(page.getByText('La hizo otra persona · sin tiempo registrado')).toBeVisible()

@@ -10,7 +10,7 @@ import { jobShareTextFile, buildJobShare, findMergeTarget, importJobShare, sameM
 import { readFileBytes } from '../../ui/files'
 import { Button } from '../../ui/Button'
 import { Modal } from '../../ui/Modal'
-import { ShareIcon, SpinnerIcon, UploadIcon } from '../../ui/icons'
+import { SendIcon, ShareIcon, SpinnerIcon, UploadIcon } from '../../ui/icons'
 import { useFormat } from '../../ui/hooks'
 import { readHandoff, type Handoff } from '../../data/jobHandoff'
 import { ReceiveJobDialog } from '../handoff/HandoffDialogs'
@@ -29,10 +29,11 @@ function useSendJobs(jobs: Job[], title: string, onSent?: (how: 'shared' | 'down
   const { tech, owner } = useDevice()
   const shift = useSettings((s) => s.settings.workSchedule)
   const share = usePdfShare(title)
+  const [done, setDone] = useState(false)
   const sent = useRef<{ at: number; ids: string[] }>({ at: 0, ids: [] })
   const send = async () => {
     if (!share.ready) for (const j of jobs) if (!(await punch.beforeSend(j.id))) return
-    share.run(build, (how, file) => { sent.current.ids.forEach((id) => markSent(id, sent.current.at)); onSent?.(how, file) })
+    share.run(build, (how, file) => { sent.current.ids.forEach((id) => markSent(id, sent.current.at)); setDone(true); onSent?.(how, file) })
   }
   const build = async () => {
     sent.current = { at: Date.now(), ids: jobs.map((j) => j.id) }
@@ -46,7 +47,7 @@ function useSendJobs(jobs: Job[], title: string, onSent?: (how: 'shared' | 'down
     const text = jobShareTextFile(bytes, file.name)
     return canShareFile(text) ? text : file
   }
-  return { ...share, send }
+  return { ...share, send, sent: done }
 }
 
 /**
@@ -99,28 +100,32 @@ export function SendAfterFinish() {
  * On a technician's phone it is "Send to the lead" (1.40): same file, with the technician's name in it. On the lead's,
  * for a job that came from technicians, it goes back to them with everyone's stages (1.42).
  */
-export function ShareJobButton({ job, title }: { job: Job; title: string }) {
+export function useShareJob(job: Job, title: string) {
   const { t } = useTranslation()
-  const { tech, owner } = useDevice()
+  const { tech } = useDevice()
   // The whole order once all of it is finished; before that, only this kind of piece.
   const sides = useSides(job)
   const whole = tech && !!sides?.length && sides.every(isFinished)
   const share = useSendJobs(whole ? sides : [job], title)
+  /** Finished here and not sent yet. */
   const unsent = useUnsent().has(job.id) && isFinished(job)
+  const back = !tech && Object.keys(job.sources ?? {}).length > 0
+  const [name, now] = tech ? [t('jobShare.toLead'), t('jobShare.toLeadNow')] : [t(back ? 'jobShare.giveBack' : 'jobShare.share'), t('jobShare.shareNow')]
+  return { ...share, unsent: tech && unsent, icon: share.busy ? SpinnerIcon : SendIcon, label: share.ready ? now : name }
+}
+
+/** How sending went, and what is missing in what was sent. */
+export function ShareJobNotes({ job, share }: { job: Job; share: ReturnType<typeof useShareJob> }) {
+  const { t } = useTranslation()
+  const { tech, owner } = useDevice()
   // Still punched in here: the file only has the time until now, so it has to be sent again after punching out.
   const stillIn = useLiveQuery(async () => !!owner && (await db.timeEntries.where('jobId').equals(job.id).toArray()).some((e) => !e.deletedAt && e.kind === 'work' && e.endAt === undefined && e.personId === owner.id), [job.id, owner?.id])
-  const back = !tech && Object.keys(job.sources ?? {}).length > 0
-  const [label, now] = tech ? [t('jobShare.toLead'), t('jobShare.toLeadNow')] : [t(back ? 'jobShare.giveBack' : 'jobShare.share'), t('jobShare.shareNow')]
   return (
     <>
-      <Button variant={share.ready || (tech && (unsent || !isFinished(job))) ? 'primary' : 'secondary'} disabled={share.busy} icon={share.busy ? SpinnerIcon : ShareIcon} onClick={() => void share.send()}>
-        {share.ready ? now : label}
-      </Button>
-      {back && <p className="px-1 text-xs text-muted">{t('jobShare.giveBackHelp')}</p>}
-      {tech && unsent && <span className="chip chip-warn text-xs" data-testid="unsent-chip">{t('jobShare.unsent')}</span>}
-      {tech && stillIn && <p className="basis-full text-sm text-warn" data-testid="still-in">{t('jobShare.stillIn')}</p>}
-      {share.failed && <span role="alert" className="text-sm text-alert">{t('jobShare.error')}</span>}
-      {share.downloaded && <p role="status" className="notice basis-full text-sm" data-testid="share-downloaded">{t('jobShare.downloaded', { name: share.downloaded })}</p>}
+      {share.unsent && <p><span className="chip chip-warn" data-testid="unsent-chip">{t('jobShare.unsent')}</span></p>}
+      {tech && stillIn && share.sent && <p className="text-sm text-warn" data-testid="still-in">{t('jobShare.stillIn')}</p>}
+      {share.failed && <p role="alert" className="text-sm text-alert">{t('jobShare.error')}</p>}
+      {share.downloaded && <p role="status" className="notice text-sm" data-testid="share-downloaded">{t('jobShare.downloaded', { name: share.downloaded })}</p>}
     </>
   )
 }
@@ -291,7 +296,7 @@ export function ImportJobButton() {
 
   return (
     <>
-      <Button icon={UploadIcon} mutates onClick={() => input.current?.click()}>{t('jobShare.import')}</Button>
+      <Button icon={UploadIcon} mutates onClick={() => input.current?.click()} title={t('jobShare.import')}>{t('jobShare.importShort')}</Button>
       {/* No accept filter: phones grey out a .rtjob they don't know. A wrong file is refused after reading. */}
       <input ref={input} type="file" multiple hidden aria-label={t('jobShare.import')}
         onChange={(e) => { const fs = [...(e.target.files ?? [])]; if (fs.length > 1) void pickMany(fs); else void pick(fs[0]) }} />

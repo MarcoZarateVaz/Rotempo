@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { completeSetup } from './helpers.ts'
+import { completeSetup, jobMenu } from './helpers.ts'
 
 test.describe.configure({ timeout: 90_000 })
 
@@ -65,7 +65,7 @@ test('an order that was really two: the piece given another number leaves with i
 
   // Finished on its own, it can go to the lead without waiting for the other order.
   await page.getByTestId('job-card').filter({ hasText: 'WO-104778' }).click()
-  await page.getByRole('button', { name: 'Terminar trabajo' }).first().click()
+  await jobMenu(page, 'Terminar trabajo')
   await page.getByRole('dialog', { name: 'Terminar trabajo' }).getByRole('button', { name: 'Terminé todo el trabajo' }).click()
   const sent = page.getByRole('dialog', { name: 'Trabajo terminado' })
   await expect(sent).toContainText('GR-20')
