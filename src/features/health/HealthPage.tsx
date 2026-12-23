@@ -1,3 +1,4 @@
+import { SlidingMark } from '../../ui/Moving'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
@@ -234,11 +235,12 @@ export function HealthPage() {
 
 function Pills({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: Array<[string, ReactNode]> }) {
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap items-center gap-1">
+    <div role="group" aria-label={label} className="relative flex flex-wrap items-center gap-1">
+      <SlidingMark id={`health-${label}`} className="rounded-full border border-border bg-surface-2 shadow-panel" />
       <span className="mr-2 text-xs uppercase tracking-[0.06em] text-muted">{label}</span>
       {options.map(([id, node]) => (
         <button key={id} type="button" aria-pressed={value === id} onClick={() => onChange(id)}
-          className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-[13.5px] transition-colors ${value === id ? 'border-border bg-surface-2 font-semibold text-text shadow-panel' : 'border-transparent text-muted hover:bg-surface-3 hover:text-text'}`}>
+          className={`relative inline-flex min-h-9 items-center gap-1.5 rounded-full border border-transparent px-3 text-[13.5px] transition-colors ${value === id ? 'font-semibold text-text' : 'text-muted hover:bg-surface-3 hover:text-text'}`}>
           {node}
         </button>
       ))}

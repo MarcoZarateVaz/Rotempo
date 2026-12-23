@@ -1,3 +1,4 @@
+import { SlidingMark } from '../../ui/Moving'
 import { useEffect, useState } from 'react'
 import { CheckIcon, DownIcon, PencilIcon, UpIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
@@ -22,10 +23,11 @@ export function CatalogsPage() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t('catalogs.title')}</h1>
-      <div role="tablist" className="flex flex-wrap gap-2">
+      <div role="tablist" className="relative flex flex-wrap gap-2">
+        <SlidingMark id="catalogs" className="z-[1] rounded-lg bg-accent" />
         {tabs.map((x) => (
           <button key={x} role="tab" aria-selected={tab === x} onClick={() => setTab(x)}
-            className={`min-h-11 rounded-lg border px-3 text-sm ${tab === x ? 'border-accent bg-accent text-on-accent' : 'border-border bg-surface-2'}`}>
+            className={`relative min-h-11 rounded-lg border px-3 text-sm transition-colors ${tab === x ? 'z-[2] border-transparent text-on-accent' : 'border-border bg-surface-2'}`}>
             {t(`catalogs.tabs.${x}`)}
           </button>
         ))}

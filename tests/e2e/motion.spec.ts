@@ -65,3 +65,42 @@ test('the admin PIN screen covers the whole screen while the page animates in', 
   const view = page.viewportSize()!
   expect(box).toEqual({ x: 0, y: 0, width: view.width, height: view.height })
 })
+
+/** Slides played by the highlights and rings shown, counted from the start of the page. */
+const countSlides = (page: Page) => page.addInitScript(() => {
+  const w = window as unknown as { slides: number }
+  w.slides = 0
+  const animate = Element.prototype.animate
+  Element.prototype.animate = function (...a) { w.slides++; return animate.apply(this, a) }
+})
+const slides = (page: Page) => page.evaluate(() => (window as unknown as { slides: number }).slides)
+
+test('the highlight slides to the chosen option and ends exactly on it', async ({ page }) => {
+  await countSlides(page)
+  await completeSetup(page)
+  await page.goto('./#/admin/jobs')
+  const done = page.getByRole('button', { name: /^Terminados/ })
+  await expect(done).toBeVisible()
+  const before = await slides(page)
+  await done.click()
+  await expect(done).toHaveAttribute('aria-pressed', 'true')
+  expect(await slides(page)).toBeGreaterThan(before)
+  const mark = done.locator('xpath=..').locator('> span[aria-hidden]')
+  await expect(async () => {
+    const [a, b] = [(await mark.boundingBox())!, (await done.boundingBox())!]
+    for (const k of ['x', 'y', 'width', 'height'] as const) expect(Math.abs(a[k] - b[k])).toBeLessThan(1)
+  }).toPass()
+})
+
+test('with "reduce motion" on, the highlight jumps and windows just appear', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await countSlides(page)
+  await completeSetup(page)
+  await page.goto('./#/admin/jobs')
+  await page.getByRole('button', { name: /^Terminados/ }).click()
+  await page.getByRole('button', { name: /^Filtros/ }).click()
+  const sheet = page.getByRole('dialog')
+  await expect(sheet).toBeVisible()
+  expect(await sheet.evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
+  expect(await slides(page)).toBe(0)
+})

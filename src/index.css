@@ -158,9 +158,10 @@ body {
 /* Stage dial (src/features/control/StageDial.tsx): sizes follow the dial's own width, down to small phones. */
 .dial { position: relative; width: min(100%, var(--dial, 19.5rem)); margin-inline: auto; container-type: inline-size; }
 .dial > svg { display: block; width: 100%; }
-.dial-mark { fill: none; stroke: var(--surface-3); stroke-width: 17; transition: stroke 0.5s ease-out; }
+.dial-mark { fill: none; stroke: var(--surface-3); stroke-width: 17; }
 .dial-mark[data-state="done"] { stroke: var(--ok); }
 .dial-mark[data-state="other"] { stroke: var(--ok); stroke-dasharray: 5 4; }
+.dial-fill:not([data-state="other"]) { stroke-dasharray: 1; }
 .dial-mark[data-state="now"] { stroke: var(--accent); }
 .dial-mark[data-state="seen"] { stroke: var(--text); }
 .dial-tick { stroke: var(--border-strong); stroke-width: 1.2; }
@@ -170,7 +171,8 @@ body {
 .dial-foot { position: absolute; inset: auto 27% 1%; text-align: center; font-size: 0.875rem; font-weight: 700; }
 .digit { display: inline-block; width: 0.6em; text-align: center; }
 .digit-sep { display: inline-block; width: 0.27em; text-align: center; }
-@media (prefers-reduced-motion: reduce) { .dial-mark { transition: none; } }
+.dial-tick { transition: stroke 0.3s; }
+.dial-tick-lit { stroke: var(--ok); stroke-width: 2.2; }
 
 /* Printing: when a .print-area exists, print only it (QR labels). */
 @media print {
@@ -198,8 +200,8 @@ body {
    only, so it stays smooth on phones; "backwards" leaves no transform once it ends.
    Everything sits inside no-preference, so "reduce motion" turns all of it off. */
 @media (prefers-reduced-motion: no-preference) {
-  .page-fwd { animation: page-fwd 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
-  .page-back { animation: page-back 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .page-fwd { animation: page-fwd 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .page-back { animation: page-back 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
   .page-fade { animation: page-fade 0.25s ease-out backwards; }
   /* A card with a side per kind of piece (1.43): it turns over to the side touched. */
   .card-flip { animation: card-flip 0.38s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
@@ -217,8 +219,57 @@ body {
   [data-page-motion] > * > :nth-child(10):not(.rise) { animation-delay: 0.4s; }
   /* Past the tenth, the rest come in together right after (a long page is still quick). */
 }
-@keyframes page-fwd { from { opacity: 0; transform: translate3d(28px, 0, 0); } }
-@keyframes page-back { from { opacity: 0; transform: translate3d(-28px, 0, 0); } }
+@keyframes page-fwd { from { opacity: 0; transform: translate3d(56px, 0, 0); } }
+@keyframes page-back { from { opacity: 0; transform: translate3d(-56px, 0, 0); } }
 @keyframes page-fade { from { opacity: 0; transform: translate3d(0, 6px, 0); } }
 @keyframes card-flip { from { opacity: 0.2; transform: perspective(900px) rotateY(var(--flip-from, 90deg)); } }
 @keyframes page-item { from { opacity: 0; transform: translate3d(0, 8px, 0); } }
+
+/* What moves besides the pages (1.51, Joker: a livelier app). Short, never in the way of a tap,
+   and all inside no-preference: with "reduce motion" on, everything just appears. */
+.punch-ring { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  /* The gauge fills on arrival and when a stage is finished; the digit that changes rolls in. */
+  .dial-fill { animation: dial-fill 0.5s cubic-bezier(0.3, 0.8, 0.3, 1) backwards; }
+  .dial-fill[data-state="other"] { animation-name: page-fade; }
+  .digit { animation: digit-in 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+  .swap-in { animation: swap-in 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+  /* In / Out: the icon pops and a ring opens from the button. */
+  .pop { animation: pop 0.32s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .punch-ring { display: block; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; animation: punch-ring 0.6s ease-out forwards; }
+  .menu-hop { animation: menu-hop 0.36s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .mini-in { animation: mini-in 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .grow-x { transform-origin: 0 50%; animation: grow-x 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .slide-next { --from: 60px; animation: slide-job 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
+  .slide-prev { --from: -60px; animation: slide-job 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
+  /* Rows of a list, one after another; past the seventh they come in together. */
+  .cascade > li { animation: page-item 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.28s backwards; }
+  .cascade > li:nth-child(1) { animation-delay: 0.04s; }
+  .cascade > li:nth-child(2) { animation-delay: 0.08s; }
+  .cascade > li:nth-child(3) { animation-delay: 0.12s; }
+  .cascade > li:nth-child(4) { animation-delay: 0.16s; }
+  .cascade > li:nth-child(5) { animation-delay: 0.2s; }
+  .cascade > li:nth-child(6) { animation-delay: 0.24s; }
+  /* Windows: from the bottom edge on phones, growing in place elsewhere. */
+  .modal[open] { animation: modal-in 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
+  .modal[open]::backdrop { animation: fade-in 0.22s ease-out; }
+  /* Sections open and close with their real height, where the browser can; elsewhere at once. */
+  :root { interpolate-size: allow-keywords; }
+  details::details-content { height: 0; overflow: clip; transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1), content-visibility 0.28s allow-discrete, overflow 0.28s step-start allow-discrete; }
+  details[open]::details-content { height: auto; overflow: visible; transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1), content-visibility 0.28s allow-discrete, overflow 0.28s step-end allow-discrete; }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 639px) {
+  .modal-sheet[open] { animation-name: sheet-in; animation-duration: 0.34s; }
+}
+@keyframes dial-fill { from { stroke-dashoffset: 1; } }
+@keyframes digit-in { from { opacity: 0.2; transform: translateY(-0.28em); } }
+@keyframes swap-in { from { opacity: 0; transform: translateX(18px); } }
+@keyframes pop { from { transform: scale(0.4); } }
+@keyframes punch-ring { from { box-shadow: 0 0 0 0 color-mix(in oklab, var(--ok) 70%, transparent); } to { box-shadow: 0 0 0 26px transparent; } }
+@keyframes menu-hop { from { transform: translateY(5px) scale(0.8); } }
+@keyframes mini-in { from { transform: translateY(100%); } }
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes slide-job { from { opacity: 0; transform: translate3d(var(--from), 0, 0); } }
+@keyframes modal-in { from { opacity: 0; transform: translateY(10px) scale(0.95); } }
+@keyframes sheet-in { from { transform: translateY(60%); opacity: 0.4; } }
+@keyframes fade-in { from { opacity: 0; } }

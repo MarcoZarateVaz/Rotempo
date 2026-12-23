@@ -35,7 +35,7 @@ export function Modal({ open, title, onClose, children, footer, wide, sheet }: P
         onClose?.()
       }}
       aria-label={title}
-      className={`m-auto w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-md'} ${sheet ? 'max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:pb-[env(safe-area-inset-bottom)]' : ''} rounded-2xl border border-border bg-surface-2 p-0 text-text shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-[2px]`}
+      className={`modal ${sheet ? 'modal-sheet' : ''} m-auto w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-md'} ${sheet ? 'max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:pb-[env(safe-area-inset-bottom)]' : ''} rounded-2xl border border-border bg-surface-2 p-0 text-text shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-[2px]`}
     >
       {open && (
         <div className="flex max-h-[85vh] flex-col">

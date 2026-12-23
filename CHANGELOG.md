@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.51.0] - 2026-12-23 · Medidor de torque y animaciones
+
+### Nuevo
+- **El reloj ahora es un medidor de torque.** En Mi tiempo y en Control rápido, el tiempo va en el centro y cada marca del borde es una etapa: verde las terminadas, coral la actual y gris las que faltan. Las rayitas se encienden con los segundos.
+- **La app se mueve.** Las páginas entran de lado, el menú y las pestañas deslizan la marca de lo elegido, las ventanas suben desde abajo, las listas entran una por una y las secciones se abren y cierran con suavidad.
+- **Entrada y Salida se notan:** el icono salta y sale un aro del botón. Al terminar una etapa, su marca se llena en el medidor.
+- En Control rápido, el trabajo siguiente entra por el lado al que pasaste.
+- Al cambiar entre claro y oscuro, la pantalla se funde de un tema al otro.
+- Las animaciones son cortas y no hay que esperarlas para tocar. Con **reducir movimiento** activado en el teléfono, se apagan todas.
+
+### Cambiado
+- Colores nuevos en toda la app, con tema claro y oscuro: verde azulado de base, verde para lo que corre y coral para Salida y lo elegido. También cambian la letra, el logo y el icono.
+- El PDF se queda como estaba.
+- Los GIF de la guía todavía muestran el estilo anterior.
+
 ## [1.50.0] - 2026-12-22 · Pantallas más simples
 
 ### Cambiado

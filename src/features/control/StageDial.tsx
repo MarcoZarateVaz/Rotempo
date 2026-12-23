@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 
 /** A stage on the dial. `now`: the one the time runs on (or would). `seen`: another one, being looked at. `other`: done by someone else. */
 export interface DialStage { key: string; state: 'done' | 'other' | 'now' | 'seen' | 'next'; label?: string }
@@ -12,15 +12,27 @@ const TICKS = Array.from({ length: 61 }, (_, i) => { const a = FROM + i * 4.5, b
  * The timer inside a gauge like the shop's torque wrench (1.51, Joker): one mark per stage, filled as they are finished.
  * A job timed as a whole has no stages: its ring is a single mark. The words are always there too, never colour alone.
  */
-export function StageDial({ stages, label, on, children, foot }: { stages: DialStage[]; /** Name of the list of stages, for screen readers. */ label?: string; on: boolean; children: ReactNode; foot?: ReactNode }) {
+export function StageDial({ stages, label, on, seconds, children, foot }: { stages: DialStage[]; /** Name of the list of stages, for screen readers. */ label?: string; on: boolean; /** Seconds on the timer: the ticks light up with them, once around each minute. */ seconds: number; children: ReactNode; foot?: ReactNode }) {
   const marks: DialStage[] = stages.length ? stages : [{ key: 'whole', state: on ? 'now' : 'next' }]
   const step = SWEEP / marks.length
   const gap = marks.length > 1 ? Math.min(GAP, step / 4) / 2 : 0
+  // On arrival the marks fill one after another; later, a stage just finished fills at once.
+  const [arrived, setArrived] = useState(false)
+  useEffect(() => { const timer = setTimeout(() => setArrived(true), 1200); return () => clearTimeout(timer) }, [])
+  const lit = on ? seconds % 60 : -1
   return (
     <div className="dial">
       <svg viewBox="0 0 300 262" aria-hidden>
-        {marks.map((s, i) => <path key={s.key} data-state={s.state} className="dial-mark" d={arc(FROM + i * step + gap, FROM + (i + 1) * step - gap, 134)} />)}
-        {TICKS.map((t) => <path key={t.d} className={t.big ? 'dial-tick dial-tick-big' : 'dial-tick'} d={t.d} />)}
+        {marks.map((s, i) => {
+          const d = arc(FROM + i * step + gap, FROM + (i + 1) * step - gap, 134)
+          return (
+            <g key={s.key}>
+              <path className="dial-mark" d={d} />
+              {s.state !== 'next' && <path key={s.state} data-state={s.state} className="dial-mark dial-fill" d={d} pathLength={s.state === 'other' ? undefined : 1} style={arrived ? undefined : { animationDelay: `${120 + i * 60}ms` }} />}
+            </g>
+          )
+        })}
+        {TICKS.map((t, i) => <path key={t.d} className={`dial-tick ${t.big ? 'dial-tick-big' : ''} ${i <= lit ? 'dial-tick-lit' : ''}`} d={t.d} />)}
       </svg>
       {label && stages.length > 0 && (
         <ol aria-label={label} className="sr-only">
@@ -33,7 +45,7 @@ export function StageDial({ stages, label, on, children, foot }: { stages: DialS
   )
 }
 
-/** Every digit takes the same room, so the timer does not shake as it runs. */
+/** Every digit takes the same room, so the timer does not shake as it runs; the one that changes rolls in. */
 export function Digits({ time }: { time: string }) {
-  return <>{[...time].map((c, i) => <span key={i} className={c === ':' ? 'digit-sep' : 'digit'}>{c}</span>)}</>
+  return <>{[...time].map((c, i) => <span key={`${i}${c}`} className={c === ':' ? 'digit-sep' : 'digit'}>{c}</span>)}</>
 }

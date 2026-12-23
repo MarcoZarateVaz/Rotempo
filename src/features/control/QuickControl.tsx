@@ -1,3 +1,4 @@
+import { PunchRing } from '../../ui/Moving'
 import { Digits, StageDial } from './StageDial'
 import { AddOrder } from '../jobs/OrderNumber'
 import { SplitOrder } from '../jobs/SplitOrder'
@@ -78,16 +79,19 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
     const at = (x?: string) => sides.findIndex((j) => j.id === x)
     setSaved('')
     a.show()
+    setSlide(null)
     setFlip({ id, from: at(id) > at(job?.id) ? '90deg' : '-90deg' })
     pick(id)
   }
+  /** ◀ ▶ or a swipe: the next job comes in from the side it was called from. */
+  const [slide, setSlide] = useState<{ id: string; to: 'next' | 'prev' } | null>(null)
   /** Name of the file saved when there was no share sheet: its page is gone, so it is said here. */
   const [saved, setSaved] = useState('')
   const go = (d: number) => {
     const page = pages[(i + d + pages.length) % pages.length]
     // The side they are working on, or the first one left to do.
     const n = page?.find((j) => j.id === data.mine?.jobId) ?? page?.find((j) => !isFinished(j)) ?? page?.[0]
-    if (n) { a.show(); setSaved(''); setFlip(null); pick(n.id) }
+    if (n) { a.show(); setSaved(''); setFlip(null); setSlide({ id: n.id, to: d > 0 ? 'next' : 'prev' }); pick(n.id) }
   }
   const savedNote = saved && <p role="status" className="notice text-sm" data-testid="share-downloaded">{t('jobShare.downloaded', { name: saved })}</p>
   const waiting = job ? data.waiting.get(job.id) : undefined
@@ -115,6 +119,7 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
       </section>
     )
   }
+  const slid = slide?.id === job.id ? `slide-${slide.to}` : ''
   const stageIdx = a.stage ? a.stages.indexOf(a.stage) : -1
   const allDone = !a.whole && !a.stage
   const finished = isFinished(job)
@@ -149,6 +154,7 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
       <div className="flex items-center gap-2 rounded-2xl border border-border bg-surface-2 p-2 shadow-panel">
         <Button variant="ghost" icon={PrevIcon} className="min-h-14 px-2" disabled={pages.length < 2} onClick={() => go(-1)} aria-label={t('quick.prevJob')} />
         <div className="min-w-0 flex-1 text-center" aria-live="polite">
+          <div key={slid ? job.id : 'still'} className={slid}>
           {sending ? (
             <>
               <p className="text-xl font-bold leading-snug tracking-tight">{t('quick.toSendTitle')}</p>
@@ -165,9 +171,10 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
               <p className="truncate text-sm text-muted">{model}</p>
             </Link>
           )}
+          </div>
           {pages.length > 1 && (
             <p aria-hidden className="mt-1 flex justify-center gap-1">
-              {pages.map((p, n) => <span key={p[0]!.id} className={`h-1.5 rounded-full ${n === i ? 'w-4 bg-accent' : 'w-1.5 bg-border-strong'}`} />)}
+              {pages.map((p, n) => <span key={p[0]!.id} className={`h-1.5 rounded-full transition-all duration-300 ${n === i ? 'w-4 bg-accent' : 'w-1.5 bg-border-strong'}`} />)}
             </p>
           )}
         </div>
@@ -182,8 +189,8 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
         </div>
       )}
 
-      <div key={flip?.id === job.id ? `flip-${job.id}` : 'still'} data-testid="side" style={flip?.id === job.id ? { '--flip-from': flip.from } as CSSProperties : undefined}
-        className={`flex flex-col gap-4 ${flip?.id === job.id ? 'card-flip' : ''}`}>
+      <div key={flip?.id === job.id ? `flip-${job.id}` : slid ? `slide-${job.id}` : 'still'} data-testid="side" style={flip?.id === job.id ? { '--flip-from': flip.from } as CSSProperties : undefined}
+        className={`flex flex-col gap-4 ${flip?.id === job.id ? 'card-flip' : slid}`}>
       {sending ? (
         <ToSendList cards={pending} now={now} onSent={(file, rest) => { setSaved(file); if (rest) pick(rest.id) }} />
       ) : finished && several ? (
@@ -201,7 +208,7 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
         {a.stage && <StageArrow icon={PrevIcon} label={t('quick.prevStage')} onClick={a.prev && (() => a.show(a.prev))} />}
         <div className="min-w-0 flex-1" aria-live="polite">
         <p className="eyebrow">{a.whole ? t('quick.wholeJob') : allDone ? t('quick.allDone') : t('quick.stageOf', { n: stageIdx + 1, total: a.stages.length })}</p>
-        {a.stage && <p className={`mt-1 font-bold tracking-tight break-words hyphens-auto ${stageName.length > 14 ? 'text-xl' : 'text-3xl max-[359px]:text-2xl'}`} data-testid="quick-stage">{stageName}</p>}
+        {a.stage && <p key={a.stage.id} className={`swap-in mt-1 font-bold tracking-tight break-words hyphens-auto ${stageName.length > 14 ? 'text-xl' : 'text-3xl max-[359px]:text-2xl'}`} data-testid="quick-stage">{stageName}</p>}
         {complete && <p className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-muted" data-testid="quick-stage-done"><CheckIcon size={16} aria-hidden />{stageState(a.stage!)}</p>}
         </div>
         {a.stage && <StageArrow icon={NextChevronIcon} label={t('quick.nextStage')} onClick={a.following && (() => a.show(a.following))} />}
@@ -214,7 +221,7 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
             : a.started ? t('quick.stopped') : t('sides.notStarted')}
         </p>
         <div className="mt-2 [--dial:min(16.5rem,max(12rem,31dvh))]">
-          <StageDial on={running} label={t('punch.stagesOf', { job: names.jobTitle(job) })} stages={a.whole ? [] : a.stages.map((s) => ({
+          <StageDial on={running} seconds={Math.floor((running ? sessionMs : today) / 1000)} label={t('punch.stagesOf', { job: names.jobTitle(job) })} stages={a.whole ? [] : a.stages.map((s) => ({
             key: s.id, label: `${names.stage(s.stageTemplateId)}: ${stageState(s)}`,
             state: s.id === a.stage?.id ? (a.away ? 'seen' : 'now') : running && s.id === a.current?.id ? 'now' : isComplete(s) ? (s.byOther ? 'other' : 'done') : 'next',
           }))}>
@@ -235,13 +242,14 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
         )}
       </div>
 
-      {/* Main buttons, up in the opening of the dial so In/Out stays in sight on small phones. Like a player: Someone else did it · In/Out · Finish. */}
-      <div className="-mt-6 grid grid-cols-[1fr_auto_1fr] items-center justify-items-center gap-3">
+      {/* Main buttons, up in the opening of the dial so In/Out stays in sight on small phones, unless there is a note under it. Like a player: Someone else did it · In/Out · Finish. */}
+      <div className={`${busyElsewhere || complete || a.away ? 'mt-2' : '-mt-6'} grid grid-cols-[1fr_auto_1fr] items-center justify-items-center gap-3`}>
         <RoundButton label={t('quick.other')} icon={UsersIcon} disabled={a.whole || !a.stage || complete} onClick={a.other} />
         <button type="button" onClick={a.toggle} disabled={allDone}
           aria-label={a.working ? `${t('punch.out')}: ${owner.name}` : `${t('punch.in')}: ${owner.name}`}
-          className={`flex h-32 w-32 flex-col items-center justify-center gap-1 rounded-full text-lg font-bold shadow-lg transition active:scale-95 disabled:opacity-40 motion-reduce:transform-none ${a.working ? 'bg-accent text-on-accent' : 'bg-ok text-on-ok'}`}>
-          {a.working ? <PauseIcon size={40} aria-hidden /> : <PlayIcon size={40} aria-hidden />}
+          className={`relative flex h-32 w-32 flex-col items-center justify-center gap-1 rounded-full text-lg font-bold shadow-lg transition duration-200 active:scale-90 disabled:opacity-40 motion-reduce:transform-none ${a.working ? 'bg-accent text-on-accent' : 'bg-ok text-on-ok'}`}>
+          <PunchRing on={a.working} />
+          {a.working ? <PauseIcon size={40} aria-hidden className="pop" /> : <PlayIcon size={40} aria-hidden className="pop" />}
           <span>{a.working ? t('punch.out') : t('punch.in')}</span>
         </button>
         <RoundButton label={a.whole ? t('timer.finishJob') : t('punch.finishShort')} icon={CheckIcon} disabled={allDone || complete} onClick={a.finish} />
@@ -330,7 +338,7 @@ function RoundButton({ label, icon: Icon, onClick, disabled }: { label: string; 
   const readOnly = useSettings((s) => s.settings.presentationMode)
   return (
     <button type="button" onClick={onClick} disabled={disabled || readOnly}
-      className="flex w-full max-w-[6.5rem] flex-col items-center gap-1.5 text-center text-sm font-medium disabled:opacity-40">
+      className="flex w-full max-w-[6.5rem] flex-col items-center gap-1.5 text-center text-sm font-medium transition-transform active:scale-90 disabled:opacity-40 motion-reduce:transform-none">
       <span className="grid h-16 w-16 place-items-center rounded-full border border-border bg-surface-2 shadow-panel"><Icon size={26} aria-hidden /></span>
       <span className="leading-tight">{label}</span>
     </button>
@@ -364,8 +372,8 @@ function Mini({ owner, data, job }: { owner: Person; data: ControlData; job: Job
   const several = orderCards(data.jobs).some((c) => c.length > 1 && c.some((j) => j.id === job.id))
   const where = [job.orderNumber || names.customer(job.customerId) || names.jobTitle(job), several && job.orderNumber ? names.jobType(job.jobTypeId) : '', a.stage ? names.stage(a.stage.stageTemplateId) : a.whole ? t('quick.wholeJob') : t('quick.allDone')].filter(Boolean).join(' · ')
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface-2/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgb(0_0_0/0.25)] backdrop-blur" data-testid="mini-control">
-      {total > 0 && <div aria-hidden className="h-0.5 bg-border"><div className="h-full bg-accent" style={{ width: `${(done / total) * 100}%` }} /></div>}
+    <div className="mini-in fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface-2/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgb(0_0_0/0.25)] backdrop-blur" data-testid="mini-control">
+      {total > 0 && <div aria-hidden className="h-0.5 bg-border"><div className="h-full bg-accent transition-[width] duration-500" style={{ width: `${(done / total) * 100}%` }} /></div>}
       <div className="mx-auto flex max-w-5xl items-center gap-1 px-2 py-1.5">
         <button type="button" onClick={() => nav('/work/control')} className="flex min-h-12 min-w-0 flex-1 flex-col items-start rounded-lg px-2 text-left hover:bg-surface-3"
           aria-label={`${t('quick.open')}: ${where}`}>
@@ -376,8 +384,9 @@ function Mini({ owner, data, job }: { owner: Person; data: ControlData; job: Job
         </button>
         <Button variant="ghost" icon={CameraIcon} className="min-h-12 px-3" onClick={a.photo} aria-label={`${t('punch.photo')} · ${t('quick.title')}`} />
         <button type="button" onClick={a.toggle} disabled={allDone} aria-label={`${a.working ? t('punch.out') : t('punch.in')} · ${t('quick.title')}`}
-          className={`grid h-12 w-12 place-items-center rounded-full disabled:opacity-40 ${a.working ? 'bg-accent text-on-accent' : 'bg-ok text-on-ok'}`}>
-          {a.working ? <PauseIcon size={22} aria-hidden /> : <PlayIcon size={22} aria-hidden />}
+          className={`relative grid h-12 w-12 place-items-center rounded-full transition duration-200 active:scale-90 motion-reduce:transform-none disabled:opacity-40 ${a.working ? 'bg-accent text-on-accent' : 'bg-ok text-on-ok'}`}>
+          <PunchRing on={a.working} />
+          {a.working ? <PauseIcon size={22} aria-hidden className="pop" /> : <PlayIcon size={22} aria-hidden className="pop" />}
         </button>
         <Button mutates variant="ghost" icon={CheckIcon} className="min-h-12 px-3" disabled={allDone} onClick={a.finish}
           aria-label={`${a.whole ? t('timer.finishJob') : t('punch.finishShort')} · ${t('quick.title')}`} />

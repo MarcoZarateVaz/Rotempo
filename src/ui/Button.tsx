@@ -23,7 +23,7 @@ export const buttonVariants: Record<Variant, string> = {
 
 export const buttonBase =
   'inline-flex select-none items-center justify-center gap-2 rounded-lg px-4 transition duration-150 ' +
-  'hover:-translate-y-px active:translate-y-px active:scale-[0.985] motion-reduce:transform-none ' +
+  'hover:-translate-y-px active:translate-y-px active:scale-95 motion-reduce:transform-none ' +
   'disabled:pointer-events-none disabled:opacity-45'
 
 // Big buttons stack icon over label on phones so two fit side by side without wrapping mid-label.

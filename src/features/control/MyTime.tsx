@@ -31,6 +31,7 @@ import { SendToLeadButton } from '../jobs/ShareJob'
 import { BackupNotice } from '../settings/BackupNotice'
 import { punch } from '../punch/guard'
 import { clock, useActions } from './useActions'
+import { PunchRing } from '../../ui/Moving'
 import { Digits, StageDial } from './StageDial'
 import { byStages, currentStage, selectControlJob, useControlData, useSelectedJob, type ControlData } from './useControl'
 
@@ -116,7 +117,7 @@ function Screen({ owner, data, toSend, picked }: { owner: Person; data: ControlD
           <Link to="/work/new" aria-label={t('jobs.new')} className={`${buttonBase} ${buttonSize()} ${buttonVariants.secondary}`}><PlusIcon size={18} />{t('myTime.new')}</Link>
         </div>
         {others.length > 0 ? (
-          <ul className="divide-y divide-border rounded-xl border border-border bg-surface-2 shadow-panel" data-testid="other-jobs">
+          <ul className="cascade divide-y divide-border rounded-xl border border-border bg-surface-2 shadow-panel" data-testid="other-jobs">
             {others.map((c) => <OtherJob key={cardKey(c[0]!)} owner={owner} data={data} sides={c} />)}
           </ul>
         ) : <p className="text-sm text-muted">{current ? t('myTime.noOthers') : t('timer.noOpenJobs')}</p>}
@@ -168,7 +169,7 @@ function OtherJob({ owner, data, sides }: { owner: Person; data: ControlData; si
       {job ? (
         <button type="button" disabled={readOnly} onClick={() => void punch.in([owner.id], job.id, stage ? { stageId: stage.id } : {})}
           aria-label={`${t('punch.in')}: ${what}`} title={t('punch.in')}
-          className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-ok text-on-ok transition active:scale-95 disabled:opacity-40 motion-reduce:transform-none">
+          className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-ok text-on-ok transition active:scale-90 disabled:opacity-40 motion-reduce:transform-none">
           <PlayIcon size={24} />
         </button>
       ) : <NextChevronIcon className="shrink-0 text-muted" />}
@@ -195,6 +196,8 @@ function Current({ owner, data, sides, base, onManual, onUndo }: { owner: Person
 
   const from = shiftDayStart(now, schedule)
   const ms = (jobId?: string) => data.today.filter((e) => !jobId || e.jobId === jobId).reduce((sum, e) => sum + effectiveMs({ ...e, startAt: Math.max(e.startAt, from) }, now, schedule), 0)
+  /** On the timer: this stretch while working, today's total on the job otherwise. */
+  const shown = a.working && data.mine ? timerMs(data.mine, now, schedule) : ms(job.id)
   const waiting = data.waiting.get(job.id)
   const elsewhere = data.mine && data.mine.jobId !== job.id ? data.jobs.find((j) => j.id === data.mine!.jobId) : undefined
   const finished = isFinished(job)
@@ -205,7 +208,7 @@ function Current({ owner, data, sides, base, onManual, onUndo }: { owner: Person
   const toControl = () => { selectControlJob(job.id); nav('/work/control') }
 
   return (
-    <article data-testid="my-job" className={`flex flex-col gap-4 rounded-xl border bg-surface-2 p-4 shadow-panel ${waiting ? 'border-accent/70' : a.working ? 'border-ok/60' : 'border-border'}`}>
+    <article data-testid="my-job" className={`flex flex-col gap-4 rounded-xl border bg-surface-2 p-4 shadow-panel transition-colors duration-300 ${waiting ? 'border-accent/70' : a.working ? 'border-ok/60' : 'border-border'}`}>
       <div>
         <div className="-mt-1 flex items-center gap-2">
           <p role="status" className={`flex min-w-0 flex-1 flex-wrap items-center gap-2 font-semibold ${waiting ? 'text-warn' : a.working ? 'text-ok' : 'text-muted'}`}>
@@ -243,11 +246,11 @@ function Current({ owner, data, sides, base, onManual, onUndo }: { owner: Person
         </div>
       ) : (<>
         <div className="-mb-1 text-center">
-          <StageDial on={a.working} stages={a.whole ? [] : a.stages.map((s) => ({ key: s.id, state: s.id === a.stage?.id ? 'now' : isComplete(s) ? (s.byOther ? 'other' : 'done') : 'next' }))}
+          <StageDial on={a.working} seconds={Math.floor(shown / 1000)} stages={a.whole ? [] : a.stages.map((s) => ({ key: s.id, state: s.id === a.stage?.id ? 'now' : isComplete(s) ? (s.byOther ? 'other' : 'done') : 'next' }))}
             foot={a.stage && t('quick.stageOf', { n, total: a.stages.length })}>
-            <p className="line-clamp-2 max-w-full break-words text-lg font-bold leading-tight" data-testid="my-stage">{a.whole ? t('quick.wholeJob') : a.stage ? names.stage(a.stage.stageTemplateId) : t('quick.allDone')}</p>
+            <p key={a.stage?.id} className="swap-in line-clamp-2 max-w-full break-words text-lg font-bold leading-tight" data-testid="my-stage">{a.whole ? t('quick.wholeJob') : a.stage ? names.stage(a.stage.stageTemplateId) : t('quick.allDone')}</p>
             <p className={`dial-time ${a.working ? '' : 'text-muted'}`} data-testid="my-timer">
-              <Digits time={clock(a.working && data.mine ? timerMs(data.mine, now, schedule) : ms(job.id))} />
+              <Digits time={clock(shown)} />
             </p>
             <p className="text-sm text-muted">{t('myTime.today', { hours: formatHours(ms(), f.locale) })}</p>
           </StageDial>
@@ -258,8 +261,8 @@ function Current({ owner, data, sides, base, onManual, onUndo }: { owner: Person
         ) : (
           <div className="grid grid-cols-[2fr_1fr_1fr] gap-2">
             <button type="button" onClick={a.toggle} aria-label={`${a.working ? t('punch.out') : t('punch.in')}: ${owner.name}`}
-              className={`flex min-h-16 items-center justify-center gap-2 rounded-xl text-xl font-bold transition active:scale-[0.985] motion-reduce:transform-none ${a.working ? 'bg-accent text-on-accent' : 'bg-ok text-on-ok'}`}>
-              {a.working ? <PauseIcon size={24} /> : <PlayIcon size={24} />}{a.working ? t('punch.out') : t('punch.in')}
+              className={`relative flex min-h-16 items-center justify-center gap-2 rounded-xl text-xl font-bold transition duration-200 active:scale-95 motion-reduce:transform-none ${a.working ? 'bg-accent text-on-accent' : 'bg-ok text-on-ok'}`}>
+              <PunchRing on={a.working} />{a.working ? <PauseIcon size={24} className="pop" /> : <PlayIcon size={24} className="pop" />}{a.working ? t('punch.out') : t('punch.in')}
             </button>
             <Tile icon={CheckIcon} mutates onClick={a.finish}>{t('punch.finishShort')}</Tile>
             <Tile icon={CameraIcon} mutates onClick={a.photo}>{t('punch.photo')}</Tile>
