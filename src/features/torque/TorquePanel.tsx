@@ -295,7 +295,7 @@ export function TorquePanel({ job }: { job: Job }) {
               ))}
             </div>}
             <label className="flex min-h-11 items-center gap-2 text-sm font-semibold">
-              <input type="checkbox" className="size-5 accent-[var(--ok-green)]" checked={draft.ok} onChange={(e) => set('ok', e.target.checked)} />
+              <input type="checkbox" className="size-5 accent-[var(--ok)]" checked={draft.ok} onChange={(e) => set('ok', e.target.checked)} />
               {t('torque.ok')}
               <span className="font-normal text-muted">· {t('torque.okHint')}</span>
             </label>

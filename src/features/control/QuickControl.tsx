@@ -1,3 +1,4 @@
+import { Digits, StageDial } from './StageDial'
 import { AddOrder } from '../jobs/OrderNumber'
 import { SplitOrder } from '../jobs/SplitOrder'
 import { SideTabs, useJobHours, useSideName } from '../jobs/OrderSides'
@@ -212,11 +213,18 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
             : a.working && data.mine ? t('quick.workingSince', { time: isForgotten(data.mine, now, schedule) ? f.dateTime(data.mine.startAt) : f.time(data.mine.startAt) })
             : a.started ? t('quick.stopped') : t('sides.notStarted')}
         </p>
-        <p className={`readout mt-3 whitespace-nowrap text-[min(3.75rem,16vw)] leading-none font-bold tabular-nums tracking-tight ${running ? '' : 'text-muted'}`} data-testid="quick-timer"
-          aria-label={running ? t('quick.sessionTime', { time: clock(sessionMs) }) : undefined}>
-          {clock(running ? sessionMs : today)}
-        </p>
-        <p className="mt-1 text-sm text-muted">{t('quick.todayOnJob', { hours: formatHours(today, f.locale) })}</p>
+        <div className="mt-2 [--dial:min(16.5rem,max(12rem,31dvh))]">
+          <StageDial on={running} label={t('punch.stagesOf', { job: names.jobTitle(job) })} stages={a.whole ? [] : a.stages.map((s) => ({
+            key: s.id, label: `${names.stage(s.stageTemplateId)}: ${stageState(s)}`,
+            state: s.id === a.stage?.id ? (a.away ? 'seen' : 'now') : running && s.id === a.current?.id ? 'now' : isComplete(s) ? (s.byOther ? 'other' : 'done') : 'next',
+          }))}>
+            <p className={`dial-time ${running ? '' : 'text-muted'}`} data-testid="quick-timer"
+              aria-label={running ? t('quick.sessionTime', { time: clock(sessionMs) }) : undefined}>
+              <Digits time={clock(running ? sessionMs : today)} />
+            </p>
+            <p className="max-w-[9.5rem] text-balance text-sm leading-tight text-muted">{t('quick.todayOnJob', { hours: formatHours(today, f.locale) })}</p>
+          </StageDial>
+        </div>
         {busyElsewhere && <p className="mt-2 text-sm text-warn">{t('quick.busyElsewhere', { job: (!sides.includes(busyElsewhere) && busyElsewhere.orderNumber) || names.jobTitle(busyElsewhere) })}</p>}
         {complete && <p className="mt-2 text-sm text-warn">{t('quick.reopens')}</p>}
         {a.away && (
@@ -227,21 +235,8 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
         )}
       </div>
 
-      {/* Stage track: one segment per stage. */}
-      {!a.whole && (
-        <ol aria-label={t('punch.stagesOf', { job: names.jobTitle(job) })} className="flex gap-1">
-          {a.stages.map((s) => {
-            const cls = running && s.id === a.current?.id ? 'bg-ok' : s.id === a.stage?.id ? 'bg-accent'
-              : s.status === 'done' && s.byOther ? 'bg-steel/50 bg-[repeating-linear-gradient(45deg,transparent_0_3px,rgb(0_0_0/0.25)_3px_6px)]'
-              : isComplete(s) ? 'bg-steel' : 'bg-border'
-            const label = `${names.stage(s.stageTemplateId)}: ${stageState(s)}`
-            return <li key={s.id} aria-current={s.id === a.stage?.id ? 'step' : undefined} title={label} aria-label={label} className={`h-2.5 flex-1 rounded-full ${cls}`} />
-          })}
-        </ol>
-      )}
-
-      {/* Main buttons, like a player: Someone else did it · In/Out · Finish. */}
-      <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center justify-items-center gap-3">
+      {/* Main buttons, up in the opening of the dial so In/Out stays in sight on small phones. Like a player: Someone else did it · In/Out · Finish. */}
+      <div className="-mt-6 grid grid-cols-[1fr_auto_1fr] items-center justify-items-center gap-3">
         <RoundButton label={t('quick.other')} icon={UsersIcon} disabled={a.whole || !a.stage || complete} onClick={a.other} />
         <button type="button" onClick={a.toggle} disabled={allDone}
           aria-label={a.working ? `${t('punch.out')}: ${owner.name}` : `${t('punch.in')}: ${owner.name}`}

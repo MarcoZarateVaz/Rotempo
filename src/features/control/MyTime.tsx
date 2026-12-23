@@ -31,10 +31,8 @@ import { SendToLeadButton } from '../jobs/ShareJob'
 import { BackupNotice } from '../settings/BackupNotice'
 import { punch } from '../punch/guard'
 import { clock, useActions } from './useActions'
-import { LookReadout } from './LookReadout'
+import { Digits, StageDial } from './StageDial'
 import { byStages, currentStage, selectControlJob, useControlData, useSelectedJob, type ControlData } from './useControl'
-
-const LOOK = localStorage.getItem('look')
 
 /**
  * "My time" on a technician's phone, on one screen (1.50, Joker): the job they are on, big, with In/Out, Finish and
@@ -207,7 +205,7 @@ function Current({ owner, data, sides, base, onManual, onUndo }: { owner: Person
   const toControl = () => { selectControlJob(job.id); nav('/work/control') }
 
   return (
-    <article data-testid="my-job" data-state={waiting ? 'wait' : a.working ? 'on' : 'off'} className={`my-job flex flex-col gap-4 rounded-xl border bg-surface-2 p-4 shadow-panel ${waiting ? 'border-accent/70' : a.working ? 'border-ok/60' : 'border-border'}`}>
+    <article data-testid="my-job" className={`flex flex-col gap-4 rounded-xl border bg-surface-2 p-4 shadow-panel ${waiting ? 'border-accent/70' : a.working ? 'border-ok/60' : 'border-border'}`}>
       <div>
         <div className="-mt-1 flex items-center gap-2">
           <p role="status" className={`flex min-w-0 flex-1 flex-wrap items-center gap-2 font-semibold ${waiting ? 'text-warn' : a.working ? 'text-ok' : 'text-muted'}`}>
@@ -244,27 +242,17 @@ function Current({ owner, data, sides, base, onManual, onUndo }: { owner: Person
           <p className="text-sm text-muted">{t('sides.waitAll')}</p>
         </div>
       ) : (<>
-        {LOOK ? (
-          <LookReadout look={LOOK} state={waiting ? 'wait' : a.working ? 'on' : 'off'} n={n} total={a.stages.length}
-            stage={a.whole ? t('quick.wholeJob') : a.stage ? names.stage(a.stage.stageTemplateId) : t('quick.allDone')}
-            of={a.stage ? t('quick.stageOf', { n, total: a.stages.length }) : ''}
-            time={clock(a.working && data.mine ? timerMs(data.mine, now, schedule) : ms(job.id))} today={t('myTime.today', { hours: formatHours(ms(), f.locale) })} />
-        ) : (<>
-        <div>
-          <div className="flex items-baseline justify-between gap-3">
-            <p className="min-w-0 break-words text-xl font-bold" data-testid="my-stage">{a.whole ? t('quick.wholeJob') : a.stage ? names.stage(a.stage.stageTemplateId) : t('quick.allDone')}</p>
-            {a.stage && <p className="shrink-0 text-sm text-muted">{t('quick.stageOf', { n, total: a.stages.length })}</p>}
-          </div>
-          {!a.whole && <div aria-hidden className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-3"><div className="h-full rounded-full bg-ok" style={{ width: `${(n / Math.max(1, a.stages.length)) * 100}%` }} /></div>}
-        </div>
-        <div className="text-center">
-          <p className={`readout whitespace-nowrap text-[min(3.75rem,15vw)] leading-none font-bold ${a.working ? '' : 'text-muted'}`} data-testid="my-timer">
-            {clock(a.working && data.mine ? timerMs(data.mine, now, schedule) : ms(job.id))}
-          </p>
-          <p className="mt-1.5 text-sm text-muted">{t('myTime.today', { hours: formatHours(ms(), f.locale) })}</p>
+        <div className="-mb-1 text-center">
+          <StageDial on={a.working} stages={a.whole ? [] : a.stages.map((s) => ({ key: s.id, state: s.id === a.stage?.id ? 'now' : isComplete(s) ? (s.byOther ? 'other' : 'done') : 'next' }))}
+            foot={a.stage && t('quick.stageOf', { n, total: a.stages.length })}>
+            <p className="line-clamp-2 max-w-full break-words text-lg font-bold leading-tight" data-testid="my-stage">{a.whole ? t('quick.wholeJob') : a.stage ? names.stage(a.stage.stageTemplateId) : t('quick.allDone')}</p>
+            <p className={`dial-time ${a.working ? '' : 'text-muted'}`} data-testid="my-timer">
+              <Digits time={clock(a.working && data.mine ? timerMs(data.mine, now, schedule) : ms(job.id))} />
+            </p>
+            <p className="text-sm text-muted">{t('myTime.today', { hours: formatHours(ms(), f.locale) })}</p>
+          </StageDial>
           {elsewhere && <p className="mt-1 text-sm text-warn">{t('quick.busyElsewhere', { job: names.jobTitle(elsewhere) })}</p>}
         </div>
-        </>)}
         {allDone ? (
           <Button big mutates variant="go" icon={CheckCircleIcon} className="w-full" onClick={() => setFinish(true)}>{t('timer.finishJob')}</Button>
         ) : (

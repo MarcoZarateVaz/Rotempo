@@ -13,5 +13,3 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
-
-{ const l = localStorage.getItem('look'); if (l) document.documentElement.dataset.look = l }
