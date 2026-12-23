@@ -74,18 +74,18 @@ def slug(s):
 
 
 CSS = """
-:root{--bg:#14171b;--bar:#1e2329;--card:#1b1f24;--card2:#22272e;--border:#2e353e;--text:#eef1f4;--muted:#9aa4af;--accent:#ffc21a;--ok:#3ccb7f;--pink:#ff3b6b}
+:root{--bg:#06191b;--bar:#041214;--card:#0c2629;--card2:#17393d;--border:#1a3d41;--text:#e9f7f6;--muted:#93b7b8;--accent:#ff7a5f;--on-accent:#2a0b04;--ok:#4fd6c5;--on-ok:#04211d;--pink:#ff3b6b}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Inter,sans-serif;-webkit-text-size-adjust:100%}
-a{color:var(--accent)}
+a{color:var(--ok);overflow-wrap:anywhere}
 header.bar{position:sticky;top:0;z-index:5;background:var(--bar);border-bottom:1px solid var(--border)}
 .bar .in{max-width:1040px;margin:auto;display:flex;align-items:center;gap:10px;padding:8px 16px}
 .brand{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--text);text-decoration:none;margin-right:auto}
-.brand img{width:30px;height:30px}
+.brand img{display:block;width:30px;height:30px}
 .langs{display:flex;gap:2px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:2px}
 .langs a{color:var(--muted);text-decoration:none;font:600 13px/1 ui-monospace,monospace;padding:8px 9px;border-radius:6px}
-.langs a[aria-current]{background:var(--accent);color:#1a1a1a}
-.btn{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:#1a1a1a;font-weight:700;text-decoration:none;border-radius:8px;padding:9px 14px;font-size:14px;white-space:nowrap}
+.langs a[aria-current]{background:var(--ok);color:var(--on-ok)}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:var(--on-accent);font-weight:700;text-decoration:none;border-radius:8px;padding:9px 14px;font-size:14px;white-space:nowrap}
 main{max-width:1040px;margin:auto;padding:24px 16px 64px}
 h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:8px 0 8px}
 .sub{color:var(--muted);font-size:18px;margin:0 0 20px}
@@ -94,9 +94,9 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:8px 0 8px}
 .dot{flex:none;width:22px;height:22px;border-radius:50%;border:4px solid var(--pink);box-shadow:0 0 0 4px rgba(255,59,107,.3);margin-top:2px}
 .toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:0 0 34px;padding:0;list-style:none}
 .toc a{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);text-decoration:none;min-height:48px}
-.toc a:hover{border-color:var(--accent)}
-.n{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#1a1a1a;font:700 13px/1 ui-monospace,monospace}
-.part{font:700 13px/1 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:44px 0 14px}
+.toc a:hover{border-color:var(--ok)}
+.n{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ok);color:var(--on-ok);font:700 13px/1 ui-monospace,monospace}
+.part{font:700 13px/1.35 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ok);margin:44px 0 14px}
 section.step{display:grid;grid-template-columns:1fr 340px;grid-template-areas:'head fig' 'body fig';grid-template-rows:auto 1fr;column-gap:28px;align-items:start;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin:0 0 18px}
 .step h2{display:flex;gap:12px;align-items:center;font-size:23px;line-height:1.25;margin:0 0 6px}
 .step .head{grid-area:head}.step .body{grid-area:body}.step figure{grid-area:fig}
@@ -104,20 +104,20 @@ section.step{display:grid;grid-template-columns:1fr 340px;grid-template-areas:'h
 .step ol{margin:0 0 14px;padding-left:0;list-style:none;counter-reset:s}
 .step li{counter-increment:s;position:relative;padding:6px 0 6px 38px;border-top:1px solid var(--border)}
 .step li:first-child{border-top:0}
-.step li::before{content:counter(s);position:absolute;left:0;top:6px;width:26px;height:26px;border-radius:50%;border:2px solid var(--accent);color:var(--accent);display:grid;place-items:center;font:700 13px/1 ui-monospace,monospace}
-.tip{background:rgba(255,194,26,.08);border:1px solid rgba(255,194,26,.35);border-radius:10px;padding:10px 12px;font-size:15px}
+.step li::before{content:counter(s);position:absolute;left:0;top:6px;width:26px;height:26px;border-radius:50%;border:2px solid var(--ok);color:var(--ok);display:grid;place-items:center;font:700 13px/1 ui-monospace,monospace}
+.tip{background:rgba(255,122,95,.08);border:1px solid rgba(255,122,95,.4);border-radius:10px;padding:10px 12px;font-size:15px}
 .tip b:first-child{color:var(--accent)}
 figure{margin:0;position:sticky;top:76px}
 figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--border);background:#000}
 .plain{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin:0 0 18px}
-.plain h2{margin:0 0 10px;font-size:23px}
+.plain h2{display:flex;gap:12px;align-items:center;margin:0 0 10px;font-size:23px;line-height:1.25}
 .faq dt{font-weight:700;margin-top:12px}.faq dd{margin:4px 0 0;color:var(--text)}
 .gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;padding:0;list-style:none}
 .gl li{background:var(--card2);border-radius:10px;padding:10px 12px}
 footer{color:var(--muted);font-size:14px;border-top:1px solid var(--border);padding-top:16px;margin-top:30px}
 .top{display:inline-block;margin-top:6px;font-size:14px}
 @media (max-width:760px){section.step{grid-template-columns:1fr;grid-template-areas:'head' 'fig' 'body';padding:16px}figure{position:static;max-width:360px;margin:0 auto 16px;width:100%}.bar .btn span{display:none}}
-@media (prefers-color-scheme:light){:root{--bg:#f4f5f7;--card:#fff;--card2:#f0f2f5;--border:#d9dde3;--text:#14171b;--muted:#5b6672}.tip b:first-child{color:#8a6500}.part{color:#8a6500}a{color:#8a6500}.btn{color:#1a1a1a}.langs a[aria-current]{color:#1a1a1a}header.bar{--text:#eef1f4}}
+@media (prefers-color-scheme:light){:root{--bg:#e6f2f1;--bar:#fbfefe;--card:#fbfefe;--card2:#d6e8e6;--border:#cbe0de;--text:#0e3a3d;--muted:#456b6d;--accent:#ff6a4d;--ok:#0b7a6b;--on-ok:#fff}.tip b:first-child{color:#a93216}}
 """
 
 
@@ -128,10 +128,10 @@ def build_html(lang):
     h.append(f'<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8">')
     h.append('<meta name="viewport" content="width=device-width, initial-scale=1">')
     h.append(f'<title>{html.escape(u["title"])}</title><meta name="description" content="{html.escape(u["subtitle"])}">')
-    h.append('<link rel="icon" href="../icons/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#1E2329">')
+    h.append('<link rel="icon" href="../icons/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#06191b">')
     h.append(f'<style>{CSS}</style></head><body>')
     langs = ''.join(f'<a href="{l}.html" hreflang="{l}"{" aria-current=page" if l == lang else ""}>{l.upper()}</a>' for l in LANGS)
-    h.append(f'<header class="bar"><div class="in"><a class="brand" href="#top"><img src="../icon-dark.svg" alt="">Rotempo</a>'
+    h.append(f'<header class="bar"><div class="in"><a class="brand" href="#top"><picture><source media="(prefers-color-scheme:light)" srcset="../icon.svg"><img src="../icon-dark.svg" alt=""></picture>Rotempo</a>'
              f'<nav class="langs" aria-label="{u["langs"]}">{langs}</nav><a class="btn" href="../"><span>{u["open_app"]}</span> ↗</a></div></header>')
     h.append(f'<main id="top"><h1>{e(u["title"])}</h1><p class="sub">{e(u["subtitle"])}</p>')
     h.append('<div class="intro">' + ''.join(f'<p>{e(p)}</p>' for p in INTRO[lang]) + '</div>')
@@ -160,9 +160,9 @@ def build_html(lang):
 
 
 INDEX = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rotempo · Guía / Guide / Guida</title><link rel="icon" href="../icons/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#1E2329">
+<title>Rotempo · Guía / Guide / Guida</title><link rel="icon" href="../icons/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#06191b">
 <script>(function(){var l=(navigator.languages&&navigator.languages[0]||navigator.language||'en').slice(0,2).toLowerCase();location.replace((l==='es'||l==='it'?l:'en')+'.html'+location.hash)})()</script>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#14171b;color:#eef1f4;font:18px system-ui,sans-serif}a{display:block;margin:10px;padding:14px 22px;border-radius:10px;background:#ffc21a;color:#1a1a1a;font-weight:700;text-decoration:none;text-align:center}</style></head>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#06191b;color:#e9f7f6;font:18px system-ui,sans-serif}a{display:block;margin:10px;padding:14px 22px;border-radius:10px;background:#ff7a5f;color:#2a0b04;font-weight:700;text-decoration:none;text-align:center}</style></head>
 <body><nav><a href="es.html">Guía en español</a><a href="en.html">Guide in English</a><a href="it.html">Guida in italiano</a></nav></body></html>
 """
 

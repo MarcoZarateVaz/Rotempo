@@ -79,8 +79,14 @@ test.describe('step-by-step guide', () => {
     // Served as its own page (not the app shell), even with the service worker running.
     await page.goto('./guia/es.html')
     await expect(page.getByRole('heading', { level: 1, name: 'Guía paso a paso de Rotempo' })).toBeVisible()
-    await expect(page.locator('section.step img')).toHaveCount(13)
-    const gif = await page.request.get('./guia/gifs/es/01-primer-uso.gif')
-    expect(gif.headers()['content-type']).toContain('image/gif')
+    await expect(page.locator('section.step img')).toHaveCount(15)
+    // Every step has its animation, in the three languages.
+    for (const lang of ['es', 'en', 'it']) {
+      await page.goto(`./guia/${lang}.html`)
+      for (const src of await page.locator('section.step img').evaluateAll((all) => all.map((i) => (i as HTMLImageElement).src))) {
+        const gif = await page.request.get(src)
+        expect(gif.headers()['content-type'], src).toContain('image/gif')
+      }
+    }
   })
 })

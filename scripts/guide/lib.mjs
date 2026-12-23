@@ -11,6 +11,8 @@ const GIFS = path.join(HERE, '..', '..', 'public', 'guia', 'gifs')
 
 export const BASE = process.env.GUIDE_URL || 'http://localhost:4173/'
 const W = 400, H = 760
+/** GUIDE_REHEARSE=1 goes through every step quickly without writing any GIF, to find what changed in the app. */
+const REHEARSE = !!process.env.GUIDE_REHEARSE
 
 const INIT = `
 (() => {
@@ -22,12 +24,14 @@ const INIT = `
   addEventListener('pointerdown', (e) => { const r = document.createElement('div'); r.className = '__tap'; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px'; document.body.appendChild(r); requestAnimationFrame(() => { r.style.width = r.style.height = '60px'; r.style.opacity = '0' }); setTimeout(() => r.remove(), 600) }, true)
 })()`
 
-export async function launch({ lang }) {
+export async function launch({ lang, init }) {
   const L = lang === 'en' ? 'en_US' : lang === 'it' ? 'it_IT' : 'es_MX'
   const browser = await chromium.launch({ env: { ...process.env, LANG: `${L}.UTF-8`, LANGUAGE: L }, executablePath: process.env.PW_CHROMIUM_PATH || undefined, args: [`--lang=${lang === 'en' ? 'en-US' : lang === 'it' ? 'it-IT' : 'es-MX'}`, '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-video-capture=${path.join(TMP, 'fakecam.y4m')}`] })
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, permissions: ['camera'], acceptDownloads: true, reducedMotion: 'no-preference', locale: lang === 'en' ? 'en-US' : lang === 'it' ? 'it-IT' : 'es-MX', timezoneId: 'America/New_York' })
   await ctx.addInitScript(INIT)
+  if (init) await ctx.addInitScript(init)
   const page = await ctx.newPage()
+  if (REHEARSE) { const wait = page.waitForTimeout.bind(page); page.waitForTimeout = (ms) => wait(Math.min(ms, 150)); page.setDefaultTimeout(8000) }
   const cdp = await ctx.newCDPSession(page)
   const rec = new Recorder(page, cdp, lang)
   await cdp.send('Page.enable')
@@ -59,11 +63,17 @@ export class Recorder {
     await this.page.waitForTimeout(holdMs)
     const seg = this.seg; this.seg = null
     seg.t1 = Date.now() / 1000
+    if (REHEARSE) return console.log(`${this.lang} ${seg.name}: ok`)
     const dir = path.join(TMP, this.lang, seg.name)
     fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true })
     const frames = seg.frames.map((f, i) => { const p = `${dir}/f${String(i).padStart(5, '0')}.png`; fs.writeFileSync(p, Buffer.from(f.data, 'base64')); return { t: f.t, p } })
     fs.writeFileSync(`${dir}/manifest.json`, JSON.stringify({ t0: seg.t0, t1: seg.t1, frames, caps: seg.caps, extra: seg.extra ?? [] }))
     execFileSync('python3', [path.join(HERE, 'compose.py'), dir, path.join(GIFS, this.lang, `${seg.name}.gif`)], { stdio: 'inherit' })
+  }
+  /** From here on the GIF shows another phone: its recorder carries the segment on and stops it. */
+  passTo(other) {
+    other.seg = this.seg; this.seg = null
+    if (other.last) other.seg.frames.push({ ...other.last, t: Date.now() / 1000 })
   }
   /** Adds still images (e.g. a PDF page) after the recording, each with a caption. */
   still(path, text, ms = 3500) { this.seg.extra = [...(this.seg.extra ?? []), { path, text, ms }] }
@@ -86,7 +96,7 @@ export async function tap(page, loc, { wait = 450, after = 650 } = {}) {
 
 export async function type(page, loc, text, { delay = 70 } = {}) {
   await tap(page, loc, { after: 200 })
-  await loc.pressSequentially(text, { delay })
+  await loc.pressSequentially(text, { delay: REHEARSE ? 5 : delay })
   await page.waitForTimeout(400)
 }
 

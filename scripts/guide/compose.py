@@ -21,7 +21,8 @@ def cap_at(t):
         if c['t'] <= t + 0.05: cur = c['text']
     return cur
 def wrap(text, font, width):
-    words, lines, line = text.split(), [], ''
+    # Inter has no ⋯ (the app's menu button).
+    words, lines, line = text.replace('⋯', '•••').split(), [], ''
     for w in words:
         tst = (line + ' ' + w).strip()
         if font.getlength(tst) <= width: line = tst
@@ -29,18 +30,18 @@ def wrap(text, font, width):
     if line: lines.append(line)
     return lines
 def compose(img, text):
-    canvas = Image.new('RGB', (W, H + CAP), (17, 19, 22))
+    canvas = Image.new('RGB', (W, H + CAP), (6, 25, 27))
     img = img.convert('RGB')
     if img.size != (W, H): img = img.resize((W, H))
     canvas.paste(img, (0, 0))
     d = ImageDraw.Draw(canvas)
-    d.rectangle([0, H, W, H + 4], fill=(255, 193, 7))
+    d.rectangle([0, H, W, H + 4], fill=(255, 106, 77))
     if text:
         lines = wrap(text, FB, W - 28)[:3]
         lh = 23
         y = H + 4 + (CAP - 4 - lh * len(lines)) // 2
         for ln in lines:
-            d.text((14, y), ln, font=FB, fill=(245, 245, 245)); y += lh
+            d.text((14, y), ln, font=FB, fill=(233, 247, 246)); y += lh
     return canvas
 tmp = os.path.join(src, 'seq'); shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
 n = 0; t = m['t0']; fi = 0; cur = None; cache = {}
@@ -53,7 +54,7 @@ while t <= m['t1']:
     cache[key].save(os.path.join(tmp, f'{n:05d}.png')); n += 1; t += 1 / FPS
 for e in m.get('extra', []):
     im = Image.open(e['path']).convert('RGB'); im.thumbnail((W, H))
-    bg = Image.new('RGB', (W, H), (40, 44, 50)); bg.paste(im, ((W - im.width) // 2, (H - im.height) // 2))
+    bg = Image.new('RGB', (W, H), (23, 57, 61)); bg.paste(im, ((W - im.width) // 2, (H - im.height) // 2))
     c = compose(bg, e['text'])
     for _ in range(int(e['ms'] / 1000 * FPS)): c.save(os.path.join(tmp, f'{n:05d}.png')); n += 1
 os.makedirs(os.path.dirname(out), exist_ok=True)
