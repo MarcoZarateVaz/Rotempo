@@ -3,7 +3,7 @@ import { db } from '../../data/db'
 import { repos } from '../../data/repositories'
 import { isComplete } from '../../data/punchService'
 import { dayKey } from '../../domain/time'
-import { isOvernight, isWorkDay, shiftDay, shiftDayStart, shiftEndOn, shiftStartOn } from '../../domain/schedule'
+import { isWorkDay, shiftDay, shiftDayStart, shiftEndOn, shiftStartOn } from '../../domain/schedule'
 import type { PunchOptions } from '../../data/punchService'
 import type { Job, JobStage, TimeEntry } from '../../domain/types'
 import { MS_HOUR, startOfDay } from '../../domain/time'
@@ -29,7 +29,7 @@ export interface Resume {
   /** 1-based position of the stage, and how many there are. */
   n: number
   total: number
-  /** Punch in proposed: the start of the shift, or now if it has not started. */
+  /** Punch in proposed: the start of the shift. */
   from: number
 }
 export type WorkedDay = { startAt: number; endAt?: number; overtime?: boolean }
@@ -119,9 +119,9 @@ let putOff = false
 async function resumeToday(personId: string, now: number, forgotten?: TimeEntry): Promise<Resume | undefined> {
   const s = schedule()
   const today = shiftDay(now, s)
-  // Not in the small hours; for a night shift, not until it is about to start.
-  const early = isOvernight(s) ? shiftStartOn(today, s) - 2 * MS_HOUR : today + 5 * MS_HOUR
-  if (putOff || !isWorkDay(today, s) || now >= shiftEndOn(today, s) || now < early) return undefined
+  // Before the shift starts nobody is "still" working: not asked until then (the app looks again every minute).
+  const from = shiftStartOn(today, s)
+  if (putOff || !isWorkDay(today, s) || now < from || now >= shiftEndOn(today, s)) return undefined
   let last = forgotten
   if (!last) {
     if (askedToday()) return undefined
@@ -134,7 +134,6 @@ async function resumeToday(personId: string, now: number, forgotten?: TimeEntry)
   if (!last || !job || job.deletedAt || job.status === 'done' || job.status === 'shipped') return undefined
   // On hold: there is nothing to go on with until it is taken off.
   if ((await repos.punch.openEntries()).some((e) => e.jobId === job.id && e.kind === 'pause')) return undefined
-  const from = Math.min(now, shiftStartOn(today, s))
   if (job.timingMode !== 'stages') return { job, n: 0, total: 0, from }
   const stages = (await db.jobStages.where('jobId').equals(job.id).sortBy('order')).filter((x) => !x.deletedAt)
   if (!stages.length) return { job, n: 0, total: 0, from }
@@ -229,7 +228,7 @@ export const punch = {
       const today: WorkedDay[] = []
       if (a.today?.is === 'yes') {
         const { at } = a.today
-        // Well before the shift: the same question as any other punch in at that hour.
+        // Changed to well before the shift: the same question as any other punch in at that hour.
         const overtime = isOffShift(at, schedule()) && (remembered() || (await ask({ kind: 'overtimeIn' })) === true)
         if (overtime) saidYes = Date.now()
         today.push({ startAt: at, ...(overtime ? { overtime } : {}) })
