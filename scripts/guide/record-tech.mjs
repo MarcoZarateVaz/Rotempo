@@ -244,22 +244,7 @@ try {
 
   await page.goto(BASE + '#/admin/jobs'); await page.waitForTimeout(1000)
 
-  // 9. My timesheet
-  await clean()
-  await rec.start('09-hoja-de-horas', C.ts1)
-  await tap(page, page.getByRole('link', { name: T('nav.timesheet') }).first())
-  rec.caption(C.ts2)
-  await page.waitForTimeout(2000)
-  await page.mouse.wheel(0, 350); await page.waitForTimeout(1800)
-  rec.caption(C.ts3)
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'smooth' })); await page.waitForTimeout(800)
-  await tap(page, btn(T('timesheet.prev')))
-  await page.waitForTimeout(1500)
-  await tap(page, btn(T('timesheet.next')))
-  await page.waitForTimeout(1500)
-  await rec.stop(1000)
-
-  // 14. Quick control (shown after the timesheet so the other GIFs keep their job state)
+  // 14. Quick control (shown last so the other GIFs keep their job state)
   await page.goto(`${BASE}#/work`); await page.waitForTimeout(1000); await clean()
   await rec.start('14-control-rapido', C.qc1)
   await page.waitForTimeout(1200)

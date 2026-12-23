@@ -13,10 +13,12 @@ Rotempo tracks time and progress when rebuilding heads, spindles and chucks. It 
 
 ## 2. The menu
 There is one menu at the top, with what each phone uses:
-- **Technician:** **My time** (the job you are on, and the others one tap away), **Jobs**, **Hours** and **Settings**.
-- **Lead:** **Jobs**, **Hours**, **Shop** (summary, health and averages) and **More** (staff, catalogs, punch board, trash and settings).
+- **Technician:** **My time** (the list of your open jobs), **Jobs** and **Settings**.
+- **Lead:** **Jobs**, **Shop** (summary, health and averages) and **More** (staff, catalogs, punch board, trash and settings).
 - What is seldom used is in the **⋯** button of each screen.
-- **The gauge (1.51):** in **My time** and **Quick control** the time sits inside a gauge. Each mark on the rim is a stage: green when finished (dashed if someone else did it), coral for the current one and grey for those still to do. The small ticks light up with the seconds while the time runs.
+- **My time (1.52):** the job you are on comes first, marked **Working**. Tap any job to open its **Quick control**; the green button punches in right from the list. **Photo**, **Punch out** and **Finish** for the job you are on stay at the bottom. **Manual entry**, **Pass to a coworker**, **Open the job** and **Finish job** are in **⋯** in Quick control.
+- **The time you see** is always the same one: your time **today on that job**, in hours and minutes and without lunch, whether you are working or paused.
+- **The gauge (1.51):** in **Quick control** the time sits inside a gauge. Each mark on the rim is a stage: green when finished (dashed if someone else did it), coral for the current one and grey for those still to do. The small ticks light up with the seconds while the time runs.
 - **Animations:** they are short and you never have to wait for them to tap. Your phone's **reduce motion** setting turns them off.
 
 ## 3. Recording a job
@@ -46,10 +48,9 @@ There is one menu at the top, with what each phone uses:
    - **Scan QR** (Company mode): reads a piece's QR label with the camera and takes you to its job's card on the board.
    - When a backup is due, or the browser could clear the data, the board says so at the top with a button to fix it.
 6. Time is computed from saved timestamps, so it keeps counting even if you close the app. Only time inside the work schedule counts (**Settings**, without the meal break), even if someone stays punched in for days: for example, Monday 14:00 to Wednesday 9:00 is 12 hours. **Holidays and closures** (**Settings > Work hours and holidays**) do not count as work days; the company's days for 2026 and 2027 are already there. The app measures how long each job takes; it is not for payroll, and **you don't need to punch out every day**: if you leave a job open, the app takes it that you come in at 7:00 and leave at 4:00 PM (the work schedule) each day, and time keeps running by itself. The first time a technician opens the app each day it asks **Still working on this?** with their last job and stage: **Yes** and done (the time in can be changed). If you left at another time or didn't work one day, tap **Correct** in that window. Punching in or out outside the shift asks **Is this overtime?**; if you say no, that time is not counted. **Overtime** can also be added by hand on each stage (**⋯ > Add overtime**): who, which day and how many hours. The job page (Admin) has the same punch buttons as the board: Punch in, Punch out, Finish and ⋯ per stage, On hold, Finish job and Undo; there you can also add or correct sessions. The job's status follows those buttons; by hand you only mark it **Shipped** or use **Reopen job**.
-7. Deleting a job also removes its time from the timesheet, averages and reports.
+7. Deleting a job also removes its time from the averages and reports.
 
-## 4. Timesheet and averages
-- **Timesheet:** hours per day, person and job, with overtime and waiting, like a time clock. Filter by person and export.
+## 4. Health and averages
 - **Shop health:** each job is a dot placed by how far it is from its model's average, with a watchlist (overdue, on hold or well above average).
 - **Averages:**
   - time per piece by type, model and stage (mean, median, min, max);
@@ -77,7 +78,7 @@ There is one menu at the top, with what each phone uses:
 - **Job PDF report**, at any stage, in English by default (Spanish or Italian from the report page), with your logo (**Reports > Report header**). It includes time by stage and by person, sheets, photos by stage with their comments and the signature. In the **Time log** each person has **their own table** with their total, and **one row per day**: if someone punched in on Monday at 8:00 and out on Wednesday at 11:00 with a single punch in and out, there are three rows (Monday 8:00 to shift end, Tuesday full shift, Wednesday shift start to 11:00). Days off and holidays are left out, and an overtime session is cut at midnight. Saved sessions do not change. Skipped stages are left out, and photos and comments lay themselves out without running off the page, however many there are. **Download PDF** or **Share** (on a phone it opens the share menu: WhatsApp, email…) from the board or the job page. **More PDF options**, on the job page, gives another language, no photos and the QR labels to print. All times (in the PDF and in the app) are shown in **hours and minutes**, for example **1 h 56 min**, and the PDF no longer compares the job against the average. When adding a session by duration, hours and minutes are typed separately. The Excel export keeps decimal hours so they can be added up.
 - Printable **QR labels**: scanning one with the phone opens the piece's sheet; **Scan QR** on the board takes you to its job.
 - **Excel:** **Reports > Export to Excel** exports jobs, stages, sessions, parts, sheets and averages.
-- **Deleting a job and the trash:** **Delete**, on the job detail, asks for the PIN. The job goes to **Jobs > Trash** with its sessions: it leaves the board, timesheet, reports and averages. From the trash, **Restore** brings it back with its stages, pieces, photos and the sessions deleted with it (anyone punched in stays punched out at the time of deletion). **Delete forever** and **Empty trash** ask for the PIN and cannot be undone; only an earlier backup brings it back.
+- **Deleting a job and the trash:** **Delete**, on the job detail, asks for the PIN. The job goes to **Jobs > Trash** with its sessions: it leaves the board, reports and averages. From the trash, **Restore** brings it back with its stages, pieces, photos and the sessions deleted with it (anyone punched in stays punched out at the time of deletion). **Delete forever** and **Empty trash** ask for the PIN and cannot be undone; only an earlier backup brings it back.
 - **Change history** on each job's page.
 - **Collapsible sections**: on the job page, **Stages**, **Sessions** and **Change history** start closed; tap the title to open or close them. Closed, they show a summary (stages done and the current stage, or the number of sessions and waits), and **Add session** works without opening the section. The app remembers on this device which ones you left open.
 

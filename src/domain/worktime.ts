@@ -194,18 +194,6 @@ export const effectiveMs = (e: Counted, now: number, s?: WorkSchedule) => {
   return w.ordinary + w.extra
 }
 
-/**
- * What the running timer shows: the plain time since the punch in, except when the work was just left open
- * (since another day, or past the end of the shift): then only what counts today, so it never shows the night.
- */
-export function timerMs(e: Pick<TimeEntry, 'startAt' | 'overtime'>, now: number, s: WorkSchedule): number {
-  const today = shiftDay(now, s)
-  const end = shiftEndOn(today, s)
-  const leftOpen = isForgotten(e, now, s) || (!e.overtime && isWorkDay(today, s) && e.startAt < end && now > end)
-  // Overtime is of the day it was punched in, not of the ones after.
-  return leftOpen ? entryWork({ startAt: Math.max(e.startAt, shiftDayStart(now, s)) }, now, s).ordinary : now - e.startAt
-}
-
 export function sumWork(entries: TimeEntry[], now: number, s: WorkSchedule | undefined, pred: (e: TimeEntry) => boolean = () => true): WorkMs {
   const out = { ordinary: 0, extra: 0 }
   for (const e of entries) {

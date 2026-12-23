@@ -13,10 +13,12 @@ Rotempo registra el tiempo y el seguimiento de la reconstrucción de cabezales, 
 
 ## 2. El menú
 Arriba hay un solo menú, con lo que usa cada teléfono:
-- **Técnico:** **Mi tiempo** (el trabajo en el que estás y los demás a un toque), **Trabajos**, **Horas** y **Ajustes**.
-- **Líder:** **Trabajos**, **Horas**, **Taller** (resumen, salud y promedios) y **Más** (personal, catálogos, tablero de punch, papelera y ajustes).
+- **Técnico:** **Mi tiempo** (la lista de tus trabajos abiertos), **Trabajos** y **Ajustes**.
+- **Líder:** **Trabajos**, **Taller** (resumen, salud y promedios) y **Más** (personal, catálogos, tablero de punch, papelera y ajustes).
 - Lo que se usa poco está en el botón **⋯** de cada pantalla.
-- **El medidor (1.51):** en **Mi tiempo** y **Control rápido** el tiempo va dentro de un medidor. Cada marca del borde es una etapa: verde si está terminada (punteada si la hizo otra persona), coral la actual y gris las que faltan. Las rayitas se encienden con los segundos mientras corre el tiempo.
+- **Mi tiempo (1.52):** el trabajo en el que estás sale primero, marcado con **Trabajando**. Toca cualquier trabajo y se abre su **Control rápido**; el botón verde marca Entrada directo desde la lista. Abajo quedan a la mano **Foto**, **Salida** y **Terminar** del trabajo en el que estás. **Captura manual**, **Pasar a un compañero**, **Abrir el trabajo** y **Terminar trabajo** están en **⋯** de Control rápido.
+- **El tiempo que ves** es siempre el mismo: lo que llevas **hoy en ese trabajo**, en horas y minutos y sin contar la comida, estés trabajando o en pausa.
+- **El medidor (1.51):** en **Control rápido** el tiempo va dentro de un medidor. Cada marca del borde es una etapa: verde si está terminada (punteada si la hizo otra persona), coral la actual y gris las que faltan. Las rayitas se encienden con los segundos mientras corre el tiempo.
 - **Animaciones:** son cortas y no hay que esperarlas para tocar. Se apagan con la opción de **reducir movimiento** del teléfono.
 
 ## 3. Registrar un trabajo
@@ -46,10 +48,9 @@ Arriba hay un solo menú, con lo que usa cada teléfono:
    - **Escanear QR** (modo Empresa): lee con la cámara la etiqueta QR de una pieza y te lleva a la tarjeta de su trabajo en el tablero.
    - Si toca hacer respaldo, o si el navegador podría borrar los datos, el tablero lo avisa arriba con un botón para resolverlo.
 6. El tiempo se calcula con las horas guardadas: aunque cierres la app, sigue contando. Solo cuenta lo que cae dentro del horario laboral (**Ajustes**, sin la comida), aunque alguien se quede marcado varios días: por ejemplo, de lunes 14:00 a miércoles 9:00 son 12 horas. Los **días festivos y cierres** (**Ajustes > Horario y feriados**) no cuentan como días laborales; los de la empresa para 2026 y 2027 ya vienen puestos. La app mide cuánto tarda cada trabajo, no es para nómina, y **no hace falta marcar la salida todos los días**: si dejas un trabajo abierto, la app da por hecho que entras a las 7:00 y sales a las 4:00 (el horario laboral) cada día, y el tiempo sigue corriendo solo. La primera vez que un técnico abre la app en el día pregunta **¿Sigues trabajando en esto?** con su último trabajo y etapa: **Sí** y listo (la hora de entrada se puede cambiar). Si un día saliste a otra hora o no trabajaste, toca **Corregir** en esa ventana. Si entras o sales fuera del turno pregunta **¿Es tiempo extra?**; si dices que no, ese tiempo no se cuenta. El **tiempo extra** también se agrega a mano en cada etapa (botón **⋯ > Agregar tiempo extra**): quién, qué día y cuántas horas. En el detalle del trabajo (Administración) tienes los mismos botones de punch que en el tablero: Entrada, Salida, Terminar y ⋯ por etapa, En espera, Terminar trabajo y Deshacer; ahí también puedes agregar o corregir sesiones. El estado del trabajo sigue a esos botones; a mano solo se marca **Enviado** o se usa **Reabrir trabajo**.
-7. Si borras un trabajo, sus tiempos también salen de la hoja de horas, los promedios y los reportes.
+7. Si borras un trabajo, sus tiempos también salen de los promedios y los reportes.
 
-## 4. Hoja de horas y promedios
-- **Hoja de horas:** horas por día, persona y trabajo, con horas extra y espera, como un reloj checador. Se puede filtrar por persona y exportar.
+## 4. Salud y promedios
 - **Salud del taller:** cada trabajo es un punto según cuánto se desvió del promedio de su modelo, con lista de trabajos para vigilar (atrasados, en espera o muy arriba del promedio).
 - **Promedios:**
   - tiempo por pieza por tipo, modelo y etapa (media, mediana, mínimo y máximo);
@@ -78,7 +79,7 @@ Arriba hay un solo menú, con lo que usa cada teléfono:
 - **Etiquetas QR** imprimibles: al escanearlas con el teléfono abren la ficha de la pieza; con **Escanear QR** en el tablero te llevan a su trabajo.
 - **Fechas:** en la app, el PDF y el Excel las fechas llevan el día de la semana.
 - **Excel:** **Reportes > Exportar a Excel** genera trabajos, etapas, sesiones, refacciones, fichas, mediciones de torque y promedios.
-- **Borrar un trabajo y papelera:** **Borrar**, en el detalle del trabajo, pide el PIN. El trabajo se va a **Trabajos > Papelera** con sus sesiones: deja de aparecer en el tablero, la hoja de horas, los reportes y los promedios. Desde la papelera, **Restaurar** lo regresa con sus etapas, piezas, fotos y las sesiones que se borraron con él (quien estaba marcado queda con salida a la hora del borrado). **Borrar para siempre** y **Vaciar papelera** piden el PIN y no se pueden deshacer; solo un respaldo anterior lo recupera.
+- **Borrar un trabajo y papelera:** **Borrar**, en el detalle del trabajo, pide el PIN. El trabajo se va a **Trabajos > Papelera** con sus sesiones: deja de aparecer en el tablero, los reportes y los promedios. Desde la papelera, **Restaurar** lo regresa con sus etapas, piezas, fotos y las sesiones que se borraron con él (quien estaba marcado queda con salida a la hora del borrado). **Borrar para siempre** y **Vaciar papelera** piden el PIN y no se pueden deshacer; solo un respaldo anterior lo recupera.
 - **Historial de cambios** en el detalle de cada trabajo.
 - **Secciones plegables**: en el detalle del trabajo, **Etapas**, **Sesiones** e **Historial de cambios** empiezan cerradas; toca el título para abrirlas o cerrarlas. Cerradas muestran un resumen (etapas terminadas y la etapa actual, o el número de sesiones y de esperas), y **Agregar sesión** funciona sin abrir la sección. La app recuerda en este equipo cuáles dejaste abiertas.
 

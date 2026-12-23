@@ -2,19 +2,19 @@ import { SlidingMark } from '../ui/Moving'
 import type { ComponentType, SVGProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
-import { ClockIcon, HealthIcon, JobsIcon, MoreIcon, SettingsIcon, TimerIcon, WrenchIcon } from '../ui/icons'
+import { HealthIcon, JobsIcon, MoreIcon, SettingsIcon, TimerIcon, WrenchIcon } from '../ui/icons'
 import { Logo } from '../ui/Logo'
 import { useSettings } from '../stores/settingsStore'
 import { MENU_TO, menuFor, menuTab, type MenuTab } from './pageMotion'
 
 const ICONS: Record<MenuTab, ComponentType<SVGProps<SVGSVGElement> & { size?: number }>> = {
-  myTime: TimerIcon, board: WrenchIcon, jobs: JobsIcon, hours: ClockIcon, shop: HealthIcon, more: MoreIcon, settings: SettingsIcon,
+  myTime: TimerIcon, board: WrenchIcon, jobs: JobsIcon, shop: HealthIcon, more: MoreIcon, settings: SettingsIcon,
 }
 
 /**
  * The only menu (1.50): it took the place of the Work/Admin switch and the strip of admin sections.
  * Every tab has its name under the icon, so nobody has to guess, and each phone shows what it uses:
- * a technician four tabs, the area lead four, with the rest inside "More". Theme and language are in Settings.
+ * a technician three tabs, the area lead three, with the rest inside "More". Theme and language are in Settings.
  */
 export function TopBar() {
   const { t } = useTranslation()

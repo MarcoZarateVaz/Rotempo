@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { writeFileSync } from 'node:fs'
-import { completeSetup, finishJob, openJob, unlockIfNeeded } from './helpers.ts'
+import { completeSetup, finishJob, openControl, openJob, unlockIfNeeded } from './helpers.ts'
 
 test("a technician's phone punches only its owner, in one tap per stage", async ({ page }) => {
   await completeSetup(page, { tech: 'Ana Técnica' })
@@ -21,18 +21,17 @@ test("a technician's phone punches only its owner, in one tap per stage", async 
   await card.getByRole('button', { name: /^Entrada: / }).first().click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.getByText('Trabajando').first()).toBeVisible()
-  await expect(card).toContainText('Etapa 1 de')
-  await expect(page.getByTestId('mini-control')).toHaveCount(0) // the card has the same buttons, bigger
+  await expect(card).toContainText('Trabajando')
 
-  // One tap: out.
-  await page.getByRole('button', { name: 'Salida: Ana Técnica' }).click()
-  await expect(page.getByRole('status').filter({ hasText: 'En pausa' })).toBeVisible()
+  // One tap: out, in the bar at the bottom.
+  await page.getByTestId('mini-control').getByRole('button', { name: /^Salida/ }).click()
+  await expect(card).toContainText('En pausa')
 
-  // The menu has their time, jobs, hours and settings, and nothing of the shop.
+  // The menu has their time, jobs and settings, and nothing of the shop.
   await page.getByRole('link', { name: 'Trabajos' }).first().click()
   await expect(page).toHaveURL(/#\/admin\/jobs$/)
   const nav = page.getByRole('navigation', { name: 'Menú' })
-  await expect(nav.getByRole('link')).toHaveText(['Mi tiempo', 'Trabajos', 'Horas', 'Ajustes'])
+  await expect(nav.getByRole('link')).toHaveText(['Mi tiempo', 'Trabajos', 'Ajustes'])
   await page.goto('./#/admin/health')
   await expect(page).toHaveURL(/#\/admin\/jobs$/)
 
@@ -43,13 +42,13 @@ test("a technician's phone punches only its owner, in one tap per stage", async 
   await page.getByRole('button', { name: 'Cambiar técnico / líder' }).click()
   await page.getByRole('button', { name: /Soy líder/ }).click()
   await expect(page.getByText('Líder', { exact: true })).toBeVisible()
-  await expect(nav.getByRole('link')).toHaveText(['Trabajos', 'Horas', 'Taller', 'Más'])
+  await expect(nav.getByRole('link')).toHaveText(['Trabajos', 'Taller', 'Más'])
   await page.getByRole('button', { name: 'Cambiar técnico / líder' }).click()
   await page.getByRole('button', { name: /Soy técnico/ }).click()
   await page.getByLabel('Tu nombre').fill('Ana Técnica')
   await page.getByRole('button', { name: 'Guardar' }).click()
   await expect(page.getByText('Técnico: Ana Técnica')).toBeVisible()
-  await expect(nav.getByRole('link')).toHaveText(['Mi tiempo', 'Trabajos', 'Horas', 'Ajustes'])
+  await expect(nav.getByRole('link')).toHaveText(['Mi tiempo', 'Trabajos', 'Ajustes'])
 })
 
 test("two technicians send the same order to the lead and it becomes one job", async ({ browser, page }) => {
@@ -62,6 +61,7 @@ test("two technicians send the same order to the lead and it becomes one job", a
     await p.getByLabel('Número de orden').fill('100221')
     await p.getByLabel('Modelo', { exact: true }).fill('Modelo Técnico')
     await p.getByRole('button', { name: 'Guardar' }).click()
+    await openControl(p, '100221')
     await p.getByRole('button', { name: `Entrada: ${name}` }).click()
     await p.getByRole('button', { name: `Salida: ${name}` }).click()
     await p.getByRole('link', { name: 'Trabajos' }).first().click()
@@ -128,6 +128,7 @@ test("a technician's phone reminds which jobs are finished and not sent to the l
   await finish('100199')
   await expect(done).toContainText('WO-100199')
   await done.getByRole('button', { name: 'Después' }).click()
+  await page.goto('./#/work')
   await expect(page.getByTestId('to-send')).toContainText('WO-100199')
   await page.goto('./#/admin/jobs')
   await expect(card('100199').getByText('Falta enviar al líder')).toBeVisible()
@@ -137,6 +138,7 @@ test("a technician's phone reminds which jobs are finished and not sent to the l
   await create('100198')
   await finish('100198')
   await done.getByRole('button', { name: 'Después' }).click()
+  await page.goto('./#/work')
   await expect(page.getByTestId('to-send')).toHaveCount(2)
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Enviar los 2 terminados al líder' }).click()])
   expect(file.suggestedFilename()).toBe('rotempo-2-trabajos-Ana_T_cnica.rtjob')
@@ -178,7 +180,7 @@ test('a phone that had the app before asks once who uses it, right on the home s
   await prompt.getByRole('button', { name: 'Guardar' }).click()
   await expect(prompt).toHaveCount(0)
   await page.goto('./#/work')
-  await expect(page.getByTestId('my-job').getByRole('button', { name: /: Técnico Demo A$/ })).toBeVisible()
+  await expect(page.getByTestId('open-jobs').getByRole('listitem').first()).toBeVisible()
 })
 
 test("the area lead's phone opens on Jobs, also after reopening the app", async ({ page }) => {

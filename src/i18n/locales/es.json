@@ -5,7 +5,6 @@
   "nav": {
     "jobs": "Trabajos",
     "settings": "Ajustes",
-    "timesheet": "Hoja de horas",
     "stats": "Promedios",
     "catalogs": "Catálogos",
     "reports": "Reportes",
@@ -13,7 +12,6 @@
     "health": "Salud del taller",
     "myTime": "Mi tiempo",
     "more": "Más",
-    "hours": "Horas",
     "shop": "Taller",
     "board": "Tablero",
     "main": "Menú"
@@ -437,28 +435,6 @@
     "openEndHelp": "Déjalo vacío si la persona sigue trabajando. Si ya se fue, pon la hora en que salió.",
     "waitCount_one": "{{count}} espera",
     "waitCount_other": "{{count}} esperas"
-  },
-  "timesheet": {
-    "title": "Hoja de horas",
-    "prev": "Semana anterior",
-    "next": "Semana siguiente",
-    "thisWeek": "Esta semana",
-    "weekWork": "Horas trabajadas en la semana",
-    "weekWait": "Horas de espera",
-    "day": "Día",
-    "job": "Trabajo",
-    "inOut": "Entrada – salida",
-    "hours": "Horas",
-    "wait": "Espera",
-    "dayTotal": "Total del día",
-    "noHours": "Sin horas",
-    "help": "Solo cuenta el tiempo dentro del horario, sin el lunch; lo de fuera cuenta como extra si se marcó como tiempo extra. Las sesiones que cruzan la medianoche se reparten entre ambos días.",
-    "person": "Persona",
-    "allPeople": "Todo el personal",
-    "extra": "Extra",
-    "weekExtra": "Horas extra",
-    "jobWaiting": "Trabajo en espera",
-    "days": "Días de la semana"
   },
   "stats": {
     "title": "Promedios y estimador",
@@ -976,8 +952,6 @@
     "nameRequired": "Escribe el nombre.",
     "deleteTitle": "Quitar persona",
     "deleteMessage": "Deja de aparecer en el tablero. Sus horas pasadas se conservan en el historial y en los promedios.",
-    "team": "Equipo",
-    "teamHint": "Equipo (opcional)",
     "shift": "Su turno: {{start}} a {{end}}"
   },
   "punch": {
@@ -1469,8 +1443,7 @@
     "openJob": "Abrir el trabajo",
     "workingSince": "Trabajando · desde {{time}}",
     "stopped": "En pausa",
-    "sessionTime": "Tiempo de esta entrada: {{time}}",
-    "todayOnJob": "Hoy en este trabajo: {{hours}}",
+    "todayOnJob": "hoy en este trabajo",
     "busyElsewhere": "Ahora estás trabajando en {{job}}. Entrada aquí te cambia a este trabajo.",
     "other": "Lo hizo otro",
     "finishTitle": "¿Terminar {{stage}}?",
@@ -1549,14 +1522,6 @@
     "away_other": "No vine esos días ({{days}})",
     "awaySet": "No viniste: {{days}}"
   },
-  "team": {
-    "title": "Equipo",
-    "help": "Cada técnico envía su trabajo cuando lo termina, así que las horas llegan hasta entonces. Un día vacío no quiere decir que falte algo.",
-    "none": "Todavía no hay técnicos con horas ni archivos recibidos.",
-    "lastSent": "Último envío: {{date}}",
-    "neverSent": "Todavía no ha enviado trabajos",
-    "going": "En curso: {{jobs}}"
-  },
   "sides": {
     "title": "Tipos de pieza de la orden",
     "total": "Total de la orden",
@@ -1612,11 +1577,10 @@
     "settings": "Tema, idioma, respaldo, horario, Excel y más."
   },
   "myTime": {
-    "others": "Otros trabajos",
     "new": "Nuevo",
     "empty": "No tienes trabajos abiertos. Toca Nuevo para empezar uno.",
-    "noOthers": "No hay más trabajos abiertos.",
-    "today": "Hoy en total: {{hours}}",
-    "receive": "Recibir de un compañero"
+    "receive": "Recibir de un compañero",
+    "working": "Trabajando",
+    "hoursToday": "{{hours}} hoy"
   }
 }

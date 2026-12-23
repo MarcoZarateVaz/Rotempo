@@ -1,6 +1,6 @@
 # Guía paso a paso de Rotempo
 
-_Para quien abre la app por primera vez. Cada paso trae una animación grabada de la app real con datos de prueba._ · Guía para la versión 1.49.1
+_Para quien abre la app por primera vez. Cada paso trae una animación grabada de la app real con datos de prueba._ · Guía para la versión 1.52.0
 
 **Rotempo** mide cuánto tarda cada reconstrucción de cabezales, spindles y grippers. **Cada técnico** la usa en **su propio teléfono**: marca su **entrada** y **salida** en cada **etapa** del trabajo (desarmado, limpieza, inspección…), toma fotos y anota torque, grasa y cómo llegaron las piezas.
 
@@ -24,11 +24,10 @@ Funciona **sin internet** y guarda todo **solo en ese teléfono**. No hay cuenta
 7. [Tomar fotos y marcarlas](#7-tomar-fotos-y-marcarlas)
 8. [Medir torque](#8-medir-torque)
 9. [Enviar al líder](#9-enviar-al-líder)
-10. [Tu hoja de horas](#10-tu-hoja-de-horas)
-11. [Líder: juntar los archivos de los técnicos](#11-líder-juntar-los-archivos-de-los-técnicos)
-12. [Sacar el PDF del trabajo](#12-sacar-el-pdf-del-trabajo)
-13. [Entregar a almacén](#13-entregar-a-almacén)
-14. [Respaldo semanal (todos los teléfonos)](#14-respaldo-semanal-todos-los-teléfonos)
+10. [Líder: juntar los archivos de los técnicos](#10-líder-juntar-los-archivos-de-los-técnicos)
+11. [Sacar el PDF del trabajo](#11-sacar-el-pdf-del-trabajo)
+12. [Entregar a almacén](#12-entregar-a-almacén)
+13. [Respaldo semanal (todos los teléfonos)](#13-respaldo-semanal-todos-los-teléfonos)
 - [Preguntas frecuentes](#preguntas-frecuentes)
 - [Palabras que usa la app](#palabras-que-usa-la-app)
 
@@ -79,11 +78,11 @@ Un toque para entrar y uno para salir. Solo marcas tu propio tiempo.
 <img src="../public/guia/gifs/es/03-entrada-salida.gif" alt="Marcar entrada y salida" width="320">
 
 1. Toca **Entrada** en la etapa en la que vas a trabajar. No hay que elegir nada más.
-2. Arriba, la tarjeta **Hola** dice en qué trabajo y etapa estás y desde qué hora.
-3. Para la comida o para cambiar de tarea, toca **Salida** en esa tarjeta.
+2. El trabajo en el que estás sale primero en **Mi tiempo**, con la etapa y lo que llevas hoy.
+3. Para la comida o para cambiar de tarea, toca **Salida** en la barra de abajo.
 4. Para seguir, toca **Entrada** otra vez. Los tiempos se suman.
 
-> **Consejo:** ¿Se te olvidó marcar? **Captura manual** (arriba en Mi tiempo) agrega un tiempo con la hora real. **Deshacer** corrige un toque por error.
+> **Consejo:** ¿Se te olvidó marcar? **Captura manual** (en ⋯ de Control rápido) agrega un tiempo con la hora real. **Deshacer** corrige un toque por error.
 
 ## 4. Terminar una etapa y seguir
 
@@ -100,13 +99,13 @@ Así el trabajo avanza etapa por etapa.
 
 ## 5. Control rápido
 
-Lo de todos los días con un dedo, como un reproductor de música. No reemplaza nada: Mi tiempo y el trabajo siguen igual.
+Lo de todos los días con un dedo, como un reproductor de música.
 
 <img src="../public/guia/gifs/es/14-control-rapido.gif" alt="Control rápido" width="320">
 
-1. En **Mi tiempo** toca **Control rápido** (o el **mini control** de abajo, que está en todas las pantallas).
+1. En **Mi tiempo** toca un trabajo (o el **mini control** de abajo, que está en todas las pantallas).
 2. Arriba está el trabajo. Con **◀ ▶** o deslizando cambias entre tus trabajos; el **2/3** de arriba dice en cuál estás y cuántos hay. Los terminados que falta enviar al líder salen juntos en la última tarjeta, en una lista: envíalos todos juntos o uno por uno. Si la orden tiene varios tipos de pieza, toca **Cabezal**, **Spindle** o **Gripper** para voltear la tarjeta. Si resulta que eran dos órdenes o más, toca **Separar orden** y ponle a cada pieza su número: cada una conserva su tiempo.
-3. Toca el botón grande **Entrada**. El cronómetro corre y abajo ves cuánto llevas hoy en ese trabajo. El mismo botón es **Salida**.
+3. Toca el botón grande **Entrada**. En el centro ves cuánto llevas hoy en ese trabajo. El mismo botón es **Salida**.
 4. **Terminar** pregunta una vez y te pasa directo a la siguiente etapa, con tu tiempo corriendo ahí.
 5. Si la etapa la hizo otra persona y no sabes su tiempo, toca **Lo hizo otro** (puedes decir quién). Queda terminada sin sumar tiempo en tu teléfono.
 6. **Foto**, **En espera** y **Deshacer** también están a la mano.
@@ -167,23 +166,11 @@ Tu tiempo vive en tu teléfono hasta que lo envías. El líder solo ve lo que le
 
 > **Consejo:** No hace falta enviar todos los días. Si tienes varios terminados, un solo botón los manda juntos.
 
-## 10. Tu hoja de horas
-
-Para revisar cuánto trabajaste en la semana.
-
-<img src="../public/guia/gifs/es/09-hoja-de-horas.gif" alt="Tu hoja de horas" width="320">
-
-1. Toca el botón de **Trabajos** (arriba) y luego **Hoja de horas**.
-2. Cada día muestra tus entradas y salidas por trabajo y el **total del día**.
-3. Con las flechas pasas a la **semana anterior** o **siguiente**.
-
-> **Consejo:** Solo cuenta el tiempo dentro del horario, sin la comida.
-
 ---
 
 **Parte 2 · Líder de área: juntar, reportar y respaldar**
 
-## 11. Líder: juntar los archivos de los técnicos
+## 10. Líder: juntar los archivos de los técnicos
 
 El líder de área no marca tiempo. Recibe los archivos y la app arma un solo trabajo por orden y modelo.
 
@@ -197,7 +184,7 @@ El líder de área no marca tiempo. Recibe los archivos y la app arma un solo tr
 
 > **Consejo:** **Ajustes > Cambiar técnico / líder** cambia el papel del teléfono si te equivocaste.
 
-## 12. Sacar el PDF del trabajo
+## 11. Sacar el PDF del trabajo
 
 El reporte con horas por técnico, cómo llegaron, torque, grasa y fotos.
 
@@ -209,7 +196,7 @@ El reporte con horas por técnico, cómo llegaron, torque, grasa y fotos.
 
 > **Consejo:** Si una orden tiene varios modelos, sale también **PDF de toda la orden**.
 
-## 13. Entregar a almacén
+## 12. Entregar a almacén
 
 Al taller le importa entregar a almacén; lo que pasa después ya es de almacén.
 
@@ -221,7 +208,7 @@ Al taller le importa entregar a almacén; lo que pasa después ya es de almacén
 
 > **Consejo:** En la lista de Trabajos, el filtro **Estado** muestra solo los entregados, terminados o en proceso.
 
-## 14. Respaldo semanal (todos los teléfonos)
+## 13. Respaldo semanal (todos los teléfonos)
 
 Los datos viven solo en el teléfono. Si se pierde o se borra, el respaldo los recupera.
 
@@ -239,10 +226,10 @@ Los datos viven solo en el teléfono. Si se pierde o se borra, el respaldo los r
 ## Preguntas frecuentes
 
 **Se me olvidó marcar la entrada a tiempo.**  
-En **Mi tiempo** toca **Captura manual** y agrega el tiempo con la hora real. Si ya está marcado, abre el trabajo > **Sesiones** y edítalo.
+En **Control rápido** toca **⋯ > Captura manual** y agrega el tiempo con la hora real. Si ya está marcado, abre el trabajo > **Sesiones** y edítalo.
 
 **Toqué un botón por error.**  
-**Deshacer**, arriba en Mi tiempo, corrige la última acción durante 10 minutos.
+**Deshacer**, en Mi tiempo y en Control rápido, corrige la última acción durante 10 minutos.
 
 **¿Cuenta las horas de la noche si me quedo marcado?**  
 No. Solo cuenta lo que cae dentro del horario laboral, sin la comida.

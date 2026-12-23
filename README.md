@@ -7,7 +7,7 @@ Versión 1.26.0 (Fases 0 a 3 completas; Fase 4 documentada; rediseño visual; re
 
 ## Qué hace
 - Tablero de punch del jefe de área: entrada y salida de cada persona por etapa, trabajos de días o semanas, espera con motivo, captura manual, corregir o borrar tiempos y deshacer. Solo cuenta el horario laboral (con festivos); el tiempo extra se agrega a mano.
-- Hoja de horas por día y persona, promedios por pieza, estimados contra el tiempo real y salud del taller.
+- Promedios por pieza, estimados contra el tiempo real y salud del taller.
 - PIN con bloqueo, respaldo cifrado (AES-GCM) para guardar o pasar datos a otro dispositivo, modo presentación de solo lectura.
 - Modo Empresa:
   - fichas técnicas llegada/salida con comparación, marcado láser y fotos con anotaciones;

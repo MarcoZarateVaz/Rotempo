@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useLocation, useNavigate } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { repos } from '../../data/repositories'
 import { isComplete } from '../../data/punchService'
@@ -9,36 +9,25 @@ import type { Job, Person } from '../../domain/types'
 import { cardKey, orderCards } from '../../domain/orderCards'
 import { formatHours } from '../../domain/time'
 import { shiftDayStart } from '../../domain/schedule'
-import { effectiveMs, isForgotten, timerMs } from '../../domain/worktime'
+import { effectiveMs } from '../../domain/worktime'
 import { useSettings } from '../../stores/settingsStore'
 import { useFormat, useNow, useWakeLock } from '../../ui/hooks'
 import { useNames } from '../../ui/useNames'
 import { useDevice } from '../../ui/useDevice'
 import { Button, buttonBase, buttonSize, buttonVariants } from '../../ui/Button'
 import { GuideLink } from '../../ui/GuideLink'
-import { ActionMenu, MenuItem, Tile } from '../../ui/ActionMenu'
-import {
-  CameraIcon, CheckCircleIcon, CheckIcon, ClockIcon, HourglassIcon, JobsIcon, NextChevronIcon, PauseIcon, PencilIcon, PlayIcon, PlusIcon, QrIcon,
-  TimerIcon, UndoIcon, UsersIcon,
-} from '../../ui/icons'
+import { HourglassIcon, NextChevronIcon, PlayIcon, PlusIcon, UndoIcon } from '../../ui/icons'
 import { TechName } from '../device/DeviceSetup'
-import { PassJobDialog } from '../handoff/HandoffDialogs'
-import { FinishJobDialog } from '../jobs/FinishJobDialog'
-import { AddOrder } from '../jobs/OrderNumber'
-import { SideTabs, useSideName } from '../jobs/OrderSides'
-import { SessionDialog } from '../jobs/SessionDialog'
+import { useSideName } from '../jobs/OrderSides'
 import { SendToLeadButton } from '../jobs/ShareJob'
 import { BackupNotice } from '../settings/BackupNotice'
 import { punch } from '../punch/guard'
-import { clock, useActions } from './useActions'
-import { PunchRing } from '../../ui/Moving'
-import { Digits, StageDial } from './StageDial'
 import { byStages, currentStage, selectControlJob, useControlData, useSelectedJob, type ControlData } from './useControl'
 
 /**
- * "My time" on a technician's phone, on one screen (1.50, Joker): the job they are on, big, with In/Out, Finish and
- * Photo; under it the other open jobs, each one tap from punching in. What is seldom used is in ⋯, and every stage is
- * on the job's page.
+ * "My time" on a technician's phone: the list of open jobs (1.52, Joker), the one they are on first. Touching a job opens
+ * it in Quick control, where the work is done; the green button starts on it without leaving the list. In/Out, Finish and
+ * Photo of the job they are on are in the mini control at the bottom.
  */
 export function MyTime() {
   const { t } = useTranslation()
@@ -67,7 +56,6 @@ function Screen({ owner, data, toSend, picked }: { owner: Person; data: ControlD
   const names = useNames()
   /** Name of the file saved when there was no share sheet: its card is gone, so it is said here. */
   const [saved, setSaved] = useState('')
-  const [manual, setManual] = useState(false)
   /** An order just received by QR while working on another job. */
   const received = (useLocation().state as { received?: string } | null)?.received
   const undo = useLiveQuery(() => repos.punch.lastUndoable(), [data])
@@ -79,14 +67,12 @@ function Screen({ owner, data, toSend, picked }: { owner: Person; data: ControlD
   const sendCards = orderCards(closed.filter((j) => !openKeys.has(cardKey(j))))
   const base = data.jobs.find((j) => j.id === data.mine?.jobId) ?? picked
   const current = base && cards.find((c) => c.some((j) => j.id === base.id))
-  const others = cards.filter((c) => c !== current)
+  const list = current ? [current, ...cards.filter((c) => c !== current)] : cards
   const doUndo = () => void repos.punch.undo()
 
   return (
     <>
-      {base && current ? (
-        <Current key={cardKey(base)} owner={owner} data={data} sides={current} base={base} onManual={() => setManual(true)} onUndo={undo ? doUndo : undefined} />
-      ) : (
+      {!list.length && (
         <div className="card space-y-2">
           <p className="text-lg font-semibold">{t('device.hello', { name: owner.name })}</p>
           <p className="text-muted">{t('myTime.empty')}</p>
@@ -111,27 +97,26 @@ function Screen({ owner, data, toSend, picked }: { owner: Person; data: ControlD
         </section>
       )}
 
-      <section aria-labelledby="others-h" className="space-y-2">
+      <section aria-labelledby="open-h" className="space-y-2">
         <div className="flex items-center gap-2">
-          <h2 id="others-h" className="mr-auto text-lg font-semibold">{current ? t('myTime.others') : t('timer.openJobs')}</h2>
+          <h2 id="open-h" className="mr-auto text-lg font-semibold">{t('timer.openJobs')}</h2>
           <Link to="/work/new" aria-label={t('jobs.new')} className={`${buttonBase} ${buttonSize()} ${buttonVariants.secondary}`}><PlusIcon size={18} />{t('myTime.new')}</Link>
         </div>
-        {others.length > 0 ? (
-          <ul className="cascade divide-y divide-border rounded-xl border border-border bg-surface-2 shadow-panel" data-testid="other-jobs">
-            {others.map((c) => <OtherJob key={cardKey(c[0]!)} owner={owner} data={data} sides={c} />)}
+        {list.length > 0 && (
+          <ul className="cascade divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface-2 shadow-panel" data-testid="open-jobs">
+            {list.map((c) => <OpenJob key={cardKey(c[0]!)} owner={owner} data={data} sides={c} />)}
           </ul>
-        ) : <p className="text-sm text-muted">{current ? t('myTime.noOthers') : t('timer.noOpenJobs')}</p>}
+        )}
       </section>
 
-      {!current && undo && <Button mutates variant="ghost" icon={UndoIcon} className="self-center" onClick={doUndo}>{t('timer.undo')}</Button>}
+      {undo && <Button mutates variant="ghost" icon={UndoIcon} className="self-center" onClick={doUndo}>{t('timer.undo')}</Button>}
       {names.ready && <BackupNotice line hasData={data.jobs.length > 0} />}
-      <SessionDialog open={manual} onClose={() => setManual(false)} />
     </>
   )
 }
 
 /** Customer first, then the order, then the pieces: the same models show up in many jobs, those two tell them apart. */
-function JobName({ sides, big }: { sides: Job[]; big?: boolean }) {
+function JobName({ sides }: { sides: Job[] }) {
   const { t } = useTranslation()
   const names = useNames()
   const side = useSideName(sides)
@@ -139,34 +124,53 @@ function JobName({ sides, big }: { sides: Job[]; big?: boolean }) {
   if (!names.ready) return null
   return (
     <>
-      <span className={`block break-words font-bold leading-snug ${big ? 'text-2xl tracking-tight' : ''} ${job.customerId ? '' : 'text-muted'}`} data-testid={big ? 'my-customer' : undefined}>{names.customer(job.customerId) || t('jobs.noCustomer')}</span>
-      <span className={`block ${job.orderNumber ? `font-mono ${big ? 'text-lg font-semibold' : 'text-sm'}` : 'text-sm text-muted'}`}>{job.orderNumber || t('jobs.noOrder')}</span>
+      <span className={`block break-words font-bold leading-snug ${job.customerId ? '' : 'text-muted'}`}>{names.customer(job.customerId) || t('jobs.noCustomer')}</span>
+      <span className={`block text-sm ${job.orderNumber ? 'font-mono' : 'text-muted'}`}>{job.orderNumber || t('jobs.noOrder')}</span>
       <span className="block break-words text-sm text-muted">{sides.length > 1 ? sides.map(side).join(' · ') : names.jobTitle(job)}</span>
     </>
   )
 }
 
-/** An open job that is not the one on screen: touch it to open it, or the green button to start on it. */
-function OtherJob({ owner, data, sides }: { owner: Person; data: ControlData; sides: Job[] }) {
+/** An open job: touch it to open it in Quick control, or the green button to start on it. */
+function OpenJob({ owner, data, sides }: { owner: Person; data: ControlData; sides: Job[] }) {
   const { t } = useTranslation()
+  const f = useFormat()
   const names = useNames()
+  const now = useNow(1000)
+  const schedule = useSettings((s) => s.settings.workSchedule)
   const stagesOf = (j: Job) => data.stages.get(j.id) ?? []
   const open = sides.filter((j) => !isFinished(j))
   const ready = open.filter((j) => !byStages(j, stagesOf(j)) || stagesOf(j).some((s) => !isComplete(s)))
-  // The kind of piece already started goes on; the others are one touch away on the card.
-  const job = ready.find((j) => data.last.has(j.id)) ?? ready[0]
-  const stage = job && currentStage(job, stagesOf(job), undefined, data.last.get(job.id))
+  const mine = sides.find((j) => j.id === data.mine?.jobId)
+  // The kind of piece they are on, or the one already started; the others are one touch away in Quick control.
+  const job = mine ?? ready.find((j) => data.last.has(j.id)) ?? ready[0]
+  const stage = job && currentStage(job, stagesOf(job), data.mine, data.last.get(job.id))
+  const from = shiftDayStart(now, schedule)
+  /** The owner's time today on the whole order. */
+  const today = data.today.filter((e) => sides.some((j) => j.id === e.jobId)).reduce((sum, e) => sum + effectiveMs({ ...e, startAt: Math.max(e.startAt, from) }, now, schedule), 0)
+  const started = !!mine || sides.some((j) => data.last.has(j.id) || data.today.some((e) => e.jobId === j.id))
+  const target = (job ?? open[0] ?? sides[0]!).id
   const waiting = sides.map((j) => data.waiting.get(j.id)).find(Boolean)
   const what = [names.customer(sides[0]!.customerId), sides[0]!.orderNumber].filter(Boolean).join(' ') || names.jobTitle(sides[0]!)
   const readOnly = useSettings((s) => s.settings.presentationMode)
   return (
-    <li className="flex items-center gap-3 pr-4">
-      <Link to={`/admin/jobs/${(job ?? open[0] ?? sides[0]!).id}`} className="min-w-0 flex-1 py-3 pl-4">
+    <li className={`flex items-center gap-3 pr-4 transition-colors duration-300 ${mine ? 'bg-ok/10' : ''}`} data-current={mine ? '' : undefined}>
+      <Link to="/work/control" onClick={() => selectControlJob(target)} className="min-w-0 flex-1 py-3 pl-4">
         <JobName sides={sides} />
+        {started && (
+          <span className={`mt-1 flex items-start gap-2 text-sm font-semibold ${mine ? 'text-ok' : 'text-muted'}`}>
+            <span aria-hidden className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${mine ? 'bg-ok motion-safe:animate-pulse' : 'border-2 border-steel'}`} />
+            <span className="min-w-0 break-words">
+              {[t(mine ? 'myTime.working' : 'quick.stopped'), stage && names.stage(stage.stageTemplateId)].filter(Boolean).join(' · ')}
+              {(mine || today > 0) && <> · <span className="whitespace-nowrap tabular-nums">{t('myTime.hoursToday', { hours: formatHours(today, f.locale) })}</span></>}
+              {mine && data.mine?.overtime && <span className="chip chip-warn ml-2">{t('punch.overtimeTag')}</span>}
+            </span>
+          </span>
+        )}
         {waiting && <span className="mt-1 flex items-center gap-1.5 text-sm font-medium text-warn"><HourglassIcon size={16} className="shrink-0" />{t('punch.waiting', { reason: names.reason(waiting.pauseReasonId) })}</span>}
         {!job && <span className="mt-1 block text-sm font-medium text-warn">{t('quick.allDone')}</span>}
       </Link>
-      {job ? (
+      {job && !mine ? (
         <button type="button" disabled={readOnly} onClick={() => void punch.in([owner.id], job.id, stage ? { stageId: stage.id } : {})}
           aria-label={`${t('punch.in')}: ${what}`} title={t('punch.in')}
           className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-ok text-on-ok transition active:scale-90 disabled:opacity-40 motion-reduce:transform-none">
@@ -174,106 +178,5 @@ function OtherJob({ owner, data, sides }: { owner: Person; data: ControlData; si
         </button>
       ) : <NextChevronIcon className="shrink-0 text-muted" />}
     </li>
-  )
-}
-
-/** The job they are on, or the last one they were on when they are out. */
-function Current({ owner, data, sides, base, onManual, onUndo }: { owner: Person; data: ControlData; sides: Job[]; base: Job; onManual: () => void; onUndo?: () => void }) {
-  const { t } = useTranslation()
-  const f = useFormat()
-  const names = useNames()
-  const nav = useNavigate()
-  const now = useNow(1000)
-  const schedule = useSettings((s) => s.settings.workSchedule)
-  const mineJob = data.mine?.jobId ?? ''
-  /** Another kind of piece of the order, looked at until the next punch. */
-  const [side, setSide] = useState<{ id: string; mine: string } | null>(null)
-  const job = (side?.mine === mineJob && sides.find((j) => j.id === side.id)) || base
-  const a = useActions(owner, data, job)
-  const [finish, setFinish] = useState(false)
-  const [pass, setPass] = useState<Job[] | null>(null)
-  const sideName = useSideName(sides)
-
-  const from = shiftDayStart(now, schedule)
-  const ms = (jobId?: string) => data.today.filter((e) => !jobId || e.jobId === jobId).reduce((sum, e) => sum + effectiveMs({ ...e, startAt: Math.max(e.startAt, from) }, now, schedule), 0)
-  /** On the timer: this stretch while working, today's total on the job otherwise. */
-  const shown = a.working && data.mine ? timerMs(data.mine, now, schedule) : ms(job.id)
-  const waiting = data.waiting.get(job.id)
-  const elsewhere = data.mine && data.mine.jobId !== job.id ? data.jobs.find((j) => j.id === data.mine!.jobId) : undefined
-  const finished = isFinished(job)
-  const allDone = !a.whole && !a.stage
-  const n = a.stage ? a.stages.indexOf(a.stage) + 1 : a.stages.length
-  const left = sides.filter((j) => j.id !== job.id && !isFinished(j))
-  const pick = (id: string) => { selectControlJob(id); setSide({ id, mine: mineJob }) }
-  const toControl = () => { selectControlJob(job.id); nav('/work/control') }
-
-  return (
-    <article data-testid="my-job" className={`flex flex-col gap-4 rounded-xl border bg-surface-2 p-4 shadow-panel transition-colors duration-300 ${waiting ? 'border-accent/70' : a.working ? 'border-ok/60' : 'border-border'}`}>
-      <div>
-        <div className="-mt-1 flex items-center gap-2">
-          <p role="status" className={`flex min-w-0 flex-1 flex-wrap items-center gap-2 font-semibold ${waiting ? 'text-warn' : a.working ? 'text-ok' : 'text-muted'}`}>
-            <span aria-hidden className={`h-2.5 w-2.5 shrink-0 rounded-full ${waiting ? 'bg-accent' : a.working ? 'bg-ok motion-safe:animate-pulse' : 'border-2 border-steel'}`} />
-            {waiting ? t('punch.waiting', { reason: names.reason(waiting.pauseReasonId) })
-              : a.working && data.mine ? t('quick.workingSince', { time: isForgotten(data.mine, now, schedule) ? f.dateTime(data.mine.startAt) : f.time(data.mine.startAt) })
-              : finished ? t(`status.${job.status}`) : a.started ? t('quick.stopped') : t('sides.notStarted')}
-            {a.working && data.mine?.overtime && <span className="chip chip-warn">{t('punch.overtimeTag')}</span>}
-          </p>
-          <ActionMenu title={[names.customer(job.customerId), job.orderNumber].filter(Boolean).join(' · ') || names.jobTitle(job)}>
-            <MenuItem icon={UndoIcon} disabled={!onUndo} mutates onClick={onUndo}>{t('timer.undo')}</MenuItem>
-            {!finished && !waiting && <MenuItem icon={HourglassIcon} mutates onClick={a.wait}>{t('quick.wait')}</MenuItem>}
-            {!finished && !allDone && !a.whole && <MenuItem icon={UsersIcon} mutates onClick={a.other}>{t('quick.other')}</MenuItem>}
-            {!finished && !allDone && !(a.working && data.mine && isForgotten(data.mine, now, schedule)) && <MenuItem icon={ClockIcon} mutates onClick={a.late}>{t(a.working ? 'lateIn.fixTitle' : 'lateIn.open')}</MenuItem>}
-            <MenuItem icon={PencilIcon} mutates onClick={onManual}>{t('punch.manual')}</MenuItem>
-            {!finished && <MenuItem icon={QrIcon} onClick={() => setPass(sides.filter((j) => !isFinished(j)))}>{t('handoff.pass')}</MenuItem>}
-            <MenuItem icon={JobsIcon} onClick={() => nav(`/admin/jobs/${job.id}`)}>{t('quick.openJob')}</MenuItem>
-            <MenuItem icon={TimerIcon} onClick={toControl}>{t('quick.title')}</MenuItem>
-            {!finished && !allDone && !a.whole && <MenuItem icon={CheckCircleIcon} mutates onClick={() => setFinish(true)}>{t('timer.finishJob')}</MenuItem>}
-          </ActionMenu>
-        </div>
-        <Link to="/work/control" onClick={() => selectControlJob(job.id)} className="block" title={t('quick.open')}>
-          <JobName sides={[job]} big />
-        </Link>
-        {!job.orderNumber && <AddOrder key={job.id} job={job} className="mt-2" />}
-      </div>
-
-      {sides.length > 1 && <SideTabs sides={sides} value={job.id} onPick={pick} now={now} />}
-
-      {finished ? (
-        <div className="space-y-2">
-          <p>{t('sides.missing', { sides: left.map(sideName).join(', ') })}</p>
-          {left.map((j) => <Button key={j.id} big variant="primary" className="w-full" onClick={() => pick(j.id)}>{t('sides.goTo', { side: sideName(j) })}</Button>)}
-          <p className="text-sm text-muted">{t('sides.waitAll')}</p>
-        </div>
-      ) : (<>
-        <div className="-mb-1 text-center">
-          <StageDial on={a.working} seconds={Math.floor(shown / 1000)} stages={a.whole ? [] : a.stages.map((s) => ({ key: s.id, state: s.id === a.stage?.id ? 'now' : isComplete(s) ? (s.byOther ? 'other' : 'done') : 'next' }))}
-            foot={a.stage && t('quick.stageOf', { n, total: a.stages.length })}>
-            <p key={a.stage?.id} className="swap-in line-clamp-2 max-w-full break-words text-lg font-bold leading-tight" data-testid="my-stage">{a.whole ? t('quick.wholeJob') : a.stage ? names.stage(a.stage.stageTemplateId) : t('quick.allDone')}</p>
-            <p className={`dial-time ${a.working ? '' : 'text-muted'}`} data-testid="my-timer">
-              <Digits time={clock(shown)} />
-            </p>
-            <p className="text-sm text-muted">{t('myTime.today', { hours: formatHours(ms(), f.locale) })}</p>
-          </StageDial>
-          {elsewhere && <p className="mt-1 text-sm text-warn">{t('quick.busyElsewhere', { job: names.jobTitle(elsewhere) })}</p>}
-        </div>
-        {allDone ? (
-          <Button big mutates variant="go" icon={CheckCircleIcon} className="w-full" onClick={() => setFinish(true)}>{t('timer.finishJob')}</Button>
-        ) : (
-          <div className="grid grid-cols-[2fr_1fr_1fr] gap-2">
-            <button type="button" onClick={a.toggle} aria-label={`${a.working ? t('punch.out') : t('punch.in')}: ${owner.name}`}
-              className={`relative flex min-h-16 items-center justify-center gap-2 rounded-xl text-xl font-bold transition duration-200 active:scale-95 motion-reduce:transform-none ${a.working ? 'bg-accent text-on-accent' : 'bg-ok text-on-ok'}`}>
-              <PunchRing on={a.working} />{a.working ? <PauseIcon size={24} className="pop" /> : <PlayIcon size={24} className="pop" />}{a.working ? t('punch.out') : t('punch.in')}
-            </button>
-            <Tile icon={CheckIcon} mutates onClick={a.finish}>{t('punch.finishShort')}</Tile>
-            <Tile icon={CameraIcon} mutates onClick={a.photo}>{t('punch.photo')}</Tile>
-          </div>
-        )}
-        {waiting && <Button mutates icon={PlayIcon} className="w-full" onClick={a.wait}>{t('quick.endWait')}</Button>}
-      </>)}
-
-      {a.dialogs}
-      <FinishJobDialog jobId={finish ? job.id : null} onClose={() => setFinish(false)} />
-      <PassJobDialog jobs={pass} from={owner.name} onClose={() => setPass(null)} />
-    </article>
   )
 }

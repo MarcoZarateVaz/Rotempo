@@ -95,25 +95,26 @@ export async function openSection(page: Page, title: string | RegExp) {
   await expect(details).toHaveJSProperty('open', true)
 }
 
-/** An open job on "My time" (a technician's phone): the card on screen or a row under it. */
-export const openJob = (page: Page, order: string) =>
-  page.locator('[data-testid="my-job"], [data-testid="other-jobs"] > li').filter({ hasText: `WO-${order}` })
+/** An open job in the list of "My time" (a technician's phone). */
+export const openJob = (page: Page, order: string) => page.locator('[data-testid="open-jobs"] > li').filter({ hasText: `WO-${order}` })
 
-/** Something of the ⋯ menu of the job on screen in "My time". */
-export async function myJobMenu(page: Page, item: string) {
-  await page.getByTestId('my-job').getByRole('button', { name: 'Más opciones' }).click()
+/** Opens Quick control from the list, on that job or on the first one. */
+export async function openControl(page: Page, order?: string) {
+  await page.goto('./#/work')
+  await (order ? openJob(page, order) : page.locator('[data-testid="open-jobs"] > li').first()).getByRole('link').click()
+  await expect(page).toHaveURL(/#\/work\/control$/)
+}
+
+/** Something of the ⋯ menu of Quick control, for that job or the first one of the list. */
+export async function controlMenu(page: Page, item: string, order?: string) {
+  await openControl(page, order)
+  await page.getByRole('region', { name: 'Control rápido' }).getByRole('button', { name: 'Más opciones' }).click()
   await page.getByRole('dialog').getByRole('button', { name: item, exact: true }).click()
 }
 
-/** Finishes a job from "My time": from its card, or from its page when it is one of the others. */
+/** Finishes a job from Quick control. */
 export async function finishJob(page: Page, order: string, how = 'Terminé todo el trabajo') {
-  await page.goto('./#/work')
-  await expect(openJob(page, order)).toBeVisible()
-  if ((await openJob(page, order).getAttribute('data-testid')) === 'my-job') await myJobMenu(page, 'Terminar trabajo')
-  else {
-    await openJob(page, order).getByRole('link').click()
-    await jobMenu(page, 'Terminar trabajo')
-  }
+  await controlMenu(page, 'Terminar trabajo', order)
   await page.getByRole('dialog', { name: 'Terminar trabajo' }).getByRole('button', { name: how }).click()
 }
 

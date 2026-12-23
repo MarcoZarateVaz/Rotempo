@@ -5,7 +5,6 @@
   "nav": {
     "jobs": "Jobs",
     "settings": "Settings",
-    "timesheet": "Timesheet",
     "stats": "Averages",
     "catalogs": "Catalogs",
     "reports": "Reports",
@@ -13,7 +12,6 @@
     "health": "Shop health",
     "myTime": "My time",
     "more": "More",
-    "hours": "Hours",
     "shop": "Shop",
     "board": "Board",
     "main": "Menu"
@@ -437,28 +435,6 @@
     "openEndHelp": "Leave it empty if the person is still working. If they already left, enter the time they left.",
     "waitCount_one": "{{count}} wait",
     "waitCount_other": "{{count}} waits"
-  },
-  "timesheet": {
-    "title": "Timesheet",
-    "prev": "Previous week",
-    "next": "Next week",
-    "thisWeek": "This week",
-    "weekWork": "Hours worked this week",
-    "weekWait": "Waiting hours",
-    "day": "Day",
-    "job": "Job",
-    "inOut": "In – out",
-    "hours": "Hours",
-    "wait": "Wait",
-    "dayTotal": "Day total",
-    "noHours": "No hours",
-    "help": "Only time inside the schedule counts, without the meal break; time outside counts as overtime when marked. Sessions crossing midnight are split between both days.",
-    "person": "Person",
-    "allPeople": "All staff",
-    "extra": "OT",
-    "weekExtra": "Overtime hours",
-    "jobWaiting": "Job on hold",
-    "days": "Days of the week"
   },
   "stats": {
     "title": "Averages and estimator",
@@ -976,8 +952,6 @@
     "nameRequired": "Enter the name.",
     "deleteTitle": "Remove person",
     "deleteMessage": "They no longer appear on the board. Their past hours stay in the history and the averages.",
-    "team": "Team",
-    "teamHint": "Team (optional)",
     "shift": "Their shift: {{start}} to {{end}}"
   },
   "punch": {
@@ -1469,8 +1443,7 @@
     "openJob": "Open the job",
     "workingSince": "Working · since {{time}}",
     "stopped": "Paused",
-    "sessionTime": "Time of this punch: {{time}}",
-    "todayOnJob": "Today on this job: {{hours}}",
+    "todayOnJob": "today on this job",
     "busyElsewhere": "You are working on {{job}} now. Punching in here moves you to this job.",
     "other": "Someone else did it",
     "finishTitle": "Finish {{stage}}?",
@@ -1549,14 +1522,6 @@
     "away_other": "I wasn't in those days ({{days}})",
     "awaySet": "You weren't in: {{days}}"
   },
-  "team": {
-    "title": "Team",
-    "help": "Each technician sends a job when they finish it, so hours arrive then. An empty day does not mean something is missing.",
-    "none": "No technicians with hours or files received yet.",
-    "lastSent": "Last sent: {{date}}",
-    "neverSent": "Has not sent any jobs yet",
-    "going": "In progress: {{jobs}}"
-  },
   "sides": {
     "title": "Kinds of piece in the order",
     "total": "Order total",
@@ -1612,11 +1577,10 @@
     "settings": "Theme, language, backup, schedule, Excel and more."
   },
   "myTime": {
-    "others": "Other jobs",
     "new": "New",
     "empty": "You have no open jobs. Tap New to start one.",
-    "noOthers": "No other open jobs.",
-    "today": "Today in total: {{hours}}",
-    "receive": "Receive from a teammate"
+    "receive": "Receive from a teammate",
+    "working": "Working",
+    "hoursToday": "{{hours}} today"
   }
 }

@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.52.0] - 2026-12-23 · Mi tiempo es la lista, Control rápido es el reloj
+
+### Cambiado
+- **Mi tiempo ahora es solo la lista de tus trabajos abiertos.** El trabajo en el que estás sale primero, resaltado, con su etapa y lo que llevas hoy. Se quitó el recuadro grande con el reloj.
+- **Al tocar un trabajo se abre su Control rápido**, también cuando estás trabajando en otro. El botón verde de la lista sigue marcando Entrada con un toque.
+- **Un solo número en el reloj:** lo que llevas hoy en ese trabajo, en horas y minutos y sin contar la comida. Antes, al marcar Salida, el número cambiaba porque pasaba a contar otra cosa.
+- La barra de abajo (Foto, Salida y Terminar) también está en Mi tiempo.
+- **Captura manual**, **Pasar a un compañero**, **Abrir el trabajo** y **Terminar trabajo** están en **⋯** de Control rápido. Cuando ya no quedan etapas, el botón grande es **Terminar trabajo**.
+
+### Quitado
+- La pestaña **Horas** del técnico y del líder, con la hoja de horas y las horas por equipo. Los tiempos no se borran: siguen en cada trabajo, en el PDF y en el Excel.
+- El campo **Equipo** en Personal, que solo servía para esa pantalla.
+
 ## [1.51.0] - 2026-12-23 · Medidor de torque y animaciones
 
 ### Nuevo

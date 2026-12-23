@@ -23,13 +23,12 @@ describe('page transitions', () => {
 
 describe('the menu', () => {
   it('shows each phone only what it uses', () => {
-    expect(menuFor('tech')).toEqual(['myTime', 'jobs', 'hours', 'settings'])
-    expect(menuFor('lead')).toEqual(['jobs', 'hours', 'shop', 'more'])
+    expect(menuFor('tech')).toEqual(['myTime', 'jobs', 'settings'])
+    expect(menuFor('lead')).toEqual(['jobs', 'shop', 'more'])
     expect(menuFor()).toContain('board')
   })
   it('lights the tab of the page, or "More" when the page has none', () => {
     expect(menuTab('/admin/jobs/abc', 'lead')).toBe('jobs')
-    expect(menuTab('/admin/timesheet/team', 'lead')).toBe('hours')
     expect(menuTab('/admin/stats', 'lead')).toBe('shop')
     expect(menuTab('/admin/models/m', 'lead')).toBe('more')
     expect(menuTab('/work', 'lead')).toBe('more')

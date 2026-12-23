@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { db } from '../../data/db'
 import { repos } from '../../data/repositories'
 import { isComplete } from '../../data/punchService'
@@ -51,16 +51,25 @@ export function useControlData(ownerId?: string): ControlData | null | undefined
 
 const KEY = 'rotempo.controlJob'
 
-/** The control opens on this job (unless its owner is punched in on another). */
+/** The control opens on this job. */
 export const selectControlJob = (id: string) => localStorage.setItem(KEY, id)
 
-/** The job shown on the control, remembered on this phone. */
-export function useSelectedJob(data: Pick<ControlData, 'jobs' | 'mine'> | null | undefined): [Job | undefined, (id: string) => void] {
+/**
+ * The job shown on the control, remembered on this phone. Punching in on another one moves to it.
+ * `keep` (Quick control, 1.52): it opens on the job touched in the list, even while they work on another.
+ */
+export function useSelectedJob(data: Pick<ControlData, 'jobs' | 'mine'> | null | undefined, keep = false): [Job | undefined, (id: string) => void] {
   const [sel, setSel] = useState(() => localStorage.getItem(KEY) ?? '')
   const pick = (id: string) => { setSel(id); selectControlJob(id) }
-  // Punched in somewhere: the control follows that job.
+  const loaded = !!data
   const mineJob = data?.mine?.jobId
-  useEffect(() => { if (mineJob) pick(mineJob) }, [mineJob])
+  const arrived = useRef(false)
+  useEffect(() => {
+    if (!loaded) return
+    const first = !arrived.current
+    arrived.current = true
+    if (mineJob && !(keep && first)) pick(mineJob)
+  }, [loaded, mineJob, keep])
   const job = data?.jobs.find((j) => j.id === sel) ?? data?.jobs.find((j) => j.id === mineJob) ?? orderCards(data?.jobs ?? [])[0]?.[0]
   return [job, pick]
 }

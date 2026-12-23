@@ -236,6 +236,7 @@ export interface Person extends BaseEntity {
   countsForStats: boolean
   active: boolean
   /** Team they are in, free text (1.42): only to filter by. */
+  /** No longer used (1.52): it grouped the lead's page of hours. Kept so old files and backups still read. */
   team?: string
   /** Their own shift, as their phone last sent it (1.42). Unset = the shift of this device. */
   shift?: WorkSchedule
