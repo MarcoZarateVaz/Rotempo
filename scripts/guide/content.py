@@ -408,6 +408,7 @@ FAQ = {
     'es': [
         ('Se me olvidó marcar la entrada a tiempo.', 'En **Control rápido**, hasta abajo, toca **Olvidé marcar entrada** (paso 9). Si ya pasó, abre el trabajo > **Horas** y corrige o agrega el tiempo ahí.'),
         ('Trabajé sin tomar lunch.', 'En **Control rápido**, hasta abajo, toca **Hoy no tomé lunch**. Ese día no se te descuenta; **Quitar** lo regresa.'),
+        ('Pedí PTO o un día libre.', 'En **Ajustes > Horario y feriados**, abre **Días festivos, PTO y cierres**, elige la fecha y toca **Agregar día**. La app pregunta el motivo: **PTO** o lo que escribas. Ese día no cuenta.'),
         ('Toqué un botón por error.', '**Deshacer**, en Mi tiempo y en Control rápido, corrige la última acción durante 10 minutos.'),
         ('¿Cuenta las horas de la noche si me quedo marcado?', 'No. Solo cuenta lo que cae dentro del horario laboral, sin la comida.'),
         ('Dos técnicos trabajamos la misma orden.', 'Uno lo crea y se lo pasa al otro con **Pasar a un compañero** (paso 10). Cada quien marca su tiempo y lo envía. El líder importa los dos archivos y quedan en un solo trabajo con el tiempo de ambos.'),
@@ -420,6 +421,7 @@ FAQ = {
     'en': [
         ('I forgot to punch in on time.', 'In **Quick control**, at the very bottom, tap **I forgot to punch in** (step 9). If it is already over, open the job > **Hours** and correct or add the time there.'),
         ('I worked through lunch.', 'In **Quick control**, at the very bottom, tap **I skipped lunch today**. Lunch is not taken off that day; **Remove** puts it back.'),
+        ('I am taking PTO or a day off.', 'In **Settings > Work hours and holidays**, open **Holidays, PTO and closures**, pick the date and tap **Add day**. The app asks for the reason: **PTO** or whatever you type. That day does not count.'),
         ('I tapped a button by mistake.', '**Undo**, in My time and Quick control, reverts the last action for 10 minutes.'),
         ('Does it count night hours if I stay punched in?', 'No. Only time inside the work schedule counts, without lunch.'),
         ('Two of us work the same order.', 'One creates it and passes it to the other with **Pass to a coworker** (step 10). Each one punches their time and sends it. The lead imports both files and they become one job with both people\'s time.'),
@@ -432,6 +434,7 @@ FAQ = {
     'it': [
         ('Ho dimenticato di timbrare in tempo.', "Nel **Controllo rapido**, in fondo, tocca **Ho dimenticato l'entrata** (passo 9). Se è già passato, apri il lavoro > **Ore** e correggi o aggiungi il tempo lì."),
         ('Ho lavorato senza fare pranzo.', 'Nel **Controllo rapido**, in fondo, tocca **Oggi non ho fatto pranzo**. Quel giorno il pranzo non viene tolto; **Togli** lo rimette.'),
+        ('Prendo PTO o un giorno libero.', "In **Impostazioni > Orario e festivi**, apri **Festivi, PTO e chiusure**, scegli la data e tocca **Aggiungi giorno**. L'app chiede il motivo: **PTO** o quello che scrivi. Quel giorno non conta."),
         ('Ho toccato un tasto per errore.', "**Annulla azione**, in Il mio tempo e nel Controllo rapido, annulla l'ultima azione per 10 minuti."),
         ('Conta le ore di notte se resto timbrato?', "No. Conta solo il tempo dentro l'orario di lavoro, senza pranzo."),
         ('Lavoriamo in due sullo stesso ordine.', 'Uno lo crea e lo passa a un altro con **Passa a un collega** (passo 10). Ognuno timbra il suo tempo e lo invia. Il capo reparto importa i due file e diventano un solo lavoro con il tempo di entrambi.'),

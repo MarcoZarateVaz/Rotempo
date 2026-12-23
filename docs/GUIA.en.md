@@ -1,6 +1,6 @@
 # Rotempo step-by-step guide
 
-_For anyone opening the app for the first time. Every step has an animation recorded from the real app with demo data._ · Guide for version 1.57.0
+_For anyone opening the app for the first time. Every step has an animation recorded from the real app with demo data._ · Guide for version 1.58.0
 
 **Rotempo** measures how long each rebuild of heads, spindles and grippers takes. **Each technician** uses it on **their own phone**: they **punch in** and **punch out** on each **stage** of the job (disassembly, inspection, polishing…), take photos and write down torque, grease and how the pieces arrived.
 
@@ -254,6 +254,9 @@ In **Quick control**, at the very bottom, tap **I forgot to punch in** (step 9).
 
 **I worked through lunch.**  
 In **Quick control**, at the very bottom, tap **I skipped lunch today**. Lunch is not taken off that day; **Remove** puts it back.
+
+**I am taking PTO or a day off.**  
+In **Settings > Work hours and holidays**, open **Holidays, PTO and closures**, pick the date and tap **Add day**. The app asks for the reason: **PTO** or whatever you type. That day does not count.
 
 **I tapped a button by mistake.**  
 **Undo**, in My time and Quick control, reverts the last action for 10 minutes.

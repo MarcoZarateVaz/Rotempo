@@ -178,6 +178,14 @@ export function shiftOf(e: Pick<TimeEntry, 'shift' | 'personId'>, s: WorkSchedul
   return s.noLunch?.length ? { ...s, noLunch: s.noLunch.filter((x) => x.personId === e.personId) } : s
 }
 
+/** Sessions whose time changes when `day` ("YYYY-MM-DD") becomes a day off, and how much stops counting (1.58). */
+export function dayOffEffect(entries: TimeEntry[], day: string, now: number, s: WorkSchedule): { ms: number; jobIds: string[] } {
+  const others = (s.holidays ?? []).filter((h) => h !== day)
+  const lost = (e: TimeEntry) => effectiveMs(e, now, { ...s, holidays: others }) - effectiveMs(e, now, { ...s, holidays: [...others, day] })
+  const hit = entries.filter((e) => e.kind === 'work' && lost(e) > 0)
+  return { ms: hit.reduce((a, e) => a + lost(e), 0), jobIds: [...new Set(hit.map((e) => e.jobId))] }
+}
+
 export interface WorkMs {
   ordinary: number
   extra: number

@@ -25,7 +25,7 @@ test('date and date-time fields show the day of the week', async ({ page }, info
   await page.goto('./#/admin/settings/schedule')
   const card = page.locator('section[aria-labelledby="work-h"]')
   const holiday = card.locator('input[type="date"]')
-  await page.getByRole('heading', { name: 'Días festivos y cierres' }).click()
+  await page.getByRole('heading', { name: 'Días festivos, PTO y cierres' }).click()
   await holiday.fill('2026-12-25')
   await expect(card.getByTestId('weekday-hint')).toContainText('Viernes')
   if (SHOTS && info.project.name === 'phone') {

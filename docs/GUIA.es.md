@@ -1,6 +1,6 @@
 # Guía paso a paso de Rotempo
 
-_Para quien abre la app por primera vez. Cada paso trae una animación grabada de la app real con datos de prueba._ · Guía para la versión 1.57.0
+_Para quien abre la app por primera vez. Cada paso trae una animación grabada de la app real con datos de prueba._ · Guía para la versión 1.58.0
 
 **Rotempo** mide cuánto tarda cada reconstrucción de cabezales, spindles y grippers. **Cada técnico** la usa en **su propio teléfono**: marca su **entrada** y **salida** en cada **etapa** del trabajo (desarmado, inspección, pulido…), toma fotos y anota torque, grasa y cómo llegaron las piezas.
 
@@ -254,6 +254,9 @@ En **Control rápido**, hasta abajo, toca **Olvidé marcar entrada** (paso 9). S
 
 **Trabajé sin tomar lunch.**  
 En **Control rápido**, hasta abajo, toca **Hoy no tomé lunch**. Ese día no se te descuenta; **Quitar** lo regresa.
+
+**Pedí PTO o un día libre.**  
+En **Ajustes > Horario y feriados**, abre **Días festivos, PTO y cierres**, elige la fecha y toca **Agregar día**. La app pregunta el motivo: **PTO** o lo que escribas. Ese día no cuenta.
 
 **Toqué un botón por error.**  
 **Deshacer**, en Mi tiempo y en Control rápido, corrige la última acción durante 10 minutos.
