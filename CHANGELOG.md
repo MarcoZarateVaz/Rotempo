@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.54.1] - 2026-12-23 · Guía paso a paso nueva
+
+### Cambiado
+- **La guía paso a paso está hecha de nuevo con las pantallas de ahora**, en español, inglés e italiano: 15 pasos, cada uno con su animación. Los textos ya hablan de Mi tiempo como lista, de Control rápido y del menú ⋯.
+- Dos pasos nuevos: **Se me olvidó marcar** y **Pasar un trabajo a un compañero**.
+- La página de la guía usa los colores de la app. Está en **Ajustes > Abrir la guía**.
+
 ## [1.54.0] - 2026-12-23 · PDF con encabezado blanco
 
 ### Cambiado

@@ -19,10 +19,10 @@ Necesita Node, Python 3 con Pillow, ffmpeg y pdftoppm (poppler).
 npm run build && npx vite preview --port 4173 --strictPort &   # la app en http://localhost:4173/
 python3 scripts/guide/fakecam.py                               # dibuja la pieza para la cámara de prueba
 for l in es en it; do
-  node scripts/guide/record-tech.mjs $l     # GIFs 01 a 08 y 14: teléfono de técnico (primer uso, trabajo, entrada/salida, cómo llegaron, fotos, torque, enviar al líder, control rápido)
-  node scripts/guide/record-lead.mjs $l     # GIFs 10 a 13: teléfono del líder (importar archivos, PDF, entregado a almacén, respaldo)
+  node scripts/guide/record-tech.mjs $l     # GIFs 01 a 11: teléfono de técnico (primer uso, trabajo, entrada/salida, control rápido, etapas, fotos, cómo llegaron, torque, olvidé marcar, pasar a un compañero, enviar al líder)
+  node scripts/guide/record-lead.mjs $l     # GIFs 12 a 15: teléfono del líder (importar archivos, PDF, entregado a almacén, respaldo)
 done
 python3 scripts/guide/build.py
 ```
 
-`PW_CHROMIUM_PATH` elige otro Chromium y `GUIDE_URL` otra dirección de la app. Los textos de la franja de abajo de cada GIF están en `caps.mjs`; los nombres de los botones se leen de `src/i18n/locales`, así que siguen a la app. Si un paso falla, queda una captura en `scripts/guide/.tmp/`.
+`PW_CHROMIUM_PATH` elige otro Chromium y `GUIDE_URL` otra dirección de la app. Los textos de la franja de abajo de cada GIF están en `caps.mjs`; los nombres de los botones se leen de `src/i18n/locales`, así que siguen a la app. Si un paso falla, queda una captura en `scripts/guide/.tmp/`. Para encontrar rápido qué cambió en la app, ensaya antes con `GUIDE_REHEARSE=1`: recorre todos los pasos sin grabar.
