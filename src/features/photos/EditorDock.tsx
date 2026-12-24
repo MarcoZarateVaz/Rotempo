@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CropIcon, DimensionIcon, MoveIcon, PencilIcon, ShapesIcon, TextIcon } from '../../ui/icons'
 import { SlidingMark } from '../../ui/Moving'
@@ -47,15 +47,11 @@ export function EditorDock({ tool, tip, color, sizeIx, hint, paint, onPaint, onT
 }) {
   const { t } = useTranslation()
   const strip = useRef<HTMLDivElement>(null)
-  /** The figure to go back to when Shapes is opened again. */
-  const figure = useRef<Figure>('arrow')
   const entry = entryOf(tool)
   const at = MENU.findIndex((m) => m.id === entry)
-  const before = useRef(at)
-  /** The side the tray comes in from: the one of the menu it was asked from. */
-  const side = useRef('')
-  if (before.current !== at) { side.current = at > before.current ? 'slide-next' : 'slide-prev'; before.current = at }
-  if (isFigure(tool)) figure.current = tool
+  /** `side`: where the tray comes in from, that of the menu it was asked from. `figure`: the one to go back to in Shapes. */
+  const [was, setWas] = useState<{ at: number; tool: Tool; side: string; figure: Figure }>({ at, tool, side: '', figure: isFigure(tool) ? tool : 'arrow' })
+  if (was.tool !== tool) setWas({ at, tool, side: at === was.at ? was.side : at > was.at ? 'slide-next' : 'slide-prev', figure: isFigure(tool) ? tool : was.figure })
 
   // The chosen entry goes to the middle, which brings the hidden ones into sight.
   useEffect(() => {
@@ -66,7 +62,7 @@ export function EditorDock({ tool, tip, color, sizeIx, hint, paint, onPaint, onT
   const open = (id: Entry) => {
     onPaint(false)
     if (id === 'crop') onCrop()
-    else onTool(id === 'shapes' ? figure.current : id)
+    else onTool(id === 'shapes' ? was.figure : id)
   }
 
   let tray: ReactNode
@@ -117,7 +113,7 @@ export function EditorDock({ tool, tip, color, sizeIx, hint, paint, onPaint, onT
     <div className="mx-auto flex h-[5.75rem] max-w-xl items-center gap-3 px-4">
       {/* Clipped only sideways, for the tray that slides; the glow of a button may go past the top. */}
       <div className="h-full min-w-0 flex-1 [clip-path:inset(-12px_-4px_-12px_-16px)]">
-        <div key={paint ? 'paint' : entry} className={`grid h-full ${paint ? '' : side.current}`}>{tray}</div>
+        <div key={paint ? 'paint' : entry} className={`grid h-full ${paint ? '' : was.side}`}>{tray}</div>
       </div>
       <button type="button" className="paint-drop shrink-0" aria-expanded={paint} aria-label={t('photos.editor.paint')} title={t('photos.editor.paint')} onClick={() => onPaint(!paint)} data-testid="editor-paint"
         style={{ '--paint': color, '--at': sizeIx } as CSSProperties}><span aria-hidden /></button>
