@@ -10,7 +10,7 @@ import {
   SkipForward, Square, Star, Sun, Type, Undo2, Wrench, X, AlarmClock, Microscope, Cog, Bolt, Timer, BookOpen, File,
   Users, UserRound, LogIn, LogOut, ArrowRightLeft, Trash2, Minus, Activity, Table2, Share2, Ellipsis, RotateCcw, FlaskConical,
   Droplet, ChevronDown, ChevronUp, ScanQrCode, MessageSquareText, Brush, Redo2, Eraser, RectangleHorizontal, RulerDimensionLine, Move, FileSpreadsheet, Upload, House, Split,
-  Crop, ZoomIn, ZoomOut, Search, SlidersHorizontal, Send, Smartphone, HardDriveDownload, Ruler, Utensils,
+  Crop, ZoomIn, ZoomOut, Search, SlidersHorizontal, Send, Smartphone, Shapes, HardDriveDownload, Ruler, Utensils,
 } from 'lucide-react'
 
 type IconProps = SVGProps<SVGSVGElement> & { size?: number | string; strokeWidth?: number | string }
@@ -101,6 +101,7 @@ export const RedoIcon = make(Redo2)
 export const EraserIcon = make(Eraser)
 export const RectIcon = make(RectangleHorizontal)
 export const DimensionIcon = make(RulerDimensionLine)
+export const ShapesIcon = make(Shapes)
 export const MoveIcon = make(Move)
 export const CropIcon = make(Crop)
 export const ZoomInIcon = make(ZoomIn)

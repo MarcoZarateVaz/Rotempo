@@ -5,6 +5,8 @@ import { completeSetup } from './helpers.ts'
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAACgAAAAeCAIAAADRv8uKAAAAJ0lEQVR4nO3NMQEAAAwCIKMb3RjbAQVIj0QsFovFYrFYLBaLxX/jAbISCGrs/it7AAAAAElFTkSuQmCC', 'base64')
 
 async function drag(page: Page, canvas: Locator, from: [number, number], to: [number, number]) {
+  // The editor grows as it opens: a place measured before it is still is another one after.
+  await canvas.evaluate((el) => Promise.all((el.closest('dialog')?.getAnimations() ?? []).map((a) => a.finished)))
   const b = (await canvas.boundingBox())!
   await page.mouse.move(b.x + b.width * from[0], b.y + b.height * from[1])
   await page.mouse.down()
@@ -26,12 +28,14 @@ test('a new photo can be marked up (pen, arrow, circle, box, text) before it is 
   const canvas = editor.getByTestId('editor-canvas')
   await expect(canvas).toBeVisible()
   await drag(page, canvas, [0.1, 0.8], [0.3, 0.6]) // pen (default)
-  await editor.getByRole('button', { name: 'Flecha' }).click()
+  await editor.getByRole('button', { name: 'Formas' }).click()
+  await editor.getByRole('button', { name: 'Color y grosor' }).click()
   await editor.getByRole('button', { name: 'Rojo' }).click()
   await drag(page, canvas, [0.2, 0.2], [0.5, 0.5])
   await editor.getByRole('button', { name: 'Círculo' }).click()
   await drag(page, canvas, [0.5, 0.4], [0.8, 0.7])
   await editor.getByRole('button', { name: 'Cuadro' }).click()
+  await editor.getByRole('button', { name: 'Color y grosor' }).click()
   await editor.getByRole('button', { name: 'Grueso' }).click()
   await drag(page, canvas, [0.6, 0.1], [0.9, 0.3])
   // Undo and redo the box.
@@ -158,6 +162,7 @@ test('a mark can be picked again to move it, recolor it, edit its text or delete
   await preview.getByRole('button', { name: 'Marcar o escribir en la foto' }).click()
   const editor = page.getByRole('dialog', { name: 'Editar foto' })
   const canvas = editor.getByTestId('editor-canvas')
+  await editor.getByRole('button', { name: 'Formas' }).click()
   await editor.getByRole('button', { name: 'Cuadro' }).click()
   await drag(page, canvas, [0.1, 0.1], [0.3, 0.3])
   await editor.getByRole('button', { name: 'Texto' }).click()
@@ -173,6 +178,7 @@ test('a mark can be picked again to move it, recolor it, edit its text or delete
   const rect = canvas.locator('svg rect')
   expect(Number(await rect.getAttribute('x')) / 40).toBeGreaterThan(0.45)
   // Picked: a color applies to it.
+  await editor.getByRole('button', { name: 'Color y grosor' }).click()
   await editor.getByRole('button', { name: 'Rojo' }).click()
   await expect(rect).toHaveAttribute('stroke', '#FF3B3B')
   // Undo puts the color back, then the position.
@@ -255,6 +261,21 @@ test('a dimension takes its value in the middle, and each end can be moved on it
   await expect(value).toHaveText('51.4')
   expect(Number(await value.getAttribute('x')) / 40).toBeCloseTo(0.5, 1)
 
+  // Its kind can be changed once placed, and undone.
+  const mark = canvas.locator('svg g[data-dim]')
+  await expect(mark).toHaveAttribute('data-style', 'bars')
+  await editor.getByRole('button', { name: 'Flechas' }).click()
+  await expect(mark).toHaveAttribute('data-style', 'arrows')
+  await editor.getByRole('button', { name: 'Guías' }).click()
+  await expect(mark).toHaveAttribute('data-style', 'guides')
+  await editor.getByRole('button', { name: 'Deshacer' }).click()
+  await editor.getByRole('button', { name: 'Deshacer' }).click()
+  await expect(mark).toHaveAttribute('data-style', 'bars')
+  // Undoing lets go of it: a tap on its start picks it again.
+  const now = (await canvas.boundingBox())! // the value's box is gone, so the photo is bigger
+  await canvas.click({ position: { x: now.width * 0.1, y: now.height * 0.5 } })
+  await expect(editor.getByTestId('editor-dim-end')).toHaveCount(2)
+
   // The start moves alone and the value follows the middle; undo brings it back.
   const x2 = await at('x2')
   await drag(page, canvas, [0.1, 0.5], [0.3, 0.5])
@@ -272,4 +293,44 @@ test('a dimension takes its value in the middle, and each end can be moved on it
   await editor.getByTestId('editor-save').click()
   await expect(editor).toBeHidden()
   await expect(preview.locator('svg g[data-dim="51.6"]')).toBeVisible()
+})
+
+test('the menu slides, the pens and colors unfold, and the highlighter lets the photo show through', async ({ page }) => {
+  await openEditorOnNewPhoto(page)
+  await page.getByTestId('photo-camera-input').setInputFiles({ name: 'part.png', mimeType: 'image/png', buffer: PNG })
+  await page.getByRole('dialog', { name: '¿Usar esta foto?' }).getByRole('button', { name: 'Marcar o escribir en la foto' }).click()
+  const editor = page.getByRole('dialog', { name: 'Editar foto' })
+  const canvas = editor.getByTestId('editor-canvas')
+  const button = (name: string) => editor.getByRole('button', { name, exact: true })
+  const line = (n: number) => canvas.locator('svg g[data-mark="pen"]').nth(n)
+  const width = async (n: number) => Number(await line(n).locator('path').last().getAttribute('stroke-width'))
+
+  await drag(page, canvas, [0.1, 0.2], [0.4, 0.2])
+  await button('Resaltador').click()
+  // Tapping the pen in use again unfolds the colors; drawing folds them back.
+  await expect(button('Rojo')).toHaveCount(0)
+  await button('Resaltador').click()
+  await button('Rojo').click()
+  await expect(button('Rojo')).toHaveAttribute('aria-pressed', 'true')
+  await drag(page, canvas, [0.1, 0.6], [0.4, 0.6])
+  await expect(button('Rojo')).toHaveCount(0)
+  await expect(button('Resaltador')).toHaveAttribute('aria-pressed', 'true')
+  await expect(line(1)).toHaveAttribute('opacity', '0.45')
+  expect(await width(1)).toBeCloseTo((await width(0)) * 4, 3)
+
+  // Picked again, it keeps being a highlighter with the thickness chosen.
+  await button('Mover').click()
+  await canvas.click({ position: { x: (await canvas.boundingBox())!.width * 0.25, y: (await canvas.boundingBox())!.height * 0.6 } })
+  await button('Color y grosor').click()
+  await expect(button('Medio')).toHaveAttribute('aria-pressed', 'true')
+  await button('Fino').click()
+  expect(await width(1)).toBeLessThan((await width(0)) * 3)
+  // Shapes remembers the last figure, and the end of the menu can be reached.
+  await button('Formas').click()
+  await button('Cuadro').click()
+  await button('Texto').click()
+  await button('Formas').click()
+  await expect(button('Cuadro')).toHaveAttribute('aria-pressed', 'true')
+  await button('Recortar').click()
+  await expect(editor.getByTestId('editor-crop-photo')).toBeVisible()
 })

@@ -59,6 +59,29 @@ describe('dimensions', () => {
     expect(label!.cy).toBeCloseTo(300)
   })
 
+  it('starts and ends on the points measured, in every style', () => {
+    const near = (p: number[], q: number[]) => { expect(p[0]).toBeCloseTo(q[0]!, 6); expect(p[1]).toBeCloseTo(q[1]!, 6) }
+    const [a, b] = [[0.2 * W, 0.5 * H], [0.8 * W, 0.5 * H]]
+    const bars = dimLayout(dim({ style: 'bars' }), W, H, measure)
+    near(bars.line[0], a!)
+    near(bars.line[1], b!)
+    // Bars square to the line, half to each side of the point.
+    const [p, q] = bars.strokes.split('M')[1]!.split(' L').map((v) => v.split(',').map(Number))
+    near([(p![0]! + q![0]!) / 2, (p![1]! + q![1]!) / 2], a!)
+    expect(p![0]).toBeCloseTo(q![0]!, 6)
+    near(dimLayout(dim({ style: 'dots' }), W, H, measure).line[0], a!)
+    // Guides leave from the points; the line runs beside, on the photo and away from its middle.
+    for (const [y, side] of [[0.7, 1], [0.3, -1], [0.99, -1]] as const) {
+      const g = dimLayout(dim({ style: 'guides', y1: y, y2: y }), W, H, measure)
+      near(g.strokes.split('M')[1]!.split(' L')[0]!.split(',').map(Number), [a![0]!, y * H])
+      expect(Math.sign(g.line[0][1] - y * H)).toBe(side)
+      expect(g.label!.y).toBeGreaterThanOrEqual(0)
+      expect(g.label!.y + g.label!.h).toBeLessThanOrEqual(H)
+      // Tapping the line, apart from the points, picks it.
+      expect(hitShape([dim({ style: 'guides', y1: y, y2: y })], W * 0.35, g.line[0][1], W, H, 10, measure)).toBe(0)
+    }
+  })
+
   it('on a line too short for the value, puts it beside the middle and on the photo', () => {
     for (const s of [dim({ x1: 0.5, x2: 0.54 }), dim({ x1: 0.95, y1: 0.5, x2: 0.95, y2: 0.56 }), dim({ x1: 0.5, y1: 0.01, x2: 0.54, y2: 0.01 })]) {
       const b = dimLayout(s, W, H, measure).label!

@@ -647,9 +647,21 @@
     },
     "clear": "Cancella annotazioni",
     "color": "Colore",
+    "dimStyle": {
+      "bars": "Trattini",
+      "guides": "Guide",
+      "arrows": "Frecce",
+      "dots": "Punti"
+    },
+    "tip": {
+      "pencil": "Matita",
+      "marker": "Pennarello",
+      "glow": "Evidenziatore"
+    },
     "tool": {
       "move": "Sposta",
-      "pen": "Penna",
+      "draw": "Disegna",
+      "shapes": "Forme",
       "arrow": "Freccia",
       "ellipse": "Cerchio",
       "rect": "Riquadro",
@@ -699,6 +711,9 @@
       "title": "Modifica foto",
       "redo": "Ripeti",
       "tools": "Strumenti",
+      "dimStyles": "Tipo di quota",
+      "pens": "Penne",
+      "paint": "Colore e spessore",
       "size": "Spessore",
       "thin": "Sottile",
       "medium": "Medio",
@@ -708,7 +723,6 @@
       "dimPlaceholder": "Misura, es. 51.4",
       "addDim": "Inserisci quota",
       "hint": {
-        "draw": "Trascina il dito per disegnare; con due dita fai zoom.",
         "text": "Tocca la foto dove va il testo e scrivilo.",
         "move": "Tocca un segno per sceglierlo e trascinalo per spostarlo.",
         "dim": "Trascina da un punto all’altro di ciò che misuri.",

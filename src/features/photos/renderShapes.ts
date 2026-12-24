@@ -1,4 +1,4 @@
-import { DEFAULT_SHAPE_W, DEFAULT_TEXT_SIZE, MARK_EDGE, dimLayout, markPath, type Shape } from '../../domain/photos'
+import { DEFAULT_SHAPE_W, DEFAULT_TEXT_SIZE, dimLayout, markLook, markPath, type Shape } from '../../domain/photos'
 
 export const SHAPE_FONT = 'Inter Variable, Inter, Helvetica, Arial, sans-serif'
 const FONT = SHAPE_FONT
@@ -51,7 +51,8 @@ export function drawShapes(ctx: CanvasRenderingContext2D, shapes: Shape[], width
     const { d, sw: line, solid } = markPath(s, width, height)
     const path = new Path2D(d)
     const full = (s.w ?? DEFAULT_SHAPE_W) * L
-    for (const e of MARK_EDGE) {
+    const look = markLook(s)
+    for (const e of look.edge) {
       ctx.save()
       ctx.globalAlpha = e.alpha
       ctx.translate(0, full * e.down)
@@ -61,15 +62,12 @@ export function drawShapes(ctx: CanvasRenderingContext2D, shapes: Shape[], width
       ctx.restore()
     }
     if (s.kind === 'dim') {
-      const { sw, start, end, label: b } = dimLayout(s, width, height, measureText)
+      const { sw, line: [from, to], strokes, solid: ends, label: b } = dimLayout(s, width, height, measureText)
       ctx.lineWidth = sw
       ctx.beginPath()
-      ctx.moveTo(...start.shaftEnd); ctx.lineTo(...end.shaftEnd); ctx.stroke()
-      for (const { pts } of [start, end]) {
-        ctx.beginPath()
-        ctx.moveTo(...pts[0]!); ctx.lineTo(...pts[1]!); ctx.lineTo(...pts[2]!); ctx.closePath()
-        ctx.fill()
-      }
+      ctx.moveTo(...from); ctx.lineTo(...to); ctx.stroke()
+      ctx.stroke(new Path2D(strokes))
+      ctx.fill(new Path2D(ends))
       if (b) {
         ctx.fillStyle = outline(s.color)
         ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, b.h * 0.25); ctx.fill()
@@ -83,8 +81,10 @@ export function drawShapes(ctx: CanvasRenderingContext2D, shapes: Shape[], width
       continue
     }
     ctx.lineWidth = line
+    ctx.globalAlpha = look.alpha
     if (solid) ctx.fill(path)
     ctx.stroke(path)
+    ctx.globalAlpha = 1
   }
   ctx.restore()
 }

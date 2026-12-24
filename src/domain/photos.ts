@@ -76,12 +76,24 @@ export type Shape =
   | { kind: 'circle'; cx: number; cy: number; r: number; color: string; w?: number }
   | { kind: 'ellipse'; x1: number; y1: number; x2: number; y2: number; color: string; w?: number }
   | { kind: 'rect'; x1: number; y1: number; x2: number; y2: number; color: string; w?: number }
-  | { kind: 'pen'; pts: number[]; color: string; w?: number }
+  | { kind: 'pen'; pts: number[]; color: string; w?: number; tip?: PenTip }
   | { kind: 'text'; x: number; y: number; text: string; color: string; size?: number }
   | Dim
 
-/** A dimension: a line with an arrowhead at each end and the measured value in the middle. */
-export interface Dim { kind: 'dim'; x1: number; y1: number; x2: number; y2: number; text: string; color: string; w?: number; size?: number }
+/**
+ * How a dimension shows where it starts and ends (1.60): a bar across each end, guides from each point to a line set apart
+ * from the piece, or dots. Without it, arrowheads, as those from before.
+ */
+export type DimStyle = 'bars' | 'guides' | 'dots'
+
+/** A dimension: a line from one point to another and the measured value in the middle. */
+export interface Dim { kind: 'dim'; style?: DimStyle; x1: number; y1: number; x2: number; y2: number; text: string; color: string; w?: number; size?: number }
+
+/** What a stroke is drawn with (1.60); without it, the pencil. The highlighter lets the photo show through. */
+export type PenTip = 'marker' | 'glow'
+/** How much wider than the pencil each pen draws, for the same thickness picked. */
+export const penScale = (tip?: PenTip) => (tip === 'glow' ? 4 : tip === 'marker' ? 2 : 1)
+export const GLOW_ALPHA = 0.45
 
 /** Gives the width of a text, in pixels, in the font marks are drawn with. */
 export type MeasureText = (text: string, fontPx: number) => number
@@ -114,49 +126,80 @@ export function arrowHead(x1: number, y1: number, x2: number, y2: number, sw: nu
   return { pts, shaftEnd: [x2 - back * Math.cos(a), y2 - back * Math.sin(a)] as [number, number] }
 }
 
+type Pt = [number, number]
+const seg = (a: Pt, b: Pt) => `M${a.join(',')} L${b.join(',')}`
+
 /**
- * Everything needed to draw a dimension, in pixels of a photo width×height. The value sits on
- * the middle of the line, upright. When the line is so short that the value would hide it,
- * the value goes beside the middle instead, on a side where it fits.
+ * Everything needed to draw a dimension, in pixels of a photo width×height: its line, the other strokes and the solid
+ * parts, by its style. The value sits on the middle of the line, upright. When the line is so short that the value would
+ * hide it, the value goes beside the middle instead, on a side where it fits.
  */
 export function dimLayout(s: Dim, width: number, height: number, measure: MeasureText) {
   const L = Math.max(width, height)
   const sw = (s.w ?? DEFAULT_SHAPE_W) * L
-  const [x1, y1, x2, y2] = [s.x1 * width, s.y1 * height, s.x2 * width, s.y2 * height]
-  const line = {
-    sw,
-    start: arrowHead(x2, y2, x1, y1, sw, 0.3),
-    end: arrowHead(x1, y1, x2, y2, sw, 0.3),
-  }
-  // Left out of a cropped photo: its value must not come back at the edge.
-  const outside = Math.max(x1, x2) < 0 || Math.min(x1, x2) > width || Math.max(y1, y2) < 0 || Math.min(y1, y2) > height
-  if (!s.text || outside) return { ...line, label: null }
   const fs = (s.size ?? DEFAULT_TEXT_SIZE) * L
-  const w = measure(s.text, fs) + fs * 0.7
-  const h = fs * 1.35
+  let [x1, y1, x2, y2] = [s.x1 * width, s.y1 * height, s.x2 * width, s.y2 * height]
   const len = Math.hypot(x2 - x1, y2 - y1)
   const [ux, uy] = len ? [(x2 - x1) / len, (y2 - y1) / len] : [1, 0]
+  /** To the right of the line, or above it when it lies flat. */
+  const up = Math.abs(uy) > Math.abs(ux) ? (uy < 0 ? 1 : -1) : (ux < 0 ? 1 : -1)
+  const beside = ([x, y]: Pt, d: number): Pt => [x - uy * d, y + ux * d]
+  const inside = ([x, y]: Pt) => x >= 0 && x <= width && y >= 0 && y <= height
+  let ends: [Pt, Pt] = [[x1, y1], [x2, y2]]
+  let line = ends
+  let strokes = ''
+  let solid = ''
+  /** What the ends take to each side of the line, which a value beside it has to clear. */
+  let reach = sw * 1.6
+  let side = up
+  if (s.style === 'bars') {
+    const bar = Math.max(sw * 4.5, fs * 0.65)
+    strokes = ends.map((p) => seg(beside(p, bar), beside(p, -bar))).join(' ')
+    reach = bar
+  } else if (s.style === 'dots') {
+    const r = sw * 1.9
+    solid = ends.map(([x, y]) => `M${x - r},${y} a${r},${r} 0 1,0 ${r * 2},0 a${r},${r} 0 1,0 ${-r * 2},0 Z`).join(' ')
+  } else if (s.style === 'guides') {
+    // The line runs clear of the piece, away from the middle of the photo while it fits there; a guide joins each end to its point.
+    const off = Math.max(fs * 1.5, sw * 8)
+    const over = sw * 2.5
+    const mid: Pt = [(x1 + x2) / 2, (y1 + y2) / 2]
+    const away = -uy * (mid[0] - width / 2) + ux * (mid[1] - height / 2)
+    const fits = (k: number) => ends.every((p) => inside(beside(p, (off + fs * 0.7) * k)))
+    side = Math.abs(away) < L * 0.02 ? up : Math.sign(away)
+    if (!fits(side) && fits(-side)) side = -side
+    line = ends.map((p) => beside(p, off * side)) as [Pt, Pt]
+    strokes = ends.map((p) => seg(p, beside(p, (off + over) * side))).join(' ')
+    reach = over
+  } else {
+    const heads = [arrowHead(x2, y2, x1, y1, sw, 0.3), arrowHead(x1, y1, x2, y2, sw, 0.3)]
+    line = heads.map((h) => h.shaftEnd) as [Pt, Pt]
+    solid = heads.map((h) => `M${h.pts.map((p) => p.join(',')).join(' L')} Z`).join(' ')
+  }
+  const drawn = { sw, line, strokes, solid }
+  if (s.style === 'guides') { ends = line; [[x1, y1], [x2, y2]] = ends }
+  // Left out of a cropped photo: its value must not come back at the edge.
+  const outside = Math.max(x1, x2) < 0 || Math.min(x1, x2) > width || Math.max(y1, y2) < 0 || Math.min(y1, y2) > height
+  if (!s.text || outside) return { ...drawn, label: null }
+  const w = measure(s.text, fs) + fs * 0.7
+  const h = fs * 1.35
   let [cx, cy] = [(x1 + x2) / 2, (y1 + y2) / 2]
   // How much of the line the value covers when centered on it.
   const covered = Math.min(ux ? w / Math.abs(ux) : Infinity, uy ? h / Math.abs(uy) : Infinity)
-  const head = Math.min(sw * 4.5, len * 0.3)
-  if (covered + head * 3 > len) {
-    // Clear of the arrowheads: half the box seen from the line, plus the width of a head.
-    const off = (w / 2) * Math.abs(uy) + (h / 2) * Math.abs(ux) + sw * 2.6
-    const fits = (side: number) => {
-      const [x, y] = [cx - uy * off * side, cy + ux * off * side]
+  if (covered + Math.min(sw * 4.5, len * 0.3) * 3 > len) {
+    // Clear of the ends: half the box seen from the line, plus what they reach.
+    const off = (w / 2) * Math.abs(uy) + (h / 2) * Math.abs(ux) + reach + sw
+    const fits = (k: number) => {
+      const [x, y] = beside([cx, cy], off * k)
       return x - w / 2 >= 0 && x + w / 2 <= width && y - h / 2 >= 0 && y + h / 2 <= height
     }
-    // To the right of the line, or above it when it lies flat.
-    const first = Math.abs(uy) > Math.abs(ux) ? (uy < 0 ? 1 : -1) : (ux < 0 ? 1 : -1)
-    const side = !fits(first) && fits(-first) ? -first : first
-    cx -= uy * off * side
-    cy += ux * off * side
+    if (!fits(side) && fits(-side)) side = -side
+    ;[cx, cy] = beside([cx, cy], off * side)
   }
   // Near the edge the value stays whole on the photo.
   cx = w >= width ? width / 2 : Math.min(width - w / 2, Math.max(w / 2, cx))
   cy = Math.min(height - h / 2, Math.max(h / 2, cy))
-  return { ...line, label: { x: cx - w / 2, y: cy - h / 2, w, h, cx, cy, fs } }
+  return { ...drawn, label: { x: cx - w / 2, y: cy - h / 2, w, h, cx, cy, fs } }
 }
 
 /** What a tap at (px, py) takes of a dimension: its value, one of its ends (the nearest), or nothing. */
@@ -210,8 +253,8 @@ export function markPath(s: Exclude<Shape, { kind: 'text' }>, width: number, hei
   if (s.kind === 'ellipse') return { d: oval((x1 + x2) / 2, (y1 + y2) / 2, Math.abs(x2 - x1) / 2, Math.abs(y2 - y1) / 2), sw, solid: false }
   if (s.kind === 'rect') return { d: poly([[x1, y1], [x2, y1], [x2, y2], [x1, y2]]), sw, solid: false }
   if (s.kind === 'dim') {
-    const a = arrowHead(x2, y2, x1, y1, sw, 0.3), b = arrowHead(x1, y1, x2, y2, sw, 0.3)
-    return { d: `M${a.shaftEnd.join(',')} L${b.shaftEnd.join(',')} ${poly(a.pts)} ${poly(b.pts)}`, sw, solid: false }
+    const { line, strokes, solid } = dimLayout({ ...s, text: '' }, width, height, () => 0)
+    return { d: `${seg(...line)} ${strokes} ${solid}`, sw, solid: false }
   }
   const { pts, shaftEnd } = arrowHead(x1, y1, x2, y2, sw)
   const len = Math.hypot(x2 - x1, y2 - y1) || 1
@@ -223,6 +266,9 @@ export function markPath(s: Exclude<Shape, { kind: 'text' }>, width: number, hei
 
 /** Under every mark, so that it stands out on any photo: a soft shadow and a thin edge. Widths are added to the mark's own. */
 export const MARK_EDGE = [{ add: 1.1, down: 0.3, alpha: 0.22 }, { add: 0.5, down: 0, alpha: 0.55 }] as const
+
+/** The edge under this mark and how solid it is: a highlighter has no edge. */
+export const markLook = (s: Shape) => (s.kind === 'pen' && s.tip === 'glow' ? { edge: [], alpha: GLOW_ALPHA } : { edge: MARK_EDGE, alpha: 1 })
 
 /** True when the shape has a sensible size (a tap without dragging draws nothing). */
 export function shapeIsVisible(s: Shape): boolean {
@@ -340,6 +386,7 @@ export function shapeBounds(s: Shape, width: number, height: number, measure: Me
 export function hitShape(shapes: Shape[], px: number, py: number, width: number, height: number, tol: number, measure: MeasureText): number {
   let best = -1
   let bestArea = Infinity
+  const onLine = ([a, b]: [Pt, Pt]) => distToSegment(px, py, ...a, ...b) <= tol
   shapes.forEach((s, i) => {
     let hit = false
     if (s.kind === 'pen') {
@@ -352,7 +399,7 @@ export function hitShape(shapes: Shape[], px: number, py: number, width: number,
       }
     } else if (s.kind === 'arrow' || s.kind === 'dim') {
       hit = distToSegment(px, py, s.x1 * width, s.y1 * height, s.x2 * width, s.y2 * height) <= tol
-        || (s.kind === 'dim' && dimPart(s, px, py, width, height, tol, measure) === 'label')
+        || (s.kind === 'dim' && (dimPart(s, px, py, width, height, tol, measure) === 'label' || onLine(dimLayout(s, width, height, measure).line)))
     } else {
       const b = shapeBounds(s, width, height, measure)
       hit = px >= b.x - tol && px <= b.x + b.w + tol && py >= b.y - tol && py <= b.y + b.h + tol
