@@ -98,10 +98,27 @@ export const GLOW_ALPHA = 0.45
 /** Gives the width of a text, in pixels, in the font marks are drawn with. */
 export type MeasureText = (text: string, fontPx: number) => number
 
-/** Line widths (share of the long side) for the thin / medium / thick choices. */
-export const SHAPE_WIDTHS = [0.004, 0.007, 0.012] as const
-/** Text heights matching each width choice. */
-export const TEXT_SIZES = [0.03, 0.045, 0.065] as const
+/**
+ * Thickness picked in the editor, from 1 to 100 %, as a line width and as a text height (shares of the long side). Each
+ * step grows by the same proportion, so the difference is seen alike among thin and thick lines. 50 % is the middle one.
+ */
+export const THICKNESS_START = 50
+const WIDTHS = [0.0025, 0.02] as const
+const HEIGHTS = [0.02, 0.1] as const
+const grow = ([min, max]: readonly [number, number], pct: number) => min * (max / min) ** (pct / 100)
+const pctOf = ([min, max]: readonly [number, number], v: number) => Math.min(100, Math.max(1, Math.round((100 * Math.log(v / min)) / Math.log(max / min))))
+export const lineWidth = (pct: number, tip?: PenTip) => grow(WIDTHS, pct) * penScale(tip)
+export const textHeight = (pct: number) => grow(HEIGHTS, pct)
+/** The thickness a mark already has. */
+export const thicknessOf = (s: Shape) => (s.kind === 'text'
+  ? pctOf(HEIGHTS, s.size ?? DEFAULT_TEXT_SIZE)
+  : pctOf(WIDTHS, (s.w ?? DEFAULT_SHAPE_W) / penScale(s.kind === 'pen' ? s.tip : undefined)))
+/** The same mark, thicker or thinner. */
+export function withThickness(s: Shape, pct: number): Shape {
+  if (s.kind === 'text') return { ...s, size: textHeight(pct) }
+  if (s.kind === 'dim') return { ...s, w: lineWidth(pct), size: textHeight(pct) }
+  return { ...s, w: lineWidth(pct, s.kind === 'pen' ? s.tip : undefined) }
+}
 export const DEFAULT_SHAPE_W = 0.006
 export const DEFAULT_TEXT_SIZE = 0.035
 /** Longest text on a photo. */
