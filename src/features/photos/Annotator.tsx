@@ -1,18 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CheckIcon, CropIcon, EraserIcon, PencilIcon, RedoIcon, TrashIcon, UndoIcon, XIcon, ZoomInIcon, ZoomOutIcon } from '../../ui/icons'
+import { CheckIcon, CropIcon, DownloadIcon, EraserIcon, PencilIcon, RedoIcon, TrashIcon, UndoIcon, XIcon, ZoomInIcon, ZoomOutIcon } from '../../ui/icons'
 import {
   DIM_TEXT_MAX, SHAPE_COLORS, SHAPE_TEXT_MAX, THICKNESS_START, WHOLE, cropSize, dimPart, hitShape, lineWidth, moveDimEnd, moveShape, sameCrop, shapeBounds, shapeIsVisible, shapesToCrop, textHeight, thicknessOf, withThickness, type Crop, type Dim, type DimStyle, type PenTip, type Shape,
 } from '../../domain/photos'
 import { useSettings } from '../../stores/settingsStore'
 import { useBlobUrl } from '../../ui/useBlobUrl'
 import { Modal } from '../../ui/Modal'
+import { downloadBytes } from '../../ui/files'
 import { ConfirmDialog } from '../../ui/ConfirmDialog'
 import { CropFrame } from './CropFrame'
 import { EditorDock, type Tool } from './EditorDock'
 import { ShapesOverlay } from './ShapesOverlay'
 import { ZOOM_STEP, useZoom } from './useZoom'
-import { measureText } from './renderShapes'
+import { measureText, renderAnnotated } from './renderShapes'
 
 interface Edit { shapes: Shape[]; crop: Crop }
 /** How far from a mark a fingertip still picks it, in screen pixels. */
@@ -101,6 +102,13 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
   const [discard, setDiscard] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState(false)
+  /** How the download of the edited photo went: said for a few seconds. */
+  const [download, setDownload] = useState<'busy' | 'done' | 'failed' | null>(null)
+  useEffect(() => {
+    if (download !== 'done') return
+    const id = setTimeout(() => setDownload(null), 4000)
+    return () => clearTimeout(id)
+  }, [download])
   /** What is seen, and inside it the photo, which is bigger than it when zoomed in. */
   const frame = useRef<HTMLDivElement>(null)
   const box = useRef<HTMLDivElement>(null)
@@ -372,14 +380,35 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
     commit(shapes.filter((_, i) => i !== selected))
     setSelected(null)
   }
+  /** The photo as it is seen now. What is typed counts even without tapping Add first; a dimension with no value asks for it. */
+  const result = (): Edit | null => {
+    if (pending && !text.trim()) { focusText(); return null }
+    const { shapes: marks, crop: part } = withCrop()
+    return { shapes: withTyped() ?? marks, crop: part }
+  }
+  /** A copy for the device, with the marks drawn in. The photo in the app is not saved by this. */
+  const downloadCopy = async () => {
+    const edit = result()
+    if (!edit) return
+    setDownload('busy')
+    try {
+      const part = cropSize(edit.crop, full.width, full.height)
+      const d = new Date()
+      const stamp = [d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()].map((n) => String(n).padStart(2, '0')).join('-')
+      downloadBytes(await renderAnnotated(blob, edit.shapes, part.width, part.height, edit.crop), `rotempo-${stamp}.jpg`)
+      setDownload('done')
+    } catch (e) {
+      console.error(e)
+      setDownload('failed')
+    }
+  }
   const save = async () => {
-    // What is typed counts even without tapping Add first; a dimension with no value asks for it.
-    if (pending && !text.trim()) { focusText(); return }
+    const edit = result()
+    if (!edit) return
     setSaving(true)
     setSaveError(false)
     try {
-      const { shapes: marks, crop: part } = withCrop()
-      await onSave({ shapes: withTyped() ?? marks, crop: sameCrop(part) ? undefined : part })
+      await onSave({ shapes: edit.shapes, crop: sameCrop(edit.crop) ? undefined : edit.crop })
     } catch (e) {
       console.error(e)
       setSaveError(true)
@@ -413,21 +442,25 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
     <Modal open={open} full title={t('photos.editor.title')} onClose={close}>
       {/* Always dark, like a light table: the photo is what shines. */}
       <div data-theme="dark" className="photo-bench flex h-full flex-col text-text">
-        <header className="flex items-center gap-2 px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+        <header className="flex items-center gap-1.5 px-3 min-[440px]:gap-2 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
           <button type="button" className="key h-12 w-12 shrink-0" onClick={close} aria-label={t('common.cancel')} title={t('common.cancel')}><XIcon size={22} /></button>
           {!cropping && (
-            <div className="mx-auto flex gap-1">
+            <div className="mx-auto flex min-[440px]:gap-1">
               <Quiet icon={UndoIcon} label={t('timer.undo')} onClick={undo} disabled={(!past.length && !pending) || editingText} />
               <Quiet icon={RedoIcon} label={t('photos.editor.redo')} onClick={redoOne} disabled={!future.length || editingText || pending !== null} />
               <Quiet icon={EraserIcon} label={t('photos.clear')} onClick={() => { commit([]); setSelected(null) }} disabled={!shapes.length || editingText || pending !== null} />
             </div>
           )}
-          <button type="button" className="key key-go ml-auto h-12 gap-2 px-5 font-bold first:ml-0" disabled={saving || readOnly} onClick={() => void save()} data-testid="editor-save">
-            <CheckIcon size={20} strokeWidth={3} />{saving ? t('common.working') : t('common.save')}
+          <button type="button" className={`key h-12 w-12 shrink-0 gap-2 font-semibold sm:w-auto sm:px-4 ${cropping ? 'ml-auto' : ''}`} disabled={!size || download === 'busy'} onClick={() => void downloadCopy()} aria-label={t('photos.editor.download')} title={t('photos.editor.download')} data-testid="editor-download">
+            <DownloadIcon size={21} /><span className="hidden sm:inline">{t('photos.editor.download')}</span>
+          </button>
+          <button type="button" className="key key-go h-12 gap-2 px-4 font-bold min-[440px]:px-5" disabled={saving || readOnly} onClick={() => void save()} data-testid="editor-save">
+            <CheckIcon size={20} strokeWidth={3} className="hidden min-[440px]:block" />{saving ? t('common.working') : t('common.save')}
           </button>
         </header>
 
         {saveError && <p role="alert" className="mx-3 mb-3 rounded-lg bg-alert px-4 py-2.5 text-sm font-semibold text-on-ok">{t('photos.editor.saveError')}</p>}
+        {download === 'failed' && <p role="alert" className="mx-3 mb-3 rounded-lg bg-alert px-4 py-2.5 text-sm font-semibold text-on-ok">{t('photos.editor.downloadError')}</p>}
         {/* At the top: a phone's keyboard covers the bottom of the screen. */}
         {formOpen && (
           <form className="mini-down flex gap-2 px-3 pb-3" onSubmit={(e) => { e.preventDefault(); addText() }}>
@@ -438,7 +471,9 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
           </form>
         )}
 
-        <div className="relative min-h-0 flex-1 [container-type:size]">
+        {/* A finger held still is placing a mark: without this the phone offers to copy or save the picture under it. */}
+        <div className="relative min-h-0 flex-1 select-none [-webkit-touch-callout:none] [container-type:size]" onContextMenu={(e) => e.preventDefault()}>
+          {download === 'done' && <p role="status" className="page-fade pointer-events-none absolute inset-x-3 top-3 z-10 flex justify-center"><span className="rounded-2xl bg-ok px-4 py-2.5 text-sm font-semibold text-on-ok shadow-lg">{t('photos.editor.downloaded')}</span></p>}
           {cropping && url && size && (
             <CropFrame url={url} width={full.width} height={full.height} shapes={shapesToCrop(shapes, crop, WHOLE, full.width, full.height)} crop={cropping} onChange={setCropping} />
           )}
@@ -523,6 +558,6 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
 function Quiet({ icon: Icon, label, onClick, disabled }: { icon: typeof UndoIcon; label: string; onClick: () => void; disabled: boolean }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled} aria-label={label} title={label}
-      className="grid h-12 w-12 place-items-center rounded-full transition active:scale-90 active:bg-white/10 disabled:opacity-30 motion-reduce:transform-none"><Icon size={23} /></button>
+      className="grid h-12 w-10 place-items-center rounded-full transition min-[440px]:w-12 active:scale-90 active:bg-white/10 disabled:opacity-30 motion-reduce:transform-none"><Icon size={23} /></button>
   )
 }

@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { completeSetup, openControl, openJob } from './helpers.ts'
 
@@ -141,4 +142,50 @@ test('zoom with two fingers, crop, and edit a photo again after it was saved', a
   expect(p.shapes).toHaveLength(2)
   expect(p.shapes[0]!.x1).toBeCloseTo(0.4, 1)
   expect(p.shapes[1]!.x1).toBeCloseTo(0.65, 1)
+})
+
+test('the edited photo is downloaded with its marks and crop, and a finger held on it opens no phone menu', async ({ page }) => {
+  test.setTimeout(60_000)
+  await completeSetup(page, { tech: 'Ana' })
+  await newJob(page, '100501', 'Modelo Uno')
+  await openControl(page, '100501')
+  await page.getByRole('button', { name: 'Foto', exact: true }).first().click()
+  await page.getByTestId('photo-gallery-input').setInputFiles({ name: 'part.png', mimeType: 'image/png', buffer: await picture(page) })
+  await page.getByRole('button', { name: 'Marcar o escribir en la foto' }).click()
+  const editor = page.getByRole('dialog', { name: 'Editar foto' })
+  const canvas = editor.getByTestId('editor-canvas')
+  await expect(canvas).toBeVisible()
+
+  // The phone asks for its menu with this event, wherever the finger is held.
+  const menuOpens = (el: Locator) => el.evaluate((n) => n.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })))
+  expect(await menuOpens(canvas.locator('img'))).toBe(false)
+
+  // Only the right half, green above and white below, with a thick mark across the middle of what is left.
+  await editor.getByRole('button', { name: 'Recortar', exact: true }).click()
+  const whole = editor.getByTestId('editor-crop-photo')
+  expect(await menuOpens(whole.locator('img'))).toBe(false)
+  await touch(page, whole, [[0, 0.5]], [[0.5, 0.5]])
+  await editor.getByTestId('editor-crop').click()
+  await editor.getByRole('button', { name: 'Color y grosor' }).click()
+  await editor.getByRole('slider', { name: 'Grosor' }).fill('100')
+  await editor.getByRole('button', { name: 'Rojo' }).click()
+  await touch(page, canvas, [[0.1, 0.25]], [[0.9, 0.25]])
+
+  const [file] = await Promise.all([page.waitForEvent('download'), editor.getByRole('button', { name: 'Descargar foto' }).click()])
+  expect(file.suggestedFilename()).toMatch(/^rotempo-[\d-]+\.jpg$/)
+  await expect(editor.getByRole('status')).toContainText('Foto descargada')
+  const bytes = await readFile(await file.path())
+  const got = await page.evaluate(async (b64) => {
+    const bmp = await createImageBitmap(new Blob([Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0))]))
+    const c = document.createElement('canvas')
+    c.width = bmp.width; c.height = bmp.height
+    const g = c.getContext('2d')!
+    g.drawImage(bmp, 0, 0)
+    const at = (x: number, y: number) => [...g.getImageData(x * bmp.width, y * bmp.height, 1, 1).data].slice(0, 3).map((v) => (v > 127 ? 1 : 0)).join('')
+    return { size: [bmp.width, bmp.height], mark: at(0.5, 0.25), above: at(0.5, 0.1), below: at(0.5, 0.8) }
+  }, bytes.toString('base64'))
+  expect(Math.abs(got.size[0]! - 400)).toBeLessThan(12)
+  expect(got).toMatchObject({ size: [got.size[0], 600], mark: '100', above: '010', below: '111' })
+  // The editor stays open, still to be saved in the job.
+  await expect(editor.getByTestId('editor-save')).toBeEnabled()
 })

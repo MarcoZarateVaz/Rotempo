@@ -1,4 +1,4 @@
-import { DEFAULT_SHAPE_W, DEFAULT_TEXT_SIZE, dimLayout, markLook, markPath, type Shape } from '../../domain/photos'
+import { DEFAULT_SHAPE_W, DEFAULT_TEXT_SIZE, WHOLE, dimLayout, markLook, markPath, type Crop, type Shape } from '../../domain/photos'
 
 export const SHAPE_FONT = 'Inter Variable, Inter, Helvetica, Arial, sans-serif'
 const FONT = SHAPE_FONT
@@ -16,14 +16,14 @@ export function measureText(text: string, fontPx: number): number {
   return measureCtx.measureText(text).width
 }
 
-/** Burns annotations into a JPEG (for reports). The stored photo is not changed. */
-export async function renderAnnotated(blob: Blob, shapes: Shape[], width: number, height: number): Promise<Blob> {
+/** Burns annotations into a JPEG (for reports and downloads), of the part `crop` leaves if given. The stored photo is not changed. */
+export async function renderAnnotated(blob: Blob, shapes: Shape[], width: number, height: number, crop: Crop = WHOLE): Promise<Blob> {
   const bmp = await createImageBitmap(blob)
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
   const ctx = canvas.getContext('2d')!
-  ctx.drawImage(bmp, 0, 0, width, height)
+  ctx.drawImage(bmp, crop.x * bmp.width, crop.y * bmp.height, crop.w * bmp.width, crop.h * bmp.height, 0, 0, width, height)
   bmp.close?.()
   drawShapes(ctx, shapes, width, height)
   return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('encode'))), 'image/jpeg', 0.9))

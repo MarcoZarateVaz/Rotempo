@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.62.0] - 2026-12-24 · Descargar la foto editada
+
+### Agregado
+- **Descargar foto,** junto a **Guardar** en el editor: baja al teléfono o a la computadora una copia de la foto como se ve, con sus marcas y su recorte. No cambia la foto del trabajo.
+
+### Corregido
+- **Al dejar el dedo quieto sobre la foto** para poner una marca exacta, el teléfono ya no abre su menú de copiar o guardar imagen.
+
 ## [1.61.1] - 2026-12-24 · El cliente al importar trabajos
 
 ### Corregido
