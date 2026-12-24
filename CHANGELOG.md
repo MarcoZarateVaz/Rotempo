@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.60.1] - 2026-12-23 · Botones más sobrios en Formas y Cota
+
+### Cambiado
+- **Los dibujos de los botones de Formas y Cota** son ahora de línea fina y en blanco, como en un plano. El color elegido se ve en el círculo de color.
+
 ## [1.60.0] - 2026-12-24 · Editor de fotos con menú deslizante
 
 ### Agregado
