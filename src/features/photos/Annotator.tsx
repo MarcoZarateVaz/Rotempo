@@ -1,33 +1,20 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CheckIcon, CropIcon, EraserIcon, MoveIcon, PencilIcon, RedoIcon, TrashIcon, UndoIcon, XIcon, ZoomInIcon, ZoomOutIcon } from '../../ui/icons'
+import { CheckIcon, CropIcon, EraserIcon, PencilIcon, RedoIcon, TrashIcon, UndoIcon, XIcon, ZoomInIcon, ZoomOutIcon } from '../../ui/icons'
 import {
-  DIM_TEXT_MAX, SHAPE_COLORS, SHAPE_TEXT_MAX, SHAPE_WIDTHS, TEXT_SIZES, WHOLE, cropSize, dimPart, hitShape, moveDimEnd, moveShape, sameCrop, shapeBounds, shapeIsVisible, shapesToCrop, type Crop, type Dim, type Shape,
+  DIM_TEXT_MAX, SHAPE_COLORS, SHAPE_TEXT_MAX, SHAPE_WIDTHS, TEXT_SIZES, WHOLE, cropSize, dimPart, hitShape, moveDimEnd, moveShape, penScale, sameCrop, shapeBounds, shapeIsVisible, shapesToCrop, type Crop, type Dim, type PenTip, type Shape,
 } from '../../domain/photos'
 import { useSettings } from '../../stores/settingsStore'
 import { useBlobUrl } from '../../ui/useBlobUrl'
 import { Modal } from '../../ui/Modal'
 import { ConfirmDialog } from '../../ui/ConfirmDialog'
 import { CropFrame } from './CropFrame'
+import { EditorDock, type Tool } from './EditorDock'
 import { ShapesOverlay } from './ShapesOverlay'
 import { ZOOM_STEP, useZoom } from './useZoom'
 import { measureText } from './renderShapes'
 
 interface Edit { shapes: Shape[]; crop: Crop }
-type Tool = 'move' | 'pen' | 'arrow' | 'ellipse' | 'rect' | 'dim' | 'text'
-const TOOLS: Tool[] = ['move', 'pen', 'arrow', 'ellipse', 'rect', 'dim', 'text']
-/** What each tool draws, shown on its button in the color picked. On a 60×36 face. */
-const sample = (id: Exclude<Tool, 'move'>, color: string): Shape => {
-  const w = 0.062
-  switch (id) {
-    case 'pen': return { kind: 'pen', pts: [0.16, 0.7, 0.24, 0.3, 0.36, 0.25, 0.42, 0.6, 0.52, 0.78, 0.62, 0.4, 0.72, 0.22, 0.84, 0.36], color, w }
-    case 'text': return { kind: 'text', x: 0.22, y: 0.53, text: 'Aa', color, size: 0.46 }
-    case 'dim': return { kind: 'dim', x1: 0.04, y1: 0.5, x2: 0.96, y2: 0.5, text: '51', color, w: 0.03, size: 0.25 }
-    case 'arrow': return { kind: 'arrow', x1: 0.22, y1: 0.84, x2: 0.78, y2: 0.14, color, w: 0.075 }
-    default: return { kind: id, x1: 0.2, y1: 0.14, x2: 0.8, y2: 0.86, color, w }
-  }
-}
-const SIZE_KEYS = ['thin', 'medium', 'thick'] as const
 /** How far from a mark a fingertip still picks it, in screen pixels. */
 const TOUCH_TOL = 22
 
@@ -52,7 +39,7 @@ function useImageSize(blob: Blob, known?: { width: number; height: number }) {
 }
 
 /**
- * Small photo editor: freehand pen, arrows, circles, boxes, dimensions and text, in six colors and
+ * Small photo editor: three pens (pencil, marker, highlighter), arrows, circles, boxes, dimensions and text, in six colors and
  * three sizes, with undo and redo. A dimension is a line whose value is typed on release; its ends
  * can be moved one by one, with a magnifier. With Move, a mark is picked by tapping it, then dragged, recolored,
  * resized, edited (text) or deleted. The original pixels are never changed: the marks are saved as
@@ -87,6 +74,9 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
   // `end`: only that end of a dimension moves. `idx` -1: the dimension still waiting for its value.
   const drag = useRef<{ start: { x: number; y: number }; idx: number; orig: Shape; before: Shape[]; moved: boolean; end?: 'start' | 'end' } | null>(null)
   const [tool, setTool] = useState<Tool>('pen')
+  const [tip, setTip] = useState<PenTip>()
+  /** The colors and thicknesses are unfolded. */
+  const [paint, setPaint] = useState(false)
   const [color, setColor] = useState<string>(SHAPE_COLORS[0])
   const [sizeIx, setSizeIx] = useState(1)
   const [draft, setDraft] = useState<Shape | null>(null)
@@ -141,6 +131,7 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
     frame.current?.setPointerCapture?.(e.pointerId)
     if (zoom.press(e)) { if (pointer.current !== null) cancelPointer(); return }
     pointer.current = e.pointerId
+    if (tool !== 'move') setPaint(false) // picked marks can go on being recolored one after another
     travel.current = { x: e.clientX, y: e.clientY, far: false }
     const r = box.current!.getBoundingClientRect()
     // Beside the photo there is nothing to draw on; close to its edge the mark starts at the edge.
@@ -177,7 +168,7 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
         setColor(picked.color)
         const k: number = picked.kind === 'text'
           ? TEXT_SIZES.findIndex((v) => v === picked.size)
-          : SHAPE_WIDTHS.findIndex((v) => v === picked.w)
+          : SHAPE_WIDTHS.findIndex((v) => Math.abs(v * penScale(picked.kind === 'pen' ? picked.tip : undefined) - (picked.w ?? 0)) < 1e-6)
         if (k >= 0) setSizeIx(k)
       }
       drag.current = ix >= 0 ? { start: p, idx: ix, orig: shapes[ix]!, before: shapes, moved: false } : null
@@ -186,7 +177,7 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
     }
     if (tool === 'text') return
     setTextAt(null)
-    if (tool === 'pen') setDraft({ kind: 'pen', pts: [p.x, p.y], color, w })
+    if (tool === 'pen') setDraft({ kind: 'pen', pts: [p.x, p.y], color, w: w * penScale(tip), ...(tip && { tip }) })
     else if (tool === 'dim') {
       setSelected(null)
       setDraft({ kind: 'dim', x1: p.x, y1: p.y, x2: p.x, y2: p.y, text: '', color, w, size: TEXT_SIZES[sizeIx] })
@@ -353,7 +344,7 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
   const pickSize = (i: number) => {
     setSizeIx(i)
     if (pending) setPending({ ...pending, w: SHAPE_WIDTHS[i], size: TEXT_SIZES[i] })
-    else patchSelected((s) => (s.kind === 'text' ? { ...s, size: TEXT_SIZES[i] } : s.kind === 'dim' ? { ...s, w: SHAPE_WIDTHS[i], size: TEXT_SIZES[i] } : { ...s, w: SHAPE_WIDTHS[i] }))
+    else patchSelected((s) => (s.kind === 'text' ? { ...s, size: TEXT_SIZES[i] } : s.kind === 'dim' ? { ...s, w: SHAPE_WIDTHS[i], size: TEXT_SIZES[i] } : { ...s, w: SHAPE_WIDTHS[i]! * penScale(s.kind === 'pen' ? s.tip : undefined) }))
   }
   const removeSelected = () => {
     if (selected === null || editingText) return
@@ -388,7 +379,7 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
   ]
   const forDim = pending !== null || (editIx !== null && shapes[editIx]?.kind === 'dim')
   const formOpen = textAt !== null || forDim
-  const hint = cropping ? 'crop' : activeDim ? 'dimAdjust' : tool === 'text' || tool === 'move' || tool === 'dim' ? tool : 'draw'
+  const hint = activeDim ? 'dimAdjust' : tool === 'text' || tool === 'dim' ? tool : 'move'
   // The buttons of the picked mark go in the first corner that covers no end of a dimension.
   const corner = CORNERS.find(([right, top]) => !activeDim || ![[activeDim.x1, activeDim.y1], [activeDim.x2, activeDim.y2]]
     .map(([x, y]) => [photo.x + x! * photo.w, photo.y + y! * photo.h])
@@ -402,7 +393,7 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
       {/* Always dark, like a light table: the photo is what shines. */}
       <div data-theme="dark" className="photo-bench flex h-full flex-col text-text">
         <header className="flex items-center gap-2 px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
-          <button type="button" className="key h-12 w-12" onClick={close} aria-label={t('common.cancel')} title={t('common.cancel')}><XIcon size={22} /></button>
+          <button type="button" className="key h-12 w-12 shrink-0" onClick={close} aria-label={t('common.cancel')} title={t('common.cancel')}><XIcon size={22} /></button>
           {!cropping && (
             <div className="mx-auto flex gap-1">
               <Quiet icon={UndoIcon} label={t('timer.undo')} onClick={undo} disabled={(!past.length && !pending) || editingText} />
@@ -483,45 +474,18 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
           )}
         </div>
 
-        <div className="bench-dock mini-in px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
-          <p className="mx-auto mb-3 max-w-xl text-center text-sm text-muted [@media(max-height:700px)]:hidden">{t(`photos.editor.hint.${hint}`)}</p>
-          {cropping ? (
-            <div className="mx-auto grid max-w-xl grid-cols-3 gap-2.5">
+        <div className="bench-dock mini-in pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
+          {cropping ? (<>
+            <p className="mx-auto mb-3 max-w-xl px-4 text-center text-[0.9375rem] font-medium leading-snug">{t('photos.editor.hint.crop')}</p>
+            <div className="mx-auto grid max-w-xl grid-cols-3 gap-2.5 px-4">
               <button type="button" className="key h-14 px-1 text-sm font-semibold leading-tight" onClick={() => setCropping(null)}>{t('photos.editor.noCrop')}</button>
               <button type="button" className="key h-14 px-1 text-sm font-semibold leading-tight" disabled={sameCrop(cropping)} onClick={() => setCropping(WHOLE)}>{t('photos.editor.whole')}</button>
               <button type="button" className="key key-lit h-14 gap-2 px-1 font-bold" disabled={sameCrop(cropping, crop)} onClick={applyCrop} data-testid="editor-crop"><CropIcon size={20} />{t('photos.editor.crop')}</button>
             </div>
-          ) : (<>
-            <div className="mx-auto mb-3 flex max-w-xl items-center gap-3 min-[400px]:gap-4">
-              <div className="flex flex-1 justify-between" role="group" aria-label={t('photos.color')}>
-                {SHAPE_COLORS.map((c) => (
-                  <button key={c} type="button" aria-label={t(`photos.colors.${c.slice(1)}`)} aria-pressed={color === c} onClick={() => pickColor(c)} className="paint grid h-11 w-9 place-items-center" style={{ '--paint': c } as CSSProperties}>
-                    <span aria-hidden />
-                  </button>
-                ))}
-              </div>
-              {/* A wedge like the stroke it gives: thin at the left, thick at the right. */}
-              <div className="wedge relative flex h-11 w-24 shrink-0 min-[400px]:w-28" role="group" aria-label={t('photos.editor.size')} style={{ '--paint': color, '--at': sizeIx } as CSSProperties}>
-                <svg aria-hidden viewBox="0 0 112 44" preserveAspectRatio="none" className="absolute inset-0 h-full w-full"><path d="M14,21 L98,12 A10,10 0 0 1 98,32 L14,23 A1,1 0 0 1 14,21 Z" /></svg>
-                <span aria-hidden className="wedge-thumb" />
-                {SIZE_KEYS.map((k, i) => <button key={k} type="button" className="relative flex-1 rounded-lg" aria-label={t(`photos.editor.${k}`)} title={t(`photos.editor.${k}`)} aria-pressed={sizeIx === i} onClick={() => pickSize(i)} />)}
-              </div>
-            </div>
-            <div className="mx-auto grid max-w-3xl grid-cols-4 gap-2.5 sm:grid-cols-8" role="group" aria-label={t('photos.editor.tools')}>
-              {TOOLS.map((id) => (
-                <button key={id} type="button" aria-pressed={tool === id} onClick={() => pickTool(id)} className="key h-16 flex-col gap-0.5 text-[0.8125rem] font-semibold [@media(max-height:700px)]:h-14">
-                  <span aria-hidden className="relative grid h-9 w-[3.75rem] place-items-center [@media(max-height:700px)]:-my-0.5">
-                    {id === 'move' ? <MoveIcon size={25} strokeWidth={2.4} /> : <ShapesOverlay shapes={[sample(id, color)]} width={60} height={36} />}
-                  </span>
-                  {t(`photos.tool.${id}`)}
-                </button>
-              ))}
-              <button type="button" onClick={startCrop} className="key h-16 flex-col gap-0.5 text-[0.8125rem] font-semibold [@media(max-height:700px)]:h-14">
-                <span aria-hidden className="grid h-9 place-items-center [@media(max-height:700px)]:-my-0.5"><CropIcon size={25} strokeWidth={2.4} /></span>
-                {t('photos.editor.crop')}
-              </button>
-            </div>
-          </>)}
+          </>) : (
+            <EditorDock tool={tool} tip={tip} color={color} sizeIx={sizeIx} hint={t(`photos.editor.hint.${hint}`)} paint={paint} onPaint={setPaint}
+              onTool={pickTool} onTip={setTip} onColor={pickColor} onSize={pickSize} onCrop={startCrop} />
+          )}
         </div>
       </div>
       <ConfirmDialog open={discard} danger title={t('photos.editor.discardTitle')} message={t('photos.editor.discardMessage')} confirmLabel={t('photos.editor.discard')}

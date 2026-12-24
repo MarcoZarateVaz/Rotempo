@@ -647,9 +647,15 @@
     },
     "clear": "Clear annotations",
     "color": "Colour",
+    "tip": {
+      "pencil": "Pencil",
+      "marker": "Marker",
+      "glow": "Highlighter"
+    },
     "tool": {
       "move": "Move",
-      "pen": "Pen",
+      "draw": "Draw",
+      "shapes": "Shapes",
       "arrow": "Arrow",
       "ellipse": "Circle",
       "rect": "Box",
@@ -699,6 +705,8 @@
       "title": "Edit photo",
       "redo": "Redo",
       "tools": "Tools",
+      "pens": "Pens",
+      "paint": "Colour and thickness",
       "size": "Thickness",
       "thin": "Thin",
       "medium": "Medium",
@@ -708,7 +716,6 @@
       "dimPlaceholder": "Value, e.g. 51.4",
       "addDim": "Place measurement",
       "hint": {
-        "draw": "Drag your finger to draw; pinch to zoom.",
         "text": "Tap the photo where the text goes, then type it.",
         "move": "Tap a mark to pick it, and drag it to move it.",
         "dim": "Drag from one point to the other of what you measure.",

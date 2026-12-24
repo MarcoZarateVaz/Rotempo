@@ -1,4 +1,4 @@
-import { DEFAULT_SHAPE_W, DEFAULT_TEXT_SIZE, MARK_EDGE, dimLayout, markPath, type Shape } from '../../domain/photos'
+import { DEFAULT_SHAPE_W, DEFAULT_TEXT_SIZE, dimLayout, markLook, markPath, type Shape } from '../../domain/photos'
 
 export const SHAPE_FONT = 'Inter Variable, Inter, Helvetica, Arial, sans-serif'
 const FONT = SHAPE_FONT
@@ -51,7 +51,8 @@ export function drawShapes(ctx: CanvasRenderingContext2D, shapes: Shape[], width
     const { d, sw: line, solid } = markPath(s, width, height)
     const path = new Path2D(d)
     const full = (s.w ?? DEFAULT_SHAPE_W) * L
-    for (const e of MARK_EDGE) {
+    const look = markLook(s)
+    for (const e of look.edge) {
       ctx.save()
       ctx.globalAlpha = e.alpha
       ctx.translate(0, full * e.down)
@@ -83,8 +84,10 @@ export function drawShapes(ctx: CanvasRenderingContext2D, shapes: Shape[], width
       continue
     }
     ctx.lineWidth = line
+    ctx.globalAlpha = look.alpha
     if (solid) ctx.fill(path)
     ctx.stroke(path)
+    ctx.globalAlpha = 1
   }
   ctx.restore()
 }

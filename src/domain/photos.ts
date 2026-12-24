@@ -76,12 +76,18 @@ export type Shape =
   | { kind: 'circle'; cx: number; cy: number; r: number; color: string; w?: number }
   | { kind: 'ellipse'; x1: number; y1: number; x2: number; y2: number; color: string; w?: number }
   | { kind: 'rect'; x1: number; y1: number; x2: number; y2: number; color: string; w?: number }
-  | { kind: 'pen'; pts: number[]; color: string; w?: number }
+  | { kind: 'pen'; pts: number[]; color: string; w?: number; tip?: PenTip }
   | { kind: 'text'; x: number; y: number; text: string; color: string; size?: number }
   | Dim
 
 /** A dimension: a line with an arrowhead at each end and the measured value in the middle. */
 export interface Dim { kind: 'dim'; x1: number; y1: number; x2: number; y2: number; text: string; color: string; w?: number; size?: number }
+
+/** What a stroke is drawn with (1.60); without it, the pencil. The highlighter lets the photo show through. */
+export type PenTip = 'marker' | 'glow'
+/** How much wider than the pencil each pen draws, for the same thickness picked. */
+export const penScale = (tip?: PenTip) => (tip === 'glow' ? 4 : tip === 'marker' ? 2 : 1)
+export const GLOW_ALPHA = 0.45
 
 /** Gives the width of a text, in pixels, in the font marks are drawn with. */
 export type MeasureText = (text: string, fontPx: number) => number
@@ -223,6 +229,9 @@ export function markPath(s: Exclude<Shape, { kind: 'text' }>, width: number, hei
 
 /** Under every mark, so that it stands out on any photo: a soft shadow and a thin edge. Widths are added to the mark's own. */
 export const MARK_EDGE = [{ add: 1.1, down: 0.3, alpha: 0.22 }, { add: 0.5, down: 0, alpha: 0.55 }] as const
+
+/** The edge under this mark and how solid it is: a highlighter has no edge. */
+export const markLook = (s: Shape) => (s.kind === 'pen' && s.tip === 'glow' ? { edge: [], alpha: GLOW_ALPHA } : { edge: MARK_EDGE, alpha: 1 })
 
 /** True when the shape has a sensible size (a tap without dragging draws nothing). */
 export function shapeIsVisible(s: Shape): boolean {

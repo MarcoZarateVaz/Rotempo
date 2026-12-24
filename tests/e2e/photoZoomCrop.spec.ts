@@ -64,7 +64,7 @@ test('zoom with two fingers, crop, and edit a photo again after it was saved', a
   const marks = canvas.locator('svg[data-shapes]')
 
   // A sideways stroke on the photo draws; it does not turn the page behind to another job.
-  await editor.getByRole('button', { name: 'Flecha' }).click()
+  await editor.getByRole('button', { name: 'Formas' }).click()
   await touch(page, canvas, [[0.9, 0.9]], [[0.1, 0.9]])
   await expect(marks).toHaveAttribute('data-shapes', '1')
   await editor.getByRole('button', { name: 'Deshacer' }).click()
@@ -122,7 +122,9 @@ test('zoom with two fingers, crop, and edit a photo again after it was saved', a
   await page.getByRole('dialog', { name: 'Fotos' }).locator('ul button').click()
   await page.getByRole('button', { name: 'Editar foto', exact: true }).click()
   await expect(marks).toHaveAttribute('data-shapes', '1')
+  await editor.getByRole('button', { name: 'Color y grosor' }).click()
   await editor.getByRole('button', { name: 'Rojo' }).click()
+  await editor.getByRole('button', { name: 'Formas' }).click()
   await editor.getByRole('button', { name: 'Cuadro' }).click()
   await touch(page, canvas, [[0.3, 0.6]], [[0.8, 0.9]])
   await editor.getByRole('button', { name: 'Recortar' }).click()

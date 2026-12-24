@@ -647,9 +647,15 @@
     },
     "clear": "Borrar anotaciones",
     "color": "Color",
+    "tip": {
+      "pencil": "Lápiz",
+      "marker": "Marcador",
+      "glow": "Resaltador"
+    },
     "tool": {
       "move": "Mover",
-      "pen": "Lápiz",
+      "draw": "Dibujar",
+      "shapes": "Formas",
       "arrow": "Flecha",
       "ellipse": "Círculo",
       "rect": "Cuadro",
@@ -699,6 +705,8 @@
       "title": "Editar foto",
       "redo": "Rehacer",
       "tools": "Herramientas",
+      "pens": "Lápices",
+      "paint": "Color y grosor",
       "size": "Grosor",
       "thin": "Fino",
       "medium": "Medio",
@@ -708,7 +716,6 @@
       "dimPlaceholder": "Medida, p. ej. 51.4",
       "addDim": "Poner cota",
       "hint": {
-        "draw": "Arrastra el dedo para dibujar; con dos dedos haces zoom.",
         "text": "Toca la foto donde va el texto y escríbelo.",
         "move": "Toca una marca para elegirla y arrástrala para moverla.",
         "dim": "Arrastra de un punto al otro de lo que mides.",
