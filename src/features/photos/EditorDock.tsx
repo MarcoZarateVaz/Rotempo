@@ -15,7 +15,6 @@ const MENU = [
 type Entry = (typeof MENU)[number]['id']
 const TIPS: (PenTip | undefined)[] = [undefined, 'marker', 'glow']
 const STYLES: (DimStyle | undefined)[] = ['bars', 'guides', undefined, 'dots']
-const SIZE_KEYS = ['thin', 'medium', 'thick'] as const
 
 const isFigure = (t: Tool): t is Figure => (FIGURES as readonly Tool[]).includes(t)
 const entryOf = (t: Tool): Entry => (isFigure(t) ? 'shapes' : t)
@@ -38,14 +37,15 @@ const Drawing = ({ id }: { id: keyof typeof DRAWINGS }) => (
  * the chosen tool offers (the pens, the figures or how it is used). The drop of paint at the right unfolds the colors and
  * the thickness in the same tray, so nothing covers the photo.
  */
-export function EditorDock({ tool, tip, dim, dimStyle, color, sizeIx, hint, paint, onPaint, onTool, onTip, onDimStyle, onColor, onSize, onCrop }: {
+export function EditorDock({ tool, tip, dim, dimStyle, color, thickness, hint, paint, onPaint, onTool, onTip, onDimStyle, onColor, onThickness, onThicknessEnd, onCrop }: {
   tool: Tool
   tip?: PenTip
   /** A dimension is being made or is picked: its styles are offered. */
   dim: boolean
   dimStyle?: DimStyle
   color: string
-  sizeIx: number
+  /** From 1 to 100 %. */
+  thickness: number
   /** How the tool is used, for those with nothing to choose. */
   hint: string
   /** The colors are unfolded. */
@@ -55,7 +55,9 @@ export function EditorDock({ tool, tip, dim, dimStyle, color, sizeIx, hint, pain
   onTip: (t?: PenTip) => void
   onDimStyle: (s?: DimStyle) => void
   onColor: (c: string) => void
-  onSize: (ix: number) => void
+  onThickness: (pct: number) => void
+  /** It was let go of. */
+  onThicknessEnd: () => void
   onCrop: () => void
 }) {
   const { t } = useTranslation()
@@ -89,10 +91,14 @@ export function EditorDock({ tool, tip, dim, dimStyle, color, sizeIx, hint, pain
           ))}
         </div>
         {/* A wedge like the stroke it gives: thin at the left, thick at the right. */}
-        <div className="wedge unfold relative flex h-11" role="group" aria-label={t('photos.editor.size')} style={{ '--paint': color, '--at': sizeIx, '--i': 3 } as CSSProperties}>
-          <svg aria-hidden viewBox="0 0 300 44" preserveAspectRatio="none" className="absolute inset-0 h-full w-full"><path d="M12,21 L284,12 A10,10 0 0 1 284,32 L12,23 A1,1 0 0 1 12,21 Z" /></svg>
-          <span aria-hidden className="wedge-thumb" />
-          {SIZE_KEYS.map((k, i) => <button key={k} type="button" className="relative flex-1 rounded-lg" aria-label={t(`photos.editor.${k}`)} title={t(`photos.editor.${k}`)} aria-pressed={sizeIx === i} onClick={() => onSize(i)} />)}
+        <div className="unfold flex h-11 items-center gap-2" style={{ '--i': 3 } as CSSProperties}>
+          <div className="wedge relative h-full flex-1" style={{ '--paint': color, '--at': thickness / 100 } as CSSProperties}>
+            <svg aria-hidden viewBox="0 0 300 44" preserveAspectRatio="none" className="absolute inset-0 h-full w-full"><path d="M12,21 L284,12 A10,10 0 0 1 284,32 L12,23 A1,1 0 0 1 12,21 Z" /></svg>
+            <input type="range" min={1} max={100} value={thickness} aria-label={t('photos.editor.size')} aria-valuetext={`${thickness} %`}
+              onChange={(e) => onThickness(Number(e.target.value))} onPointerDown={onThicknessEnd} onPointerUp={onThicknessEnd} onKeyUp={onThicknessEnd} onBlur={onThicknessEnd} />
+            <span aria-hidden className="wedge-thumb" />
+          </div>
+          <span aria-hidden className="w-12 shrink-0 text-right text-[0.9375rem] font-bold tabular-nums" data-testid="editor-thickness">{thickness}%</span>
         </div>
       </div>
     )
@@ -140,7 +146,7 @@ export function EditorDock({ tool, tip, dim, dimStyle, color, sizeIx, hint, pain
         <div key={paint ? 'paint' : dim ? 'dim' : entry} className={`grid h-full ${paint ? '' : was.side}`}>{tray}</div>
       </div>
       <button type="button" className="paint-drop shrink-0" aria-expanded={paint} aria-label={t('photos.editor.paint')} title={t('photos.editor.paint')} onClick={() => onPaint(!paint)} data-testid="editor-paint"
-        style={{ '--paint': color, '--at': sizeIx } as CSSProperties}><span aria-hidden /></button>
+        style={{ '--paint': color, '--at': thickness / 100 } as CSSProperties}><span aria-hidden /></button>
     </div>
     <div ref={strip} className="bench-strip relative mt-3 overflow-x-auto" role="group" aria-label={t('photos.editor.tools')}>
       <div className="slide-next relative mx-auto flex w-max gap-1 px-4">

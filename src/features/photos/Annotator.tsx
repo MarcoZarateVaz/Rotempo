@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckIcon, CropIcon, EraserIcon, PencilIcon, RedoIcon, TrashIcon, UndoIcon, XIcon, ZoomInIcon, ZoomOutIcon } from '../../ui/icons'
 import {
-  DIM_TEXT_MAX, SHAPE_COLORS, SHAPE_TEXT_MAX, SHAPE_WIDTHS, TEXT_SIZES, WHOLE, cropSize, dimPart, hitShape, moveDimEnd, moveShape, penScale, sameCrop, shapeBounds, shapeIsVisible, shapesToCrop, type Crop, type Dim, type DimStyle, type PenTip, type Shape,
+  DIM_TEXT_MAX, SHAPE_COLORS, SHAPE_TEXT_MAX, THICKNESS_START, WHOLE, cropSize, dimPart, hitShape, lineWidth, moveDimEnd, moveShape, sameCrop, shapeBounds, shapeIsVisible, shapesToCrop, textHeight, thicknessOf, withThickness, type Crop, type Dim, type DimStyle, type PenTip, type Shape,
 } from '../../domain/photos'
 import { useSettings } from '../../stores/settingsStore'
 import { useBlobUrl } from '../../ui/useBlobUrl'
@@ -49,7 +49,7 @@ function useImageSize(blob: Blob, known?: { width: number; height: number }) {
 
 /**
  * Small photo editor: three pens (pencil, marker, highlighter), arrows, circles, boxes, dimensions and text, in six colors and
- * three sizes, with undo and redo. A dimension is a line, in one of four styles, whose value is typed on release; its ends
+ * any thickness, with undo and redo. A dimension is a line, in one of four styles, whose value is typed on release; its ends
  * can be moved one by one, with a magnifier. With Move, a mark is picked by tapping it, then dragged, recolored,
  * resized, edited (text) or deleted. The original pixels are never changed: the marks are saved as
  * shapes on top and burned into the photo only for the PDF. Two fingers (or the buttons, or the wheel) zoom in
@@ -88,7 +88,10 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
   /** The colors and thicknesses are unfolded. */
   const [paint, setPaint] = useState(false)
   const [color, setColor] = useState<string>(SHAPE_COLORS[0])
-  const [sizeIx, setSizeIx] = useState(1)
+  /** In percent. */
+  const [thickness, setThickness] = useState(THICKNESS_START)
+  /** The thickness is being dragged: all of it is one step to undo. */
+  const sizing = useRef(false)
   const [draft, setDraft] = useState<Shape | null>(null)
   const [textAt, setTextAt] = useState<{ x: number; y: number } | null>(null)
   const [text, setText] = useState('')
@@ -115,7 +118,7 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
   const commit = (next: Shape[]) => { setPast((p) => [...p, { shapes, crop }]); setFuture([]); setShapes(next) }
   const push = (s: Shape) => commit([...shapes, s])
   const patchSelected = (f: (s: Shape) => Shape) => { if (selected !== null && shapes[selected]) commit(shapes.map((s, i) => (i === selected ? f(s) : s))) }
-  const w = SHAPE_WIDTHS[sizeIx]!
+  const w = lineWidth(thickness)
   const sel = selected !== null ? shapes[selected] : undefined
   /** The dimension whose ends show handles: the one being made, edited or picked. */
   const activeDim = pending ?? (sel?.kind === 'dim' ? sel : null)
@@ -176,10 +179,7 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
       if (picked) {
         // The color and size buttons show the picked mark's own.
         setColor(picked.color)
-        const k: number = picked.kind === 'text'
-          ? TEXT_SIZES.findIndex((v) => v === picked.size)
-          : SHAPE_WIDTHS.findIndex((v) => Math.abs(v * penScale(picked.kind === 'pen' ? picked.tip : undefined) - (picked.w ?? 0)) < 1e-6)
-        if (k >= 0) setSizeIx(k)
+        setThickness(thicknessOf(picked))
       }
       drag.current = ix >= 0 ? { start: p, idx: ix, orig: shapes[ix]!, before: shapes, moved: false } : null
       if (ix < 0) zoom.grab(e)
@@ -187,10 +187,10 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
     }
     if (tool === 'text') return
     setTextAt(null)
-    if (tool === 'pen') setDraft({ kind: 'pen', pts: [p.x, p.y], color, w: w * penScale(tip), ...(tip && { tip }) })
+    if (tool === 'pen') setDraft({ kind: 'pen', pts: [p.x, p.y], color, w: lineWidth(thickness, tip), ...(tip && { tip }) })
     else if (tool === 'dim') {
       setSelected(null)
-      setDraft({ kind: 'dim', x1: p.x, y1: p.y, x2: p.x, y2: p.y, text: '', color, w, size: TEXT_SIZES[sizeIx], ...(dimStyle && { style: dimStyle }) })
+      setDraft({ kind: 'dim', x1: p.x, y1: p.y, x2: p.x, y2: p.y, text: '', color, w, size: textHeight(thickness), ...(dimStyle && { style: dimStyle }) })
       setLoupe({ ...p, w: r.width, h: r.height })
     }
     else setDraft({ kind: tool, x1: p.x, y1: p.y, x2: p.x, y2: p.y, color, w })
@@ -264,8 +264,7 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
         const hit = shapes[ix]
         if (hit?.kind === 'dim') {
           setColor(hit.color)
-          const k = SHAPE_WIDTHS.findIndex((v) => v === hit.w)
-          if (k >= 0) setSizeIx(k)
+          setThickness(thicknessOf(hit))
           if (dimPart(hit, px, py, W, H, tol, measureText) === 'label') openEdit(ix)
           else setSelected(ix)
         }
@@ -306,7 +305,7 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
     if (pending) return [...shapes, { ...pending, text: v }]
     // The edit goes to the mark it was opened on (editIx), whatever is picked now.
     if (editIx !== null) return shapes.map((s, i) => (i === editIx && (s.kind === 'text' || s.kind === 'dim') ? { ...s, text: v } : s))
-    if (textAt) return [...shapes, { kind: 'text', x: textAt.x, y: textAt.y, text: v, color, size: TEXT_SIZES[sizeIx] }]
+    if (textAt) return [...shapes, { kind: 'text', x: textAt.x, y: textAt.y, text: v, color, size: textHeight(thickness) }]
     return null
   }
   const closeText = () => { setText(''); setTextAt(null); setEditIx(null); setPending(null) }
@@ -359,10 +358,14 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
     if (pending) setPending({ ...pending, style })
     else if (sel?.kind === 'dim') patchSelected((s) => (s.kind === 'dim' ? { ...s, style } : s))
   }
-  const pickSize = (i: number) => {
-    setSizeIx(i)
-    if (pending) setPending({ ...pending, w: SHAPE_WIDTHS[i], size: TEXT_SIZES[i] })
-    else patchSelected((s) => (s.kind === 'text' ? { ...s, size: TEXT_SIZES[i] } : s.kind === 'dim' ? { ...s, w: SHAPE_WIDTHS[i], size: TEXT_SIZES[i] } : { ...s, w: SHAPE_WIDTHS[i]! * penScale(s.kind === 'pen' ? s.tip : undefined) }))
+  const pickThickness = (pct: number) => {
+    setThickness(pct)
+    if (pending) { setPending(withThickness(pending, pct) as Dim); return }
+    if (selected === null || !shapes[selected]) return
+    const next = shapes.map((s, i) => (i === selected ? withThickness(s, pct) : s))
+    if (sizing.current) setShapes(next)
+    else commit(next)
+    sizing.current = true
   }
   const removeSelected = () => {
     if (selected === null || editingText) return
@@ -505,8 +508,8 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
               <button type="button" className="key key-lit h-14 gap-2 px-1 font-bold" disabled={sameCrop(cropping, crop)} onClick={applyCrop} data-testid="editor-crop"><CropIcon size={20} />{t('photos.editor.crop')}</button>
             </div>
           </>) : (
-            <EditorDock tool={tool} tip={tip} dim={tool === 'dim' || activeDim !== null} dimStyle={activeDim ? activeDim.style : dimStyle} color={color} sizeIx={sizeIx} hint={t(`photos.editor.hint.${hint}`)} paint={paint} onPaint={setPaint}
-              onTool={pickTool} onTip={setTip} onDimStyle={pickDimStyle} onColor={pickColor} onSize={pickSize} onCrop={startCrop} />
+            <EditorDock tool={tool} tip={tip} dim={tool === 'dim' || activeDim !== null} dimStyle={activeDim ? activeDim.style : dimStyle} color={color} thickness={thickness} hint={t(`photos.editor.hint.${hint}`)} paint={paint} onPaint={setPaint}
+              onTool={pickTool} onTip={setTip} onDimStyle={pickDimStyle} onColor={pickColor} onThickness={pickThickness} onThicknessEnd={() => { sizing.current = false }} onCrop={startCrop} />
           )}
         </div>
       </div>

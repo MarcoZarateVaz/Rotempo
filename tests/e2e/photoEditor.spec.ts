@@ -36,7 +36,7 @@ test('a new photo can be marked up (pen, arrow, circle, box, text) before it is 
   await drag(page, canvas, [0.5, 0.4], [0.8, 0.7])
   await editor.getByRole('button', { name: 'Cuadro' }).click()
   await editor.getByRole('button', { name: 'Color y grosor' }).click()
-  await editor.getByRole('button', { name: 'Grueso' }).click()
+  await editor.getByRole('slider', { name: 'Grosor' }).fill('77')
   await drag(page, canvas, [0.6, 0.1], [0.9, 0.3])
   // Undo and redo the box.
   await editor.getByRole('button', { name: 'Deshacer' }).click()
@@ -322,9 +322,24 @@ test('the menu slides, the pens and colors unfold, and the highlighter lets the 
   await button('Mover').click()
   await canvas.click({ position: { x: (await canvas.boundingBox())!.width * 0.25, y: (await canvas.boundingBox())!.height * 0.6 } })
   await button('Color y grosor').click()
-  await expect(button('Medio')).toHaveAttribute('aria-pressed', 'true')
-  await button('Fino').click()
-  expect(await width(1)).toBeLessThan((await width(0)) * 3)
+  const slider = editor.getByRole('slider', { name: 'Grosor' })
+  await expect(slider).toHaveValue('50')
+  // It slides, percent by percent, and the mark follows; the whole slide is one step to undo.
+  await slider.evaluate((el) => Promise.all(el.closest('.unfold')!.getAnimations().map((a) => a.finished)))
+  const s = (await slider.boundingBox())!, before = await width(1)
+  const seen = new Set<number>()
+  await page.mouse.move(s.x + s.width / 2, s.y + s.height / 2)
+  await page.mouse.down()
+  for (let i = 1; i <= 6; i++) {
+    await page.mouse.move(s.x + s.width * (0.5 - i * 0.06), s.y + s.height / 2)
+    seen.add(await width(1))
+  }
+  await page.mouse.up()
+  expect(seen.size).toBe(6)
+  expect(await width(1)).toBeLessThan(before * 0.6)
+  await expect(editor.getByTestId('editor-thickness')).toHaveText(`${await slider.inputValue()}%`)
+  await button('Deshacer').click()
+  expect(await width(1)).toBeCloseTo(before, 5)
   // Shapes remembers the last figure, and the end of the menu can be reached.
   await button('Formas').click()
   await button('Cuadro').click()

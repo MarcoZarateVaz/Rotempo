@@ -5,6 +5,11 @@
 ### Corregido
 - **Al importar varios archivos, el líder ve el cliente de cada trabajo** junto a la orden, antes de importar y en el resumen del final. Antes solo salía al importar un archivo solo. Si el trabajo viene sin cliente, dice "Sin cliente".
 
+## [1.61.0] - 2026-12-24 · Grosor de 1 a 100 % en el editor de fotos
+
+### Cambiado
+- **El grosor se elige de 1 a 100 %** deslizando el dedo, en lugar de tres pasos. El porcentaje se ve al lado. Sirve para líneas, formas, texto y cotas, también para cambiar una marca ya puesta. El 50 % es el grosor medio de antes y ahora se puede más delgado y más grueso.
+
 ## [1.60.1] - 2026-12-23 · Botones más sobrios en Formas y Cota
 
 ### Cambiado

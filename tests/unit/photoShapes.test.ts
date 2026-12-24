@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dimLayout, dimPart, hitShape, moveDimEnd, moveShape, shapeBounds, shapeIsVisible, type Dim, type Shape } from '../../src/domain/photos'
+import { dimLayout, dimPart, hitShape, moveDimEnd, moveShape, shapeBounds, shapeIsVisible, thicknessOf, withThickness, type Dim, type Shape } from '../../src/domain/photos'
 
 const measure = (text: string, fs: number) => text.length * fs * 0.6
 const W = 1000
@@ -107,4 +107,22 @@ describe('dimensions', () => {
     expect(hitShape([dim()], 350, 255, W, H, 10, measure)).toBe(0)
     expect(hitShape([dim()], 350, 300, W, H, 10, measure)).toBe(-1)
   })
+})
+
+it('any thickness from 1 to 100 % is read back from the mark, and each one is thicker than the one before', () => {
+  const marks: Shape[] = [
+    { kind: 'arrow', x1: 0, y1: 0, x2: 1, y2: 1, color: '#fff' },
+    { kind: 'pen', pts: [0, 0, 1, 1], color: '#fff', tip: 'glow' },
+    { kind: 'text', x: 0, y: 0, text: 'a', color: '#fff' },
+  ]
+  for (const m of marks) {
+    let last = 0
+    for (let pct = 1; pct <= 100; pct++) {
+      const s = withThickness(m, pct)
+      const v = (s.kind === 'text' ? s.size : s.w)!
+      expect(v).toBeGreaterThan(last)
+      expect(thicknessOf(s)).toBe(pct)
+      last = v
+    }
+  }
 })
