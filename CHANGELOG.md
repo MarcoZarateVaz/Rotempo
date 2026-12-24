@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.59.0] - 2026-12-24 · Zoom y recorte en las fotos
+
+### Agregado
+- **Zoom al editar una foto:** con dos dedos, con los botones **−** y **+** o con la rueda del mouse, hasta 6 veces. Las marcas quedan donde las pones. Con **Mover**, un dedo en un lugar vacío recorre la foto.
+- **Recortar:** arrastra las esquinas o los lados y toca **Recortar**. Las marcas se quedan en su lugar, y la parte recortada es la que sale en la app y en el PDF. La foto completa se conserva: con **Recortar > Foto completa** la recuperas cuando quieras.
+- **Ver y editar fotos** en Control rápido: abre las fotos ya guardadas de ese trabajo. Toca una y luego **Editar foto** para mover, corregir o borrar sus marcas, agregar otras o recortarla. Un trabajo ya enviado vuelve a salir por enviar.
+
+### Corregido
+- **Dibujar de lado en una foto cambiaba de trabajo:** en Control rápido, un trazo horizontal en el editor también pasaba al trabajo de al lado, y la foto se guardaba en ese otro.
+
 ## [1.58.1] - 2026-12-23 · El logo nuevo llega a los teléfonos
 
 ### Corregido

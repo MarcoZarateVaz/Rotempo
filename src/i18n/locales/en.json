@@ -645,7 +645,6 @@
       "marking": "Marking",
       "evidence": "Evidence"
     },
-    "annotate": "Mark up photo",
     "clear": "Clear annotations",
     "color": "Colour",
     "tool": {
@@ -688,7 +687,6 @@
     "removeFromSelection": "Remove photo {{n}}",
     "numbered": "Photo {{n}}",
     "markPhoto": "Mark up or write on the photo",
-    "editMarks": "Edit marks",
     "colors": {
       "FFC21A": "Yellow",
       "FF3B3B": "Red",
@@ -698,7 +696,7 @@
       "111111": "Black"
     },
     "editor": {
-      "title": "Mark up photo",
+      "title": "Edit photo",
       "redo": "Redo",
       "tools": "Tools",
       "size": "Thickness",
@@ -710,19 +708,27 @@
       "dimPlaceholder": "Type the measurement, e.g. 51.4",
       "addDim": "Place measurement",
       "hint": {
-        "draw": "Drag your finger over the photo to draw.",
+        "draw": "Drag your finger to draw; pinch to zoom.",
         "text": "Tap the photo where the text goes, then type it.",
         "move": "Tap a mark to pick it, and drag it to move it.",
         "dim": "Drag from one point to the other of what you measure.",
-        "dimAdjust": "Drag the circle at each end to adjust it."
+        "dimAdjust": "Drag the circle at each end to adjust it.",
+        "crop": "Drag the corners or sides to leave only the part you want."
       },
-      "discardTitle": "Discard the marks?",
+      "discardTitle": "Discard the changes?",
       "discardMessage": "The changes you made to this photo will not be saved.",
       "discard": "Discard",
-      "saveError": "The marks could not be saved. Try again.",
+      "saveError": "The changes could not be saved. Try again.",
       "editText": "Edit text",
       "editDim": "Correct the measurement",
-      "deleteMark": "Delete this mark"
+      "deleteMark": "Delete this mark",
+      "zoom": "Zoom",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "zoomReset": "Zoom {{n}} %. See the whole photo",
+      "crop": "Crop",
+      "whole": "Whole photo",
+      "noCrop": "Don't crop"
     },
     "cam": {
       "title": "Take photo",
@@ -735,7 +741,9 @@
       "usePhoneCamera": "Use the phone's camera",
       "retry": "Try again"
     },
-    "none": "None"
+    "none": "None",
+    "edit": "Edit photo",
+    "viewAll": "See and edit photos ({{n}})"
   },
   "laser": {
     "title": "Laser marking",

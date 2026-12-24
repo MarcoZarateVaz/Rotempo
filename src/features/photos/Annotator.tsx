@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowIcon, BrushIcon, CircleIcon, DimensionIcon, EraserIcon, MoveIcon, PencilIcon, RectIcon, RedoIcon, TextIcon, TrashIcon, UndoIcon } from '../../ui/icons'
+import { ArrowIcon, BrushIcon, CircleIcon, CropIcon, DimensionIcon, EraserIcon, MoveIcon, PencilIcon, RectIcon, RedoIcon, TextIcon, TrashIcon, UndoIcon, ZoomInIcon, ZoomOutIcon } from '../../ui/icons'
 import {
-  DIM_TEXT_MAX, SHAPE_COLORS, SHAPE_TEXT_MAX, SHAPE_WIDTHS, TEXT_SIZES, dimPart, hitShape, moveDimEnd, moveShape, shapeBounds, shapeIsVisible, type Dim, type Shape,
+  DIM_TEXT_MAX, SHAPE_COLORS, SHAPE_TEXT_MAX, SHAPE_WIDTHS, TEXT_SIZES, WHOLE, cropSize, dimPart, hitShape, moveDimEnd, moveShape, sameCrop, shapeBounds, shapeIsVisible, shapesToCrop, type Crop, type Dim, type Shape,
 } from '../../domain/photos'
 import { useBlobUrl } from '../../ui/useBlobUrl'
 import { Modal } from '../../ui/Modal'
 import { Button } from '../../ui/Button'
 import { ConfirmDialog } from '../../ui/ConfirmDialog'
+import { CropFrame } from './CropFrame'
 import { ShapesOverlay } from './ShapesOverlay'
+import { ZOOM_STEP, useZoom } from './useZoom'
 import { measureText } from './renderShapes'
 
+interface Edit { shapes: Shape[]; crop: Crop }
 type Tool = 'move' | 'pen' | 'arrow' | 'ellipse' | 'rect' | 'dim' | 'text'
 const TOOLS: { id: Tool; icon: typeof ArrowIcon }[] = [
   { id: 'move', icon: MoveIcon },
@@ -28,8 +31,13 @@ const TOUCH_TOL = 22
 /** Magnifier shown while an end of a dimension is placed: the finger hides the exact spot. */
 const LOUPE_PX = 96
 const LOUPE_ZOOM = 3
+/** Past this travel, in screen pixels, a finger is drawing: a second one no longer turns it into a pinch. */
+const DRAWING_PX = 30
 /** Corners of the photo as [right, top, classes], in order of preference. */
 const CORNERS = [[true, true, 'right-1.5 top-1.5'], [false, true, 'left-1.5 top-1.5'], [true, false, 'right-1.5 bottom-1.5'], [false, false, 'left-1.5 bottom-1.5']] as const
+
+/** The photo fits under the toolbars without scrolling: the dialog is 85vh tall and its `other` parts take ~400 px. */
+const fitted = (w: number, h: number, other = 400) => ({ aspectRatio: `${w}/${h}`, width: `min(100%, max(11rem, calc((85vh - ${other}px) * ${w / h})))` })
 
 /** Photo size after EXIF rotation, when the caller does not know it yet (a photo not saved). */
 function useImageSize(blob: Blob, known?: { width: number; height: number }) {
@@ -48,24 +56,31 @@ function useImageSize(blob: Blob, known?: { width: number; height: number }) {
  * three sizes, with undo and redo. A dimension is a line whose value is typed on release; its ends
  * can be moved one by one, with a magnifier. With Move, a mark is picked by tapping it, then dragged, recolored,
  * resized, edited (text) or deleted. The original pixels are never changed: the marks are saved as
- * shapes on top and burned into the photo only for the PDF.
+ * shapes on top and burned into the photo only for the PDF. Two fingers (or the buttons, or the wheel) zoom in
+ * to place a mark exactly. Crop always starts from the whole photo, so it can be widened or undone later.
  */
-export function Annotator({ blob, width, height, shapes: initial, open, onClose, onSave }: {
+export function Annotator({ blob, width, height, shapes: initial, crop: initialCrop = WHOLE, open, onClose, onSave }: {
+  /** The whole photo, also when it is cropped, and so its size. */
   blob: Blob
   width?: number
   height?: number
+  /** Placed on the part of the photo that `crop` leaves. */
   shapes: Shape[]
+  crop?: Crop
   open: boolean
   onClose: () => void
   /** May return a promise: the editor stays open, with a message, if it fails. */
-  onSave: (shapes: Shape[]) => void | Promise<void>
+  onSave: (edit: { shapes: Shape[]; crop?: Crop }) => void | Promise<void>
 }) {
   const { t } = useTranslation()
   const url = useBlobUrl(blob)
   const [size, setSize] = useImageSize(blob, width && height ? { width, height } : undefined)
   const [shapes, setShapes] = useState<Shape[]>(initial)
-  const [past, setPast] = useState<Shape[][]>([])
-  const [future, setFuture] = useState<Shape[][]>([])
+  const [crop, setCrop] = useState<Crop>(initialCrop)
+  /** The crop being chosen, while that tool is open. */
+  const [cropping, setCropping] = useState<Crop | null>(null)
+  const [past, setPast] = useState<Edit[]>([])
+  const [future, setFuture] = useState<Edit[]>([])
   const [selected, setSelected] = useState<number | null>(null)
   const [editIx, setEditIx] = useState<number | null>(null)
   // `end`: only that end of a dimension moves. `idx` -1: the dimension still waiting for its value.
@@ -82,15 +97,21 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
   const [discard, setDiscard] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState(false)
+  /** What is seen, and inside it the photo, which is bigger than it when zoomed in. */
+  const frame = useRef<HTMLDivElement>(null)
   const box = useRef<HTMLDivElement>(null)
+  const zoom = useZoom(frame, size !== null && cropping === null)
+  const { view } = zoom
+  /** Where the drawing finger went down, and whether it went far enough to be surely drawing. */
+  const travel = useRef({ x: 0, y: 0, far: false })
   const pointer = useRef<number | null>(null)
   const textInput = useRef<HTMLInputElement>(null)
 
-  const W = size?.width ?? 4
-  const H = size?.height ?? 3
-  const changed = pending !== null || JSON.stringify(shapes) !== JSON.stringify(initial)
+  const full = size ?? { width: 4, height: 3 }
+  const { width: W, height: H } = cropSize(crop, full.width, full.height)
+  const changed = pending !== null || !sameCrop(crop, initialCrop) || (cropping !== null && !sameCrop(cropping, crop)) || JSON.stringify(shapes) !== JSON.stringify(initial)
   /** Every change goes through here so it can be undone. */
-  const commit = (next: Shape[], before = shapes) => { setPast((p) => [...p, before]); setFuture([]); setShapes(next) }
+  const commit = (next: Shape[]) => { setPast((p) => [...p, { shapes, crop }]); setFuture([]); setShapes(next) }
   const push = (s: Shape) => commit([...shapes, s])
   const patchSelected = (f: (s: Shape) => Shape) => { if (selected !== null && shapes[selected]) commit(shapes.map((s, i) => (i === selected ? f(s) : s))) }
   const w = SHAPE_WIDTHS[sizeIx]!
@@ -113,9 +134,13 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
     return { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) }
   }
   const down = (e: React.PointerEvent) => {
-    if (pointer.current !== null || e.button > 0) return // one finger draws; a second one is ignored
+    if (e.button > 0) return
+    // One finger draws. A second one zooms, unless the first is already well into a mark (a palm resting on the screen).
+    if (pointer.current !== null && travel.current.far) return
+    frame.current?.setPointerCapture?.(e.pointerId)
+    if (zoom.press(e)) { if (pointer.current !== null) cancelPointer(); return }
     pointer.current = e.pointerId
-    box.current?.setPointerCapture?.(e.pointerId)
+    travel.current = { x: e.clientX, y: e.clientY, far: false }
     const p = rel(e)
     const r = box.current!.getBoundingClientRect()
     const tol = TOUCH_TOL * (W / r.width)
@@ -149,6 +174,7 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
         if (k >= 0) setSizeIx(k)
       }
       drag.current = ix >= 0 ? { start: p, idx: ix, orig: shapes[ix]!, before: shapes, moved: false } : null
+      if (ix < 0) zoom.grab(e)
       return
     }
     if (tool === 'text') return
@@ -162,7 +188,8 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
     else setDraft({ kind: tool, x1: p.x, y1: p.y, x2: p.x, y2: p.y, color, w })
   }
   const move = (e: React.PointerEvent) => {
-    if (e.pointerId !== pointer.current) return
+    if (zoom.follow(e) || e.pointerId !== pointer.current) return
+    if (Math.hypot(e.clientX - travel.current.x, e.clientY - travel.current.y) > DRAWING_PX) travel.current.far = true
     const p = rel(e)
     const d = drag.current
     if (d) {
@@ -191,13 +218,14 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
     }
   }
   const up = (e: React.PointerEvent) => {
+    zoom.release(e)
     if (e.pointerId !== pointer.current) return
     pointer.current = null
     const d = drag.current
     drag.current = null
     setLoupe(null)
     if (d) {
-      if (d.moved && d.idx >= 0) { setPast((x) => [...x, d.before]); setFuture([]) }
+      if (d.moved && d.idx >= 0) { setPast((x) => [...x, { shapes: d.before, crop }]); setFuture([]) }
       // A tap on a dimension's value opens it to correct it.
       if (!d.moved && !d.end && d.orig.kind === 'dim') {
         const p = rel(e)
@@ -245,6 +273,22 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
     if (d.idx < 0) setPending(d.orig as Dim)
     else setShapes(d.before)
   }
+  /** The marks and crop once the part chosen is cut. */
+  const withCrop = (): Edit => {
+    if (!cropping || sameCrop(cropping, crop)) return { shapes, crop }
+    return { shapes: shapesToCrop(shapes, crop, cropping, full.width, full.height), crop: cropping }
+  }
+  const applyCrop = () => {
+    const next = withCrop()
+    if (next.crop !== crop) { commit(next.shapes); setCrop(next.crop); zoom.reset() }
+    setCropping(null)
+  }
+  const back = (to: Edit) => {
+    if (!sameCrop(to.crop, crop)) zoom.reset()
+    setShapes(to.shapes)
+    setCrop(to.crop)
+    setSelected(null)
+  }
   /** The marks with what is typed in the box applied, or null when there is nothing to apply. */
   const withTyped = (): Shape[] | null => {
     const v = text.trim()
@@ -267,17 +311,15 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
   const undo = () => {
     if (pending) { closeText(); return }
     if (!past.length || editingText) return
-    setFuture([...future, shapes])
-    setShapes(past[past.length - 1]!)
+    setFuture([...future, { shapes, crop }])
+    back(past[past.length - 1]!)
     setPast(past.slice(0, -1))
-    setSelected(null)
   }
   const redoOne = () => {
     if (!future.length || editingText || pending) return
-    setPast([...past, shapes])
-    setShapes(future[future.length - 1]!)
+    setPast([...past, { shapes, crop }])
+    back(future[future.length - 1]!)
     setFuture(future.slice(0, -1))
-    setSelected(null)
   }
   const pickTool = (id: Tool) => {
     setTool(id)
@@ -288,6 +330,13 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
       else closeText()
     } else if (id !== 'text') closeText()
     if (id !== 'move' && !(id === 'dim' && sel?.kind === 'dim')) setSelected(null)
+  }
+  const startCrop = () => {
+    // A mark being typed goes on the photo first, if it has something.
+    if (withTyped()) addText()
+    else closeText()
+    setSelected(null)
+    setCropping(crop)
   }
   const pickColor = (c: string) => {
     setColor(c)
@@ -310,7 +359,8 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
     setSaving(true)
     setSaveError(false)
     try {
-      await onSave(withTyped() ?? shapes)
+      const { shapes: marks, crop: part } = withCrop()
+      await onSave({ shapes: withTyped() ?? marks, crop: sameCrop(part) ? undefined : part })
     } catch (e) {
       console.error(e)
       setSaveError(true)
@@ -331,10 +381,14 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
   ]
   const forDim = pending !== null || (editIx !== null && shapes[editIx]?.kind === 'dim')
   const formOpen = textAt !== null || forDim
-  const hint = activeDim ? 'dimAdjust' : tool === 'text' || tool === 'move' || tool === 'dim' ? tool : 'draw'
+  const hint = cropping ? 'crop' : activeDim ? 'dimAdjust' : tool === 'text' || tool === 'move' || tool === 'dim' ? tool : 'draw'
   // The buttons of the picked mark go in the first corner that covers no end of a dimension.
   const corner = CORNERS.find(([right, top]) => !activeDim || ![[activeDim.x1, activeDim.y1], [activeDim.x2, activeDim.y2]]
+    .map(([x, y]) => [view.x + x! * view.z, view.y + y! * view.z])
     .some(([x, y]) => (right ? x! > 0.45 : x! < 0.55) && (top ? y! < 0.22 : y! > 0.78))) ?? CORNERS[0]
+
+  /** The more the photo is zoomed in, the less the magnifier has to add. */
+  const magnify = Math.max(1.5, LOUPE_ZOOM / view.z)
 
   return (
     <Modal open={open} wide title={t('photos.editor.title')} onClose={close}
@@ -342,6 +396,13 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
         <Button onClick={close}>{t('common.cancel')}</Button>
         <Button variant="primary" mutates disabled={saving} onClick={() => void save()} data-testid="editor-save">{saving ? t('common.working') : t('common.save')}</Button>
       </>}>
+      {cropping ? (
+        <div className="mb-2 flex flex-wrap gap-2 *:flex-auto *:!px-2">
+          <Button variant="primary" disabled={sameCrop(cropping, crop)} onClick={applyCrop} data-testid="editor-crop">{t('photos.editor.crop')}</Button>
+          <Button disabled={sameCrop(cropping)} onClick={() => setCropping(WHOLE)}>{t('photos.editor.whole')}</Button>
+          <Button onClick={() => setCropping(null)}>{t('photos.editor.noCrop')}</Button>
+        </div>
+      ) : (<>
       <div className="mb-2 flex flex-wrap gap-1" role="group" aria-label={t('photos.editor.tools')}>
         {TOOLS.map(({ id, icon: Icon }) => (
           <button key={id} type="button" aria-pressed={tool === id} onClick={() => pickTool(id)}
@@ -369,8 +430,8 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
         <Button icon={UndoIcon} className="!min-h-10 !px-2.5" onClick={undo} disabled={(!past.length && !pending) || editingText} aria-label={t('timer.undo')} title={t('timer.undo')} />
         <Button icon={RedoIcon} className="!min-h-10 !px-2.5" onClick={redoOne} disabled={!future.length || editingText || pending !== null} aria-label={t('photos.editor.redo')} title={t('photos.editor.redo')} />
         <Button icon={EraserIcon} className="!min-h-10 !px-2.5" onClick={() => { commit([]); setSelected(null) }} disabled={!shapes.length || editingText || pending !== null} aria-label={t('photos.clear')} title={t('photos.clear')} />
-
       </div>
+      </>)}
       {formOpen && (
         <form className="mb-3 flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); addText() }}>
           <input ref={textInput} className="input min-w-0 flex-1" value={text} maxLength={forDim ? DIM_TEXT_MAX : SHAPE_TEXT_MAX} enterKeyHint="done"
@@ -379,14 +440,29 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
           <Button onClick={closeText}>{t('common.cancel')}</Button>
         </form>
       )}
-      {!forDim && <p className="mb-2 text-xs text-muted">{t(`photos.editor.hint.${hint}`)}</p>}
-      {/* The photo fits under the toolbars without scrolling: the dialog is 85vh tall and its other parts take ~360 px. */}
-      {size && (
-        <div ref={box} data-testid="editor-canvas" className="relative mx-auto touch-none select-none overflow-hidden rounded-lg bg-surface-3"
-          style={{ aspectRatio: `${W}/${H}`, width: `min(100%, max(12rem, calc((85vh - 360px) * ${W / H})))`, cursor: tool === 'text' ? 'text' : tool === 'move' ? 'move' : 'crosshair' }}
-          onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancelPointer}>
-          {url && <img src={url} alt="" className="h-full w-full" draggable={false}
-            onLoad={(e) => { const { naturalWidth: nw, naturalHeight: nh } = e.currentTarget; if (nw && nh && (nw !== W || nh !== H) && !(width && height)) setSize({ width: nw, height: nh }) }} />}
+      {/* On a low screen the photo needs the room more than the hint. */}
+      {!forDim && <p className="mb-2 text-xs text-muted [@media(max-height:700px)]:hidden">{t(`photos.editor.hint.${hint}`)}</p>}
+      {!cropping && (
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <Button icon={CropIcon} className="!min-h-10 !px-3" onClick={startCrop}>{t('photos.editor.crop')}</Button>
+          <div className="flex shrink-0 items-center gap-1" role="group" aria-label={t('photos.editor.zoom')}>
+            <Button icon={ZoomOutIcon} className="!min-h-10 !px-2.5" disabled={view.z <= 1} onClick={() => zoom.by(1 / ZOOM_STEP)} aria-label={t('photos.editor.zoomOut')} title={t('photos.editor.zoomOut')} />
+            <button type="button" className="min-h-10 w-12 text-center text-xs font-semibold tabular-nums" onClick={zoom.reset} aria-label={t('photos.editor.zoomReset', { n: Math.round(view.z * 100) })} title={t('photos.editor.whole')} data-testid="editor-zoom">{Math.round(view.z * 100)}%</button>
+            <Button icon={ZoomInIcon} className="!min-h-10 !px-2.5" disabled={view.z >= zoom.max} onClick={() => zoom.by(ZOOM_STEP)} aria-label={t('photos.editor.zoomIn')} title={t('photos.editor.zoomIn')} />
+          </div>
+        </div>
+      )}
+      {cropping && url && size && (
+        <CropFrame url={url} width={full.width} height={full.height} shapes={shapesToCrop(shapes, crop, WHOLE, full.width, full.height)} crop={cropping} onChange={setCropping} style={fitted(full.width, full.height, 290)} />
+      )}
+      {size && !cropping && (
+        <div ref={frame} data-testid="editor-canvas" className="relative mx-auto touch-none select-none overflow-hidden rounded-lg bg-surface-3"
+          style={{ ...fitted(W, H), cursor: tool === 'text' ? 'text' : tool === 'move' ? 'move' : 'crosshair' }}
+          onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={(e) => { zoom.release(e); if (e.pointerId === pointer.current) cancelPointer() }}>
+          <div ref={box} data-testid="editor-photo" className="absolute" style={{ left: `${view.x * 100}%`, top: `${view.y * 100}%`, width: `${view.z * 100}%`, height: `${view.z * 100}%` }}>
+          {url && <img src={url} alt="" className="absolute max-w-none" draggable={false}
+            style={{ width: `${100 / crop.w}%`, height: `${100 / crop.h}%`, left: `${(-crop.x / crop.w) * 100}%`, top: `${(-crop.y / crop.h) * 100}%` }}
+            onLoad={(e) => { const { naturalWidth: nw, naturalHeight: nh } = e.currentTarget; if (nw && nh && (nw !== full.width || nh !== full.height) && !(width && height)) setSize({ width: nw, height: nh }) }} />}
           <ShapesOverlay shapes={shown} width={W} height={H} />
           {selBox && (
             <span aria-hidden data-testid="editor-selection" className="pointer-events-none absolute rounded border-2 border-dashed border-accent shadow-[0_0_0_1px_rgba(0,0,0,.6)]"
@@ -397,12 +473,14 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
             <span key={i} aria-hidden data-testid="editor-dim-end" className="pointer-events-none absolute h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_2px_rgba(0,0,0,.6),inset_0_0_0_1px_rgba(0,0,0,.6)]"
               style={{ left: `${x * 100}%`, top: `${y * 100}%` }} />
           ))}
+          {marker && <span aria-hidden className="pointer-events-none absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-accent/70 shadow" style={marker} />}
+          </div>
           {loupe && url && (
             // In the corner away from the finger.
-            <div aria-hidden data-testid="editor-loupe" className={`pointer-events-none absolute overflow-hidden rounded-full border-2 border-white bg-black shadow-[0_0_0_2px_rgba(0,0,0,.6)] ${loupe.x > 0.5 ? 'left-1.5' : 'right-1.5'} ${loupe.y > 0.5 ? 'top-1.5' : 'bottom-1.5'}`}
+            <div aria-hidden data-testid="editor-loupe" className={`pointer-events-none absolute overflow-hidden rounded-full border-2 border-white bg-black shadow-[0_0_0_2px_rgba(0,0,0,.6)] ${view.x + loupe.x * view.z > 0.5 ? 'left-1.5' : 'right-1.5'} ${view.y + loupe.y * view.z > 0.5 ? 'top-1.5' : 'bottom-1.5'}`}
               style={{ width: LOUPE_PX, height: LOUPE_PX, boxSizing: 'content-box' }}>
               <img src={url} alt="" draggable={false} className="absolute max-w-none"
-                style={{ width: loupe.w * LOUPE_ZOOM, height: loupe.h * LOUPE_ZOOM, left: LOUPE_PX / 2 - loupe.x * loupe.w * LOUPE_ZOOM, top: LOUPE_PX / 2 - loupe.y * loupe.h * LOUPE_ZOOM }} />
+                style={{ width: (loupe.w * magnify) / crop.w, height: (loupe.h * magnify) / crop.h, left: LOUPE_PX / 2 - (crop.x / crop.w + loupe.x) * loupe.w * magnify, top: LOUPE_PX / 2 - (crop.y / crop.h + loupe.y) * loupe.h * magnify }} />
               <span className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-white shadow-[0_0_0_1px_rgba(0,0,0,.45)]" />
               <span className="absolute left-0 top-1/2 h-px w-full -translate-y-1/2 bg-white shadow-[0_0_0_1px_rgba(0,0,0,.45)]" />
             </div>
@@ -416,7 +494,6 @@ export function Annotator({ blob, width, height, shapes: initial, open, onClose,
               <Button icon={TrashIcon} variant="danger" className="!min-h-10 !px-2.5 shadow-lg" onClick={removeSelected} aria-label={t('photos.editor.deleteMark')} title={t('photos.editor.deleteMark')} />
             </div>
           )}
-          {marker && <span aria-hidden className="pointer-events-none absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-accent/70 shadow" style={marker} />}
         </div>
       )}
       {saveError && <p role="alert" className="mt-2 text-sm text-alert">{t('photos.editor.saveError')}</p>}

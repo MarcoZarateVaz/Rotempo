@@ -645,7 +645,6 @@
       "marking": "Marcado",
       "evidence": "Evidencia"
     },
-    "annotate": "Marcar en la foto",
     "clear": "Borrar anotaciones",
     "color": "Color",
     "tool": {
@@ -688,7 +687,6 @@
     "removeFromSelection": "Quitar la foto {{n}}",
     "numbered": "Foto {{n}}",
     "markPhoto": "Marcar o escribir en la foto",
-    "editMarks": "Editar marcas",
     "colors": {
       "FFC21A": "Amarillo",
       "FF3B3B": "Rojo",
@@ -698,7 +696,7 @@
       "111111": "Negro"
     },
     "editor": {
-      "title": "Marcar la foto",
+      "title": "Editar foto",
       "redo": "Rehacer",
       "tools": "Herramientas",
       "size": "Grosor",
@@ -710,19 +708,27 @@
       "dimPlaceholder": "Escribe la medida, por ejemplo 51.4",
       "addDim": "Poner cota",
       "hint": {
-        "draw": "Arrastra el dedo sobre la foto para dibujar.",
+        "draw": "Arrastra el dedo para dibujar; con dos dedos haces zoom.",
         "text": "Toca la foto donde va el texto y escríbelo.",
         "move": "Toca una marca para elegirla y arrástrala para moverla.",
         "dim": "Arrastra de un punto al otro de lo que mides.",
-        "dimAdjust": "Arrastra el círculo de cada punta para ajustarla."
+        "dimAdjust": "Arrastra el círculo de cada punta para ajustarla.",
+        "crop": "Arrastra las esquinas o los lados para dejar solo la parte que quieres."
       },
-      "discardTitle": "¿Descartar las marcas?",
+      "discardTitle": "¿Descartar los cambios?",
       "discardMessage": "Los cambios que hiciste en esta foto no se guardarán.",
       "discard": "Descartar",
-      "saveError": "No se pudieron guardar las marcas. Intenta de nuevo.",
+      "saveError": "No se pudieron guardar los cambios. Intenta de nuevo.",
       "editText": "Editar texto",
       "editDim": "Corregir la medida",
-      "deleteMark": "Borrar esta marca"
+      "deleteMark": "Borrar esta marca",
+      "zoom": "Zoom",
+      "zoomIn": "Acercar",
+      "zoomOut": "Alejar",
+      "zoomReset": "Zoom {{n}} %. Ver la foto completa",
+      "crop": "Recortar",
+      "whole": "Foto completa",
+      "noCrop": "No recortar"
     },
     "cam": {
       "title": "Tomar foto",
@@ -735,7 +741,9 @@
       "usePhoneCamera": "Usar la cámara del teléfono",
       "retry": "Intentar de nuevo"
     },
-    "none": "Ninguna"
+    "none": "Ninguna",
+    "edit": "Editar foto",
+    "viewAll": "Ver y editar fotos ({{n}})"
   },
   "laser": {
     "title": "Marcado láser",

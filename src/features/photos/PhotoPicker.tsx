@@ -3,7 +3,7 @@ import { CameraIcon, CommentIcon, ImageIcon, PencilIcon, TrashIcon } from '../..
 import { useTranslation } from 'react-i18next'
 import { repos } from '../../data/repositories'
 import type { PhotoLinks } from '../../data/repositories/photoRepo'
-import { PHOTO_COMMENT_MAX, type PhotoTag, type Shape } from '../../domain/photos'
+import { PHOTO_COMMENT_MAX, compressImage, type Crop, type PhotoTag, type Shape } from '../../domain/photos'
 import { useSettings } from '../../stores/settingsStore'
 import { useBlobUrl } from '../../ui/useBlobUrl'
 import { Modal } from '../../ui/Modal'
@@ -13,12 +13,14 @@ import { ShapesOverlay } from './ShapesOverlay'
 import { CameraCapture } from './CameraCapture'
 import { canUseInAppCamera } from './camera'
 
-export interface TakenPhoto { file: File; caption: string; shapes: Shape[] }
-interface Pending { key: number; file: File; comment: string; shapes: Shape[] }
+/** `view`: the picture of the part left by `crop`. The marks are placed on it. */
+interface Cropped { crop?: Crop; view?: Blob }
+export interface TakenPhoto extends Cropped { file: File; caption: string; shapes: Shape[] }
+interface Pending extends Cropped { key: number; file: File; comment: string; shapes: Shape[] }
 
 /**
  * Camera or gallery input. Photos are shown before they are saved: confirm them, each with
- * an optional comment and marks (arrows, circles, pen, text), take or pick them again, or
+ * an optional comment, marks (arrows, circles, pen, text) and a crop, take or pick them again, or
  * drop one from a gallery selection.
  * The camera opens inside the app (see CameraCapture); the phone's camera app is the fallback.
  * Photos are compressed and stored only on this device.
@@ -70,8 +72,8 @@ export function PhotoPicker({ links, defaultTags = [], big, onAdded, direct, onT
     let left = items
     try {
       for (const it of items) {
-        if (onTake) await onTake({ file: it.file, caption: it.comment, shapes: it.shapes })
-        else await repos.photos.add(it.file, links, { maxDim: photoMaxDim, quality: photoQuality, keepOriginal: photoKeepOriginal, tags, caption: it.comment, shapes: it.shapes })
+        if (onTake) await onTake({ file: it.file, caption: it.comment, shapes: it.shapes, crop: it.crop, view: it.view })
+        else await repos.photos.add(it.file, links, { maxDim: photoMaxDim, quality: photoQuality, keepOriginal: photoKeepOriginal, tags, caption: it.comment, shapes: it.shapes, crop: it.crop })
         left = left.filter((x) => x.key !== it.key)
       }
       setItems([])
@@ -118,10 +120,10 @@ export function PhotoPicker({ links, defaultTags = [], big, onAdded, direct, onT
         <ul className={many ? 'grid gap-4 sm:grid-cols-2' : ''}>
           {items.map((it, i) => (
             <li key={it.key} className="space-y-1" aria-label={t('photos.numbered', { n: i + 1 })}>
-              <Preview file={it.file} shapes={it.shapes} small={many} />
+              <Preview file={it.view ?? it.file} shapes={it.shapes} small={many} />
               <Button mutates icon={PencilIcon} disabled={busy} className="w-full" data-testid="photo-mark"
                 onClick={() => setEditing(it.key)}>
-                {it.shapes.length ? t('photos.editMarks') : t('photos.markPhoto')}
+                {it.shapes.length || it.crop ? t('photos.edit') : t('photos.markPhoto')}
               </Button>
               <div className="flex items-center gap-2">
                 <label className="label flex flex-1 items-center gap-2" htmlFor={`pc-${it.key}`}>
@@ -141,8 +143,12 @@ export function PhotoPicker({ links, defaultTags = [], big, onAdded, direct, onT
         </ul>
         {error && <p role="alert" className="mt-2 text-sm text-alert">{error}</p>}
         {edited && (
-          <Annotator key={edited.key} blob={edited.file} shapes={edited.shapes} open onClose={() => setEditing(null)}
-            onSave={(shapes) => { setItems((s) => s.map((x) => (x.key === edited.key ? { ...x, shapes } : x))); setEditing(null) }} />
+          <Annotator key={edited.key} blob={edited.file} shapes={edited.shapes} crop={edited.crop} open onClose={() => setEditing(null)}
+            onSave={async ({ shapes, crop }) => {
+              const view = crop && (await compressImage(edited.file, { maxDim: photoMaxDim, quality: photoQuality, crop })).blob
+              setItems((s) => s.map((x) => (x.key === edited.key ? { ...x, shapes, crop, view } : x)))
+              setEditing(null)
+            }} />
         )}
       </Modal>
     </div>
@@ -164,7 +170,7 @@ export function TakePhoto({ links, title, onClose }: { links: PhotoLinks; title:
   )
 }
 
-function Preview({ file, shapes, small }: { file: File; shapes: Shape[]; small?: boolean }) {
+function Preview({ file, shapes, small }: { file: Blob; shapes: Shape[]; small?: boolean }) {
   const { t } = useTranslation()
   const url = useBlobUrl(file)
   const [size, setSize] = useState<{ width: number; height: number } | null>(null)

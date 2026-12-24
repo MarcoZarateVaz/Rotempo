@@ -8,6 +8,7 @@ import { useRef, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { db } from '../../data/db'
 import { repos } from '../../data/repositories'
 import { isComplete } from '../../data/punchService'
 import { isFinished, useToSend } from '../../data/sendState'
@@ -20,11 +21,13 @@ import { useNames } from '../../ui/useNames'
 import { useDevice } from '../../ui/useDevice'
 import { ActionMenu, MenuItem } from '../../ui/ActionMenu'
 import { Button } from '../../ui/Button'
+import { Modal } from '../../ui/Modal'
 import {
-  BackIcon, CameraIcon, CheckCircleIcon, CheckIcon, ClockIcon, HourglassIcon, JobsIcon, NextChevronIcon, PauseIcon, PencilIcon, PlayIcon, PlusIcon, PrevIcon, QrIcon, SearchIcon, UndoIcon,
+  BackIcon, CameraIcon, CheckCircleIcon, CheckIcon, ClockIcon, HourglassIcon, ImageIcon, JobsIcon, NextChevronIcon, PauseIcon, PencilIcon, PlayIcon, PlusIcon, PrevIcon, QrIcon, SearchIcon, UndoIcon,
   UsersIcon,
 } from '../../ui/icons'
 import { punch } from '../punch/guard'
+import { PhotoGallery } from '../photos/PhotoGallery'
 import { PassJobDialog } from '../handoff/HandoffDialogs'
 import { FinishJobDialog } from '../jobs/FinishJobDialog'
 import { SessionDialog } from '../jobs/SessionDialog'
@@ -169,7 +172,7 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
 
   return (
     <section aria-label={t('quick.title')} className="mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-md flex-col gap-4 p-4 pb-8"
-      onTouchStart={(e) => { const p = e.touches[0]; touch.current = p && e.touches.length === 1 ? { x: p.clientX, y: p.clientY } : null }}
+      onTouchStart={(e) => { const p = e.touches[0]; touch.current = p && e.touches.length === 1 && !(e.target as Element).closest('dialog') ? { x: p.clientX, y: p.clientY } : null }}
       onTouchEnd={(e) => {
         const from = touch.current, to = e.changedTouches[0]
         touch.current = null
@@ -289,6 +292,7 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
         <Button big mutates icon={waiting ? PlayIcon : HourglassIcon} onClick={a.wait}>{waiting ? t('quick.endWait') : t('quick.wait')}</Button>
         <Button big mutates icon={UndoIcon} disabled={!undo} onClick={() => { a.show(); void repos.punch.undo() }}>{t('timer.undo')}</Button>
       </div>
+      <JobPhotos key={job.id} jobId={job.id} />
       {/* Seldom needed, so small and last (Joker, 1.45): a punch in they forgot. Left open since another day, the morning question sees to it. */}
       {!allDone && !(running && data.mine && isForgotten(data.mine, now, schedule)) && (
         <Button mutates variant="ghost" icon={ClockIcon} className="self-center font-normal text-muted" onClick={a.late}>{t(a.working ? 'lateIn.fixTitle' : 'lateIn.open')}</Button>
@@ -320,6 +324,22 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
 }
 
 const NO_JOBS: Job[] = []
+/** The photos already taken of this job, to see them, mark them up or crop them later. Nothing while there are none. */
+function JobPhotos({ jobId }: { jobId: string }) {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const n = useLiveQuery(async () => (await db.photos.where('jobId').equals(jobId).toArray()).filter((p) => !p.deletedAt && !p.measureId).length, [jobId])
+  if (!n && !open) return null
+  return (
+    <>
+      <Button variant="ghost" icon={ImageIcon} className="self-center font-normal text-muted" onClick={() => setOpen(true)}>{t('photos.viewAll', { n })}</Button>
+      <Modal open={open} wide title={t('photos.title')} onClose={() => setOpen(false)} footer={<Button variant="primary" onClick={() => setOpen(false)}>{t('common.close')}</Button>}>
+        <PhotoGallery bare links={{ jobId }} title={t('photos.jobGallery')} />
+      </Modal>
+    </>
+  )
+}
+
 /** Another list or order is another file: one already prepared must not go out without the latest. */
 const fileKey = (jobs: Job[]) => jobs.map((j) => `${j.id}${j.orderNumber}`).join()
 
