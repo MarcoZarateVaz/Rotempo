@@ -1,3 +1,4 @@
+import { gunzipSync, gzipSync } from 'node:zlib'
 import { expect, test } from '@playwright/test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { completeSetup, openSection } from './helpers.ts'
@@ -63,20 +64,33 @@ test('a job is shared as a file and added on another device as a new job', async
   await other.close()
 })
 
+/** The same .rtjob, from a technician who left the customer empty. */
+const withoutCustomer = (file: Buffer) => {
+  const p = JSON.parse(gunzipSync(file).toString()) as { job: { customerId?: string }; catalogs: { customers: unknown[] } }
+  delete p.job.customerId
+  p.catalogs.customers = []
+  return gzipSync(JSON.stringify(p))
+}
+
 test('the lead imports several files at once: oldest first, each joined to its job, with a summary', async ({ page }) => {
   test.setTimeout(90_000)
   await completeSetup(page)
   await page.goto('./#/admin/jobs')
   const dir = 'tests/fixtures/envios/'
   // Out of order on purpose, plus one file that isn't a job.
-  const files = readdirSync(dir).sort().reverse().map((f) => ({ name: f, mimeType: 'application/octet-stream', buffer: readFileSync(dir + f) }))
+  const files = readdirSync(dir).sort().reverse().map((f) => ({ name: f, mimeType: 'application/octet-stream', buffer: f.includes('ORD-5003') ? withoutCustomer(readFileSync(dir + f)) : readFileSync(dir + f) }))
   await page.getByLabel('Importar trabajo', { exact: true }).setInputFiles([...files, { name: 'nota.txt', mimeType: 'text/plain', buffer: Buffer.from('hola') }])
   const dlg = page.getByRole('dialog', { name: 'Importar 9 archivos' })
   await expect(dlg.getByRole('listitem').first()).toContainText('Prueba Ana')
   await expect(dlg.getByText(/nota\.txt: no es un trabajo/)).toBeVisible()
+  // Each file says whose job it is, or that it came without a customer (1.61.1), here and in the summary.
+  const [one, two, none] = ['ORD-5001 · Cliente Prueba', 'ORD-5002 · Cliente Prueba', 'ORD-5003 · Sin cliente']
+  const whose = [one, one, two, one, none, one, two, none]
+  await expect(dlg.getByTestId('file-job')).toHaveText(whose)
   await dlg.getByRole('button', { name: 'Importar todos' }).click()
   const done = page.getByRole('dialog', { name: 'Archivos importados' })
   await expect(done.getByText('Entró como trabajo nuevo.')).toHaveCount(3)
+  await expect(done.getByTestId('file-job')).toHaveText(whose)
   await expect(done.getByText(/^Listo\. Nuevas:/)).toHaveCount(5)
   await done.getByRole('button', { name: 'Cerrar' }).click()
   // Beto finished ORD-5001 but Ana did not: it stays open for the lead (1.42).

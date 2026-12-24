@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.61.1] - 2026-12-24 · El cliente al importar trabajos
+
+### Corregido
+- **Al importar varios archivos, el líder ve el cliente de cada trabajo** junto a la orden, antes de importar y en el resumen del final. Antes solo salía al importar un archivo solo. Si el trabajo viene sin cliente, dice "Sin cliente".
+
 ## [1.61.0] - 2026-12-24 · Grosor de 1 a 100 % en el editor de fotos
 
 ### Cambiado

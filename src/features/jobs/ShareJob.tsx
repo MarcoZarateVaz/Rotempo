@@ -218,6 +218,8 @@ export function ImportJobButton() {
   const [busy, setBusy] = useState(false)
   const typeName = (r: Record<string, unknown>) => String(r.name || (r.builtinKey ? t(`seed.jobTypes.${String(r.builtinKey)}`) : ''))
   const info = payload ? describe(payload, typeName) : null
+  /** Whose job it is. A file without a customer says so, or it looks like the app lost it (Joker, 1.61.1). */
+  const orderAndCustomer = (d: ReturnType<typeof describe>) => [d.order, d.customer || t('jobs.noCustomer')].filter(Boolean).join(' · ')
   /** Names of someone already here, from another phone. */
   const [doubts, setDoubts] = useState<NameDoubt[]>([])
   const [answers, setAnswers] = useState<Answers>({})
@@ -313,7 +315,7 @@ export function ImportJobButton() {
           <div className="space-y-2 text-sm">
             {info.from && <p className="text-base">{t('jobShare.sentBy')} <b>{info.from}</b></p>}
             <p className="text-base font-semibold">{info.title}</p>
-            <p className="text-muted">{[info.order, info.customer, t('jobShare.madeOn', { date: f.dateTime(payload.createdAt) })].filter(Boolean).join(' · ')}</p>
+            <p className="text-muted">{[orderAndCustomer(info), t('jobShare.madeOn', { date: f.dateTime(payload.createdAt) })].filter(Boolean).join(' · ')}</p>
             <p>{[t('jobShare.stages', { count: info.stages }), t('jobShare.sessions', { count: info.sessions }), t('jobShare.photos', { count: info.photos }), t('jobShare.readings', { count: info.torque })].join(' · ')}</p>
             <WhoIsWho doubts={doubts} answers={answers} onChange={setAnswers} />
             <fieldset className="space-y-2 rounded-lg border border-border p-3">
@@ -364,7 +366,8 @@ export function ImportJobButton() {
                   <li key={i} className="rounded-lg border border-border p-2">
                     {d && b.payload ? (<>
                       <p><span className="font-semibold">{d.from || '—'}</span> · {d.title}</p>
-                      <p className="text-muted">{[d.order, t('jobShare.madeOn', { date: f.dateTime(b.payload.createdAt) }), t('jobShare.sessions', { count: d.sessions })].filter(Boolean).join(' · ')}</p>
+                      <p className="break-words" data-testid="file-job">{orderAndCustomer(d)}</p>
+                      <p className="text-muted">{[t('jobShare.madeOn', { date: f.dateTime(b.payload.createdAt) }), t('jobShare.sessions', { count: d.sessions })].filter(Boolean).join(' · ')}</p>
                     </>) : <p className="text-alert">{b.name}: {t('jobShare.notAJob')}</p>}
                   </li>
                 )
@@ -384,7 +387,8 @@ export function ImportJobButton() {
               const r = b.result
               return (
                 <li key={i} className="rounded-lg border border-border p-2">
-                  <p><span className="font-semibold">{d?.from || b.name}</span>{d && ` · ${d.title}${d.order ? ` · ${d.order}` : ''}`}</p>
+                  <p><span className="font-semibold">{d?.from || b.name}</span>{d && ` · ${d.title}`}</p>
+                  {d && <p className="break-words" data-testid="file-job">{orderAndCustomer(d)}</p>}
                   {r ? (<>
                     <p>{r.merged ? t('jobShare.joined', { added: r.added, updated: r.updated }) : t('jobShare.addedNew')}</p>
                     {r.overlaps.length > 0 && <p className="text-warn">{t('jobShare.overlaps', { count: r.overlaps.length })} {r.overlaps.map((o) => `${o.person} · ${f.dateTime(o.startAt)}`).join('; ')}</p>}
