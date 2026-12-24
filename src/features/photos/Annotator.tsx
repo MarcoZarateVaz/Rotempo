@@ -249,14 +249,16 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
       focusText()
       return
     }
-    if (draft?.kind === 'dim') {
-      if (shapeIsVisible(draft)) {
+    // It ends where the finger lifts: the last move may not be drawn yet.
+    const drawn = draft && 'x2' in draft ? { ...draft, x2: rel(e).x, y2: rel(e).y } : draft
+    if (drawn?.kind === 'dim') {
+      if (shapeIsVisible(drawn)) {
         // Drawn again before typing the value: the new line replaces the first one.
-        setPending(draft)
+        setPending(drawn)
         focusText()
       } else if (!pending) {
         // A tap picks a dimension already there, and opens its value if that is what was tapped.
-        const [px, py] = [draft.x1 * W, draft.y1 * H]
+        const [px, py] = [drawn.x1 * W, drawn.y1 * H]
         const tol = TOUCH_TOL * (W / box.current!.getBoundingClientRect().width)
         const ix = hitShape(shapes, px, py, W, H, tol, measureText)
         const hit = shapes[ix]
@@ -268,7 +270,7 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
           else setSelected(ix)
         }
       }
-    } else if (draft && shapeIsVisible(draft)) push(draft)
+    } else if (drawn && shapeIsVisible(drawn)) push(drawn)
     setDraft(null)
   }
   const cancelPointer = () => {

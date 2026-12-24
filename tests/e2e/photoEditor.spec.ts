@@ -5,6 +5,8 @@ import { completeSetup } from './helpers.ts'
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAACgAAAAeCAIAAADRv8uKAAAAJ0lEQVR4nO3NMQEAAAwCIKMb3RjbAQVIj0QsFovFYrFYLBaLxX/jAbISCGrs/it7AAAAAElFTkSuQmCC', 'base64')
 
 async function drag(page: Page, canvas: Locator, from: [number, number], to: [number, number]) {
+  // The editor grows as it opens: a place measured before it is still is another one after.
+  await canvas.evaluate((el) => Promise.all((el.closest('dialog')?.getAnimations() ?? []).map((a) => a.finished)))
   const b = (await canvas.boundingBox())!
   await page.mouse.move(b.x + b.width * from[0], b.y + b.height * from[1])
   await page.mouse.down()
@@ -269,7 +271,10 @@ test('a dimension takes its value in the middle, and each end can be moved on it
   await editor.getByRole('button', { name: 'Deshacer' }).click()
   await editor.getByRole('button', { name: 'Deshacer' }).click()
   await expect(mark).toHaveAttribute('data-style', 'bars')
-  await canvas.click({ position: { x: b.width * 0.1, y: b.height * 0.5 } })
+  // Undoing lets go of it: a tap on its start picks it again.
+  const now = (await canvas.boundingBox())! // the value's box is gone, so the photo is bigger
+  await canvas.click({ position: { x: now.width * 0.1, y: now.height * 0.5 } })
+  await expect(editor.getByTestId('editor-dim-end')).toHaveCount(2)
 
   // The start moves alone and the value follows the middle; undo brings it back.
   const x2 = await at('x2')

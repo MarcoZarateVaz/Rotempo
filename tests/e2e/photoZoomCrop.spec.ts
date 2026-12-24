@@ -6,6 +6,8 @@ test.use({ hasTouch: true })
 type Pt = [number, number]
 /** Fingers from their first place to the last, in shares of an element. */
 async function touch(page: Page, el: Locator, from: Pt[], to: Pt[]) {
+  // The editor grows as it opens: a place measured before it is still is another one after.
+  await el.evaluate((el) => Promise.all((el.closest('dialog')?.getAnimations() ?? []).map((a) => a.finished)))
   const b = (await el.boundingBox())!
   const cdp = await page.context().newCDPSession(page)
   const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', pts: Pt[]) =>
