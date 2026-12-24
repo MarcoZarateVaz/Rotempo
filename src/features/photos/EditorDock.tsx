@@ -3,8 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { CropIcon, DimensionIcon, MoveIcon, PencilIcon, ShapesIcon, TextIcon } from '../../ui/icons'
 import { SlidingMark } from '../../ui/Moving'
 import { calm } from '../../ui/motion'
-import { SHAPE_COLORS, type DimStyle, type PenTip, type Shape } from '../../domain/photos'
-import { ShapesOverlay } from './ShapesOverlay'
+import { SHAPE_COLORS, type DimStyle, type PenTip } from '../../domain/photos'
 
 export type Tool = 'move' | 'pen' | 'arrow' | 'ellipse' | 'rect' | 'dim' | 'text'
 const FIGURES = ['arrow', 'ellipse', 'rect'] as const
@@ -20,15 +19,19 @@ const SIZE_KEYS = ['thin', 'medium', 'thick'] as const
 
 const isFigure = (t: Tool): t is Figure => (FIGURES as readonly Tool[]).includes(t)
 const entryOf = (t: Tool): Entry => (isFigure(t) ? 'shapes' : t)
-/** What a figure draws, on a 60×36 face. */
-const sample = (kind: Figure, color: string): Shape => kind === 'arrow'
-  ? { kind, x1: 0.22, y1: 0.84, x2: 0.78, y2: 0.14, color, w: 0.075 }
-  : { kind, x1: 0.2, y1: 0.14, x2: 0.8, y2: 0.86, color, w: 0.062 }
-
-const dimSample = (style: DimStyle | undefined, color: string): Shape => {
-  const y = style === 'guides' ? 0.94 : 0.5 // its line goes above
-  return { kind: 'dim', x1: 0.12, y1: y, x2: 0.88, y2: y, text: '', color, style, ...(style === 'guides' ? { w: 0.04, size: 0.1 } : { w: 0.05, size: 0.22 }) }
+/** The drawing on each button, on a 48×30 face: fine white lines, as on a blueprint, whatever the color picked. */
+const DRAWINGS: Record<Figure | DimStyle | 'arrows', ReactNode> = {
+  arrow: <path d="M12,26 L36,4 M27.5,4.6 L36,4 L34.7,12.4" />,
+  ellipse: <ellipse cx="24" cy="15" rx="15" ry="11" />,
+  rect: <rect x="9" y="4.5" width="30" height="21" rx="1" />,
+  bars: <path d="M5,6 V24 M43,6 V24 M5,15 H43" />,
+  guides: <path d="M5,5 V26 M43,5 V26 M5,9 H43" />,
+  arrows: <path d="M5,15 H43 M11,11.5 L5,15 L11,18.5 M37,11.5 L43,15 L37,18.5" />,
+  dots: <><path d="M6,15 H42" /><circle cx="6" cy="15" r="2.4" fill="currentColor" /><circle cx="42" cy="15" r="2.4" fill="currentColor" /></>,
 }
+const Drawing = ({ id }: { id: keyof typeof DRAWINGS }) => (
+  <svg aria-hidden viewBox="0 0 48 30" className="h-[1.875rem] w-12 text-white" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">{DRAWINGS[id]}</svg>
+)
 
 /**
  * The bottom of the photo editor, like the editor of a phone: a menu that slides sideways and, above it, a tray with what
@@ -108,8 +111,8 @@ export function EditorDock({ tool, tip, dim, dimStyle, color, sizeIx, hint, pain
     tray = (
       <div key="shapes" className="grid grid-cols-3 items-center gap-2.5" role="group" aria-label={t('photos.tool.shapes')}>
         {FIGURES.map((id, i) => (
-          <button key={id} type="button" aria-pressed={tool === id} onClick={() => (tool === id ? onPaint(true) : onTool(id))} className="key unfold h-[4.75rem] flex-col gap-1 text-[0.8125rem] font-semibold" style={{ '--i': i } as CSSProperties}>
-            <span aria-hidden className="relative h-9 w-[3.75rem]"><ShapesOverlay shapes={[sample(id, color)]} width={60} height={36} /></span>
+          <button key={id} type="button" aria-pressed={tool === id} onClick={() => (tool === id ? onPaint(true) : onTool(id))} className="key unfold h-[4.75rem] flex-col gap-1.5 text-[0.8125rem] font-semibold" style={{ '--i': i } as CSSProperties}>
+            <Drawing id={id} />
             {t(`photos.tool.${id}`)}
           </button>
         ))}
@@ -119,8 +122,8 @@ export function EditorDock({ tool, tip, dim, dimStyle, color, sizeIx, hint, pain
     tray = (
       <div key="dim" className="grid grid-cols-4 items-center gap-2" role="group" aria-label={t('photos.editor.dimStyles')}>
         {STYLES.map((id, i) => (
-          <button key={i} type="button" aria-pressed={dimStyle === id} onClick={() => (dimStyle === id ? onPaint(true) : onDimStyle(id))} className="key unfold h-[4.75rem] min-w-0 flex-col gap-1 text-[0.8125rem] font-semibold" style={{ '--i': i } as CSSProperties}>
-            <span aria-hidden className="relative h-9 w-[3.25rem]"><ShapesOverlay shapes={[dimSample(id, color)]} width={60} height={36} /></span>
+          <button key={i} type="button" aria-pressed={dimStyle === id} onClick={() => (dimStyle === id ? onPaint(true) : onDimStyle(id))} className="key unfold h-[4.75rem] min-w-0 flex-col gap-1.5 text-[0.8125rem] font-semibold" style={{ '--i': i } as CSSProperties}>
+            <Drawing id={id ?? 'arrows'} />
             {t(`photos.dimStyle.${id ?? 'arrows'}`)}
           </button>
         ))}
