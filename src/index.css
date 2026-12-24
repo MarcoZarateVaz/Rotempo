@@ -196,11 +196,16 @@ body {
 .paint > span { width: 1.9rem; height: 1.9rem; border-radius: 50%; background: radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.75), transparent 42%), radial-gradient(circle at 50% 120%, rgb(0 0 0 / 0.45), transparent 62%), var(--paint); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18), 0 3px 7px rgb(0 0 0 / 0.5); transition: transform 0.2s cubic-bezier(0.3, 1.5, 0.5, 1), box-shadow 0.15s; }
 .paint[aria-pressed="true"] > span { transform: scale(1.08); box-shadow: 0 0 0 3px #0f2f33, 0 0 0 5.5px #fff, 0 4px 12px rgb(0 0 0 / 0.5); }
 .wedge path { fill: rgb(255 255 255 / 0.2); }
+/* The browser's own slider, unseen, takes the finger and the keys; the drop over it shows where it is. */
+.wedge input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; touch-action: none; -webkit-appearance: none; appearance: none; }
+.wedge input::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 44px; }
+.wedge input::-moz-range-thumb { width: 32px; height: 44px; border: 0; }
+.wedge input:focus-visible + .wedge-thumb { outline: 3px solid var(--accent); outline-offset: 4px; }
 .wedge-thumb {
-  --d: calc(14px + var(--at) * 8px);
-  position: absolute; top: 50%; left: calc((var(--at) + 0.5) * 100% / 3); width: var(--d); height: var(--d); border-radius: 50%; translate: -50% -50%;
+  pointer-events: none;
+  --d: calc(10px + var(--at) * 20px);
+  position: absolute; top: 50%; left: calc(16px + var(--at) * (100% - 32px)); width: var(--d); height: var(--d); border-radius: 50%; translate: -50% -50%;
   background: radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.7), transparent 45%), var(--paint); box-shadow: 0 0 0 2.5px #fff, 0 3px 8px rgb(0 0 0 / 0.55);
-  transition: left 0.22s cubic-bezier(0.3, 1.3, 0.5, 1), width 0.18s, height 0.18s;
 }
 .wedge, .strip-item, .pen, .paint-drop { -webkit-tap-highlight-color: transparent; }
 /* The menu slides sideways; its ends fade, so that it shows there is more. */
@@ -220,7 +225,7 @@ body {
 .pen[aria-pressed="true"] .pen-body { transform: translateY(3px); }
 /* The drop of paint in use, inside a ring of colors: it unfolds them. */
 .paint-drop { display: grid; place-items: center; width: 3.75rem; height: 3.75rem; border-radius: 50%; background: radial-gradient(circle, #0f2f33 57%, transparent 58%), conic-gradient(#ff3b3b, #ffc21a, #3ccb7f, #3d8bff, #b45cff, #ff3b3b); box-shadow: 0 4px 12px rgb(0 0 0 / 0.45); transition: transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1); }
-.paint-drop > span { --d: calc(16px + var(--at) * 6px); width: var(--d); height: var(--d); border-radius: 50%; background: radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.7), transparent 45%), var(--paint); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25); transition: width 0.2s, height 0.2s; }
+.paint-drop > span { --d: calc(12px + var(--at) * 20px); width: var(--d); height: var(--d); border-radius: 50%; background: radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.7), transparent 45%), var(--paint); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25); }
 .paint-drop:active { transform: scale(0.92); }
 .paint-drop[aria-expanded="true"] { transform: rotate(180deg); }
 @media (prefers-reduced-motion: no-preference) {
@@ -229,7 +234,7 @@ body {
 }
 @keyframes unfold { from { opacity: 0; transform: translateX(36px) scale(0.5); } }
 @keyframes pen-up { from { opacity: 0; transform: translateY(46px); } }
-@media (prefers-reduced-motion: reduce) { .key, .paint > span, .wedge-thumb, .strip-item svg, .pen-body, .pen-body path, .paint-drop, .paint-drop > span { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .key, .paint > span, .strip-item svg, .pen-body, .pen-body path, .paint-drop, .paint-drop > span { transition: none; } }
 
 /* Printing: when a .print-area exists, print only it (QR labels). */
 @media print {
