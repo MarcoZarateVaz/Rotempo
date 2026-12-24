@@ -5,6 +5,7 @@ import { db } from '../../data/db'
 import { repos } from '../../data/repositories'
 import type { MeasureDraft } from '../../data/repositories/measureRepo'
 import type { Job } from '../../domain/types'
+import { WHOLE } from '../../domain/photos'
 import { parseMm, pieceCount, piecesDone } from '../../domain/measures'
 import { CameraIcon, PencilIcon, PlusIcon, RulerIcon, TrashIcon } from '../../ui/icons'
 import { Button } from '../../ui/Button'
@@ -97,7 +98,7 @@ export function MeasuresPanel({ job }: { job: Job }) {
 function useAddPhoto(jobId: string) {
   const { photoMaxDim, photoQuality, photoKeepOriginal } = useSettings((s) => s.settings)
   return (measureId: string, p: TakenPhoto) =>
-    repos.photos.add(p.file, { jobId, measureId }, { maxDim: photoMaxDim, quality: photoQuality, keepOriginal: photoKeepOriginal, caption: p.caption, shapes: p.shapes })
+    repos.photos.add(p.file, { jobId, measureId }, { maxDim: photoMaxDim, quality: photoQuality, keepOriginal: photoKeepOriginal, caption: p.caption, shapes: p.shapes, crop: p.crop })
 }
 
 /** Heads are measured now and then (Joker): a small button at the end of "How they arrived", until the job has a measurement. */
@@ -122,9 +123,10 @@ export function AddHeadMeasure({ job }: { job: Job }) {
 function ReferencePhoto({ measure, disabled, onOpen }: { measure: MeasureDraft; disabled: boolean; onOpen: () => void }) {
   const { t } = useTranslation()
   const photo = measure.photo!
-  // Every save reads the photo again: the same one keeps its picture on screen.
+  // Every save reads the photo again: the same one keeps its picture on screen, unless it was cropped.
+  const { x, y, w, h } = photo.crop ?? WHOLE
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const blob = useMemo(() => photo.blob, [photo.id])
+  const blob = useMemo(() => photo.blob, [photo.id, x, y, w, h])
   const url = useBlobUrl(blob)
   return (
     <button type="button" disabled={disabled} onClick={onOpen} aria-label={t('measures.openPhoto', { name: measure.name })}
@@ -175,7 +177,7 @@ function MeasureDialog({ measure, suggested, onClose, onSave, onDelete }: {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [asking, setAsking] = useState(false)
-  const url = useBlobUrl(photo?.file)
+  const url = useBlobUrl(photo?.view ?? photo?.file)
   const [size, setSize] = useState<[number, number]>()
   const run = async (fn: () => Promise<unknown>) => {
     setBusy(true)

@@ -7,6 +7,7 @@ import { repos } from '../../data/repositories'
 import type { Photo } from '../../domain/types'
 import { PHOTO_COMMENT_MAX, type PhotoTag } from '../../domain/photos'
 import type { PhotoLinks } from '../../data/repositories/photoRepo'
+import { useSettings } from '../../stores/settingsStore'
 import { useBlobUrl } from '../../ui/useBlobUrl'
 import { Modal } from '../../ui/Modal'
 import { Button } from '../../ui/Button'
@@ -67,11 +68,12 @@ export function Lightbox({ photo, onClose }: { photo: Photo; onClose: () => void
   const names = useNames()
   const stage = useLiveQuery(() => (photo.jobStageId ? db.jobStages.get(photo.jobStageId) : undefined), [photo.jobStageId])
   const [annotate, setAnnotate] = useState(false)
+  const { photoMaxDim, photoQuality } = useSettings((s) => s.settings)
   const [del, setDel] = useState(false)
   return (
     <Modal open wide title={t('photos.photo')} onClose={onClose}
       footer={<>
-        <Button mutates icon={PencilIcon} onClick={() => setAnnotate(true)}>{photo.shapes.length ? t('photos.editMarks') : t('photos.annotate')}</Button>
+        <Button mutates icon={PencilIcon} onClick={() => setAnnotate(true)}>{t('photos.edit')}</Button>
         {photo.original && <Button onClick={() => downloadBytes(photo.original!, `foto-original-${photo.id.slice(0, 8)}.jpg`)}>{t('photos.downloadOriginal')}</Button>}
         <Button mutates className="!text-alert" onClick={() => setDel(true)}>{t('common.delete')}</Button>
         <Button variant="primary" onClick={onClose}>{t('common.close')}</Button>
@@ -82,7 +84,8 @@ export function Lightbox({ photo, onClose }: { photo: Photo; onClose: () => void
       </div>
       <p className="mt-2 text-sm text-muted">{stage ? `${names.stage(stage.stageTemplateId)} · ` : ''}{f.dateTime(photo.createdAt)} · {photo.width}×{photo.height}{photo.original ? ` · ${t('photos.hasOriginal')}` : ''}</p>
       <PhotoComment photo={photo} />
-      {annotate && <Annotator blob={photo.blob} width={photo.width} height={photo.height} shapes={photo.shapes} open onClose={() => setAnnotate(false)} onSave={async (shapes) => { await repos.photos.update(photo.id, { shapes }); setAnnotate(false) }} />}
+      {annotate && <Annotator {...(photo.full ?? { blob: photo.blob, width: photo.width, height: photo.height })} shapes={photo.shapes} crop={photo.crop} open onClose={() => setAnnotate(false)}
+        onSave={async (edit) => { await repos.photos.edit(photo.id, edit, { maxDim: photoMaxDim, quality: photoQuality }); setAnnotate(false) }} />}
       <ConfirmDialog open={del} danger title={t('photos.deleteTitle')} message={t('photos.deleteMessage')} confirmLabel={t('common.delete')}
         onCancel={() => setDel(false)} onConfirm={async () => { await repos.photos.remove(photo.id); setDel(false); onClose() }} />
     </Modal>

@@ -2,6 +2,34 @@
 export interface CompressOptions {
   maxDim: number
   quality: number
+  /** Only this part of the image. */
+  crop?: Crop
+}
+
+/** A part of a photo, in shares (0..1) of the whole photo's width and height. */
+export interface Crop { x: number; y: number; w: number; h: number }
+export const WHOLE: Crop = { x: 0, y: 0, w: 1, h: 1 }
+export const sameCrop = (a: Crop = WHOLE, b: Crop = WHOLE) => a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h
+
+/** Size in pixels of a part of a photo width×height. */
+export const cropSize = (c: Crop, width: number, height: number) => ({ width: Math.max(1, Math.round(c.w * width)), height: Math.max(1, Math.round(c.h * height)) })
+
+/** Smallest side of a crop, as a share of the photo. */
+export const CROP_MIN = 0.08
+
+/** What is dragged of a crop: a corner or side by its compass point, or all of it. */
+export type CropHandle = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw' | 'all'
+
+/** The crop after dragging `handle` by (dx, dy): it stays on the photo, and never gets too small to pick. */
+export function dragCrop(c: Crop, handle: CropHandle, dx: number, dy: number): Crop {
+  const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
+  if (handle === 'all') return { ...c, x: clamp(c.x + dx, 0, 1 - c.w), y: clamp(c.y + dy, 0, 1 - c.h) }
+  let [l, t, r, b] = [c.x, c.y, c.x + c.w, c.y + c.h]
+  if (handle.includes('w')) l = clamp(l + dx, 0, r - CROP_MIN)
+  if (handle.includes('e')) r = clamp(r + dx, l + CROP_MIN, 1)
+  if (handle.includes('n')) t = clamp(t + dy, 0, b - CROP_MIN)
+  if (handle.includes('s')) b = clamp(b + dy, t + CROP_MIN, 1)
+  return { x: l, y: t, w: r - l, h: b - t }
 }
 
 export function fitWithin(w: number, h: number, maxDim: number): { width: number; height: number } {
@@ -10,16 +38,18 @@ export function fitWithin(w: number, h: number, maxDim: number): { width: number
   return { width: Math.round(w * r), height: Math.round(h * r) }
 }
 
-/** Compresses an image in the browser (canvas → JPEG). Returns the blob and its size. */
+/** Compresses an image, or a part of it, in the browser (canvas → JPEG). Returns the blob and its size. */
 export async function compressImage(file: Blob, o: CompressOptions): Promise<{ blob: Blob; width: number; height: number }> {
   const bmp = await createImageBitmap(file)
-  const { width, height } = fitWithin(bmp.width, bmp.height, o.maxDim)
+  const c = o.crop ?? WHOLE
+  const part = cropSize(c, bmp.width, bmp.height)
+  const { width, height } = fitWithin(part.width, part.height, o.maxDim)
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
   const ctx = canvas.getContext('2d')!
   ctx.imageSmoothingQuality = 'high'
-  ctx.drawImage(bmp, 0, 0, width, height)
+  ctx.drawImage(bmp, c.x * bmp.width, c.y * bmp.height, c.w * bmp.width, c.h * bmp.height, 0, 0, width, height)
   bmp.close()
   const blob = await new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('encode'))), 'image/jpeg', o.quality))
   return { blob, width, height }
@@ -98,7 +128,9 @@ export function dimLayout(s: Dim, width: number, height: number, measure: Measur
     start: arrowHead(x2, y2, x1, y1, sw, 0.3),
     end: arrowHead(x1, y1, x2, y2, sw, 0.3),
   }
-  if (!s.text) return { ...line, label: null }
+  // Left out of a cropped photo: its value must not come back at the edge.
+  const outside = Math.max(x1, x2) < 0 || Math.min(x1, x2) > width || Math.max(y1, y2) < 0 || Math.min(y1, y2) > height
+  if (!s.text || outside) return { ...line, label: null }
   const fs = (s.size ?? DEFAULT_TEXT_SIZE) * L
   const w = measure(s.text, fs) + fs * 0.7
   const h = fs * 1.35
@@ -164,6 +196,34 @@ export function penPath(pts: number[], width: number, height: number): string {
   return d + ` L${xl},${yl}`
 }
 
+/**
+ * Outline of a mark (all but text) in pixels, as SVG path data for the app and the PDF alike. An arrow is a solid that
+ * widens from its tail to its head (`solid`); the rest are lines of width `sw`.
+ */
+export function markPath(s: Exclude<Shape, { kind: 'text' }>, width: number, height: number): { d: string; sw: number; solid: boolean } {
+  const sw = (s.w ?? DEFAULT_SHAPE_W) * Math.max(width, height)
+  const poly = (pts: [number, number][]) => `M${pts.map((p) => p.join(',')).join(' L')} Z`
+  const oval = (cx: number, cy: number, rx: number, ry: number) => `M${cx - rx},${cy} a${rx},${ry} 0 1,0 ${rx * 2},0 a${rx},${ry} 0 1,0 ${-rx * 2},0 Z`
+  if (s.kind === 'pen') return { d: penPath(s.pts, width, height), sw, solid: false }
+  if (s.kind === 'circle') { const r = s.r * Math.max(width, height); return { d: oval(s.cx * width, s.cy * height, r, r), sw, solid: false } }
+  const [x1, y1, x2, y2] = [s.x1 * width, s.y1 * height, s.x2 * width, s.y2 * height]
+  if (s.kind === 'ellipse') return { d: oval((x1 + x2) / 2, (y1 + y2) / 2, Math.abs(x2 - x1) / 2, Math.abs(y2 - y1) / 2), sw, solid: false }
+  if (s.kind === 'rect') return { d: poly([[x1, y1], [x2, y1], [x2, y2], [x1, y2]]), sw, solid: false }
+  if (s.kind === 'dim') {
+    const a = arrowHead(x2, y2, x1, y1, sw, 0.3), b = arrowHead(x1, y1, x2, y2, sw, 0.3)
+    return { d: `M${a.shaftEnd.join(',')} L${b.shaftEnd.join(',')} ${poly(a.pts)} ${poly(b.pts)}`, sw, solid: false }
+  }
+  const { pts, shaftEnd } = arrowHead(x1, y1, x2, y2, sw)
+  const len = Math.hypot(x2 - x1, y2 - y1) || 1
+  const [nx, ny] = [-(y2 - y1) / len, (x2 - x1) / len]
+  const at = ([x, y]: [number, number], k: number): [number, number] => [x + nx * sw * k, y + ny * sw * k]
+  // Tail, one side up to the head, around its tip, and back down the other side.
+  return { d: poly([at([x1, y1], 0.12), at(shaftEnd, 0.5), pts[2]!, pts[0]!, pts[1]!, at(shaftEnd, -0.5), at([x1, y1], -0.12)]), sw: sw * 0.45, solid: true }
+}
+
+/** Under every mark, so that it stands out on any photo: a soft shadow and a thin edge. Widths are added to the mark's own. */
+export const MARK_EDGE = [{ add: 1.1, down: 0.3, alpha: 0.22 }, { add: 0.5, down: 0, alpha: 0.55 }] as const
+
 /** True when the shape has a sensible size (a tap without dragging draws nothing). */
 export function shapeIsVisible(s: Shape): boolean {
   switch (s.kind) {
@@ -206,6 +266,28 @@ export function moveShape(s: Shape, rawDx: number, rawDy: number): Shape {
     case 'circle': return { ...s, cx: s.cx + dx, cy: s.cy + dy }
     default: return { ...s, x1: s.x1 + dx, y1: s.y1 + dy, x2: s.x2 + dx, y2: s.y2 + dy }
   }
+}
+
+/**
+ * Marks placed on one part of a photo width×height, placed on another part of it: they stay on the same spot of the
+ * picture and keep their thickness against it. Those left outside are kept, so they are back if the photo is uncropped.
+ */
+export function shapesToCrop(shapes: Shape[], from: Crop, to: Crop, width: number, height: number): Shape[] {
+  if (sameCrop(from, to)) return shapes
+  const X = (v: number) => (from.x + v * from.w - to.x) / to.w
+  const Y = (v: number) => (from.y + v * from.h - to.y) / to.h
+  const long = (c: Crop) => Math.max(c.w * width, c.h * height)
+  const k = long(from) / long(to)
+  return shapes.map((s): Shape => {
+    if (s.kind === 'text') return { ...s, x: X(s.x), y: Y(s.y), size: (s.size ?? DEFAULT_TEXT_SIZE) * k }
+    const w = (s.w ?? DEFAULT_SHAPE_W) * k
+    switch (s.kind) {
+      case 'pen': return { ...s, w, pts: s.pts.map((v, i) => (i % 2 ? Y(v) : X(v))) }
+      case 'circle': return { ...s, w, cx: X(s.cx), cy: Y(s.cy), r: s.r * k }
+      case 'dim': return { ...s, w, size: (s.size ?? DEFAULT_TEXT_SIZE) * k, x1: X(s.x1), y1: Y(s.y1), x2: X(s.x2), y2: Y(s.y2) }
+      default: return { ...s, w, x1: X(s.x1), y1: Y(s.y1), x2: X(s.x2), y2: Y(s.y2) }
+    }
+  })
 }
 
 /** Distance from point p to segment a-b (any units). */

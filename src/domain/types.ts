@@ -1,5 +1,5 @@
 import type { SheetData, Spec, FieldType, TorqueUnit } from './sheets'
-import type { PhotoTag, Shape } from './photos'
+import type { Crop, PhotoTag, Shape } from './photos'
 /**
  * Core domain types. Every stored record carries a UUID and timestamps so a
  * future sync layer can merge data without rewriting the app (see docs/PLAN.md).
@@ -387,6 +387,9 @@ export interface LaserPreset extends BaseEntity, LaserParams {
 export interface Photo extends BaseEntity {
   blob: Blob
   original?: Blob
+  /** Cropped (1.59): `blob`, its size and the marks are of the part shown, and here is the whole photo, to crop it again or undo it. */
+  crop?: Crop
+  full?: { blob: Blob; width: number; height: number }
   thumb: Blob
   width: number
   height: number

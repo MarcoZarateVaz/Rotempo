@@ -81,7 +81,7 @@ export const createMeasureRepo = (db: RotempoDB) => {
         if (!cur || cur.deletedAt) return
         const t = now()
         await db.measures.put({ ...cur, deletedAt: t, updatedAt: t })
-        for (const p of (await photosOf(cur.jobId)).filter((p) => p.measureId === id)) await db.photos.put({ ...p, blob: new Blob(), thumb: new Blob(), original: undefined, deletedAt: t, updatedAt: t })
+        for (const p of (await photosOf(cur.jobId)).filter((p) => p.measureId === id)) await db.photos.put({ ...p, blob: new Blob(), thumb: new Blob(), original: undefined, full: undefined, deletedAt: t, updatedAt: t })
         await audit(db, 'measure', id, 'delete', cur)
       })
     },

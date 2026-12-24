@@ -22,7 +22,7 @@ test('a new photo can be marked up (pen, arrow, circle, box, text) before it is 
   const preview = page.getByRole('dialog', { name: '¿Usar esta foto?' })
   await preview.getByRole('button', { name: 'Marcar o escribir en la foto' }).click()
 
-  const editor = page.getByRole('dialog', { name: 'Marcar la foto' })
+  const editor = page.getByRole('dialog', { name: 'Editar foto' })
   const canvas = editor.getByTestId('editor-canvas')
   await expect(canvas).toBeVisible()
   await drag(page, canvas, [0.1, 0.8], [0.3, 0.6]) // pen (default)
@@ -50,12 +50,12 @@ test('a new photo can be marked up (pen, arrow, circle, box, text) before it is 
 
   // The marks show on the preview and the button now says so.
   await expect(preview.locator('svg[data-shapes="5"]')).toBeVisible()
-  await expect(preview.getByRole('button', { name: 'Editar marcas' })).toBeVisible()
+  await expect(preview.getByRole('button', { name: 'Editar foto' })).toBeVisible()
   // Reopening and cancelling with changes asks first; discarding keeps what was saved.
-  await preview.getByRole('button', { name: 'Editar marcas' }).click()
+  await preview.getByRole('button', { name: 'Editar foto' }).click()
   await page.getByRole('button', { name: 'Borrar anotaciones' }).click()
-  await page.getByRole('dialog', { name: 'Marcar la foto' }).getByRole('button', { name: 'Cancelar' }).click()
-  await page.getByRole('dialog', { name: '¿Descartar las marcas?' }).getByRole('button', { name: 'Descartar' }).click()
+  await page.getByRole('dialog', { name: 'Editar foto' }).getByRole('button', { name: 'Cancelar' }).click()
+  await page.getByRole('dialog', { name: '¿Descartar los cambios?' }).getByRole('button', { name: 'Descartar' }).click()
   await expect(preview.locator('svg[data-shapes="5"]')).toBeVisible()
 
   await preview.getByRole('button', { name: 'Confirmar' }).click()
@@ -156,7 +156,7 @@ test('a mark can be picked again to move it, recolor it, edit its text or delete
   await page.getByTestId('photo-camera-input').setInputFiles({ name: 'part.png', mimeType: 'image/png', buffer: PNG })
   const preview = page.getByRole('dialog', { name: '¿Usar esta foto?' })
   await preview.getByRole('button', { name: 'Marcar o escribir en la foto' }).click()
-  const editor = page.getByRole('dialog', { name: 'Marcar la foto' })
+  const editor = page.getByRole('dialog', { name: 'Editar foto' })
   const canvas = editor.getByTestId('editor-canvas')
   await editor.getByRole('button', { name: 'Cuadro' }).click()
   await drag(page, canvas, [0.1, 0.1], [0.3, 0.3])
@@ -186,7 +186,7 @@ test('a mark can be picked again to move it, recolor it, edit its text or delete
   await canvas.click({ position: { x: b.width * 0.52, y: b.height * 0.8 } })
   await editor.getByRole('button', { name: 'Editar texto' }).click()
   await editor.getByTestId('editor-text').fill('Golpe fuerte')
-  await editor.getByRole('button', { name: 'Guardar', exact: true }).first().click()
+  await editor.getByRole('button', { name: 'Cambiar' }).click()
   await expect(canvas.locator('svg text')).toHaveText('Golpe fuerte')
   // While a text is being edited the photo is still: tapping the box neither picks it nor
   // takes the edit, and there is no delete or undo that could lose what is typed.
@@ -196,7 +196,7 @@ test('a mark can be picked again to move it, recolor it, edit its text or delete
   await canvas.click({ position: { x: b.width * 0.6, y: b.height * 0.4 } })
   await expect(editor.getByRole('button', { name: 'Borrar esta marca' })).toHaveCount(0)
   await expect(editor.getByRole('button', { name: 'Deshacer' })).toBeDisabled()
-  await editor.getByRole('button', { name: 'Guardar', exact: true }).first().click()
+  await editor.getByRole('button', { name: 'Cambiar' }).click()
   await expect(canvas.locator('svg text')).toHaveText('Golpe arriba')
   await expect(canvas.locator('svg rect')).toHaveCount(1)
   // A mark dragged past the edge stops at the edge, so it can be picked again.
@@ -230,7 +230,7 @@ test('a dimension takes its value in the middle, and each end can be moved on it
   await page.getByTestId('photo-camera-input').setInputFiles({ name: 'part.png', mimeType: 'image/png', buffer: PNG })
   const preview = page.getByRole('dialog', { name: '¿Usar esta foto?' })
   await preview.getByRole('button', { name: 'Marcar o escribir en la foto' }).click()
-  const editor = page.getByRole('dialog', { name: 'Marcar la foto' })
+  const editor = page.getByRole('dialog', { name: 'Editar foto' })
   const canvas = editor.getByTestId('editor-canvas')
   const line = canvas.locator('svg g[data-dim] line')
   const at = async (a: string) => Number(await line.getAttribute(a)) / (a.startsWith('x') ? 40 : 30)
