@@ -80,7 +80,7 @@ export type Shape =
   | { kind: 'text'; x: number; y: number; text: string; color: string; size?: number }
   | Dim
 
-/** A dimension: a line with an arrowhead at each end and the measured value in the middle. */
+/** A dimension: a line with a bar across each end, which says from where to where it was measured, and the measured value in the middle. */
 export interface Dim { kind: 'dim'; x1: number; y1: number; x2: number; y2: number; text: string; color: string; w?: number; size?: number }
 
 /** What a stroke is drawn with (1.60); without it, the pencil. The highlighter lets the photo show through. */
@@ -105,11 +105,11 @@ export const DIM_TEXT_MAX = 20
 /** Colors offered in the editor: yellow, red, green, blue, white, black. */
 export const SHAPE_COLORS = ['#FFC21A', '#FF3B3B', '#3CCB7F', '#3D8BFF', '#FFFFFF', '#111111'] as const
 
-/** Arrowhead triangle (pixel coords) for a line ending at (x2, y2), and where the shaft should stop. `share` caps the head's part of the line. */
-export function arrowHead(x1: number, y1: number, x2: number, y2: number, sw: number, share = 0.6) {
+/** Arrowhead triangle (pixel coords) for a line ending at (x2, y2), and where the shaft should stop. */
+export function arrowHead(x1: number, y1: number, x2: number, y2: number, sw: number) {
   const a = Math.atan2(y2 - y1, x2 - x1)
   const len = Math.hypot(x2 - x1, y2 - y1)
-  const h = Math.min(sw * 4.5, len * share)
+  const h = Math.min(sw * 4.5, len * 0.6)
   const spread = 0.45
   const pts: [number, number][] = [
     [x2, y2],
@@ -120,6 +120,9 @@ export function arrowHead(x1: number, y1: number, x2: number, y2: number, sw: nu
   return { pts, shaftEnd: [x2 - back * Math.cos(a), y2 - back * Math.sin(a)] as [number, number] }
 }
 
+/** Half the length of the bar across each end of a dimension, in pixels of a photo with that long side. */
+const barHalf = (sw: number, long: number) => Math.max(sw * 4.5, long * 0.03)
+
 /**
  * Everything needed to draw a dimension, in pixels of a photo width×height. The value sits on
  * the middle of the line, upright. When the line is so short that the value would hide it,
@@ -129,26 +132,23 @@ export function dimLayout(s: Dim, width: number, height: number, measure: Measur
   const L = Math.max(width, height)
   const sw = (s.w ?? DEFAULT_SHAPE_W) * L
   const [x1, y1, x2, y2] = [s.x1 * width, s.y1 * height, s.x2 * width, s.y2 * height]
-  const line = {
-    sw,
-    start: arrowHead(x2, y2, x1, y1, sw, 0.3),
-    end: arrowHead(x1, y1, x2, y2, sw, 0.3),
-  }
+  const len = Math.hypot(x2 - x1, y2 - y1)
+  const [ux, uy] = len ? [(x2 - x1) / len, (y2 - y1) / len] : [1, 0]
+  const bar = barHalf(sw, L)
+  const across = (x: number, y: number) => [[x - uy * bar, y + ux * bar], [x + uy * bar, y - ux * bar]] as [[number, number], [number, number]]
+  const line = { sw, start: [x1, y1] as [number, number], end: [x2, y2] as [number, number], bars: [across(x1, y1), across(x2, y2)] }
   // Left out of a cropped photo: its value must not come back at the edge.
   const outside = Math.max(x1, x2) < 0 || Math.min(x1, x2) > width || Math.max(y1, y2) < 0 || Math.min(y1, y2) > height
   if (!s.text || outside) return { ...line, label: null }
   const fs = (s.size ?? DEFAULT_TEXT_SIZE) * L
   const w = measure(s.text, fs) + fs * 0.7
   const h = fs * 1.35
-  const len = Math.hypot(x2 - x1, y2 - y1)
-  const [ux, uy] = len ? [(x2 - x1) / len, (y2 - y1) / len] : [1, 0]
   let [cx, cy] = [(x1 + x2) / 2, (y1 + y2) / 2]
   // How much of the line the value covers when centered on it.
   const covered = Math.min(ux ? w / Math.abs(ux) : Infinity, uy ? h / Math.abs(uy) : Infinity)
-  const head = Math.min(sw * 4.5, len * 0.3)
-  if (covered + head * 3 > len) {
-    // Clear of the arrowheads: half the box seen from the line, plus the width of a head.
-    const off = (w / 2) * Math.abs(uy) + (h / 2) * Math.abs(ux) + sw * 2.6
+  if (covered + sw * 8 > len) {
+    // Clear of the bars: half the box seen from the line, plus half a bar.
+    const off = (w / 2) * Math.abs(uy) + (h / 2) * Math.abs(ux) + bar + sw
     const fits = (side: number) => {
       const [x, y] = [cx - uy * off * side, cy + ux * off * side]
       return x - w / 2 >= 0 && x + w / 2 <= width && y - h / 2 >= 0 && y + h / 2 <= height
@@ -216,8 +216,8 @@ export function markPath(s: Exclude<Shape, { kind: 'text' }>, width: number, hei
   if (s.kind === 'ellipse') return { d: oval((x1 + x2) / 2, (y1 + y2) / 2, Math.abs(x2 - x1) / 2, Math.abs(y2 - y1) / 2), sw, solid: false }
   if (s.kind === 'rect') return { d: poly([[x1, y1], [x2, y1], [x2, y2], [x1, y2]]), sw, solid: false }
   if (s.kind === 'dim') {
-    const a = arrowHead(x2, y2, x1, y1, sw, 0.3), b = arrowHead(x1, y1, x2, y2, sw, 0.3)
-    return { d: `M${a.shaftEnd.join(',')} L${b.shaftEnd.join(',')} ${poly(a.pts)} ${poly(b.pts)}`, sw, solid: false }
+    const { start, end, bars } = dimLayout({ ...s, text: '' }, width, height, () => 0)
+    return { d: [[start, end], ...bars].map(([a, b]) => `M${a!.join(',')} L${b!.join(',')}`).join(' '), sw, solid: false }
   }
   const { pts, shaftEnd } = arrowHead(x1, y1, x2, y2, sw)
   const len = Math.hypot(x2 - x1, y2 - y1) || 1

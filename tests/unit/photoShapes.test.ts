@@ -54,7 +54,12 @@ describe('dimensions', () => {
   const dim = (o: Partial<Dim> = {}): Dim => ({ kind: 'dim', x1: 0.2, y1: 0.5, x2: 0.8, y2: 0.5, text: '51.4', color: '#FFC21A', ...o })
 
   it('puts the value right in the middle of the line', () => {
-    const { label } = dimLayout(dim({ y2: 0.7 }), W, H, measure)
+    const { label, bars } = dimLayout(dim({ y2: 0.7 }), W, H, measure)
+    // A bar across each end, centered on the exact point measured.
+    const [p, q] = bars[0]!
+    expect([(p[0] + q[0]) / 2 / W, (p[1] + q[1]) / 2 / H]).toEqual([expect.closeTo(dim({ y2: 0.7 }).x1, 6), expect.closeTo(dim({ y2: 0.7 }).y1, 6)])
+    expect((p[0] - q[0]) * 0.6 * W + (p[1] - q[1]) * 0.2 * H).toBeCloseTo(0, 6) // square to the line
+    expect(Math.hypot(p[0] - q[0], p[1] - q[1])).toBeGreaterThan(0.05 * Math.max(W, H))
     expect(label!.cx).toBeCloseTo(500)
     expect(label!.cy).toBeCloseTo(300)
   })

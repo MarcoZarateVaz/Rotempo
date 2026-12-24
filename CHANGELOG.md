@@ -8,6 +8,7 @@
 ### Cambiado
 - **El menú del editor se desliza,** como en los editores de los teléfonos: **Dibujar, Formas, Texto, Cota, Mover** y **Recortar**. Al elegir uno, arriba aparecen sus opciones con animación: los lápices suben, o entran la flecha, el círculo y el cuadro.
 - **Los colores y el grosor se despliegan** al tocar el círculo de color, o al tocar otra vez el lápiz o la forma en uso. Se vuelven a cerrar al dibujar.
+- **La cota ya no lleva flechas:** tiene una raya atravesada en cada extremo, que marca de dónde a dónde va la medida. También en el PDF y en las cotas que ya estaban puestas.
 - Con "reducir movimiento" activado en el teléfono, todo aparece sin animación.
 
 ## [1.59.0] - 2026-12-24 · Editor de fotos nuevo, con zoom y recorte

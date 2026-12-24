@@ -62,15 +62,9 @@ export function drawShapes(ctx: CanvasRenderingContext2D, shapes: Shape[], width
       ctx.restore()
     }
     if (s.kind === 'dim') {
-      const { sw, start, end, label: b } = dimLayout(s, width, height, measureText)
+      const { sw, label: b } = dimLayout(s, width, height, measureText)
       ctx.lineWidth = sw
-      ctx.beginPath()
-      ctx.moveTo(...start.shaftEnd); ctx.lineTo(...end.shaftEnd); ctx.stroke()
-      for (const { pts } of [start, end]) {
-        ctx.beginPath()
-        ctx.moveTo(...pts[0]!); ctx.lineTo(...pts[1]!); ctx.lineTo(...pts[2]!); ctx.closePath()
-        ctx.fill()
-      }
+      ctx.stroke(path)
       if (b) {
         ctx.fillStyle = outline(s.color)
         ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, b.h * 0.25); ctx.fill()
