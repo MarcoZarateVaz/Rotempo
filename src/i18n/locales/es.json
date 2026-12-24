@@ -647,6 +647,12 @@
     },
     "clear": "Borrar anotaciones",
     "color": "Color",
+    "dimStyle": {
+      "bars": "Rayas",
+      "guides": "Guías",
+      "arrows": "Flechas",
+      "dots": "Puntos"
+    },
     "tip": {
       "pencil": "Lápiz",
       "marker": "Marcador",
@@ -705,6 +711,7 @@
       "title": "Editar foto",
       "redo": "Rehacer",
       "tools": "Herramientas",
+      "dimStyles": "Tipo de cota",
       "pens": "Lápices",
       "paint": "Color y grosor",
       "size": "Grosor",

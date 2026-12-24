@@ -647,6 +647,12 @@
     },
     "clear": "Cancella annotazioni",
     "color": "Colore",
+    "dimStyle": {
+      "bars": "Trattini",
+      "guides": "Guide",
+      "arrows": "Frecce",
+      "dots": "Punti"
+    },
     "tip": {
       "pencil": "Matita",
       "marker": "Pennarello",
@@ -705,6 +711,7 @@
       "title": "Modifica foto",
       "redo": "Ripeti",
       "tools": "Strumenti",
+      "dimStyles": "Tipo di quota",
       "pens": "Penne",
       "paint": "Colore e spessore",
       "size": "Spessore",

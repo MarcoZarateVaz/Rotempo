@@ -259,6 +259,18 @@ test('a dimension takes its value in the middle, and each end can be moved on it
   await expect(value).toHaveText('51.4')
   expect(Number(await value.getAttribute('x')) / 40).toBeCloseTo(0.5, 1)
 
+  // Its kind can be changed once placed, and undone.
+  const mark = canvas.locator('svg g[data-dim]')
+  await expect(mark).toHaveAttribute('data-style', 'bars')
+  await editor.getByRole('button', { name: 'Flechas' }).click()
+  await expect(mark).toHaveAttribute('data-style', 'arrows')
+  await editor.getByRole('button', { name: 'Guías' }).click()
+  await expect(mark).toHaveAttribute('data-style', 'guides')
+  await editor.getByRole('button', { name: 'Deshacer' }).click()
+  await editor.getByRole('button', { name: 'Deshacer' }).click()
+  await expect(mark).toHaveAttribute('data-style', 'bars')
+  await canvas.click({ position: { x: b.width * 0.1, y: b.height * 0.5 } })
+
   // The start moves alone and the value follows the middle; undo brings it back.
   const x2 = await at('x2')
   await drag(page, canvas, [0.1, 0.5], [0.3, 0.5])

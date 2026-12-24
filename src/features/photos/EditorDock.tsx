@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { CropIcon, DimensionIcon, MoveIcon, PencilIcon, ShapesIcon, TextIcon } from '../../ui/icons'
 import { SlidingMark } from '../../ui/Moving'
 import { calm } from '../../ui/motion'
-import { SHAPE_COLORS, type PenTip, type Shape } from '../../domain/photos'
+import { SHAPE_COLORS, type DimStyle, type PenTip, type Shape } from '../../domain/photos'
 import { ShapesOverlay } from './ShapesOverlay'
 
 export type Tool = 'move' | 'pen' | 'arrow' | 'ellipse' | 'rect' | 'dim' | 'text'
@@ -15,6 +15,7 @@ const MENU = [
 ] as const
 type Entry = (typeof MENU)[number]['id']
 const TIPS: (PenTip | undefined)[] = [undefined, 'marker', 'glow']
+const STYLES: (DimStyle | undefined)[] = ['bars', 'guides', undefined, 'dots']
 const SIZE_KEYS = ['thin', 'medium', 'thick'] as const
 
 const isFigure = (t: Tool): t is Figure => (FIGURES as readonly Tool[]).includes(t)
@@ -24,14 +25,22 @@ const sample = (kind: Figure, color: string): Shape => kind === 'arrow'
   ? { kind, x1: 0.22, y1: 0.84, x2: 0.78, y2: 0.14, color, w: 0.075 }
   : { kind, x1: 0.2, y1: 0.14, x2: 0.8, y2: 0.86, color, w: 0.062 }
 
+const dimSample = (style: DimStyle | undefined, color: string): Shape => {
+  const y = style === 'guides' ? 0.94 : 0.5 // its line goes above
+  return { kind: 'dim', x1: 0.12, y1: y, x2: 0.88, y2: y, text: '', color, style, ...(style === 'guides' ? { w: 0.04, size: 0.1 } : { w: 0.05, size: 0.22 }) }
+}
+
 /**
  * The bottom of the photo editor, like the editor of a phone: a menu that slides sideways and, above it, a tray with what
  * the chosen tool offers (the pens, the figures or how it is used). The drop of paint at the right unfolds the colors and
  * the thickness in the same tray, so nothing covers the photo.
  */
-export function EditorDock({ tool, tip, color, sizeIx, hint, paint, onPaint, onTool, onTip, onColor, onSize, onCrop }: {
+export function EditorDock({ tool, tip, dim, dimStyle, color, sizeIx, hint, paint, onPaint, onTool, onTip, onDimStyle, onColor, onSize, onCrop }: {
   tool: Tool
   tip?: PenTip
+  /** A dimension is being made or is picked: its styles are offered. */
+  dim: boolean
+  dimStyle?: DimStyle
   color: string
   sizeIx: number
   /** How the tool is used, for those with nothing to choose. */
@@ -41,6 +50,7 @@ export function EditorDock({ tool, tip, color, sizeIx, hint, paint, onPaint, onT
   onPaint: (open: boolean) => void
   onTool: (t: Tool) => void
   onTip: (t?: PenTip) => void
+  onDimStyle: (s?: DimStyle) => void
   onColor: (c: string) => void
   onSize: (ix: number) => void
   onCrop: () => void
@@ -105,6 +115,17 @@ export function EditorDock({ tool, tip, color, sizeIx, hint, paint, onPaint, onT
         ))}
       </div>
     )
+  } else if (dim) {
+    tray = (
+      <div key="dim" className="grid grid-cols-4 items-center gap-2" role="group" aria-label={t('photos.editor.dimStyles')}>
+        {STYLES.map((id, i) => (
+          <button key={i} type="button" aria-pressed={dimStyle === id} onClick={() => (dimStyle === id ? onPaint(true) : onDimStyle(id))} className="key unfold h-[4.75rem] min-w-0 flex-col gap-1 text-[0.8125rem] font-semibold" style={{ '--i': i } as CSSProperties}>
+            <span aria-hidden className="relative h-9 w-[3.25rem]"><ShapesOverlay shapes={[dimSample(id, color)]} width={60} height={36} /></span>
+            {t(`photos.dimStyle.${id ?? 'arrows'}`)}
+          </button>
+        ))}
+      </div>
+    )
   } else {
     tray = <p key={tool} className="grid place-items-center text-balance px-2 text-center text-[0.9375rem] font-medium leading-snug">{hint}</p>
   }
@@ -113,7 +134,7 @@ export function EditorDock({ tool, tip, color, sizeIx, hint, paint, onPaint, onT
     <div className="mx-auto flex h-[5.75rem] max-w-xl items-center gap-3 px-4">
       {/* Clipped only sideways, for the tray that slides; the glow of a button may go past the top. */}
       <div className="h-full min-w-0 flex-1 [clip-path:inset(-12px_-4px_-12px_-16px)]">
-        <div key={paint ? 'paint' : entry} className={`grid h-full ${paint ? '' : was.side}`}>{tray}</div>
+        <div key={paint ? 'paint' : dim ? 'dim' : entry} className={`grid h-full ${paint ? '' : was.side}`}>{tray}</div>
       </div>
       <button type="button" className="paint-drop shrink-0" aria-expanded={paint} aria-label={t('photos.editor.paint')} title={t('photos.editor.paint')} onClick={() => onPaint(!paint)} data-testid="editor-paint"
         style={{ '--paint': color, '--at': sizeIx } as CSSProperties}><span aria-hidden /></button>

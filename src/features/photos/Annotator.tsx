@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckIcon, CropIcon, EraserIcon, PencilIcon, RedoIcon, TrashIcon, UndoIcon, XIcon, ZoomInIcon, ZoomOutIcon } from '../../ui/icons'
 import {
-  DIM_TEXT_MAX, SHAPE_COLORS, SHAPE_TEXT_MAX, SHAPE_WIDTHS, TEXT_SIZES, WHOLE, cropSize, dimPart, hitShape, moveDimEnd, moveShape, penScale, sameCrop, shapeBounds, shapeIsVisible, shapesToCrop, type Crop, type Dim, type PenTip, type Shape,
+  DIM_TEXT_MAX, SHAPE_COLORS, SHAPE_TEXT_MAX, SHAPE_WIDTHS, TEXT_SIZES, WHOLE, cropSize, dimPart, hitShape, moveDimEnd, moveShape, penScale, sameCrop, shapeBounds, shapeIsVisible, shapesToCrop, type Crop, type Dim, type DimStyle, type PenTip, type Shape,
 } from '../../domain/photos'
 import { useSettings } from '../../stores/settingsStore'
 import { useBlobUrl } from '../../ui/useBlobUrl'
@@ -26,6 +26,15 @@ const DRAWING_PX = 30
 /** Corners of the screen left for the photo (the zoom has the fourth one) as [right, top, classes], in order of preference. */
 const CORNERS = [[true, true, 'right-3 top-3'], [false, true, 'left-3 top-3'], [false, false, 'left-3 bottom-3']] as const
 
+/** The kind of dimension used last on this device: the next photo starts with it. */
+const STYLE_KEY = 'rotempo.dimStyle'
+const lastStyle = (): DimStyle | undefined => {
+  try {
+    const v = localStorage.getItem(STYLE_KEY)
+    return v === 'arrows' ? undefined : v === 'guides' || v === 'dots' ? v : 'bars'
+  } catch { return 'bars' }
+}
+
 /** Photo size after EXIF rotation, when the caller does not know it yet (a photo not saved). */
 function useImageSize(blob: Blob, known?: { width: number; height: number }) {
   const [size, setSize] = useState(known ?? null)
@@ -40,7 +49,7 @@ function useImageSize(blob: Blob, known?: { width: number; height: number }) {
 
 /**
  * Small photo editor: three pens (pencil, marker, highlighter), arrows, circles, boxes, dimensions and text, in six colors and
- * three sizes, with undo and redo. A dimension is a line whose value is typed on release; its ends
+ * three sizes, with undo and redo. A dimension is a line, in one of four styles, whose value is typed on release; its ends
  * can be moved one by one, with a magnifier. With Move, a mark is picked by tapping it, then dragged, recolored,
  * resized, edited (text) or deleted. The original pixels are never changed: the marks are saved as
  * shapes on top and burned into the photo only for the PDF. Two fingers (or the buttons, or the wheel) zoom in
@@ -75,6 +84,7 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
   const drag = useRef<{ start: { x: number; y: number }; idx: number; orig: Shape; before: Shape[]; moved: boolean; end?: 'start' | 'end' } | null>(null)
   const [tool, setTool] = useState<Tool>('pen')
   const [tip, setTip] = useState<PenTip>()
+  const [dimStyle, setDimStyle] = useState(lastStyle)
   /** The colors and thicknesses are unfolded. */
   const [paint, setPaint] = useState(false)
   const [color, setColor] = useState<string>(SHAPE_COLORS[0])
@@ -180,7 +190,7 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
     if (tool === 'pen') setDraft({ kind: 'pen', pts: [p.x, p.y], color, w: w * penScale(tip), ...(tip && { tip }) })
     else if (tool === 'dim') {
       setSelected(null)
-      setDraft({ kind: 'dim', x1: p.x, y1: p.y, x2: p.x, y2: p.y, text: '', color, w, size: TEXT_SIZES[sizeIx] })
+      setDraft({ kind: 'dim', x1: p.x, y1: p.y, x2: p.x, y2: p.y, text: '', color, w, size: TEXT_SIZES[sizeIx], ...(dimStyle && { style: dimStyle }) })
       setLoupe({ ...p, w: r.width, h: r.height })
     }
     else setDraft({ kind: tool, x1: p.x, y1: p.y, x2: p.x, y2: p.y, color, w })
@@ -341,6 +351,12 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
     if (pending) setPending({ ...pending, color: c })
     else patchSelected((s) => ({ ...s, color: c }))
   }
+  const pickDimStyle = (style?: DimStyle) => {
+    setDimStyle(style)
+    try { localStorage.setItem(STYLE_KEY, style ?? 'arrows') } catch { /* private mode: just not remembered */ }
+    if (pending) setPending({ ...pending, style })
+    else if (sel?.kind === 'dim') patchSelected((s) => (s.kind === 'dim' ? { ...s, style } : s))
+  }
   const pickSize = (i: number) => {
     setSizeIx(i)
     if (pending) setPending({ ...pending, w: SHAPE_WIDTHS[i], size: TEXT_SIZES[i] })
@@ -461,6 +477,10 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
                   <button type="button" className="key h-12 w-12 !text-alert" onClick={removeSelected} aria-label={t('photos.editor.deleteMark')} title={t('photos.editor.deleteMark')}><TrashIcon size={20} /></button>
                 </div>
               )}
+              {(tool === 'dim' || activeDim) && !loupe && !draft && (
+                // The tray is full with the styles, so how it is used goes over the photo.
+                <p className="page-fade pointer-events-none absolute bottom-3 left-3 right-20 flex"><span className="rounded-2xl bg-[#041214]/80 px-3.5 py-2 text-sm font-medium leading-snug text-white ring-1 ring-white/15">{t(`photos.editor.hint.${hint}`)}</span></p>
+              )}
               {!loupe && !draft && (
                 <div className="absolute bottom-3 right-3 flex items-center rounded-full bg-[#041214]/80 text-white shadow-lg ring-1 ring-white/15 backdrop-blur" role="group" aria-label={t('photos.editor.zoom')} onPointerDown={(e) => e.stopPropagation()}>
                   {view.z > 1 && (<>
@@ -483,8 +503,8 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
               <button type="button" className="key key-lit h-14 gap-2 px-1 font-bold" disabled={sameCrop(cropping, crop)} onClick={applyCrop} data-testid="editor-crop"><CropIcon size={20} />{t('photos.editor.crop')}</button>
             </div>
           </>) : (
-            <EditorDock tool={tool} tip={tip} color={color} sizeIx={sizeIx} hint={t(`photos.editor.hint.${hint}`)} paint={paint} onPaint={setPaint}
-              onTool={pickTool} onTip={setTip} onColor={pickColor} onSize={pickSize} onCrop={startCrop} />
+            <EditorDock tool={tool} tip={tip} dim={tool === 'dim' || activeDim !== null} dimStyle={activeDim ? activeDim.style : dimStyle} color={color} sizeIx={sizeIx} hint={t(`photos.editor.hint.${hint}`)} paint={paint} onPaint={setPaint}
+              onTool={pickTool} onTip={setTip} onDimStyle={pickDimStyle} onColor={pickColor} onSize={pickSize} onCrop={startCrop} />
           )}
         </div>
       </div>

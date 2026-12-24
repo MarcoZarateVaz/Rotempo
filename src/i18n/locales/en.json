@@ -647,6 +647,12 @@
     },
     "clear": "Clear annotations",
     "color": "Colour",
+    "dimStyle": {
+      "bars": "Bars",
+      "guides": "Guides",
+      "arrows": "Arrows",
+      "dots": "Dots"
+    },
     "tip": {
       "pencil": "Pencil",
       "marker": "Marker",
@@ -705,6 +711,7 @@
       "title": "Edit photo",
       "redo": "Redo",
       "tools": "Tools",
+      "dimStyles": "Kind of measurement",
       "pens": "Pens",
       "paint": "Colour and thickness",
       "size": "Thickness",

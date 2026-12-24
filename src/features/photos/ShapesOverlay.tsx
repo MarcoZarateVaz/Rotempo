@@ -22,12 +22,13 @@ export function ShapesOverlay({ shapes, width, height }: { shapes: Shape[]; widt
             strokeLinecap="round" strokeLinejoin="round" opacity={e.alpha} />
         ))
         if (s.kind === 'dim') {
-          const { sw, start, end, bars, label: b } = dimLayout(s, width, height, measureText)
+          const { sw, line: [from, to], strokes, solid: ends, label: b } = dimLayout(s, width, height, measureText)
           return (
-            <g key={i} data-dim={s.text}>
+            <g key={i} data-dim={s.text} data-style={s.style ?? 'arrows'}>
               {edge}
-              <line x1={start[0]} y1={start[1]} x2={end[0]} y2={end[1]} stroke={s.color} strokeWidth={sw} strokeLinecap="round" />
-              {bars.map(([p, q], k) => <path key={k} data-bar d={`M${p.join(',')} L${q.join(',')}`} stroke={s.color} strokeWidth={sw} strokeLinecap="round" />)}
+              <line x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} stroke={s.color} strokeWidth={sw} strokeLinecap="round" />
+              {strokes && <path d={strokes} stroke={s.color} strokeWidth={sw} strokeLinecap="round" />}
+              {ends && <path d={ends} fill={s.color} />}
               {b && <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={b.h * 0.25} fill={outline(s.color)} />}
               {b && <text x={b.cx} y={b.cy} fill={s.color} fontSize={b.fs} fontWeight={700} fontFamily={FONT} textAnchor="middle" dominantBaseline="middle">{s.text}</text>}
             </g>
