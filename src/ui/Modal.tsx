@@ -12,6 +12,8 @@ interface Props {
   sheet?: boolean
   /** Near the top edge, still in sight above a phone's keyboard while a list under it gets shorter. */
   top?: boolean
+  /** The whole screen, with nothing around the content: the title is only read aloud. */
+  full?: boolean
 }
 
 /**
@@ -19,7 +21,7 @@ interface Props {
  * An open <dialog> sits above everything and blocks the rest of the page, the lock screen included:
  * while the app is locked it is put away, and it comes back with what was typed after the PIN.
  */
-export function Modal({ open, title, onClose, children, footer, wide, sheet, top }: Props) {
+export function Modal({ open, title, onClose, children, footer, wide, sheet, top, full }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const covered = useCovered()
   const shown = open && !covered
@@ -37,9 +39,10 @@ export function Modal({ open, title, onClose, children, footer, wide, sheet, top
         onClose?.()
       }}
       aria-label={title}
-      className={`modal ${sheet ? 'modal-sheet' : ''} m-auto ${top ? 'mt-4' : ''} w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-md'} ${sheet ? 'max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:pb-[env(safe-area-inset-bottom)]' : ''} rounded-2xl border border-border bg-surface-2 p-0 text-text shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-[2px]`}
+      className={full ? 'modal m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden border-0 bg-transparent p-0 text-text' : `modal ${sheet ? 'modal-sheet' : ''} m-auto ${top ? 'mt-4' : ''} w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-md'} ${sheet ? 'max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:pb-[env(safe-area-inset-bottom)]' : ''} rounded-2xl border border-border bg-surface-2 p-0 text-text shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-[2px]`}
     >
-      {open && (
+      {open && full && children}
+      {open && !full && (
         <div className="flex max-h-[85vh] flex-col">
           <h2 className="border-b border-border px-5 py-3.5 text-lg font-semibold tracking-tight">{title}</h2>
           <div className="overflow-y-auto px-5 py-4">{children}</div>

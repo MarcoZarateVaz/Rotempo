@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties, type PointerEvent } from 'react'
+import { useRef, type PointerEvent } from 'react'
 import { dragCrop, type Crop, type CropHandle, type Shape } from '../../domain/photos'
 import { ShapesOverlay } from './ShapesOverlay'
 
@@ -8,7 +8,7 @@ const TOUCH_PX = 30
 const HANDLES: [CropHandle, number, number][] = [['nw', 0, 0], ['ne', 1, 0], ['sw', 0, 1], ['se', 1, 1], ['n', 0.5, 0], ['s', 0.5, 1], ['w', 0, 0.5], ['e', 1, 0.5]]
 
 /** The whole photo with the part to keep in a frame: its corners and sides are dragged, and inside it moves whole. */
-export function CropFrame({ url, width, height, shapes, crop, onChange, style }: {
+export function CropFrame({ url, width, height, shapes, crop, onChange }: {
   url: string
   width: number
   height: number
@@ -16,7 +16,6 @@ export function CropFrame({ url, width, height, shapes, crop, onChange, style }:
   shapes: Shape[]
   crop: Crop
   onChange: (c: Crop) => void
-  style: CSSProperties
 }) {
   const box = useRef<HTMLDivElement>(null)
   const drag = useRef<{ id: number; handle: CropHandle; from: Crop; x: number; y: number } | null>(null)
@@ -45,10 +44,11 @@ export function CropFrame({ url, width, height, shapes, crop, onChange, style }:
   }
   const up = (e: PointerEvent) => { if (drag.current?.id === e.pointerId) drag.current = null }
   return (
-    // The padding lets a finger take a corner that is at the edge of the photo.
-    <div className="-m-3 touch-none select-none p-3" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-      <div ref={box} data-testid="editor-crop-photo" className="relative mx-auto bg-surface-3" style={style}>
-        <div className="absolute inset-0 overflow-hidden rounded-lg">
+    // The room around the photo lets a finger take a corner that is at its edge.
+    <div className="grid h-full w-full touch-none select-none place-items-center p-5" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+      <div ref={box} data-testid="editor-crop-photo" className="relative bg-surface-3 shadow-2xl"
+        style={{ aspectRatio: `${width}/${height}`, width: `min(100cqw - 2.5rem, (100cqh - 2.5rem) * ${width / height})` }}>
+        <div className="absolute inset-0 overflow-hidden">
           <img src={url} alt="" className="h-full w-full" draggable={false} />
           <ShapesOverlay shapes={shapes} width={width} height={height} />
           <span aria-hidden data-testid="editor-crop-area" className="pointer-events-none absolute border border-white shadow-[0_0_0_9999px_rgba(0,0,0,.6)]"

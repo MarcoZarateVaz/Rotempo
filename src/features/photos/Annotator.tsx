@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowIcon, BrushIcon, CircleIcon, CropIcon, DimensionIcon, EraserIcon, MoveIcon, PencilIcon, RectIcon, RedoIcon, TextIcon, TrashIcon, UndoIcon, ZoomInIcon, ZoomOutIcon } from '../../ui/icons'
+import { CheckIcon, CropIcon, EraserIcon, MoveIcon, PencilIcon, RedoIcon, TrashIcon, UndoIcon, XIcon, ZoomInIcon, ZoomOutIcon } from '../../ui/icons'
 import {
   DIM_TEXT_MAX, SHAPE_COLORS, SHAPE_TEXT_MAX, SHAPE_WIDTHS, TEXT_SIZES, WHOLE, cropSize, dimPart, hitShape, moveDimEnd, moveShape, sameCrop, shapeBounds, shapeIsVisible, shapesToCrop, type Crop, type Dim, type Shape,
 } from '../../domain/photos'
+import { useSettings } from '../../stores/settingsStore'
 import { useBlobUrl } from '../../ui/useBlobUrl'
 import { Modal } from '../../ui/Modal'
-import { Button } from '../../ui/Button'
 import { ConfirmDialog } from '../../ui/ConfirmDialog'
 import { CropFrame } from './CropFrame'
 import { ShapesOverlay } from './ShapesOverlay'
@@ -15,15 +15,18 @@ import { measureText } from './renderShapes'
 
 interface Edit { shapes: Shape[]; crop: Crop }
 type Tool = 'move' | 'pen' | 'arrow' | 'ellipse' | 'rect' | 'dim' | 'text'
-const TOOLS: { id: Tool; icon: typeof ArrowIcon }[] = [
-  { id: 'move', icon: MoveIcon },
-  { id: 'pen', icon: BrushIcon },
-  { id: 'arrow', icon: ArrowIcon },
-  { id: 'ellipse', icon: CircleIcon },
-  { id: 'rect', icon: RectIcon },
-  { id: 'dim', icon: DimensionIcon },
-  { id: 'text', icon: TextIcon },
-]
+const TOOLS: Tool[] = ['move', 'pen', 'arrow', 'ellipse', 'rect', 'dim', 'text']
+/** What each tool draws, shown on its button in the color picked. On a 60×36 face. */
+const sample = (id: Exclude<Tool, 'move'>, color: string): Shape => {
+  const w = 0.062
+  switch (id) {
+    case 'pen': return { kind: 'pen', pts: [0.16, 0.7, 0.24, 0.3, 0.36, 0.25, 0.42, 0.6, 0.52, 0.78, 0.62, 0.4, 0.72, 0.22, 0.84, 0.36], color, w }
+    case 'text': return { kind: 'text', x: 0.22, y: 0.53, text: 'Aa', color, size: 0.46 }
+    case 'dim': return { kind: 'dim', x1: 0.04, y1: 0.5, x2: 0.96, y2: 0.5, text: '51', color, w: 0.03, size: 0.25 }
+    case 'arrow': return { kind: 'arrow', x1: 0.22, y1: 0.84, x2: 0.78, y2: 0.14, color, w: 0.075 }
+    default: return { kind: id, x1: 0.2, y1: 0.14, x2: 0.8, y2: 0.86, color, w }
+  }
+}
 const SIZE_KEYS = ['thin', 'medium', 'thick'] as const
 /** How far from a mark a fingertip still picks it, in screen pixels. */
 const TOUCH_TOL = 22
@@ -33,11 +36,8 @@ const LOUPE_PX = 96
 const LOUPE_ZOOM = 3
 /** Past this travel, in screen pixels, a finger is drawing: a second one no longer turns it into a pinch. */
 const DRAWING_PX = 30
-/** Corners of the photo as [right, top, classes], in order of preference. */
-const CORNERS = [[true, true, 'right-1.5 top-1.5'], [false, true, 'left-1.5 top-1.5'], [true, false, 'right-1.5 bottom-1.5'], [false, false, 'left-1.5 bottom-1.5']] as const
-
-/** The photo fits under the toolbars without scrolling: the dialog is 85vh tall and its `other` parts take ~400 px. */
-const fitted = (w: number, h: number, other = 400) => ({ aspectRatio: `${w}/${h}`, width: `min(100%, max(11rem, calc((85vh - ${other}px) * ${w / h})))` })
+/** Corners of the screen left for the photo (the zoom has the fourth one) as [right, top, classes], in order of preference. */
+const CORNERS = [[true, true, 'right-3 top-3'], [false, true, 'left-3 top-3'], [false, false, 'left-3 bottom-3']] as const
 
 /** Photo size after EXIF rotation, when the caller does not know it yet (a photo not saved). */
 function useImageSize(blob: Blob, known?: { width: number; height: number }) {
@@ -73,6 +73,7 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
   onSave: (edit: { shapes: Shape[]; crop?: Crop }) => void | Promise<void>
 }) {
   const { t } = useTranslation()
+  const readOnly = useSettings((s) => s.settings.presentationMode)
   const url = useBlobUrl(blob)
   const [size, setSize] = useImageSize(blob, width && height ? { width, height } : undefined)
   const [shapes, setShapes] = useState<Shape[]>(initial)
@@ -100,15 +101,15 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
   /** What is seen, and inside it the photo, which is bigger than it when zoomed in. */
   const frame = useRef<HTMLDivElement>(null)
   const box = useRef<HTMLDivElement>(null)
-  const zoom = useZoom(frame, size !== null && cropping === null)
-  const { view } = zoom
-  /** Where the drawing finger went down, and whether it went far enough to be surely drawing. */
+    /** Where the drawing finger went down, and whether it went far enough to be surely drawing. */
   const travel = useRef({ x: 0, y: 0, far: false })
   const pointer = useRef<number | null>(null)
   const textInput = useRef<HTMLInputElement>(null)
 
   const full = size ?? { width: 4, height: 3 }
   const { width: W, height: H } = cropSize(crop, full.width, full.height)
+  const zoom = useZoom(frame, size !== null && cropping === null, W / H)
+  const { view, photo } = zoom
   const changed = pending !== null || !sameCrop(crop, initialCrop) || (cropping !== null && !sameCrop(cropping, crop)) || JSON.stringify(shapes) !== JSON.stringify(initial)
   /** Every change goes through here so it can be undone. */
   const commit = (next: Shape[]) => { setPast((p) => [...p, { shapes, crop }]); setFuture([]); setShapes(next) }
@@ -141,8 +142,14 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
     if (zoom.press(e)) { if (pointer.current !== null) cancelPointer(); return }
     pointer.current = e.pointerId
     travel.current = { x: e.clientX, y: e.clientY, far: false }
-    const p = rel(e)
     const r = box.current!.getBoundingClientRect()
+    // Beside the photo there is nothing to draw on; close to its edge the mark starts at the edge.
+    if (e.clientX < r.left - TOUCH_TOL || e.clientX > r.right + TOUCH_TOL || e.clientY < r.top - TOUCH_TOL || e.clientY > r.bottom + TOUCH_TOL) {
+      pointer.current = null
+      if (tool === 'move' && editIx === null && !pending) { setSelected(null); zoom.grab(e) }
+      return
+    }
+    const p = rel(e)
     const tol = TOUCH_TOL * (W / r.width)
     if (activeDim) {
       const part = dimPart(activeDim, p.x * W, p.y * H, W, H, tol, measureText)
@@ -384,121 +391,149 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
   const hint = cropping ? 'crop' : activeDim ? 'dimAdjust' : tool === 'text' || tool === 'move' || tool === 'dim' ? tool : 'draw'
   // The buttons of the picked mark go in the first corner that covers no end of a dimension.
   const corner = CORNERS.find(([right, top]) => !activeDim || ![[activeDim.x1, activeDim.y1], [activeDim.x2, activeDim.y2]]
-    .map(([x, y]) => [view.x + x! * view.z, view.y + y! * view.z])
+    .map(([x, y]) => [photo.x + x! * photo.w, photo.y + y! * photo.h])
     .some(([x, y]) => (right ? x! > 0.45 : x! < 0.55) && (top ? y! < 0.22 : y! > 0.78))) ?? CORNERS[0]
 
   /** The more the photo is zoomed in, the less the magnifier has to add. */
   const magnify = Math.max(1.5, LOUPE_ZOOM / view.z)
 
   return (
-    <Modal open={open} wide title={t('photos.editor.title')} onClose={close}
-      footer={<>
-        <Button onClick={close}>{t('common.cancel')}</Button>
-        <Button variant="primary" mutates disabled={saving} onClick={() => void save()} data-testid="editor-save">{saving ? t('common.working') : t('common.save')}</Button>
-      </>}>
-      {cropping ? (
-        <div className="mb-2 flex flex-wrap gap-2 *:flex-auto *:!px-2">
-          <Button variant="primary" disabled={sameCrop(cropping, crop)} onClick={applyCrop} data-testid="editor-crop">{t('photos.editor.crop')}</Button>
-          <Button disabled={sameCrop(cropping)} onClick={() => setCropping(WHOLE)}>{t('photos.editor.whole')}</Button>
-          <Button onClick={() => setCropping(null)}>{t('photos.editor.noCrop')}</Button>
-        </div>
-      ) : (<>
-      <div className="mb-2 flex flex-wrap gap-1" role="group" aria-label={t('photos.editor.tools')}>
-        {TOOLS.map(({ id, icon: Icon }) => (
-          <button key={id} type="button" aria-pressed={tool === id} onClick={() => pickTool(id)}
-            className={`flex min-h-14 flex-auto flex-col items-center justify-center gap-0.5 rounded-lg border text-xs font-medium tracking-tight transition-colors sm:flex-row sm:gap-2 sm:text-sm ${tool === id ? 'border-transparent bg-accent text-on-accent' : 'border-border bg-surface-2 hover:bg-surface-3'}`}>
-            <Icon size={20} aria-hidden />{t(`photos.tool.${id}`)}
+    <Modal open={open} full title={t('photos.editor.title')} onClose={close}>
+      {/* Always dark, like a light table: the photo is what shines. */}
+      <div data-theme="dark" className="photo-bench flex h-full flex-col text-text">
+        <header className="flex items-center gap-2 px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+          <button type="button" className="key h-12 w-12" onClick={close} aria-label={t('common.cancel')} title={t('common.cancel')}><XIcon size={22} /></button>
+          {!cropping && (
+            <div className="mx-auto flex gap-1">
+              <Quiet icon={UndoIcon} label={t('timer.undo')} onClick={undo} disabled={(!past.length && !pending) || editingText} />
+              <Quiet icon={RedoIcon} label={t('photos.editor.redo')} onClick={redoOne} disabled={!future.length || editingText || pending !== null} />
+              <Quiet icon={EraserIcon} label={t('photos.clear')} onClick={() => { commit([]); setSelected(null) }} disabled={!shapes.length || editingText || pending !== null} />
+            </div>
+          )}
+          <button type="button" className="key key-go ml-auto h-12 gap-2 px-5 font-bold first:ml-0" disabled={saving || readOnly} onClick={() => void save()} data-testid="editor-save">
+            <CheckIcon size={20} strokeWidth={3} />{saving ? t('common.working') : t('common.save')}
           </button>
-        ))}
-      </div>
-      <div className="mb-2 flex flex-wrap gap-1.5" role="group" aria-label={t('photos.color')}>
-        {SHAPE_COLORS.map((c) => (
-          <button key={c} type="button" aria-label={t(`photos.colors.${c.slice(1)}`)} aria-pressed={color === c} onClick={() => pickColor(c)}
-            className={`h-10 w-10 rounded-full border-2 ${color === c ? 'ring-2 ring-accent ring-offset-2 ring-offset-surface-2 border-text' : 'border-border-strong'}`} style={{ background: c }} />
-        ))}
-      </div>
-      <div className="mb-2 flex flex-wrap items-center gap-1.5">
-        <div className="flex gap-1.5" role="group" aria-label={t('photos.editor.size')}>
-          {SIZE_KEYS.map((k, i) => (
-            <button key={k} type="button" aria-label={t(`photos.editor.${k}`)} aria-pressed={sizeIx === i} onClick={() => pickSize(i)}
-              className={`flex h-10 w-10 items-center justify-center rounded-lg border-2 ${sizeIx === i ? 'border-accent bg-surface-3' : 'border-border'}`}>
-              <span className="rounded-full" style={{ width: 6 + i * 6, height: 6 + i * 6, background: color, boxShadow: '0 0 0 1px rgba(0,0,0,.5)' }} />
-            </button>
-          ))}
-        </div>
-        <span className="mx-1 h-6 w-px bg-border" aria-hidden />
-        <Button icon={UndoIcon} className="!min-h-10 !px-2.5" onClick={undo} disabled={(!past.length && !pending) || editingText} aria-label={t('timer.undo')} title={t('timer.undo')} />
-        <Button icon={RedoIcon} className="!min-h-10 !px-2.5" onClick={redoOne} disabled={!future.length || editingText || pending !== null} aria-label={t('photos.editor.redo')} title={t('photos.editor.redo')} />
-        <Button icon={EraserIcon} className="!min-h-10 !px-2.5" onClick={() => { commit([]); setSelected(null) }} disabled={!shapes.length || editingText || pending !== null} aria-label={t('photos.clear')} title={t('photos.clear')} />
-      </div>
-      </>)}
-      {formOpen && (
-        <form className="mb-3 flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); addText() }}>
-          <input ref={textInput} className="input min-w-0 flex-1" value={text} maxLength={forDim ? DIM_TEXT_MAX : SHAPE_TEXT_MAX} enterKeyHint="done"
-            onChange={(e) => setText(e.target.value)} placeholder={t(forDim ? 'photos.editor.dimPlaceholder' : 'photos.editor.textPlaceholder')} aria-label={t(forDim ? 'photos.editor.dimPlaceholder' : 'photos.editor.textPlaceholder')} data-testid="editor-text" />
-          <Button type="submit" variant="primary" disabled={!text.trim()}>{editIx !== null ? t('common.save') : t(pending ? 'photos.editor.addDim' : 'photos.editor.addText')}</Button>
-          <Button onClick={closeText}>{t('common.cancel')}</Button>
-        </form>
-      )}
-      {/* On a low screen the photo needs the room more than the hint. */}
-      {!forDim && <p className="mb-2 text-xs text-muted [@media(max-height:700px)]:hidden">{t(`photos.editor.hint.${hint}`)}</p>}
-      {!cropping && (
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <Button icon={CropIcon} className="!min-h-10 !px-3" onClick={startCrop}>{t('photos.editor.crop')}</Button>
-          <div className="flex shrink-0 items-center gap-1" role="group" aria-label={t('photos.editor.zoom')}>
-            <Button icon={ZoomOutIcon} className="!min-h-10 !px-2.5" disabled={view.z <= 1} onClick={() => zoom.by(1 / ZOOM_STEP)} aria-label={t('photos.editor.zoomOut')} title={t('photos.editor.zoomOut')} />
-            <button type="button" className="min-h-10 w-12 text-center text-xs font-semibold tabular-nums" onClick={zoom.reset} aria-label={t('photos.editor.zoomReset', { n: Math.round(view.z * 100) })} title={t('photos.editor.whole')} data-testid="editor-zoom">{Math.round(view.z * 100)}%</button>
-            <Button icon={ZoomInIcon} className="!min-h-10 !px-2.5" disabled={view.z >= zoom.max} onClick={() => zoom.by(ZOOM_STEP)} aria-label={t('photos.editor.zoomIn')} title={t('photos.editor.zoomIn')} />
-          </div>
-        </div>
-      )}
-      {cropping && url && size && (
-        <CropFrame url={url} width={full.width} height={full.height} shapes={shapesToCrop(shapes, crop, WHOLE, full.width, full.height)} crop={cropping} onChange={setCropping} style={fitted(full.width, full.height, 290)} />
-      )}
-      {size && !cropping && (
-        <div ref={frame} data-testid="editor-canvas" className="relative mx-auto touch-none select-none overflow-hidden rounded-lg bg-surface-3"
-          style={{ ...fitted(W, H), cursor: tool === 'text' ? 'text' : tool === 'move' ? 'move' : 'crosshair' }}
-          onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={(e) => { zoom.release(e); if (e.pointerId === pointer.current) cancelPointer() }}>
-          <div ref={box} data-testid="editor-photo" className="absolute" style={{ left: `${view.x * 100}%`, top: `${view.y * 100}%`, width: `${view.z * 100}%`, height: `${view.z * 100}%` }}>
-          {url && <img src={url} alt="" className="absolute max-w-none" draggable={false}
-            style={{ width: `${100 / crop.w}%`, height: `${100 / crop.h}%`, left: `${(-crop.x / crop.w) * 100}%`, top: `${(-crop.y / crop.h) * 100}%` }}
-            onLoad={(e) => { const { naturalWidth: nw, naturalHeight: nh } = e.currentTarget; if (nw && nh && (nw !== full.width || nh !== full.height) && !(width && height)) setSize({ width: nw, height: nh }) }} />}
-          <ShapesOverlay shapes={shown} width={W} height={H} />
-          {selBox && (
-            <span aria-hidden data-testid="editor-selection" className="pointer-events-none absolute rounded border-2 border-dashed border-accent shadow-[0_0_0_1px_rgba(0,0,0,.6)]"
-              style={{ left: `${(selBox.x / W) * 100}%`, top: `${(selBox.y / H) * 100}%`, width: `${(selBox.w / W) * 100}%`, height: `${(selBox.h / H) * 100}%`, margin: -4, padding: 4, boxSizing: 'content-box' }} />
+        </header>
+
+        {saveError && <p role="alert" className="mx-3 mb-3 rounded-lg bg-alert px-4 py-2.5 text-sm font-semibold text-on-ok">{t('photos.editor.saveError')}</p>}
+        {/* At the top: a phone's keyboard covers the bottom of the screen. */}
+        {formOpen && (
+          <form className="mini-down flex gap-2 px-3 pb-3" onSubmit={(e) => { e.preventDefault(); addText() }}>
+            <input ref={textInput} className="input !min-h-12 min-w-0 flex-1 text-lg font-semibold" value={text} maxLength={forDim ? DIM_TEXT_MAX : SHAPE_TEXT_MAX} enterKeyHint="done" inputMode="text"
+              onChange={(e) => setText(e.target.value)} placeholder={t(forDim ? 'photos.editor.dimPlaceholder' : 'photos.editor.textPlaceholder')} aria-label={t(forDim ? 'photos.editor.dimPlaceholder' : 'photos.editor.textPlaceholder')} data-testid="editor-text" />
+            <button type="submit" className="key key-lit h-12 px-4 font-bold" disabled={!typed}>{editIx !== null ? t('photos.editor.change') : t(pending ? 'photos.editor.addDim' : 'photos.editor.addText')}</button>
+            <button type="button" className="key h-12 w-12 shrink-0" onClick={closeText} aria-label={t('photos.editor.noText')} title={t('photos.editor.noText')}><XIcon size={20} /></button>
+          </form>
+        )}
+
+        <div className="relative min-h-0 flex-1 [container-type:size]">
+          {cropping && url && size && (
+            <CropFrame url={url} width={full.width} height={full.height} shapes={shapesToCrop(shapes, crop, WHOLE, full.width, full.height)} crop={cropping} onChange={setCropping} />
           )}
-          {activeDim && !draft && ([[activeDim.x1, activeDim.y1], [activeDim.x2, activeDim.y2]] as const).map(([x, y], i) => (
-            // Hollow, so the tip of the arrow stays in sight.
-            <span key={i} aria-hidden data-testid="editor-dim-end" className="pointer-events-none absolute h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_2px_rgba(0,0,0,.6),inset_0_0_0_1px_rgba(0,0,0,.6)]"
-              style={{ left: `${x * 100}%`, top: `${y * 100}%` }} />
-          ))}
-          {marker && <span aria-hidden className="pointer-events-none absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-accent/70 shadow" style={marker} />}
-          </div>
-          {loupe && url && (
-            // In the corner away from the finger.
-            <div aria-hidden data-testid="editor-loupe" className={`pointer-events-none absolute overflow-hidden rounded-full border-2 border-white bg-black shadow-[0_0_0_2px_rgba(0,0,0,.6)] ${view.x + loupe.x * view.z > 0.5 ? 'left-1.5' : 'right-1.5'} ${view.y + loupe.y * view.z > 0.5 ? 'top-1.5' : 'bottom-1.5'}`}
-              style={{ width: LOUPE_PX, height: LOUPE_PX, boxSizing: 'content-box' }}>
-              <img src={url} alt="" draggable={false} className="absolute max-w-none"
-                style={{ width: (loupe.w * magnify) / crop.w, height: (loupe.h * magnify) / crop.h, left: LOUPE_PX / 2 - (crop.x / crop.w + loupe.x) * loupe.w * magnify, top: LOUPE_PX / 2 - (crop.y / crop.h + loupe.y) * loupe.h * magnify }} />
-              <span className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-white shadow-[0_0_0_1px_rgba(0,0,0,.45)]" />
-              <span className="absolute left-0 top-1/2 h-px w-full -translate-y-1/2 bg-white shadow-[0_0_0_1px_rgba(0,0,0,.45)]" />
-            </div>
-          )}
-          {sel && !editingText && !loupe && !draft && !pending && (
-            // Actions for the picked mark, over a corner of the photo: the toolbars do not move.
-            <div className={`absolute flex gap-1.5 ${corner[2]}`} onPointerDown={(e) => e.stopPropagation()}>
-              {(sel.kind === 'text' || sel.kind === 'dim') && (
-                <Button icon={PencilIcon} className="!min-h-10 !px-2.5 shadow-lg" onClick={() => openEdit(selected!)} aria-label={t(sel.kind === 'dim' ? 'photos.editor.editDim' : 'photos.editor.editText')} title={t(sel.kind === 'dim' ? 'photos.editor.editDim' : 'photos.editor.editText')} />
+          {size && !cropping && (
+            <div ref={frame} data-testid="editor-frame" className="absolute inset-0 touch-none select-none overflow-hidden" style={{ cursor: tool === 'text' ? 'text' : tool === 'move' ? 'move' : 'crosshair' }}
+              onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={(e) => { zoom.release(e); if (e.pointerId === pointer.current) cancelPointer() }}>
+              <div ref={box} data-testid="editor-canvas" className="absolute shadow-2xl" style={{ left: `${photo.x * 100}%`, top: `${photo.y * 100}%`, width: `${photo.w * 100}%`, height: `${photo.h * 100}%` }}>
+                <div className="absolute inset-0 overflow-hidden">
+                  {url && <img src={url} alt="" className="absolute max-w-none" draggable={false}
+                    style={{ width: `${100 / crop.w}%`, height: `${100 / crop.h}%`, left: `${(-crop.x / crop.w) * 100}%`, top: `${(-crop.y / crop.h) * 100}%` }}
+                    onLoad={(e) => { const { naturalWidth: nw, naturalHeight: nh } = e.currentTarget; if (nw && nh && (nw !== full.width || nh !== full.height) && !(width && height)) setSize({ width: nw, height: nh }) }} />}
+                </div>
+                <ShapesOverlay shapes={shown} width={W} height={H} />
+                {selBox && (
+                  <span aria-hidden data-testid="editor-selection" className="pointer-events-none absolute rounded-md border-2 border-dashed border-white shadow-[0_0_0_1.5px_rgba(0,0,0,.55)]"
+                    style={{ left: `${(selBox.x / W) * 100}%`, top: `${(selBox.y / H) * 100}%`, width: `${(selBox.w / W) * 100}%`, height: `${(selBox.h / H) * 100}%`, margin: -6, padding: 6, boxSizing: 'content-box' }} />
+                )}
+                {activeDim && !draft && ([[activeDim.x1, activeDim.y1], [activeDim.x2, activeDim.y2]] as const).map(([x, y], i) => (
+                  // Hollow, so the tip of the arrow stays in sight.
+                  <span key={i} aria-hidden data-testid="editor-dim-end" className="pointer-events-none absolute h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_2px_rgba(0,0,0,.6),inset_0_0_0_1px_rgba(0,0,0,.6)]"
+                    style={{ left: `${x * 100}%`, top: `${y * 100}%` }} />
+                ))}
+                {marker && <span aria-hidden className="pointer-events-none absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-accent/70 shadow" style={marker} />}
+              </div>
+              {loupe && url && (
+                // In the corner away from the finger.
+                <div aria-hidden data-testid="editor-loupe" className={`pointer-events-none absolute overflow-hidden rounded-full border-[3px] border-white bg-black shadow-[0_0_0_2px_rgba(0,0,0,.5),0_10px_24px_rgba(0,0,0,.5)] ${photo.x + loupe.x * photo.w > 0.5 ? 'left-3' : 'right-3'} ${photo.y + loupe.y * photo.h > 0.5 ? 'top-3' : 'bottom-3'}`}
+                  style={{ width: LOUPE_PX, height: LOUPE_PX, boxSizing: 'content-box' }}>
+                  <img src={url} alt="" draggable={false} className="absolute max-w-none"
+                    style={{ width: (loupe.w * magnify) / crop.w, height: (loupe.h * magnify) / crop.h, left: LOUPE_PX / 2 - (crop.x / crop.w + loupe.x) * loupe.w * magnify, top: LOUPE_PX / 2 - (crop.y / crop.h + loupe.y) * loupe.h * magnify }} />
+                  <span className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-white shadow-[0_0_0_1px_rgba(0,0,0,.45)]" />
+                  <span className="absolute left-0 top-1/2 h-px w-full -translate-y-1/2 bg-white shadow-[0_0_0_1px_rgba(0,0,0,.45)]" />
+                </div>
               )}
-              <Button icon={TrashIcon} variant="danger" className="!min-h-10 !px-2.5 shadow-lg" onClick={removeSelected} aria-label={t('photos.editor.deleteMark')} title={t('photos.editor.deleteMark')} />
+              {sel && !editingText && !loupe && !draft && !pending && (
+                // Actions for the picked mark, over a corner of the photo: the toolbars do not move.
+                <div className={`absolute flex gap-2 ${corner[2]}`} onPointerDown={(e) => e.stopPropagation()}>
+                  {(sel.kind === 'text' || sel.kind === 'dim') && (
+                    <button type="button" className="key h-12 w-12" onClick={() => openEdit(selected!)} aria-label={t(sel.kind === 'dim' ? 'photos.editor.editDim' : 'photos.editor.editText')} title={t(sel.kind === 'dim' ? 'photos.editor.editDim' : 'photos.editor.editText')}><PencilIcon size={20} /></button>
+                  )}
+                  <button type="button" className="key h-12 w-12 !text-alert" onClick={removeSelected} aria-label={t('photos.editor.deleteMark')} title={t('photos.editor.deleteMark')}><TrashIcon size={20} /></button>
+                </div>
+              )}
+              {!loupe && !draft && (
+                <div className="absolute bottom-3 right-3 flex items-center rounded-full bg-[#041214]/80 text-white shadow-lg ring-1 ring-white/15 backdrop-blur" role="group" aria-label={t('photos.editor.zoom')} onPointerDown={(e) => e.stopPropagation()}>
+                  {view.z > 1 && (<>
+                    <button type="button" className="grid h-11 w-11 place-items-center rounded-full active:bg-white/15" onClick={() => zoom.by(1 / ZOOM_STEP)} aria-label={t('photos.editor.zoomOut')} title={t('photos.editor.zoomOut')}><ZoomOutIcon size={20} /></button>
+                    <button type="button" className="h-11 min-w-12 text-center text-sm font-bold tabular-nums" onClick={zoom.reset} aria-label={t('photos.editor.zoomReset', { n: Math.round(view.z * 100) })} title={t('photos.editor.whole')} data-testid="editor-zoom">{Math.round(view.z * 100)}%</button>
+                  </>)}
+                  <button type="button" className="grid h-11 w-11 place-items-center rounded-full active:bg-white/15 disabled:opacity-40" disabled={view.z >= zoom.max} onClick={() => zoom.by(ZOOM_STEP)} aria-label={t('photos.editor.zoomIn')} title={t('photos.editor.zoomIn')}><ZoomInIcon size={20} /></button>
+                </div>
+              )}
             </div>
           )}
         </div>
-      )}
-      {saveError && <p role="alert" className="mt-2 text-sm text-alert">{t('photos.editor.saveError')}</p>}
+
+        <div className="bench-dock mini-in px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+          <p className="mx-auto mb-3 max-w-xl text-center text-sm text-muted [@media(max-height:700px)]:hidden">{t(`photos.editor.hint.${hint}`)}</p>
+          {cropping ? (
+            <div className="mx-auto grid max-w-xl grid-cols-3 gap-2.5">
+              <button type="button" className="key h-14 px-1 text-sm font-semibold leading-tight" onClick={() => setCropping(null)}>{t('photos.editor.noCrop')}</button>
+              <button type="button" className="key h-14 px-1 text-sm font-semibold leading-tight" disabled={sameCrop(cropping)} onClick={() => setCropping(WHOLE)}>{t('photos.editor.whole')}</button>
+              <button type="button" className="key key-lit h-14 gap-2 px-1 font-bold" disabled={sameCrop(cropping, crop)} onClick={applyCrop} data-testid="editor-crop"><CropIcon size={20} />{t('photos.editor.crop')}</button>
+            </div>
+          ) : (<>
+            <div className="mx-auto mb-3 flex max-w-xl items-center gap-3 min-[400px]:gap-4">
+              <div className="flex flex-1 justify-between" role="group" aria-label={t('photos.color')}>
+                {SHAPE_COLORS.map((c) => (
+                  <button key={c} type="button" aria-label={t(`photos.colors.${c.slice(1)}`)} aria-pressed={color === c} onClick={() => pickColor(c)} className="paint grid h-11 w-9 place-items-center" style={{ '--paint': c } as CSSProperties}>
+                    <span aria-hidden />
+                  </button>
+                ))}
+              </div>
+              {/* A wedge like the stroke it gives: thin at the left, thick at the right. */}
+              <div className="wedge relative flex h-11 w-24 shrink-0 min-[400px]:w-28" role="group" aria-label={t('photos.editor.size')} style={{ '--paint': color, '--at': sizeIx } as CSSProperties}>
+                <svg aria-hidden viewBox="0 0 112 44" preserveAspectRatio="none" className="absolute inset-0 h-full w-full"><path d="M14,21 L98,12 A10,10 0 0 1 98,32 L14,23 A1,1 0 0 1 14,21 Z" /></svg>
+                <span aria-hidden className="wedge-thumb" />
+                {SIZE_KEYS.map((k, i) => <button key={k} type="button" className="relative flex-1 rounded-lg" aria-label={t(`photos.editor.${k}`)} title={t(`photos.editor.${k}`)} aria-pressed={sizeIx === i} onClick={() => pickSize(i)} />)}
+              </div>
+            </div>
+            <div className="mx-auto grid max-w-3xl grid-cols-4 gap-2.5 sm:grid-cols-8" role="group" aria-label={t('photos.editor.tools')}>
+              {TOOLS.map((id) => (
+                <button key={id} type="button" aria-pressed={tool === id} onClick={() => pickTool(id)} className="key h-16 flex-col gap-0.5 text-[0.8125rem] font-semibold [@media(max-height:700px)]:h-14">
+                  <span aria-hidden className="relative grid h-9 w-[3.75rem] place-items-center [@media(max-height:700px)]:-my-0.5">
+                    {id === 'move' ? <MoveIcon size={25} strokeWidth={2.4} /> : <ShapesOverlay shapes={[sample(id, color)]} width={60} height={36} />}
+                  </span>
+                  {t(`photos.tool.${id}`)}
+                </button>
+              ))}
+              <button type="button" onClick={startCrop} className="key h-16 flex-col gap-0.5 text-[0.8125rem] font-semibold [@media(max-height:700px)]:h-14">
+                <span aria-hidden className="grid h-9 place-items-center [@media(max-height:700px)]:-my-0.5"><CropIcon size={25} strokeWidth={2.4} /></span>
+                {t('photos.editor.crop')}
+              </button>
+            </div>
+          </>)}
+        </div>
+      </div>
       <ConfirmDialog open={discard} danger title={t('photos.editor.discardTitle')} message={t('photos.editor.discardMessage')} confirmLabel={t('photos.editor.discard')}
         onCancel={() => setDiscard(false)} onConfirm={() => { setDiscard(false); onClose() }} />
     </Modal>
+  )
+}
+
+/** Undo, redo and clear: at hand, but without the weight of the tools. */
+function Quiet({ icon: Icon, label, onClick, disabled }: { icon: typeof UndoIcon; label: string; onClick: () => void; disabled: boolean }) {
+  return (
+    <button type="button" onClick={onClick} disabled={disabled} aria-label={label} title={label}
+      className="grid h-12 w-12 place-items-center rounded-full transition active:scale-90 active:bg-white/10 disabled:opacity-30 motion-reduce:transform-none"><Icon size={23} /></button>
   )
 }

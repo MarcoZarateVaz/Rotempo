@@ -196,6 +196,34 @@ export function penPath(pts: number[], width: number, height: number): string {
   return d + ` L${xl},${yl}`
 }
 
+/**
+ * Outline of a mark (all but text) in pixels, as SVG path data for the app and the PDF alike. An arrow is a solid that
+ * widens from its tail to its head (`solid`); the rest are lines of width `sw`.
+ */
+export function markPath(s: Exclude<Shape, { kind: 'text' }>, width: number, height: number): { d: string; sw: number; solid: boolean } {
+  const sw = (s.w ?? DEFAULT_SHAPE_W) * Math.max(width, height)
+  const poly = (pts: [number, number][]) => `M${pts.map((p) => p.join(',')).join(' L')} Z`
+  const oval = (cx: number, cy: number, rx: number, ry: number) => `M${cx - rx},${cy} a${rx},${ry} 0 1,0 ${rx * 2},0 a${rx},${ry} 0 1,0 ${-rx * 2},0 Z`
+  if (s.kind === 'pen') return { d: penPath(s.pts, width, height), sw, solid: false }
+  if (s.kind === 'circle') { const r = s.r * Math.max(width, height); return { d: oval(s.cx * width, s.cy * height, r, r), sw, solid: false } }
+  const [x1, y1, x2, y2] = [s.x1 * width, s.y1 * height, s.x2 * width, s.y2 * height]
+  if (s.kind === 'ellipse') return { d: oval((x1 + x2) / 2, (y1 + y2) / 2, Math.abs(x2 - x1) / 2, Math.abs(y2 - y1) / 2), sw, solid: false }
+  if (s.kind === 'rect') return { d: poly([[x1, y1], [x2, y1], [x2, y2], [x1, y2]]), sw, solid: false }
+  if (s.kind === 'dim') {
+    const a = arrowHead(x2, y2, x1, y1, sw, 0.3), b = arrowHead(x1, y1, x2, y2, sw, 0.3)
+    return { d: `M${a.shaftEnd.join(',')} L${b.shaftEnd.join(',')} ${poly(a.pts)} ${poly(b.pts)}`, sw, solid: false }
+  }
+  const { pts, shaftEnd } = arrowHead(x1, y1, x2, y2, sw)
+  const len = Math.hypot(x2 - x1, y2 - y1) || 1
+  const [nx, ny] = [-(y2 - y1) / len, (x2 - x1) / len]
+  const at = ([x, y]: [number, number], k: number): [number, number] => [x + nx * sw * k, y + ny * sw * k]
+  // Tail, one side up to the head, around its tip, and back down the other side.
+  return { d: poly([at([x1, y1], 0.12), at(shaftEnd, 0.5), pts[2]!, pts[0]!, pts[1]!, at(shaftEnd, -0.5), at([x1, y1], -0.12)]), sw: sw * 0.45, solid: true }
+}
+
+/** Under every mark, so that it stands out on any photo: a soft shadow and a thin edge. Widths are added to the mark's own. */
+export const MARK_EDGE = [{ add: 1.1, down: 0.3, alpha: 0.22 }, { add: 0.5, down: 0, alpha: 0.55 }] as const
+
 /** True when the shape has a sensible size (a tap without dragging draws nothing). */
 export function shapeIsVisible(s: Shape): boolean {
   switch (s.kind) {

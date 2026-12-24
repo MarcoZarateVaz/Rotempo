@@ -186,7 +186,7 @@ test('a mark can be picked again to move it, recolor it, edit its text or delete
   await canvas.click({ position: { x: b.width * 0.52, y: b.height * 0.8 } })
   await editor.getByRole('button', { name: 'Editar texto' }).click()
   await editor.getByTestId('editor-text').fill('Golpe fuerte')
-  await editor.getByRole('button', { name: 'Guardar', exact: true }).first().click()
+  await editor.getByRole('button', { name: 'Cambiar' }).click()
   await expect(canvas.locator('svg text')).toHaveText('Golpe fuerte')
   // While a text is being edited the photo is still: tapping the box neither picks it nor
   // takes the edit, and there is no delete or undo that could lose what is typed.
@@ -196,7 +196,7 @@ test('a mark can be picked again to move it, recolor it, edit its text or delete
   await canvas.click({ position: { x: b.width * 0.6, y: b.height * 0.4 } })
   await expect(editor.getByRole('button', { name: 'Borrar esta marca' })).toHaveCount(0)
   await expect(editor.getByRole('button', { name: 'Deshacer' })).toBeDisabled()
-  await editor.getByRole('button', { name: 'Guardar', exact: true }).first().click()
+  await editor.getByRole('button', { name: 'Cambiar' }).click()
   await expect(canvas.locator('svg text')).toHaveText('Golpe arriba')
   await expect(canvas.locator('svg rect')).toHaveCount(1)
   // A mark dragged past the edge stops at the edge, so it can be picked again.

@@ -705,7 +705,7 @@
       "thick": "Spesso",
       "textPlaceholder": "Scrivi il testo",
       "addText": "Inserisci testo",
-      "dimPlaceholder": "Scrivi la misura, per esempio 51.4",
+      "dimPlaceholder": "Misura, es. 51.4",
       "addDim": "Inserisci quota",
       "hint": {
         "draw": "Trascina il dito per disegnare; con due dita fai zoom.",
@@ -728,7 +728,9 @@
       "zoomReset": "Zoom {{n}} %. Vedi la foto intera",
       "crop": "Ritaglia",
       "whole": "Foto intera",
-      "noCrop": "Non ritagliare"
+      "noCrop": "Non ritagliare",
+      "noText": "Non scrivere niente",
+      "change": "Cambia"
     },
     "cam": {
       "title": "Scatta foto",

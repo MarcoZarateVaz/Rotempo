@@ -705,7 +705,7 @@
       "thick": "Thick",
       "textPlaceholder": "Type the text",
       "addText": "Place text",
-      "dimPlaceholder": "Type the measurement, e.g. 51.4",
+      "dimPlaceholder": "Value, e.g. 51.4",
       "addDim": "Place measurement",
       "hint": {
         "draw": "Drag your finger to draw; pinch to zoom.",
@@ -728,7 +728,9 @@
       "zoomReset": "Zoom {{n}} %. See the whole photo",
       "crop": "Crop",
       "whole": "Whole photo",
-      "noCrop": "Don't crop"
+      "noCrop": "Don't crop",
+      "noText": "Don't write anything",
+      "change": "Change"
     },
     "cam": {
       "title": "Take photo",

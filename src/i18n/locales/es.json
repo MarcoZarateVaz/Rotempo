@@ -705,7 +705,7 @@
       "thick": "Grueso",
       "textPlaceholder": "Escribe el texto",
       "addText": "Poner texto",
-      "dimPlaceholder": "Escribe la medida, por ejemplo 51.4",
+      "dimPlaceholder": "Medida, p. ej. 51.4",
       "addDim": "Poner cota",
       "hint": {
         "draw": "Arrastra el dedo para dibujar; con dos dedos haces zoom.",
@@ -728,7 +728,9 @@
       "zoomReset": "Zoom {{n}} %. Ver la foto completa",
       "crop": "Recortar",
       "whole": "Foto completa",
-      "noCrop": "No recortar"
+      "noCrop": "No recortar",
+      "noText": "No escribir nada",
+      "change": "Cambiar"
     },
     "cam": {
       "title": "Tomar foto",

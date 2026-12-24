@@ -73,18 +73,19 @@ test('zoom with two fingers, crop, and edit a photo again after it was saved', a
   await touch(page, canvas, [[0.4, 0.4], [0.6, 0.6]], [[0.2, 0.2], [0.8, 0.8]])
   await expect(marks).toHaveAttribute('data-shapes', '0')
   await expect(editor.getByTestId('editor-zoom')).toHaveText('300%')
-  // Zoomed 3× around the middle, the frame's 0.2–0.8 is the photo's 0.4–0.6.
-  await touch(page, canvas, [[0.2, 0.2]], [[0.8, 0.8]])
-  const line = canvas.locator('svg line')
-  expect(Number(await line.getAttribute('x1')) / 800).toBeCloseTo(0.4, 1)
-  expect(Number(await line.getAttribute('y1')) / 600).toBeCloseTo(0.4, 1)
+  // Zoomed in, a mark lands under the finger.
+  await editor.getByRole('button', { name: 'Cuadro' }).click()
+  await touch(page, canvas, [[0.4, 0.4]], [[0.6, 0.6]])
+  const rect = canvas.locator('svg rect')
+  expect(Number(await rect.getAttribute('x')) / 800).toBeCloseTo(0.4, 1)
+  expect(Number(await rect.getAttribute('y')) / 600).toBeCloseTo(0.4, 1)
   // With Move, a finger on an empty spot moves the photo.
   await editor.getByRole('button', { name: 'Mover' }).click()
-  const before = (await editor.getByTestId('editor-photo').boundingBox())!
-  await touch(page, canvas, [[0.9, 0.1]], [[0.9, 0.3]])
-  expect((await editor.getByTestId('editor-photo').boundingBox())!.y).toBeGreaterThan(before.y + 10)
+  const before = (await canvas.boundingBox())!
+  await touch(page, canvas, [[0.36, 0.5]], [[0.46, 0.5]])
+  expect((await canvas.boundingBox())!.x).toBeGreaterThan(before.x + 10)
   await editor.getByTestId('editor-zoom').click()
-  await expect(editor.getByTestId('editor-zoom')).toHaveText('100%')
+  await expect(editor.getByTestId('editor-zoom')).toHaveCount(0)
   // The wheel and the buttons zoom too.
   await editor.getByRole('button', { name: 'Acercar' }).click()
   await expect(editor.getByTestId('editor-zoom')).toHaveText('150%')
@@ -110,7 +111,7 @@ test('zoom with two fingers, crop, and edit a photo again after it was saved', a
   let p = await stored(page)
   expect(p).toMatchObject({ width: 400, height: 600, real: [400, 600], full: 800 })
   expect(p.rgb[1]).toBeGreaterThan(p.rgb[0]!) // green over white: no red left
-  // The arrow is still on the same spot of the picture: its tip was on 0.6 of the whole photo, 0.2 of the right half.
+  // The box is still on the same spot of the picture: its right side was on 0.6 of the whole photo, 0.2 of the right half.
   expect(p.shapes[0]!.x2).toBeCloseTo(0.2, 1)
 
   // Later: the marks are still marks, and the crop can be undone.

@@ -1,4 +1,4 @@
-import { arrowHead, DEFAULT_SHAPE_W, DEFAULT_TEXT_SIZE, dimLayout, penPath, type Shape } from '../../domain/photos'
+import { DEFAULT_SHAPE_W, DEFAULT_TEXT_SIZE, MARK_EDGE, dimLayout, markPath, type Shape } from '../../domain/photos'
 
 export const SHAPE_FONT = 'Inter Variable, Inter, Helvetica, Arial, sans-serif'
 const FONT = SHAPE_FONT
@@ -48,6 +48,18 @@ export function drawShapes(ctx: CanvasRenderingContext2D, shapes: Shape[], width
       ctx.fillText(s.text, s.x * width, s.y * height)
       continue
     }
+    const { d, sw: line, solid } = markPath(s, width, height)
+    const path = new Path2D(d)
+    const full = (s.w ?? DEFAULT_SHAPE_W) * L
+    for (const e of MARK_EDGE) {
+      ctx.save()
+      ctx.globalAlpha = e.alpha
+      ctx.translate(0, full * e.down)
+      ctx.strokeStyle = ctx.fillStyle = outline(s.color)
+      ctx.lineWidth = line + full * e.add
+      ctx.stroke(path)
+      ctx.restore()
+    }
     if (s.kind === 'dim') {
       const { sw, start, end, label: b } = dimLayout(s, width, height, measureText)
       ctx.lineWidth = sw
@@ -70,33 +82,9 @@ export function drawShapes(ctx: CanvasRenderingContext2D, shapes: Shape[], width
       }
       continue
     }
-    const sw = (s.w ?? DEFAULT_SHAPE_W) * L
-    ctx.lineWidth = sw
-    ctx.beginPath()
-    switch (s.kind) {
-      case 'arrow': {
-        const [x1, y1, x2, y2] = [s.x1 * width, s.y1 * height, s.x2 * width, s.y2 * height]
-        const { pts, shaftEnd } = arrowHead(x1, y1, x2, y2, sw)
-        ctx.moveTo(x1, y1); ctx.lineTo(shaftEnd[0], shaftEnd[1]); ctx.stroke()
-        ctx.beginPath()
-        ctx.moveTo(pts[0]![0], pts[0]![1]); ctx.lineTo(pts[1]![0], pts[1]![1]); ctx.lineTo(pts[2]![0], pts[2]![1]); ctx.closePath()
-        ctx.lineWidth = sw * 0.5
-        ctx.fill(); ctx.stroke()
-        break
-      }
-      case 'circle':
-        ctx.arc(s.cx * width, s.cy * height, s.r * L, 0, Math.PI * 2); ctx.stroke()
-        break
-      case 'ellipse':
-        ctx.ellipse(((s.x1 + s.x2) / 2) * width, ((s.y1 + s.y2) / 2) * height, (Math.abs(s.x2 - s.x1) / 2) * width, (Math.abs(s.y2 - s.y1) / 2) * height, 0, 0, Math.PI * 2); ctx.stroke()
-        break
-      case 'rect':
-        ctx.strokeRect(Math.min(s.x1, s.x2) * width, Math.min(s.y1, s.y2) * height, Math.abs(s.x2 - s.x1) * width, Math.abs(s.y2 - s.y1) * height)
-        break
-      case 'pen':
-        ctx.stroke(new Path2D(penPath(s.pts, width, height)))
-        break
-    }
+    ctx.lineWidth = line
+    if (solid) ctx.fill(path)
+    ctx.stroke(path)
   }
   ctx.restore()
 }
