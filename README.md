@@ -61,11 +61,7 @@ Para publicar en HTTPS e instalar en el celular, sigue [docs/INSTALL.md](docs/IN
   - Lighthouse 13 ya no tiene la categoría "PWA". Su contenido se cubre aparte: manifest completo, service worker con caché total, se puede instalar y funciona sin conexión (probado en e2e).
 
 ## Nota sobre SheetJS (Excel)
-Excel se lee (mediciones de spindles) y se escribe con SheetJS (`xlsx`). La versión de npm (0.18.5) tiene avisos de seguridad al **leer** archivos preparados con mala intención: abre solo archivos propios. La 0.20.3 los corrige y solo está en la página del autor:
-```bash
-npm i https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
-```
-(Ese paquete se descarga una vez al compilar; la app sigue sin conectarse a internet.)
+Excel se lee (mediciones de spindles) y se escribe con SheetJS (`xlsx`) 0.20.3. La versión de npm (0.18.5) tiene avisos de seguridad y ya no se actualiza, así que el paquete de la página del autor va guardado en `vendor/`.
 
 ## Estructura
 ```

@@ -150,7 +150,7 @@ No hay sincronización automática; ver [FUTURE.md](FUTURE.md).
 |---|---|
 | No aparece "Instalar app" | Usa Edge o Chrome en Windows/Android, o Safari en iPhone (paso 6). La dirección debe ser HTTPS o `localhost`. Si ya está instalada, el botón no aparece. |
 | `npm` no se reconoce | Cierra y vuelve a abrir PowerShell después de instalar Node.js. Si sigue, reinstala Node.js marcando "Add to PATH". |
-| `npm install` muestra avisos de vulnerabilidad | Ver la nota sobre SheetJS en el README. No afectan el uso normal. |
+| `npm install` muestra avisos de vulnerabilidad | Son de herramientas que solo se usan al compilar. No van en la app. |
 | No veo la versión nueva | Abre la app con internet y pulsa **Actualizar** en el aviso. Si no aparece, cierra todas las ventanas de Rotempo y ábrela de nuevo. |
 | "Contraseña incorrecta o archivo dañado" | La contraseña del respaldo distingue mayúsculas. Prueba de nuevo; si el archivo se descargó incompleto, crea otro respaldo. |
 | Olvidé la contraseña del respaldo | No se puede recuperar. Crea un respaldo nuevo desde el dispositivo que tiene los datos. |

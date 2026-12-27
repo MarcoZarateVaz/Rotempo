@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.63.1] - 2026-12-26 · Lector de Excel al día
+
+### Seguridad
+- El componente que lee los archivos de Excel pasa a la versión 0.20.3: la anterior tenía fallas conocidas al abrir un archivo hecho con mala intención. La app se usa igual.
+
 ## [1.63.0] - 2026-12-27 · Arreglos de la revisión completa
 
 ### Corregido

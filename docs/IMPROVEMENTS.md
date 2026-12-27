@@ -17,7 +17,6 @@ Ideas que no estaban en el alcance o que quedaron como siguiente paso. Ninguna r
 - **Cifrado local con el PIN** (descartado al inicio por decisión del usuario): cifrar la base del navegador con una clave derivada del PIN.
 - Respaldo automático a una carpeta elegida (File System Access API, solo en Chrome/Edge de escritorio). Requiere guardar la contraseña del respaldo en el dispositivo o pedirla cada vez.
 - Archivar trabajos viejos en un respaldo y quitarlos del dispositivo para liberar espacio.
-- Actualizar SheetJS a la versión 0.20.x desde su CDN oficial (ver README).
 
 ## Técnica
 - Cargar solo el idioma activo (hoy van los tres en el archivo principal). Las pantallas de Administración ya se cargan al abrirlas (1.12.0).
