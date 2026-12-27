@@ -31,6 +31,8 @@ export interface WorkSchedule {
   holidays?: string[]
   /** Days someone worked through lunch (1.57): the meal is not taken off their time that day, "YYYY-MM-DD" local. */
   noLunch?: Array<{ day: string; personId: string }>
+  /** The hours before each change, oldest first: sessions started before `before` keep them. */
+  past?: Array<Pick<WorkSchedule, 'workDays' | 'start' | 'end' | 'mealStart' | 'mealEnd'> & { before: number }>
 }
 
 export interface Settings {

@@ -172,6 +172,17 @@ export function stageStats(input: StatsInput, f: StatsFilter, now = Date.now()):
   return out
 }
 
+/** Man-hours per piece of every finished stage with time on it, by stage template. */
+export function stageHours(input: StatsInput, f: StatsFilter, now = Date.now()): Map<string, Array<{ jobId: string; perPiece: number }>> {
+  const out = new Map<string, Array<{ jobId: string; perPiece: number }>>()
+  for (const x of stageSamples(input, f)) {
+    const perPiece = manHours(x.entries, now, input.schedule) / Math.max(1, x.job.quantity)
+    const tpl = x.stage.stageTemplateId
+    if (perPiece > 0) (out.get(tpl) ?? out.set(tpl, []).get(tpl)!).push({ jobId: x.job.id, perPiece })
+  }
+  return out
+}
+
 /** Per-stage stats split by team size: stageTemplateId -> crew size -> stats. */
 export function crewStats(input: StatsInput, f: StatsFilter, now = Date.now()): Map<string, Map<number, StageStat>> {
   const out = new Map<string, Map<number, StageStat>>()

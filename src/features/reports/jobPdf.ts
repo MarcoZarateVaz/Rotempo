@@ -117,7 +117,8 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
   const lists = (await db.checklistTemplates.toArray()).filter((l) => !l.deletedAt)
   const results = await db.checklistResults.where('jobId').equals(jobId).toArray()
   const nonWorking = new Set(all.reasons.filter((r) => r.category === 'nonWorking').map((r) => r.id))
-  const health = jobHealth({ ...all, schedule: ws }, [job], now)[0]
+  // Everyone's hours, also of those left out of the averages: accounting bills from this report.
+  const health = jobHealth({ ...all, people: [], schedule: ws }, [job], now)[0]
   const person = (id?: string) => all.people.find((p) => p.id === id)
 
   const nf = (n: number, d = 1) => new Intl.NumberFormat(locale, { maximumFractionDigits: d }).format(n)
@@ -773,7 +774,7 @@ export async function buildOrderPdf(db: RotempoDB, jobIds: string[], o: PdfOptio
   if (!jobs.length) throw new Error('job not found')
   const all = await loadReportData(db)
   const c = makeCtx(all, t, true, now)
-  const health = jobHealth({ ...all, schedule: o.settings.workSchedule }, jobs, now)
+  const health = jobHealth({ ...all, people: [], schedule: o.settings.workSchedule }, jobs, now)
   const order = jobs[0]!.orderNumber ?? ''
   const fmtDate = (ms?: number) => (ms ? new Date(ms).toLocaleDateString(locale, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }) : '-')
 

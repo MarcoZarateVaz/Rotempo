@@ -164,3 +164,26 @@ describe('one order that turned out to be several', () => {
     expect(await hours(lead)).toBe(1)
   })
 })
+
+describe('sent again after the trash was emptied (1.63)', () => {
+  const empty = async (db: RotempoDB) => { const repo = createJobRepo(db); for (const j of await repo.deleted()) await repo.purge(j.id) }
+
+  it('a joined job keeps its hours once', async () => {
+    const ana = await phone('Ana'), beto = await phone('Beto', START + 3 * HOUR), lead = await freshDb()
+    const a = await importJobShare(lead, await send(ana), null), b = await importJobShare(lead, await send(beto), null)
+    await joinJobs(lead, b.jobId, a.jobId)
+    await empty(lead)
+    for (let i = 0; i < 2; i++) await importJobShare(lead, await send(beto))
+    expect(await hours(lead)).toBe(2)
+    expect(await jobs(lead)).toHaveLength(1)
+  })
+
+  it('a job deleted and imported anew too', async () => {
+    const ana = await phone('Ana'), lead = await freshDb()
+    await createJobRepo(lead).remove((await importJobShare(lead, await send(ana))).jobId)
+    await importJobShare(lead, await send(ana))
+    await empty(lead)
+    await importJobShare(lead, await send(ana))
+    expect(await hours(lead)).toBe(1)
+  })
+})

@@ -18,10 +18,10 @@ const entries = (page: Page) => page.evaluate(() => new Promise<number>((resolve
 test('quick control: find a job while typing, and inspection comes before polishing', async ({ page }) => {
   await page.clock.install({ time: new Date(2026, 11, 17, 10) })
   await completeSetup(page, { tech: 'Ana' })
-  await addJob(page, '100801', 'Niagara', 'PK 870')
+  await addJob(page, '100801', 'Alameda', 'PK 870')
   await openControl(page, '100801')
   const find = page.getByRole('button', { name: 'Buscar trabajo' })
-  await expect(page.getByTestId('quick-customer')).toHaveText('Niagara')
+  await expect(page.getByTestId('quick-customer')).toHaveText('Alameda')
   // With a single job there is nothing to look for.
   await expect(find).toHaveCount(0)
   await addJob(page, '100802', 'Peña Bottling', 'VP 730')
@@ -56,7 +56,7 @@ test('quick control: find a job while typing, and inspection comes before polish
 test('quick control: a day without lunch counts it, only that day, and can be taken back', async ({ page }) => {
   await page.clock.install({ time: new Date(2026, 11, 17, 10) })
   await completeSetup(page, { tech: 'Ana' })
-  await addJob(page, '100810', 'Niagara', 'PK 870')
+  await addJob(page, '100810', 'Alameda', 'PK 870')
   await openControl(page, '100810')
   await page.getByRole('button', { name: 'Entrada: Ana' }).click()
   await expect(page.getByRole('button', { name: 'Salida: Ana' })).toBeVisible()

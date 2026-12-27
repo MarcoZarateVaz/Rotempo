@@ -35,6 +35,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm test
       - run: npm run build
       - name: Buscar la rama beta
         id: beta
@@ -42,11 +43,13 @@ jobs:
           if git ls-remote --exit-code --heads origin "$BETA_BRANCH" > /dev/null; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v4
         if: steps.beta.outputs.exists == 'true'
+        continue-on-error: true # The test copy never holds back the official one.
         with:
           ref: ${{ env.BETA_BRANCH }}
           path: beta-src
       - name: Construir la beta en /beta/
         if: steps.beta.outputs.exists == 'true'
+        continue-on-error: true
         working-directory: beta-src
         run: |
           npm ci

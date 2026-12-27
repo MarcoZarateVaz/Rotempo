@@ -3,17 +3,15 @@
 Tiempos y seguimiento de reconstrucción de cabezales, spindles y chucks.
 PWA instalable (Windows, Android, iOS) que funciona **100 % sin internet**: todos los datos se guardan solo en el dispositivo.
 
-Versión 1.26.0 (Fases 0 a 3 completas; Fase 4 documentada; rediseño visual; registro de tiempos por persona; salud del taller; punch por etapa; saltar y borrar etapas; tiempo extra manual; corregir y borrar tiempos desde el tablero; tablero compacto; festivos, QR desde la app y estimado en el tablero; papelera de trabajos con PIN, comentarios en fotos confirmar la foto al tomarla y mediciones de torque de spindles; secciones plegables en el trabajo; animaciones al cambiar de página; límites de la máquina y check verde de correcto en las mediciones de torque; editor para marcar y escribir en las fotos; cámara dentro de la app y mover marcas; guía paso a paso con animaciones; check verde curvo en el PDF; día de la semana en todos los campos de fecha y hora; arreglos de la revisión automática). Ver [CHANGELOG.md](CHANGELOG.md).
+La versión actual y sus cambios están en [CHANGELOG.md](CHANGELOG.md).
 
 ## Qué hace
-- Tablero de punch del jefe de área: entrada y salida de cada persona por etapa, trabajos de días o semanas, espera con motivo, captura manual, corregir o borrar tiempos y deshacer. Solo cuenta el horario laboral (con festivos); el tiempo extra se agrega a mano.
-- Promedios por pieza, estimados contra el tiempo real y salud del taller.
-- PIN con bloqueo, respaldo cifrado (AES-GCM) para guardar o pasar datos a otro dispositivo, modo presentación de solo lectura.
-- Modo Empresa:
-  - fichas técnicas llegada/salida con comparación, marcado láser y fotos con anotaciones;
-  - checklists, refacciones y firma de aprobación;
-  - reporte PDF por orden en es/en/it, etiquetas QR (se pueden leer desde la app) y exportación a Excel.
-- Tablero con alertas de fecha compromiso y tendencias.
+- **Un teléfono por persona.** Cada técnico marca entrada y salida por etapa en su teléfono. Solo cuenta el horario laboral (con festivos); el tiempo extra se agrega aparte.
+- **Envío al líder por archivo** (`.rtjob`), sin servidor. El teléfono del líder junta en un solo trabajo lo que mandan varios técnicos.
+- **Reporte PDF** por trabajo o por orden, en español, inglés o italiano, con las horas de cada persona. Exportación a Excel.
+- Fotos con marcas, cotas y recorte; medidas; torque de spindles y cabezales; cómo llegaron las piezas; grasa.
+- Promedios por pieza, estimados y salud del taller.
+- PIN con bloqueo, papelera y respaldo cifrado (AES-GCM).
 - Español, inglés e italiano (se elige en Ajustes); tema claro y oscuro; botones grandes para el taller.
 
 ## Documentación
@@ -55,18 +53,15 @@ Para publicar en HTTPS e instalar en el celular, sigue [docs/INSTALL.md](docs/IN
 - La app no inventa especificaciones, tolerancias ni torques: todo lo captura el usuario. Los datos de prueba son ficticios.
 
 ## Calidad
-- Unas 58 pruebas de lógica, entre ellas:
-  - cronómetro con cierre y bloqueo, pausas, promedios, exclusión de retrabajos y retroactivos;
-  - PIN, migraciones de base de datos, respaldo y restauración;
-  - Excel, tendencias y un caso de 3 000 trabajos.
-- Unas 39 pruebas de navegador en tres tamaños de pantalla.
+- Pruebas de lógica (`npm test`): tiempos, promedios, envío y unión de trabajos, respaldo, PIN y migraciones de la base de datos. Se corren solas antes de publicar.
+- Pruebas de navegador (`npm run test:e2e`) en tres tamaños de pantalla.
 - Lighthouse 13 (8 de diciembre de 2026, compilación de producción):
   - Rendimiento 100, Accesibilidad 100, Buenas prácticas 100.
   - SEO bajo **a propósito**: `noindex` impide que la app aparezca en buscadores.
   - Lighthouse 13 ya no tiene la categoría "PWA". Su contenido se cubre aparte: manifest completo, service worker con caché total, se puede instalar y funciona sin conexión (probado en e2e).
 
 ## Nota sobre SheetJS (Excel)
-Excel se genera con SheetJS (`xlsx`). La versión de npm (0.18.5) tiene un aviso de seguridad que afecta a **leer** archivos Excel; Rotempo solo los **escribe**, así que no aplica. Si quieres la versión más nueva, en tu PC ejecuta:
+Excel se lee (mediciones de spindles) y se escribe con SheetJS (`xlsx`). La versión de npm (0.18.5) tiene avisos de seguridad al **leer** archivos preparados con mala intención: abre solo archivos propios. La 0.20.3 los corrige y solo está en la página del autor:
 ```bash
 npm i https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
 ```
@@ -76,7 +71,7 @@ npm i https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
 ```
 src/app        shell, rutas, barra superior
 src/views      vista Trabajo y vista Administrativa
-src/features   pantallas por función (timer, jobs, sheets, photos, reports, checklists, parts, approval...)
+src/features   pantallas por función (control, jobs, punch, photos, torque, reports, backup...)
 src/domain     tipos y lógica pura (tiempos, promedios, fichas, tendencias)
 src/data       base de datos (Dexie), migraciones, repositorios, respaldo, datos de prueba
 src/security   PIN, cifrado y huella (WebAuthn)

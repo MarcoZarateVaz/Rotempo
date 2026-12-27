@@ -1,5 +1,9 @@
 import { RotempoDB } from '../../src/data/db'
+import { createBackup, readBackup } from '../../src/data/backup'
 import { ensureSeeded } from '../../src/data/seed'
+
+/** What a backup of this phone holds, once read back. */
+export const buildPayload = async (db: RotempoDB) => readBackup(await createBackup(db, 'x'), 'x')
 
 let n = 0
 export async function freshDb(): Promise<RotempoDB> {

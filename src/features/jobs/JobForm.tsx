@@ -129,7 +129,14 @@ export function JobForm({ back }: { back?: string } = {}) {
     setPieces((a) => [...a, newPiece(free?.id)])
   }
 
+  /** A second tap while the first one is still saving would write the job down twice. */
+  const saving = useRef(false)
   const save = async (evenIfRepeated = false) => {
+    if (saving.current) return
+    saving.current = true
+    try { await write(evenIfRepeated) } finally { saving.current = false }
+  }
+  const write = async (evenIfRepeated: boolean) => {
     setError('')
     setTwin(null)
     if (pieces.some((p) => !p.jobTypeId)) return setError(t('jobs.typeRequired'))

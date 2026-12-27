@@ -6,6 +6,7 @@ import { newId } from './ids'
 import { GREASE_STAGE } from './greaseStage'
 import { addDays, startOfDay } from '../domain/time'
 import { shiftEndOn } from '../domain/schedule'
+import { shiftOf } from '../domain/worktime'
 
 /**
  * Punch engine (clock in / clock out per person). It never counts in memory:
@@ -313,7 +314,7 @@ export function createPunchService(db: RotempoDB, clock: () => number = Date.now
         const sameDay = (await db.timeEntries.where('startAt').between(startOfDay(day), addDays(startOfDay(day), 2), true, false).toArray())
           .filter((e) => !e.deletedAt && e.kind === 'work' && e.overtime && e.source === 'manual')
         for (const pid of personIds) {
-          const shiftEnd = shiftEndOn(day, shifts.get(pid)?.shift ?? shop)
+          const shiftEnd = shiftEndOn(day, shiftOf({ ...shifts.get(pid), startAt: day }, shop))
           const start = Math.max(shiftEnd, ...sameDay.filter((e) => e.startAt < addDays(startOfDay(shiftEnd), 1)).filter((e) => e.personId === pid).map((e) => e.endAt ?? e.startAt))
           await r.put('timeEntries', {
             id: newId(), createdAt: now, updatedAt: now, jobId, jobStageId: stageId, personId: pid, kind: 'work',

@@ -1,6 +1,6 @@
 import type { TimeEntry, WorkSchedule } from './types'
-import { addDays, startOfDay, MS_MIN } from './time'
-import { isOvernight, isWorkDay, localDayKey, shiftDay, shiftDayStart, shiftEndOn, shiftStartOn } from './schedule'
+import { addDays, dayKey, startOfDay, MS_MIN } from './time'
+import { hm, isOvernight, isWorkDay, shiftDay, shiftDayStart, shiftEndOn, shiftStartOn } from './schedule'
 
 /**
  * Working-time arithmetic. Only time inside the schedule (work days, start–end,
@@ -9,18 +9,12 @@ import { isOvernight, isWorkDay, localDayKey, shiftDay, shiftDayStart, shiftEndO
  * break never counts, except on a day someone said they skipped it (1.57).
  */
 
-const hm = (s?: string) => {
-  if (!s) return NaN
-  const [h = '0', m = '0'] = s.split(':')
-  return Number(h) * 60 + Number(m)
-}
-
 const overlap = (a0: number, a1: number, b0: number, b1: number) => Math.max(0, Math.min(a1, b1) - Math.max(a0, b0))
 
 
 /** Meal break of the day containing `day`, clipped to the shift (null when none or not a work day). */
 export function mealWindow(day: number, s: WorkSchedule): [number, number] | null {
-  if (!isWorkDay(day, s) || s.noLunch?.some((x) => x.day === localDayKey(day))) return null
+  if (!isWorkDay(day, s) || s.noLunch?.some((x) => x.day === dayKey(day))) return null
   const d0 = startOfDay(day)
   const st = shiftStartOn(day, s)
   const en = shiftEndOn(day, s)
@@ -172,10 +166,19 @@ type Counted = Pick<TimeEntry, 'startAt' | 'endAt' | 'overtime' | 'deletedAt' | 
 /**
  * The shift a session is counted with: the one it came with from another phone (1.42), or this device's, where the days
  * without lunch are only for whoever skipped it (1.57). Waiting time is nobody's, so it always leaves the lunch out.
+ * With `startAt`, the hours that were set that day (see changeHours).
  */
-export function shiftOf(e: Pick<TimeEntry, 'shift' | 'personId'>, s: WorkSchedule): WorkSchedule {
-  if (e.shift) return e.shift
-  return s.noLunch?.length ? { ...s, noLunch: s.noLunch.filter((x) => x.personId === e.personId) } : s
+export function shiftOf(e: Partial<Pick<TimeEntry, 'shift' | 'personId' | 'startAt'>>, s: WorkSchedule): WorkSchedule {
+  const own = e.shift ?? (s.noLunch?.length ? { ...s, noLunch: s.noLunch.filter((x) => x.personId === e.personId) } : s)
+  const old = e.startAt === undefined ? undefined : own.past?.find((p) => e.startAt! < p.before)
+  return old ? { ...own, workDays: old.workDays, start: old.start, end: old.end, mealStart: old.mealStart, mealEnd: old.mealEnd, past: undefined } : own
+}
+
+/** New hours or work days, from today on: the days before keep the ones they had, so work already billed doesn't change. */
+export function changeHours(s: WorkSchedule, patch: Partial<WorkSchedule>, now: number): WorkSchedule {
+  const { workDays, start, end, mealStart, mealEnd, past = [] } = s
+  const before = startOfDay(now)
+  return { ...s, ...patch, past: past.at(-1)?.before === before ? past : [...past, { before, workDays, start, end, mealStart, mealEnd }] }
 }
 
 /** Sessions whose time changes when `day` ("YYYY-MM-DD") becomes a day off, and how much stops counting (1.58). */
@@ -229,7 +232,7 @@ export const sumEffective = (entries: TimeEntry[], now: number, s: WorkSchedule 
 
 /** Waiting time counts working hours only (a weekend waiting for parts is not 48 h lost). */
 export const waitingMs = (e: Pick<TimeEntry, 'startAt' | 'endAt' | 'deletedAt'>, now: number, s?: WorkSchedule) =>
-  e.deletedAt ? 0 : s ? splitBySchedule(e.startAt, end(e, now), shiftOf({}, s)).inside : end(e, now) - e.startAt
+  e.deletedAt ? 0 : s ? splitBySchedule(e.startAt, end(e, now), shiftOf({ startAt: e.startAt }, s)).inside : end(e, now) - e.startAt
 
 function union(intervals: Array<[number, number]>): Array<[number, number]> {
   const sorted = intervals.filter(([a, b]) => b > a).sort((x, y) => x[0] - y[0])

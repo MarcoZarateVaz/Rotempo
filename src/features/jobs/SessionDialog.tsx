@@ -3,12 +3,14 @@ import { useTranslation } from 'react-i18next'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
 import type { TimeEntry } from '../../domain/types'
-import { fromLocalInput, toLocalInput, MS_HOUR, MS_MIN, startOfDay } from '../../domain/time'
+import { overlapping } from '../../domain/lateEntry'
+import { addDays, fromLocalInput, toLocalInput, MS_HOUR, MS_MIN, startOfDay } from '../../domain/time'
 import { addWorkTime, dayWindows, shiftOf } from '../../domain/worktime'
 import { repos } from '../../data/repositories'
 import { useSettings } from '../../stores/settingsStore'
 import { Modal } from '../../ui/Modal'
 import { Button } from '../../ui/Button'
+import { useFormat } from '../../ui/hooks'
 import { useNames } from '../../ui/useNames'
 import { WeekdayHint } from '../../ui/WeekdayHint'
 
@@ -32,6 +34,7 @@ const today = () => toLocalInput(Date.now()).slice(0, 10)
 export function SessionDialog({ open, jobId, entry, stageId: presetStage, onClose }: Props) {
   const { t } = useTranslation()
   const names = useNames()
+  const f = useFormat()
   const schedule = useSettings((s) => s.settings.workSchedule)
   const [job, setJob] = useState('')
   const [kind, setKind] = useState<'work' | 'pause'>('work')
@@ -47,6 +50,8 @@ export function SessionDialog({ open, jobId, entry, stageId: presetStage, onClos
   const [overtime, setOvertime] = useState(false)
   const [note, setNote] = useState('')
   const [error, setError] = useState('')
+  /** The hours that were warned about as counted twice: saving them again goes ahead. */
+  const [anyway, setAnyway] = useState('')
 
   const data = useLiveQuery(async () => ({
     people: (await repos.people.list()),
@@ -71,6 +76,7 @@ export function SessionDialog({ open, jobId, entry, stageId: presetStage, onClos
     setOvertime(!!entry?.overtime)
     setNote(entry?.note ?? '')
     setError('')
+    setAnyway('')
   }, [open, entry, jobId, presetStage])
 
   // Default stage for a new session: the job's active stage, else the first pending one.
@@ -86,56 +92,68 @@ export function SessionDialog({ open, jobId, entry, stageId: presetStage, onClos
 
   const save = async () => {
     if (!job) return setError(t('punch.pickJob'))
-    let s: number
-    let e: number | undefined
-    let forceOvertime = false
+    const people = who.length ? who : [undefined]
+    const taken = await db.timeEntries.where('personId').anyOf(who).toArray()
+    const now = Date.now()
+    const busy = (pid: string | undefined, from: number, to: number) => (kind === 'work' ? overlapping(taken.filter((x) => x.personId === pid), from, to, now, entry?.id) : undefined)
+    /** One session per person: the same hours for everyone, or laid out in each one's day when only the duration is known. */
+    const spans: Array<{ personId?: string; startAt: number; endAt?: number; overtime?: boolean }> = []
     if (mode === 'duration') {
       const num = (v: string) => (v.trim() ? Number(v.replace(',', '.')) : 0)
       const ms = Math.round(num(hours) * MS_HOUR + num(minutes) * MS_MIN)
       const d0 = fromLocalInput(`${day}T00:00`)
       if (!ms || ms < MS_MIN || Number.isNaN(d0)) return setError(t('sessions.invalid'))
-      // Start at the shift start of that day (or the next work day) and follow the schedule.
-      // On the lead's phone, with the shift of whoever it is.
-      const shift = shiftOf({ personId: who[0], shift: who[0] ? (await db.people.get(who[0]))?.shift : undefined }, schedule)
-      const first = dayWindows(d0, shift)[0]
-      if (first) {
-        s = first[0]
-        e = addWorkTime(s, ms, shift)
-      } else {
+      for (const personId of people) {
+        // Start at the shift start of that day and follow the schedule. On the lead's phone, with the shift of whoever it is.
+        const shift = shiftOf({ personId, shift: personId ? (await db.people.get(personId))?.shift : undefined, startAt: d0 }, schedule)
+        const windows = dayWindows(d0, shift)
         // Not a work day: the time only counts as overtime.
         const [h = '7', m = '0'] = shift.start.split(':')
-        s = startOfDay(d0) + (Number(h) * 60 + Number(m)) * MS_MIN
-        e = s + ms
-        forceOvertime = true
+        const first = windows[0]?.[0] ?? startOfDay(d0) + (Number(h) * 60 + Number(m)) * MS_MIN
+        const endOf = (from: number) => (windows.length ? addWorkTime(from, ms, shift) : from + ms)
+        // After what they already have that day, while it fits; if it doesn't, it is asked below.
+        let from = first
+        for (let b = busy(personId, from, endOf(from)); b; b = busy(personId, from, endOf(from))) from = b.endAt ?? now
+        if (from !== first && endOf(from) > (windows.at(-1)?.[1] ?? addDays(d0, 1))) from = first
+        spans.push({ personId, startAt: from, endAt: endOf(from), overtime: !windows.length })
       }
     } else {
-      s = fromLocalInput(start)
-      e = end ? fromLocalInput(end) : undefined
-      if (Number.isNaN(s) || (e !== undefined && Number.isNaN(e))) return setError(t('sessions.invalid'))
-      if (e !== undefined && e <= s) return setError(t('sessions.endBeforeStart'))
-      if (!entry && e === undefined) return setError(t('sessions.endRequired'))
+      const startAt = fromLocalInput(start)
+      const endAt = end ? fromLocalInput(end) : undefined
+      if (Number.isNaN(startAt) || (endAt !== undefined && Number.isNaN(endAt))) return setError(t('sessions.invalid'))
+      if (endAt !== undefined && endAt <= startAt) return setError(t('sessions.endBeforeStart'))
+      if (!entry && endAt === undefined) return setError(t('sessions.endRequired'))
+      for (const personId of people) spans.push({ personId, startAt, endAt })
     }
     if (kind === 'work' && !who.length) return setError(t('punch.pickPeople'))
-    const base = {
-      kind, startAt: s, endAt: e, note: note || undefined,
+    // Correcting only the note or the stage asks nothing: the hours were already there.
+    const sameTime = entry && mode === 'range' && entry.personId === who[0] && start === toLocalInput(entry.startAt) && end === (entry.endAt ? toLocalInput(entry.endAt) : '')
+    const twice = sameTime ? undefined : spans.map((x) => busy(x.personId, x.startAt, x.endAt ?? now)).find((x) => !!x)
+    const asked = JSON.stringify(spans)
+    if (twice && anyway !== asked) {
+      setAnyway(asked)
+      return setError(t('sessions.overlap', { person: data?.people.find((p) => p.id === twice.personId)?.name ?? '', from: f.dateTime(twice.startAt), to: f.time(twice.endAt ?? now) }))
+    }
+    const rowOf = (x: (typeof spans)[number]) => ({
+      kind, startAt: x.startAt, endAt: x.endAt, note: note || undefined,
       jobStageId: stages?.length ? stageId || undefined : undefined,
       pauseReasonId: kind === 'pause' ? reasonId || undefined : undefined,
-      overtime: kind === 'work' && (overtime || forceOvertime) ? true : undefined,
-    }
+      overtime: kind === 'work' && (overtime || x.overtime) ? true : undefined,
+      personId: kind === 'work' ? x.personId : undefined,
+    })
     if (entry) {
       try {
-        await repos.entries.update(entry.id, { ...base, jobId: job, personId: kind === 'work' ? who[0] : undefined })
+        await repos.entries.update(entry.id, { ...rowOf(spans[0]!), jobId: job })
       } catch (err) {
         return setError(t((err as Error).message === 'already-open' ? 'sessions.alreadyOpen' : 'sessions.invalid'))
       }
-    } else if (kind === 'pause') await repos.entries.add({ jobId: job, ...base })
-    else for (const personId of who) await repos.entries.add({ jobId: job, personId, ...base })
+    } else for (const x of kind === 'pause' ? spans.slice(0, 1) : spans) await repos.entries.add({ jobId: job, ...rowOf(x) })
     onClose()
   }
 
   return (
     <Modal open={open} title={entry ? t('sessions.edit') : t('sessions.add')} onClose={onClose}
-      footer={<><Button onClick={onClose}>{t('common.cancel')}</Button><Button variant="primary" mutates onClick={() => void save()}>{t('common.save')}</Button></>}>
+      footer={<><Button onClick={onClose}>{t('common.cancel')}</Button><Button variant="primary" mutates onClick={() => void save()}>{t(anyway ? 'sessions.saveAnyway' : 'common.save')}</Button></>}>
       <div className="space-y-3">
         {!jobId && (
           <label className="label">{t('punch.job')}

@@ -22,8 +22,8 @@ test('a session over three days prints as three rows in the job PDF', async ({ p
     await expect(dlg).toBeHidden()
   }
   // One punch in on Monday 8:00 and one punch out on Wednesday 11:00, plus a short one on Tuesday.
-  await addSession(0, '2026-12-07T08:00', '2026-12-09T11:00')
-  await addSession(1, '2026-12-08T09:00', '2026-12-08T15:00')
+  await addSession(0, '2025-12-08T08:00', '2025-12-10T11:00')
+  await addSession(1, '2025-12-09T09:00', '2025-12-09T15:00')
 
   await openPdf(page)
   await page.getByRole('link', { name: /^Más opciones del PDF/ }).click()

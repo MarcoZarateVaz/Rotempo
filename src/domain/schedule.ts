@@ -1,20 +1,16 @@
 import type { WorkSchedule } from './types'
-import { addDays, startOfDay } from './time'
+import { addDays, dayKey, startOfDay } from './time'
 
-const hm = (s: string) => {
+/** Minutes since midnight of "HH:mm". */
+export const hm = (s?: string) => {
+  if (!s) return NaN
   const [h = '0', m = '0'] = s.split(':')
   return Number(h) * 60 + Number(m)
 }
 
-/** Local "YYYY-MM-DD" of the day containing t (the format of WorkSchedule.holidays). */
-export const localDayKey = (t: number) => {
-  const d = new Date(t)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-
 /** A work day of the week that is not a holiday. */
 export const isWorkDay = (t: number, s: WorkSchedule) =>
-  s.workDays.includes(new Date(t).getDay()) && !s.holidays?.includes(localDayKey(t))
+  s.workDays.includes(new Date(t).getDay()) && !s.holidays?.includes(dayKey(t))
 
 /** A shift that ends the next day (22:00-06:00). It belongs to the day it starts. */
 export const isOvernight = (s: WorkSchedule) => hm(s.end) < hm(s.start)

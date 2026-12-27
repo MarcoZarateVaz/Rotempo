@@ -1,5 +1,5 @@
 import { followMerged } from './nameList'
-import type { RotempoDB } from './db'
+import { db as appDb, type RotempoDB } from './db'
 import { oneOpenPerPerson } from './oneOpen'
 import { INSPECTION_FIRST, inspectionFirst } from './stageOrder'
 import { findByName, knownPerson } from '../domain/names'
@@ -28,6 +28,9 @@ export interface BackupSummary {
   createdAt: number
   counts: Record<string, number>
 }
+
+/** Made by a newer version of the app: this one would drop what it doesn't know, without a word. */
+export class NewerFileError extends Error { constructor() { super('newer-file') } }
 
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json }
 
@@ -63,25 +66,64 @@ export async function gunzip(data: Uint8Array<ArrayBuffer>): Promise<Uint8Array<
   return new Uint8Array(await new Response(stream).arrayBuffer())
 }
 
-export async function buildPayload(db: RotempoDB, { photos = true }: { photos?: boolean } = {}): Promise<BackupPayload> {
-  const tables: Record<string, unknown[]> = {}
+/** Rows written at a time: few enough that their photos fit in memory, and never one string for the whole backup. */
+const CHUNK = 20
+
+/**
+ * Encrypted backup as file bytes: everything (data + photos + attachments), or data only with { photos: false }.
+ * The JSON is written with one row per line: with a few hundred photos it is longer than the longest string a browser allows.
+ */
+export async function createBackup(db: RotempoDB, password: string, { photos = true }: { photos?: boolean } = {}): Promise<Uint8Array<ArrayBuffer>> {
+  const head = { format: BACKUP_FORMAT, app: 'rotempo', createdAt: Date.now(), schemaVersion: db.verno, ...(photos ? {} : { photos: false }) }
+  const parts = [new Blob([`${JSON.stringify(head).slice(0, -1)},"tables":{`])]
+  let firstTable = true
   for (const table of db.tables) {
     if (EXCLUDED.has(table.name) || (!photos && PHOTO_TABLES.has(table.name))) continue
-    tables[table.name] = (await encodeValue(await table.toArray())) as unknown[]
+    parts.push(new Blob([`${firstTable ? '' : ','}${JSON.stringify(table.name)}:[`]))
+    firstTable = false
+    let firstRow = true
+    const keys = await table.toCollection().primaryKeys()
+    for (let i = 0; i < keys.length; i += CHUNK) {
+      const rows = (await table.bulkGet(keys.slice(i, i + CHUNK))).filter((r) => r !== undefined)
+      for (const r of (await encodeValue(rows)) as unknown[]) {
+        parts.push(new Blob([`${firstRow ? '' : ','}\n${JSON.stringify(r)}`]))
+        firstRow = false
+      }
+    }
+    parts.push(new Blob(['\n]']))
   }
-  return { format: BACKUP_FORMAT, app: 'rotempo', createdAt: Date.now(), schemaVersion: db.verno, tables, ...(photos ? {} : { photos: false }) }
+  parts.push(new Blob(['}}']))
+  const zipped = new Blob(parts).stream().pipeThrough(new CompressionStream('gzip'))
+  return encryptWithPassword(new Uint8Array(await new Response(zipped).arrayBuffer()), password)
 }
 
-/** Encrypted backup as file bytes: everything (data + photos + attachments), or data only with { photos: false }. */
-export async function createBackup(db: RotempoDB, password: string, opts: { photos?: boolean } = {}): Promise<Uint8Array<ArrayBuffer>> {
-  const json = JSON.stringify(await buildPayload(db, opts))
-  return encryptWithPassword(await gzip(new TextEncoder().encode(json)), password)
+/** The lines of a gzipped text, without ever holding all of it in one string. */
+async function* linesOf(data: Uint8Array<ArrayBuffer>): AsyncGenerator<string> {
+  const reader = new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip')).pipeThrough(new TextDecoderStream()).getReader()
+  let line: string[] = []
+  for (let r = await reader.read(); !r.done; r = await reader.read()) {
+    const [first = '', ...rest] = r.value.split('\n')
+    line.push(first)
+    for (const next of rest) { yield line.join(''); line = [next] }
+  }
+  yield line.join('')
 }
 
 export async function readBackup(file: Uint8Array<ArrayBuffer>, password: string): Promise<BackupPayload> {
-  const raw = await gunzip(await decryptWithPassword(file, password))
-  const payload = JSON.parse(new TextDecoder().decode(raw)) as BackupPayload
+  // Everything but the rows, and the rows of each table. Up to 1.62 the whole backup was a single line: all of it is `frame`.
+  let frame = ''
+  const rows: unknown[][] = []
+  let inTable = false
+  for await (const line of linesOf(await decryptWithPassword(file, password))) {
+    if (inTable && !line.startsWith(']')) { rows.at(-1)!.push(JSON.parse(line.endsWith(',') ? line.slice(0, -1) : line)); continue }
+    frame += line
+    inTable = line.endsWith(':[')
+    if (inTable) rows.push([])
+  }
+  const payload = JSON.parse(frame) as BackupPayload
   if (payload.app !== 'rotempo' || typeof payload.tables !== 'object') throw new InvalidBackupError()
+  if (payload.schemaVersion > appDb.verno) throw new NewerFileError()
+  Object.keys(payload.tables).forEach((name, i) => { if (rows[i]) payload.tables[name] = rows[i] })
   return payload
 }
 

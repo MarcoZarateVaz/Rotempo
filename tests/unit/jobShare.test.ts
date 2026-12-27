@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { freshDb } from './helpers'
 import { loadDemoData } from '../../src/data/demo'
 import { buildJobShare, importJobShare, jobShareBytes, readJobShare, InvalidJobFileError } from '../../src/data/jobShare'
-import { createBackup } from '../../src/data/backup'
+import { createBackup, NewerFileError } from '../../src/data/backup'
 import { createTorqueRepo } from '../../src/data/repositories/torqueRepo'
 import { findMergeTarget } from '../../src/data/jobShare'
 import { createJobRepo } from '../../src/data/repositories/jobRepo'
@@ -332,5 +332,13 @@ describe('sending through a share sheet that refuses .rtjob', () => {
     expect(back.job.id).toBe(ana.jobId)
     expect(back.from).toBe('Ana')
     await expect(readJobShare(new TextEncoder().encode('hola') as Uint8Array<ArrayBuffer>)).rejects.toBeInstanceOf(InvalidJobFileError)
+  })
+})
+
+describe('file from a newer app (1.63)', () => {
+  it('is refused, not imported with parts missing', async () => {
+    const db = await freshDb()
+    const p = { app: 'rotempo', kind: 'job', schemaVersion: db.verno + 1, job: { id: 'j' }, tables: {}, catalogs: {} }
+    await expect(readJobShare(await jobShareBytes(p as never))).rejects.toBeInstanceOf(NewerFileError)
   })
 })

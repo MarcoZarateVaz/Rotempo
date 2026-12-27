@@ -1,6 +1,7 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { RouterProvider } from 'react-router'
 import { router } from './router'
+import { OpenFailed } from './OpenFailed'
 import { useSettings } from '../stores/settingsStore'
 import { useLock } from '../stores/lockStore'
 import { db } from '../data/db'
@@ -22,13 +23,24 @@ export function App() {
   const load = useSettings((s) => s.load)
   const locked = useLock((s) => s.locked)
   const initLock = useLock((s) => s.init)
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
-    void ensureSeeded(db).then(() => splitLegacyGroups(db).then(() => repairJobDates(db)).then(() => oneOpenPerPerson(db)).catch((e: unknown) => console.error(e))).then(load).then(initLock)
+    const start = async () => {
+      let seedError: unknown
+      try { await ensureSeeded(db) } catch (e) { seedError = e; console.error(e) }
+      try { await splitLegacyGroups(db); await repairJobDates(db); await oneOpenPerPerson(db) } catch (e) { console.error(e) }
+      await load()
+      // Without room to write, what is already here can still be read; a new phone has nothing to show.
+      if (seedError && !useSettings.getState().settings.setupCompleted) throw seedError
+      await initLock()
+    }
+    start().catch((e: unknown) => { console.error(e); setFailed(true) })
     // Ask the browser not to evict our data under storage pressure.
     void requestPersistence()
   }, [load, initLock])
 
+  if (failed) return <OpenFailed />
   if (!loaded) return null
   if (!setupCompleted) return <SetupWizard />
   // Updated from the one-board app: ask who uses this phone (behind the PIN, if it is locked).

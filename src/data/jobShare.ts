@@ -1,9 +1,9 @@
 import { followMerged } from './nameList'
-import type { RotempoDB } from './db'
+import { db as appDb, type RotempoDB } from './db'
 import { fromB64, toB64 } from '../security/crypto'
 import { newId } from './ids'
 import { audit } from './audit'
-import { decodeValue, encodeValue, gunzip, gzip } from './backup'
+import { decodeValue, encodeValue, gunzip, gzip, NewerFileError } from './backup'
 import { splitLegacyGroups } from './legacyGroups'
 import { repairJobDates } from './repairJobDates'
 import { oneOpenPerPerson } from './oneOpen'
@@ -126,6 +126,7 @@ export async function readJobShares(bytes: Uint8Array<ArrayBuffer>): Promise<Job
     p = JSON.parse(new TextDecoder().decode(await gunzip(fromText(bytes)))) as typeof p
   } catch { throw new InvalidJobFileError() }
   const list = p?.kind === 'jobs' && p.app === 'rotempo' && Array.isArray(p.jobs) ? p.jobs : [p as JobSharePayload]
+  if (list.some((j) => Number(j?.schemaVersion) > appDb.verno)) throw new NewerFileError()
   if (!list.length || list.some((j) => j?.app !== 'rotempo' || j.kind !== 'job' || !j.job?.id || typeof j.tables !== 'object' || typeof j.catalogs !== 'object')) throw new InvalidJobFileError()
   return list
 }
@@ -477,13 +478,13 @@ export async function importJobShare(db: RotempoDB, payload: JobSharePayload, in
         if (piece) { ids.set(r.id, piece.id); existing.set(r.id, piece as unknown as Row); continue }
         const cur = (await db.table(n).get(r.id)) as Row | undefined
         if (cur && cur.jobId === jobId) { existing.set(r.id, cur); ids.set(r.id, r.id); continue }
-        if (!cur) { ids.set(r.id, r.id); continue }
         // The id belongs to another job here (a copy in the trash, or a copy made on purpose): this job uses an id
         // derived from both, the same every time, so a re-send updates that row instead of adding it again.
         const mine = alias(r.id)
+        // Looked up even when the id is free: emptying the trash frees it, and the row is still here under the derived one.
         const prev = (await db.table(n).get(mine)) as Row | undefined
         if (prev) existing.set(r.id, prev)
-        ids.set(r.id, mine)
+        ids.set(r.id, cur || prev ? mine : r.id)
       }
     }
     if (target && localItems.length && !stale) {

@@ -1,6 +1,10 @@
 {
   "app": {
-    "name": "Rotempo"
+    "name": "Rotempo",
+    "newerFile": "Este archivo se hizo con una versión más nueva de Rotempo. Actualiza la app y vuelve a intentarlo.",
+    "openFailedTitle": "Rotempo no pudo abrir tus datos",
+    "openFailed": "Puede que el teléfono no tenga espacio. Libera espacio y toca Reintentar. No borres la app ni los datos del navegador: ahí están tus trabajos.",
+    "retry": "Reintentar"
   },
   "nav": {
     "jobs": "Trabajos",
@@ -248,7 +252,9 @@
     "missing": "Falta tu respaldo",
     "doIt": "Hacerlo",
     "unprotected": "El navegador podría borrar tus datos",
-    "protectIt": "Protegerlos"
+    "protectIt": "Protegerlos",
+    "exportFailed": "No se pudo crear el respaldo. Revisa que haya espacio e inténtalo otra vez, o quita las fotos.",
+    "restoreFailed": "No se pudo restaurar el respaldo. Revisa que haya espacio en el teléfono e inténtalo otra vez."
   },
   "data": {
     "title": "Datos",
@@ -434,7 +440,9 @@
     "alreadyOpen": "Esa persona ya está marcada en otro lugar. Pon la hora de fin o márcale salida allá primero.",
     "openEndHelp": "Déjalo vacío si la persona sigue trabajando. Si ya se fue, pon la hora en que salió.",
     "waitCount_one": "{{count}} espera",
-    "waitCount_other": "{{count}} esperas"
+    "waitCount_other": "{{count}} esperas",
+    "overlap": "Se contaría dos veces: {{person}} ya tiene tiempo de {{from}} a {{to}}",
+    "saveAnyway": "Guardar de todos modos"
   },
   "stats": {
     "title": "Promedios y estimador",
@@ -536,7 +544,8 @@
       "christmas": "Navidad",
       "newYearsEve": "Fin de Año",
       "newYear": "Año Nuevo"
-    }
+    },
+    "fromToday": "Si cambias la hora o los días, vale desde hoy. Los días anteriores se quedan con el horario que tenían."
   },
   "dashboard": {
     "active": "Personas trabajando",

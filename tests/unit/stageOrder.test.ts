@@ -1,12 +1,13 @@
+// @vitest-environment node
 import Dexie from 'dexie'
 import { describe, expect, it } from 'vitest'
 import { RotempoDB } from '../../src/data/db'
-import { buildPayload, restoreBackup } from '../../src/data/backup'
+import { restoreBackup } from '../../src/data/backup'
 import { buildHandoff, receiveHandoff } from '../../src/data/jobHandoff'
 import { buildJobShare, importJobShare } from '../../src/data/jobShare'
 import { createJobRepo } from '../../src/data/repositories/jobRepo'
 import { trackJobChanges, unsentIds } from '../../src/data/sendState'
-import { freshDb } from './helpers'
+import { buildPayload, freshDb } from './helpers'
 
 const NEW = ['disassembly', 'inspection', 'cleaning', 'partsCheck']
 const keys = async (db: RotempoDB, jobId: string) => {

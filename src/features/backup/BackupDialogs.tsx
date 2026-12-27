@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { Modal } from '../../ui/Modal'
 import { Button } from '../../ui/Button'
 import { db } from '../../data/db'
-import { backupFileName, createBackup, readBackup, restoreBackup, summarize, type BackupPayload, type RestoreMode } from '../../data/backup'
-import { InvalidBackupError, WrongPasswordError } from '../../security/crypto'
+import { backupFileName, createBackup, NewerFileError, readBackup, restoreBackup, summarize, type BackupPayload, type RestoreMode } from '../../data/backup'
+import { WrongPasswordError } from '../../security/crypto'
 import { downloadBytes, readFileBytes } from '../../ui/files'
 import { useSettings } from '../../stores/settingsStore'
 import { LOCALE_TAG } from '../../i18n'
@@ -24,17 +24,22 @@ export function ExportBackupDialog({ open, onClose }: { open: boolean; onClose: 
   const [photos, setPhotos] = useState(false)
   const [askPhotos, setAskPhotos] = useState(false)
   const photoCount = useLiveQuery(async () => (open ? (await db.photos.toArray()).filter((p) => !p.deletedAt).length : 0), [open]) ?? 0
+  const [failed, setFailed] = useState(false)
   const valid = pw.length >= MIN_BACKUP_PASSWORD && pw === pw2
   const close = () => {
-    setPw(''); setPw2(''); setDone(false); setPhotos(false); onClose()
+    setPw(''); setPw2(''); setDone(false); setFailed(false); setPhotos(false); onClose()
   }
   const run = async () => {
     setBusy(true)
+    setFailed(false)
     try {
       const bytes = await createBackup(db, pw, { photos })
       downloadBytes(bytes, backupFileName(new Date(), photos))
       await update({ lastBackupAt: Date.now() })
       setDone(true)
+    } catch (e) {
+      console.error(e)
+      setFailed(true)
     } finally {
       setBusy(false)
     }
@@ -66,6 +71,7 @@ export function ExportBackupDialog({ open, onClose }: { open: boolean; onClose: 
             <input type="password" className="input mt-1" value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" />
           </label>
           {pw2 && pw !== pw2 && <p className="text-sm text-alert">{t('backup.passwordMismatch')}</p>}
+          {failed && <p role="alert" className="text-alert">{t('backup.exportFailed')}</p>}
         </div>
       )}
       <ConfirmDialog open={askPhotos} title={t('backup.addPhotosTitle')} message={t('backup.addPhotosMsg', { count: photoCount })}
@@ -92,16 +98,22 @@ export function ImportBackupDialog({ open, onClose, onRestored }: { open: boolea
     try {
       setPayload(await readBackup(await readFileBytes(file), pw))
     } catch (e) {
-      setError(e instanceof WrongPasswordError ? t('backup.wrongPassword') : e instanceof InvalidBackupError ? t('backup.invalidFile') : t('backup.invalidFile'))
+      setError(e instanceof WrongPasswordError ? t('backup.wrongPassword') : e instanceof NewerFileError ? t('app.newerFile') : t('backup.invalidFile'))
     } finally {
       setBusy(false)
     }
   }
   const restore = async () => {
     if (!payload) return
-    setBusy(true)
-    await restoreBackup(db, payload, mode)
-    setBusy(false)
+    setBusy(true); setError('')
+    try {
+      await restoreBackup(db, payload, mode)
+    } catch (e) {
+      console.error(e)
+      return setError(t('backup.restoreFailed'))
+    } finally {
+      setBusy(false)
+    }
     await onRestored?.()
     close()
     location.reload()
@@ -142,6 +154,7 @@ export function ImportBackupDialog({ open, onClose, onRestored }: { open: boolea
               </label>
             ))}
           </fieldset>
+          {error && <p role="alert" className="text-alert">{error}</p>}
         </div>
       )}
     </Modal>

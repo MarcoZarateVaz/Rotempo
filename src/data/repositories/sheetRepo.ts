@@ -19,8 +19,6 @@ export async function resolveFields(db: RotempoDB, jobTypeId?: string, modelId?:
   return [...map.values()].filter((f) => f.active).sort((a, b) => a.order - b.order)
 }
 
-export const emptySheet = (): SheetData => ({ values: {}, torqueReadings: [], torqueUnit: 'lbf_in' })
-
 export const createSheetRepo = (db: RotempoDB) => ({
   async get(jobItemId: string, phase: ItemSheet['phase']) {
     return live(await db.itemSheets.where('[jobItemId+phase]').equals([jobItemId, phase]).toArray())[0]
