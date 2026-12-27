@@ -1,6 +1,6 @@
 import type { Job, Person, TimeEntry } from './types'
 import { dueState } from './insights'
-import { stageStats, totalStats, type StageStat, type StatsInput } from './stats'
+import { describe, perPieceTotals, stageHours, type StatsInput } from './stats'
 import { effectiveMs, waitingMs } from './worktime'
 
 /**
@@ -49,18 +49,18 @@ export function jobHealth(input: StatsInput & { people?: Person[] }, jobs: Job[]
   const stagesByJob = new Map<string, typeof input.stages>()
   for (const st of input.stages) if (!st.deletedAt) (stagesByJob.get(st.jobId) ?? stagesByJob.set(st.jobId, []).get(st.jobId)!).push(st)
 
-  // References are cached per model/type; the job itself is left out so it is not compared with itself.
-  const cache = new Map<string, { total: number | undefined; stages: Map<string, StageStat> }>()
+  // The hours of each job and stage are worked out once per model/type; each job is then left out of its own reference.
+  const cache = new Map<string, { totals: ReturnType<typeof perPieceTotals>; stages: ReturnType<typeof stageHours> }>()
   const ref = (job: Job, level: 'model' | 'type') => {
-    const key = `${level}|${job.jobTypeId}|${level === 'model' ? job.modelId ?? '' : ''}|${job.id}`
-    let r = cache.get(key)
-    if (!r) {
-      const f = { jobTypeId: job.jobTypeId, modelId: level === 'model' ? job.modelId : undefined }
-      const others = { ...input, jobs: input.jobs.filter((j) => j.id !== job.id) }
-      r = { total: totalStats(others, f, now)?.median, stages: stageStats(others, f, now) }
-      cache.set(key, r)
+    const f = { jobTypeId: job.jobTypeId, modelId: level === 'model' ? job.modelId : undefined }
+    const key = `${f.jobTypeId}|${f.modelId ?? ''}`
+    const all = cache.get(key) ?? cache.set(key, { totals: perPieceTotals(input, f, now), stages: stageHours(input, f, now) }).get(key)!
+    const stages = new Map<string, number>()
+    for (const [tpl, list] of all.stages) {
+      const others = list.filter((x) => x.jobId !== job.id)
+      if (others.length) stages.set(tpl, others.reduce((a, x) => a + x.perPiece, 0) / others.length)
     }
-    return r
+    return { total: describe(all.totals.filter((x) => x.job.id !== job.id).map((x) => x.perPiece))?.median, stages }
   }
 
   return jobs.filter((j) => !j.deletedAt).map((job): JobHealth => {
@@ -81,7 +81,7 @@ export function jobHealth(input: StatsInput & { people?: Person[] }, jobs: Job[]
     // Model first, then type.
     const model = job.modelId ? ref(job, 'model') : undefined
     const type = ref(job, 'type')
-    const stageAvg = (tpl: string) => model?.stages.get(tpl)?.manHours.mean ?? type.stages.get(tpl)?.manHours.mean
+    const stageAvg = (tpl: string) => model?.stages.get(tpl) ?? type.stages.get(tpl)
     const stages = (stagesByJob.get(job.id) ?? []).sort((a, b) => a.order - b.order).map((st): StageHealth => ({
       jobStageId: st.id, stageTemplateId: st.stageTemplateId, status: st.status,
       real: counting.filter((e) => e.jobStageId === st.id).reduce((a, e) => a + effectiveMs(e, now, s), 0) / q,

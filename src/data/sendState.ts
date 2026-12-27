@@ -54,8 +54,6 @@ export function unsentIds(): Set<string> {
   return ids
 }
 
-export const lastSentAt = (jobId: string): number | undefined => read(SENT)[jobId]
-
 export function useUnsent(): Set<string> {
   return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, unsentIds)
 }

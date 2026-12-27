@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { afterLimit, entryLimit } from '../../src/domain/lateEntry'
+import { afterLimit, entryLimit, overlapping } from '../../src/domain/lateEntry'
 import type { TimeEntry } from '../../src/domain/types'
 
 const at = (h: number, m = 0, s = 0) => new Date(2026, 11, 17, h, m, s).getTime()
@@ -26,5 +26,13 @@ describe('forgotten punch in', () => {
     expect(afterLimit(at(10, 30), limit)).toBe(at(10, 30, 40))
     expect(afterLimit(at(10, 29), limit)).toBeUndefined()
     expect(afterLimit(at(11), limit)).toBe(at(11))
+  })
+})
+
+describe('hours typed by hand over others', () => {
+  const list = [entry('a', at(8), at(10, 0, 40)), entry('b', at(12))]
+  const hit = (from: number, to: number, except?: string) => overlapping(list, from, to, at(13), except)?.id
+  it('finds what would count twice, seconds aside', () => {
+    expect([hit(at(9), at(11)), hit(at(10), at(12)), hit(at(12, 30), at(15)), hit(at(13), at(15)), hit(at(7), at(9), 'a')]).toEqual(['a', undefined, 'b', undefined, undefined])
   })
 })

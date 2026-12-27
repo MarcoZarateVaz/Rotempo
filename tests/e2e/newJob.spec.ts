@@ -64,7 +64,7 @@ test('the model list opens whole, filters while typing, and creates a model only
 test('4 grippers and 4 heads without an order are two jobs, and the order added later goes to both', async ({ page }) => {
   await completeSetup(page, { tech: 'Ana Técnica' })
   await page.goto('./#/admin/jobs/new')
-  await page.getByLabel('Cliente', { exact: true }).fill('Niagara')
+  await page.getByLabel('Cliente', { exact: true }).fill('Alameda')
   await piece(page, 1).getByRole('combobox', { name: 'Tipo' }).selectOption({ label: 'Gripper' })
   await model(page).fill('GR-20')
   await piece(page, 1).getByLabel('Cantidad').fill('4')

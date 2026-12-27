@@ -4,10 +4,9 @@ import { useSettings } from '../../stores/settingsStore'
 import { db } from '../../data/db'
 import { markChanged } from '../../data/sendState'
 import { useFormat } from '../../ui/hooks'
-import { dailyHoursMs, dayOffEffect } from '../../domain/worktime'
+import { changeHours, dailyHoursMs, dayOffEffect } from '../../domain/worktime'
 import { holidayName } from '../../domain/companyHolidays'
-import { localDayKey } from '../../domain/schedule'
-import { formatHours } from '../../domain/time'
+import { dayKey, formatHours } from '../../domain/time'
 import { Collapsible } from '../../ui/Collapsible'
 import { Button } from '../../ui/Button'
 import { PlusIcon, XIcon } from '../../ui/icons'
@@ -20,7 +19,7 @@ export function WorkPanel() {
   const f = useFormat()
   const { settings, update } = useSettings()
   const s = settings.workSchedule
-  const setS = (patch: Partial<typeof s>) => void update({ workSchedule: { ...s, ...patch } })
+  const setS = (patch: Partial<typeof s>) => void update({ workSchedule: changeHours(s, patch, Date.now()) })
   // Monday-first week; label from a known Monday (2024-01-01).
   const days = [1, 2, 3, 4, 5, 6, 0]
   const [holiday, setHoliday] = useState('')
@@ -44,7 +43,7 @@ export function WorkPanel() {
     const [y, m, d] = key.split('-').map(Number)
     return new Date(y!, m! - 1, d!).toLocaleDateString(f.locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
   }
-  const today = localDayKey(Date.now())
+  const today = dayKey(Date.now())
   const coming = holidays.filter((h) => h >= today)
   const past = holidays.filter((h) => h < today)
   const years = [...new Set(coming.map((h) => h.slice(0, 4)))]
@@ -93,6 +92,7 @@ export function WorkPanel() {
           </label>
         ))}
       </div>
+      <p className="text-sm text-muted">{t('schedule.fromToday')}</p>
       <Collapsible id="settings.holidays" title={t('schedule.holidays')} className="rounded-lg border border-border px-3 py-1"
         summary={coming[0] && t('schedule.nextHoliday', { day: dayLabel(coming[0]) })}>
         <div className="min-w-0 space-y-2 pb-2">

@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router'
 import { db } from '../../data/db'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { jobShareTextFile, buildJobShare, findMergeTarget, importJobShare, sameModelJobs, sameOrderJobs, jobShareBundleBytes, jobShareBundleName, jobShareBytes, jobShareFileName, nameDoubts, readJobShares, InvalidJobFileError, type NameDoubt, type PeopleAnswers, type Difference, type JobImportResult, type JobSharePayload, type MergeTarget } from '../../data/jobShare'
+import { NewerFileError } from '../../data/backup'
 import { readFileBytes } from '../../ui/files'
 import { Button } from '../../ui/Button'
 import { Modal } from '../../ui/Modal'
@@ -234,12 +235,12 @@ export function ImportJobButton() {
   const ask = async (list: JobSharePayload[]) => { setAnswers({}); setDoubts(await nameDoubts(db, list)) }
 
   // Several files at once (1.40, Joker): read them all, oldest first, and join each to its job by itself.
-  const [batch, setBatch] = useState<Array<{ name: string; payload?: JobSharePayload }> | null>(null)
-  const [batchDone, setBatchDone] = useState<Array<{ name: string; payload?: JobSharePayload; result?: JobImportResult; error?: boolean }> | null>(null)
+  const [batch, setBatch] = useState<Array<{ name: string; payload?: JobSharePayload; /** Made by a newer app. */ newer?: boolean }> | null>(null)
+  const [batchDone, setBatchDone] = useState<Array<{ name: string; payload?: JobSharePayload; result?: JobImportResult; error?: boolean; newer?: boolean }> | null>(null)
   const pickMany = async (files: File[]) => {
     setError('')
-    const read = (await Promise.all(files.map(async (file): Promise<Array<{ name: string; payload?: JobSharePayload }>> => {
-      try { return (await readJobShares(await readFileBytes(file))).map((payload) => ({ name: file.name, payload })) } catch { return [{ name: file.name }] }
+    const read = (await Promise.all(files.map(async (file): Promise<NonNullable<typeof batch>> => {
+      try { return (await readJobShares(await readFileBytes(file))).map((payload) => ({ name: file.name, payload })) } catch (e) { return [{ name: file.name, newer: e instanceof NewerFileError }] }
     }))).flat()
     if (input.current) input.current.value = ''
     read.sort((a, b) => (a.payload?.createdAt ?? Infinity) - (b.payload?.createdAt ?? Infinity))
@@ -251,7 +252,7 @@ export function ImportJobButton() {
     setBusy(true)
     const out: NonNullable<typeof batchDone> = []
     for (const b of batch) {
-      if (!b.payload) { out.push({ name: b.name, error: true }); continue }
+      if (!b.payload) { out.push({ ...b, error: true }); continue }
       try { out.push({ ...b, result: await bring(b.payload) }) } catch (e) { console.error(e); out.push({ ...b, error: true }) }
     }
     setBusy(false)
@@ -277,8 +278,8 @@ export function ImportJobButton() {
       setInto(target?.job.id ?? '')
       setPayload(p)
     } catch (e) {
-      if (!(e instanceof InvalidJobFileError)) console.error(e)
-      setError(t('jobShare.invalid'))
+      if (!(e instanceof InvalidJobFileError || e instanceof NewerFileError)) console.error(e)
+      setError(t(e instanceof NewerFileError ? 'app.newerFile' : 'jobShare.invalid'))
     } finally {
       if (input.current) input.current.value = ''
     }
@@ -368,7 +369,7 @@ export function ImportJobButton() {
                       <p><span className="font-semibold">{d.from || '—'}</span> · {d.title}</p>
                       <p className="break-words" data-testid="file-job">{orderAndCustomer(d)}</p>
                       <p className="text-muted">{[t('jobShare.madeOn', { date: f.dateTime(b.payload.createdAt) }), t('jobShare.sessions', { count: d.sessions })].filter(Boolean).join(' · ')}</p>
-                    </>) : <p className="text-alert">{b.name}: {t('jobShare.notAJob')}</p>}
+                    </>) : <p className="text-alert">{b.name}: {t(b.newer ? 'app.newerFile' : 'jobShare.notAJob')}</p>}
                   </li>
                 )
               })}
@@ -396,7 +397,7 @@ export function ImportJobButton() {
                     {!r.merged && !d?.order && <p className="text-warn">{t('jobShare.noOrderDone')}</p>}
                     {r.sameOrder.length > 0 && <p className="text-warn">{t('jobShare.sameOrderDone', { order: d?.order })}</p>}
                     {r.newPeople.length > 0 && <p className="text-muted">{t('jobShare.newPeopleShort', { names: r.newPeople.join(', ') })}</p>}
-                  </>) : <p className="text-alert">{d ? t('jobShare.importFailed') : t('jobShare.notAJob')}</p>}
+                  </>) : <p className="text-alert">{d ? t('jobShare.importFailed') : t(b.newer ? 'app.newerFile' : 'jobShare.notAJob')}</p>}
                 </li>
               )
             })}

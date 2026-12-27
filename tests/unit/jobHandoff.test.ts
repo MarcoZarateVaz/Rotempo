@@ -92,13 +92,13 @@ describe('passing the format of a job to another technician', () => {
 
   it('keeps who did a stage, names typed by hand and jobs without stages', async () => {
     const a = await marco()
-    await a.db.jobStages.update(a.stages[0]!.id, { byOther: { name: 'Kevin', at: 1 } })
+    await a.db.jobStages.update(a.stages[0]!.id, { byOther: { name: 'Carlos', at: 1 } })
     await a.db.stageTemplates.add({ id: 'own', createdAt: 1, updatedAt: 1, name: 'Ñandú «especial»', active: true, order: 50 })
     await a.db.jobStages.update(a.stages[2]!.id, { stageTemplateId: 'own', status: 'skipped' })
     const luis = await freshDb()
     const id = await receiveHandoff(luis, readHandoff(handoffText(await buildHandoff(a.db, a.job.id, 'Marco')))!)
     const stages = await stagesOf(luis, id)
-    expect(stages[0]!.byOther?.name).toBe('Kevin')
+    expect(stages[0]!.byOther?.name).toBe('Carlos')
     expect(stages[2]!.status).toBe('skipped')
     expect((await luis.stageTemplates.get(stages[2]!.stageTemplateId))!.name).toBe('Ñandú «especial»')
 

@@ -17,7 +17,7 @@ test('times show as hours and minutes, and the job PDF has no average comparison
   const dlg = page.getByRole('dialog', { name: 'Agregar sesión' })
   await dlg.locator('input[type=checkbox]').nth(0).check()
   await dlg.getByRole('radio', { name: /duraci/i }).check()
-  await dlg.locator('input[type=date]').fill('2026-12-08')
+  await dlg.locator('input[type=date]').fill('2025-12-09')
   await dlg.getByLabel('Horas', { exact: true }).fill('1')
   await dlg.getByLabel('Minutos', { exact: true }).fill('56')
   await dlg.getByRole('button', { name: 'Guardar' }).click()

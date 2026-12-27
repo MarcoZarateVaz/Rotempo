@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addWorkTime, dailyHoursMs, effectiveMs, elapsedEffective, isForgotten, isOffShift, isOutsideSchedule, lateMs, likelyOut, openDays, splitBySchedule, splitEntryByDay } from '../../src/domain/worktime'
+import { addWorkTime, changeHours, dailyHoursMs, effectiveMs, elapsedEffective, isForgotten, isOffShift, isOutsideSchedule, lateMs, likelyOut, openDays, splitBySchedule, splitEntryByDay } from '../../src/domain/worktime'
 import { crewStats, personStageStats, stageStats, totalStats } from '../../src/domain/stats'
 import { buildTimesheet } from '../../src/domain/timesheet'
 import type { Job, JobStage, Person, TimeEntry, WorkSchedule } from '../../src/domain/types'
@@ -149,5 +149,26 @@ describe('a shift that crosses midnight (1.42)', () => {
     ])
     expect(likelyOut(t(1, 1), N)).toBe(t(1, 6))
     expect(splitEntryByDay({ startAt: t(0, 22), endAt: t(2, 1) }, 0, N).map((p) => [p.from, p.to, p.ms / H])).toEqual([[t(0, 22), t(1, 6), 7.5], [t(1, 22), t(2, 1), 3]])
+  })
+})
+
+describe('changed hours (1.63)', () => {
+  const day = (d: number) => e({ startAt: at(d, 7), endAt: at(d, 16) })
+  const late = changeHours(S, { start: '09:00' }, at(7, 10))
+
+  it('apply from that day on; the days before keep theirs, on every sum', () => {
+    expect([5, 6, 7, 8].map((d) => effectiveMs(day(d), 0, late) / H)).toEqual([8, 8, 6, 6])
+    expect(elapsedEffective([day(5)], 0, late)).toBe(8 * H)
+    expect(splitEntryByDay(day(5), 0, late)[0]!.ms).toBe(8 * H)
+    expect(buildTimesheet([day(5)], at(5, 0), at(12, 0), 0, () => true, late).reduce((a, r) => a + r.workMs, 0)).toBe(8 * H)
+  })
+
+  it('several changes in a day are one, and each day finds its own', () => {
+    const twice = changeHours(changeHours(late, { start: '10:00' }, at(7, 11)), { mealStart: undefined, mealEnd: undefined }, at(9, 8))
+    expect(twice.past).toHaveLength(2)
+    expect([6, 8, 9].map((d) => effectiveMs(day(d), 0, twice) / H)).toEqual([8, 5, 6])
+    // A session from another phone, with the hours of that phone and their changes; as read back from a file.
+    const shift = JSON.parse(JSON.stringify(twice)) as WorkSchedule
+    expect(effectiveMs({ ...day(6), shift }, 0, S)).toBe(8 * H)
   })
 })

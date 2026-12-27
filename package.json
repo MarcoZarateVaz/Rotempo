@@ -1,7 +1,7 @@
 {
   "name": "rotempo",
   "private": true,
-  "version": "1.62.0",
+  "version": "1.63.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -35,7 +35,6 @@
     "@fontsource/barlow-condensed": "^5.3.1",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.5",
-    "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.6",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.0",

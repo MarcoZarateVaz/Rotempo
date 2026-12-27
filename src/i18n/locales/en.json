@@ -1,6 +1,10 @@
 {
   "app": {
-    "name": "Rotempo"
+    "name": "Rotempo",
+    "newerFile": "This file was made with a newer version of Rotempo. Update the app and try again.",
+    "openFailedTitle": "Rotempo could not open your data",
+    "openFailed": "The phone may be out of space. Free some up and tap Try again. Don't delete the app or the browser data: your jobs are there.",
+    "retry": "Try again"
   },
   "nav": {
     "jobs": "Jobs",
@@ -248,7 +252,9 @@
     "missing": "Your backup is missing",
     "doIt": "Do it",
     "unprotected": "The browser could clear your data",
-    "protectIt": "Protect them"
+    "protectIt": "Protect them",
+    "exportFailed": "The backup could not be created. Check that there is free space and try again, or leave the photos out.",
+    "restoreFailed": "The backup could not be restored. Check that the phone has free space and try again."
   },
   "data": {
     "title": "Data",
@@ -434,7 +440,9 @@
     "alreadyOpen": "That person is already punched in somewhere else. Enter an end time, or punch them out there first.",
     "openEndHelp": "Leave it empty if the person is still working. If they already left, enter the time they left.",
     "waitCount_one": "{{count}} wait",
-    "waitCount_other": "{{count}} waits"
+    "waitCount_other": "{{count}} waits",
+    "overlap": "It would count twice: {{person}} already has time from {{from}} to {{to}}",
+    "saveAnyway": "Save anyway"
   },
   "stats": {
     "title": "Averages and estimator",
@@ -536,7 +544,8 @@
       "christmas": "Christmas",
       "newYearsEve": "New Year's Eve",
       "newYear": "New Year's Day"
-    }
+    },
+    "fromToday": "A change of hours or days applies from today. Earlier days keep the schedule they had."
   },
   "dashboard": {
     "active": "People working",

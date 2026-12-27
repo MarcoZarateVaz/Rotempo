@@ -13,7 +13,7 @@ const KINDS = [['Cabezal', 'PK 775', '4'], ['Spindle', 'HSK-63', '2'], ['Gripper
 async function order(page: Page, kinds: ReadonlyArray<readonly [string, string, string]>) {
   await page.goto('./#/work/new')
   await page.getByLabel('Número de orden').fill('104777')
-  await page.getByLabel('Cliente', { exact: true }).fill('Niagara')
+  await page.getByLabel('Cliente', { exact: true }).fill('Alameda')
   for (const [i, [type, model, qty]] of kinds.entries()) {
     if (i) await page.getByRole('button', { name: 'Agregar otro tipo de pieza' }).click()
     const p = page.getByTestId('piece').nth(i)

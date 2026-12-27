@@ -22,6 +22,11 @@ export function entryLimit(entries: TimeEntry[], now: number, moving?: string): 
   return out
 }
 
+/** Their first session that shares a minute or more with [from, to): the same time would count twice. Typed times have no seconds. */
+export const overlapping = (entries: TimeEntry[], from: number, to: number, now: number, except?: string): TimeEntry | undefined =>
+  entries.filter((e) => !e.deletedAt && e.kind === 'work' && e.id !== except && Math.min(to, e.endAt ?? now) - Math.max(from, e.startAt) >= MS_MIN)
+    .sort((a, b) => a.startAt - b.startAt)[0]
+
 /** The time as typed has no seconds: "10:30" when the last punch out was at 10:30:40 means right after it. */
 export const afterLimit = (at: number, limit?: EntryLimit): number | undefined =>
   !limit || at >= limit.at ? at : limit.at - at < MS_MIN ? limit.at : undefined

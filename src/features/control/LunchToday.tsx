@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { db } from '../../data/db'
 import { markChanged } from '../../data/sendState'
-import { localDayKey, shiftDay } from '../../domain/schedule'
+import { shiftDay } from '../../domain/schedule'
+import { dayKey } from '../../domain/time'
 import { mealWindow } from '../../domain/worktime'
 import { useSettings } from '../../stores/settingsStore'
 import { useFormat } from '../../ui/hooks'
@@ -19,7 +20,7 @@ export function LunchToday({ ownerId, now }: { ownerId: string; now: number }) {
   const today = shiftDay(now, schedule)
   const meal = mealWindow(today, { ...schedule, noLunch: undefined })
   if (!meal) return null
-  const day = localDayKey(today)
+  const day = dayKey(today)
   const skipped = !!schedule.noLunch?.some((x) => x.day === day && x.personId === ownerId)
 
   const set = async (skip: boolean) => {

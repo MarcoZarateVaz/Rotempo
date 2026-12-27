@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { freshDb } from './helpers'
-import { createBackup, readBackup, restoreBackup } from '../../src/data/backup'
+import { createBackup, gunzip, gzip, NewerFileError, readBackup, restoreBackup } from '../../src/data/backup'
 import { createSecurityRepo } from '../../src/data/repositories/securityRepo'
 import { loadDemoData } from '../../src/data/demo'
-import { WrongPasswordError } from '../../src/security/crypto'
+import { decryptWithPassword, encryptWithPassword, WrongPasswordError } from '../../src/security/crypto'
 
 describe('encrypted backup', () => {
   it('restores everything (replace) on another device', async () => {
@@ -99,5 +99,26 @@ describe('encrypted backup', () => {
     const a = await freshDb()
     const file = await createBackup(a, 'contraseña-larga')
     await expect(readBackup(file, 'otra')).rejects.toBeInstanceOf(WrongPasswordError)
+  })
+})
+
+describe('backup file (1.63: one row per line)', () => {
+  const pack = async (json: string) => encryptWithPassword(await gzip(new TextEncoder().encode(json)), 'x', 1)
+
+  it('is still plain JSON for older apps, and the older one-line files still open', async () => {
+    const a = await freshDb()
+    await loadDemoData(a)
+    await a.customers.add({ id: 'odd', createdAt: 1, updatedAt: 1, name: 'x\n],"y":[\nñ 😀' })
+    const file = await createBackup(a, 'x')
+    const json = new TextDecoder().decode(await gunzip(await decryptWithPassword(file, 'x')))
+    const old = JSON.parse(json) as Awaited<ReturnType<typeof readBackup>>
+    expect(old.tables.timeEntries).toHaveLength(await a.timeEntries.count())
+    expect(await readBackup(file, 'x')).toEqual(old)
+    expect(await readBackup(await pack(JSON.stringify(old)), 'x')).toEqual(old)
+  })
+
+  it('refuses a file from a newer app instead of dropping what it does not know', async () => {
+    const a = await freshDb()
+    await expect(readBackup(await pack(JSON.stringify({ app: 'rotempo', schemaVersion: a.verno + 1, tables: {} })), 'x')).rejects.toBeInstanceOf(NewerFileError)
   })
 })

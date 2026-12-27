@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.63.0] - 2026-12-27 · Arreglos de la revisión completa
+
+### Corregido
+- **Horas duplicadas:** si el líder unía dos trabajos (o borraba uno y lo importaba otra vez), vaciaba la papelera y el técnico reenviaba, las horas entraban de nuevo.
+- **Total del PDF:** suma las horas de todos, también de quien no tiene marcado **Cuenta para promedios**. Ahora coincide con la lista de horas.
+- **Respaldo con fotos:** ya no tiene límite de tamaño por el texto del archivo; antes fallaba con unas 400 fotos. Si algo falla al crear o al restaurar un respaldo, la app lo dice.
+- **Dos toques rápidos en Guardar** ya no crean dos trabajos.
+- **Si no se pueden abrir los datos** (por ejemplo, sin espacio en el teléfono), sale un aviso con qué hacer en lugar de una pantalla vacía.
+
+### Cambiado
+- **Cambiar la hora o los días del horario vale desde hoy.** Los días anteriores se quedan con el horario que tenían, así que lo ya cobrado no cambia.
+- **Al agregar o corregir horas a mano,** la app avisa si esa persona ya tiene tiempo a esa hora. Se puede guardar de todos modos. Si solo se escribe la duración, se acomoda después de lo que ya tenía ese día.
+- **Un archivo hecho con una versión más nueva de Rotempo** no se importa a medias: la app pide actualizar primero.
+- **Salud del taller** abre rápido aunque haya muchos trabajos.
+
 ## [1.62.0] - 2026-12-24 · Descargar la foto editada
 
 ### Agregado

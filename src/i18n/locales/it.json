@@ -1,6 +1,10 @@
 {
   "app": {
-    "name": "Rotempo"
+    "name": "Rotempo",
+    "newerFile": "Questo file è stato creato con una versione più recente di Rotempo. Aggiorna l'app e riprova.",
+    "openFailedTitle": "Rotempo non è riuscita ad aprire i tuoi dati",
+    "openFailed": "Il telefono potrebbe non avere spazio. Libera spazio e tocca Riprova. Non eliminare l'app né i dati del browser: i tuoi lavori sono lì.",
+    "retry": "Riprova"
   },
   "nav": {
     "jobs": "Lavori",
@@ -248,7 +252,9 @@
     "missing": "Manca il tuo backup",
     "doIt": "Fallo",
     "unprotected": "Il browser potrebbe cancellare i dati",
-    "protectIt": "Proteggili"
+    "protectIt": "Proteggili",
+    "exportFailed": "Impossibile creare il backup. Controlla che ci sia spazio e riprova, oppure togli le foto.",
+    "restoreFailed": "Impossibile ripristinare il backup. Controlla che ci sia spazio sul telefono e riprova."
   },
   "data": {
     "title": "Dati",
@@ -434,7 +440,9 @@
     "alreadyOpen": "Questa persona è già registrata altrove. Inserisci l'ora di fine o registra prima la sua uscita lì.",
     "openEndHelp": "Lascialo vuoto se la persona sta ancora lavorando. Se è già uscita, inserisci l'ora in cui è uscita.",
     "waitCount_one": "{{count}} attesa",
-    "waitCount_other": "{{count}} attese"
+    "waitCount_other": "{{count}} attese",
+    "overlap": "Conterebbe due volte: {{person}} ha già tempo da {{from}} a {{to}}",
+    "saveAnyway": "Salva comunque"
   },
   "stats": {
     "title": "Medie e stima",
@@ -536,7 +544,8 @@
       "christmas": "Natale",
       "newYearsEve": "San Silvestro",
       "newYear": "Capodanno"
-    }
+    },
+    "fromToday": "Se cambi l'orario o i giorni, vale da oggi. I giorni precedenti mantengono l'orario che avevano."
   },
   "dashboard": {
     "active": "Persone al lavoro",
