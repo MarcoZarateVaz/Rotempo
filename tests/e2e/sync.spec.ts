@@ -1,0 +1,128 @@
+import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
+import { join } from 'node:path'
+import { expect, test, type Browser, type Page } from '@playwright/test'
+import { completeSetup, finishJob, openControl } from './helpers.ts'
+
+// The real server (server/rotempo-server.mjs), with the build the other tests use.
+let server: ChildProcess, base = '', env: NodeJS.ProcessEnv
+const cli = (...args: string[]) => execFileSync(process.execPath, ['server/rotempo-server.mjs', ...args], { env }).toString()
+const addPhone = (name: string, role: string) => /: ([A-Z0-9-]{23})/.exec(cli('agregar', name, role))![1]!
+
+test.beforeEach(async () => {
+  env = { ...process.env, ROTEMPO_DATA: test.info().outputPath('data'), ROTEMPO_APP: join(process.cwd(), 'dist'), PORT: '0' }
+  server = spawn(process.execPath, ['server/rotempo-server.mjs'], { env })
+  base = await new Promise((resolve) => server.stdout!.on('data', (d: Buffer) => { const m = /http:\/\/\S+/.exec(d.toString()); if (m) resolve(`${m[0]}/`) }))
+})
+test.afterEach(() => { server.kill() })
+
+async function phone(browser: Browser, tech?: string): Promise<Page> {
+  const page = await (await browser.newContext({ baseURL: base, serviceWorkers: 'block' })).newPage()
+  await completeSetup(page, { tech })
+  return page
+}
+const panel = (page: Page) => page.locator('section', { has: page.getByRole('heading', { name: 'Sincronización automática' }) })
+async function turnOn(page: Page, code: string) {
+  await page.goto('./#/admin/settings/phone')
+  await panel(page).getByRole('button', { name: 'Activar' }).click()
+  await panel(page).getByLabel('Código de este teléfono').fill(code)
+  await panel(page).getByRole('button', { name: 'Conectar' }).click()
+}
+async function work(page: Page, name: string, order: string) {
+  await page.goto('./#/work')
+  await page.getByRole('link', { name: 'Nuevo trabajo' }).click()
+  await page.getByLabel('Número de orden').fill(order)
+  await page.getByLabel('Modelo', { exact: true }).fill('VP-730')
+  await page.getByRole('button', { name: 'Guardar' }).click()
+  await openControl(page, order)
+  await page.getByRole('button', { name: `Entrada: ${name}` }).click()
+  await expect(page.getByRole('button', { name: `Salida: ${name}` })).toBeVisible()
+  await finishJob(page, order, 'Solo terminé mi parte')
+}
+
+/** Now, without waiting for the minute. */
+async function look(lead: Page) {
+  await lead.goto('./#/admin/settings/phone')
+  await panel(lead).getByRole('button', { name: 'Sincronizar ahora' }).click()
+  await lead.goto('./#/admin/jobs')
+}
+
+test('finished jobs reach the lead by themselves; a repeated name is asked, and a removed phone is told', async ({ browser }) => {
+  test.setTimeout(240_000)
+  const ana = await phone(browser, 'Ana'), juan = await phone(browser, 'Juan'), juan2 = await phone(browser, 'Juan'), lead = await phone(browser)
+  // A technician's code doesn't open the lead's phone.
+  const anaCode = addPhone('Ana', 'tecnico')
+  await turnOn(lead, anaCode)
+  await expect(panel(lead).getByText(/es de un técnico \(Ana\)/)).toBeVisible()
+  await panel(lead).getByLabel('Código de este teléfono').fill(addPhone('Kevin', 'lider'))
+  await panel(lead).getByRole('button', { name: 'Conectar' }).click()
+  await expect(panel(lead).getByText('Encendida')).toBeVisible()
+  await turnOn(ana, anaCode)
+  await expect(panel(ana).getByText(/Al día a las/)).toBeVisible()
+
+  // Off and on again: one tap, no code.
+  await panel(ana).getByRole('button', { name: 'Apagar' }).click()
+  await panel(ana).getByRole('button', { name: 'Activar' }).click()
+  await expect(panel(ana).getByText('Encendida')).toBeVisible()
+
+  await work(ana, 'Ana', '300101')
+  await expect(ana.getByRole('dialog', { name: 'Trabajo terminado' })).toBeHidden()
+  await ana.goto('./#/work')
+  await expect(ana.getByTestId('to-send')).toBeVisible()
+  await expect(ana.getByTestId('to-send')).toBeHidden({ timeout: 45_000 })
+
+  await look(lead)
+  await expect(lead.getByTestId('sync-arrived')).toContainText('Llegó 1 trabajo')
+  await expect(lead.getByTestId('job-card').filter({ hasText: 'WO-300101' })).toHaveCount(1)
+  // Not looked at yet: still there after closing the app.
+  await lead.reload()
+  await lead.getByTestId('sync-arrived').getByRole('button', { name: 'Ver' }).click()
+  const done = lead.getByRole('dialog', { name: 'Archivos importados' })
+  await expect(done).toContainText('Ana')
+  await expect(done).toContainText('WO-300101')
+  await done.getByRole('button', { name: 'Cerrar' }).click()
+  await expect(lead.getByTestId('sync-arrived')).toBeHidden()
+
+  // Two called Juan: the second waits for the lead's answer.
+  await turnOn(juan, addPhone('Juan', 'tecnico'))
+  await work(juan, 'Juan', '300102')
+  await juan.goto('./#/work')
+  await turnOn(juan2, addPhone('Juan 2', 'tecnico'))
+  await work(juan2, 'Juan', '300103')
+  await juan2.goto('./#/work')
+  await expect(juan.getByTestId('to-send')).toBeHidden({ timeout: 45_000 })
+  await look(lead)
+  await expect(lead.getByTestId('job-card').filter({ hasText: 'WO-300102' })).toHaveCount(1)
+  await expect(juan2.getByTestId('to-send')).toBeHidden({ timeout: 45_000 })
+  await look(lead)
+  await expect(lead.getByTestId('sync-held')).toBeVisible()
+  await expect(lead.getByTestId('job-card').filter({ hasText: 'WO-300103' })).toHaveCount(0)
+  await lead.getByTestId('sync-held').getByRole('button', { name: 'Responder' }).click()
+  const dlg = lead.getByRole('dialog', { name: /Importar 1/ })
+  await dlg.getByRole('radio', { name: 'No, es otra persona' }).check()
+  await dlg.getByRole('button', { name: 'Importar todos' }).click()
+  await done.getByRole('button', { name: 'Cerrar' }).click()
+  await expect(lead.getByTestId('sync-held')).toBeHidden()
+  await expect(lead.getByTestId('job-card')).toHaveCount(3)
+
+  // Nothing comes twice.
+  await lead.reload()
+  await lead.goto('./#/admin/settings/phone')
+  await panel(lead).getByRole('button', { name: 'Sincronizar ahora' }).click()
+  await expect(panel(lead).getByText(/Al día a las/)).toBeVisible()
+  await lead.goto('./#/admin/jobs')
+  await expect(lead.getByTestId('job-card')).toHaveCount(3)
+
+  cli('quitar', 'Ana')
+  await ana.goto('./#/admin/settings/phone')
+  await panel(ana).getByRole('button', { name: 'Sincronizar ahora' }).click()
+  await expect(panel(ana).getByTestId('sync-problem')).toContainText('ya no acepta este teléfono')
+})
+
+test('without a sync server the button says so and nothing changes', async ({ page }) => {
+  await completeSetup(page)
+  await page.goto('./#/admin/settings/phone')
+  await panel(page).getByRole('button', { name: 'Activar' }).click()
+  await expect(panel(page).getByText(/no hay servidor de sincronización/)).toBeVisible()
+  await expect(panel(page).getByText('Apagada')).toBeVisible()
+  await expect(panel(page).getByLabel('Código de este teléfono')).toBeHidden()
+})

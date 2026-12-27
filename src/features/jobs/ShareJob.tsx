@@ -23,6 +23,8 @@ import { punch, useJustFinished } from '../punch/guard'
 import { useSettings } from '../../stores/settingsStore'
 import { formatHours } from '../../domain/time'
 import { isFinished, markSent, unsentIds, useUnsent } from '../../data/sendState'
+import { markReceived, useSync } from '../../data/sync'
+import { SyncNotice } from '../sync/SyncNotice'
 import type { Job } from '../../domain/types'
 
 /** Sends one or more jobs in one file: the share sheet (mail, Drive…), or a download when there is none. */
@@ -235,7 +237,7 @@ export function ImportJobButton() {
   const ask = async (list: JobSharePayload[]) => { setAnswers({}); setDoubts(await nameDoubts(db, list)) }
 
   // Several files at once (1.40, Joker): read them all, oldest first, and join each to its job by itself.
-  const [batch, setBatch] = useState<Array<{ name: string; payload?: JobSharePayload; /** Made by a newer app. */ newer?: boolean }> | null>(null)
+  const [batch, setBatch] = useState<Array<{ name: string; payload?: JobSharePayload; /** Made by a newer app. */ newer?: boolean; /** It came through the server. */ sync?: { key: string; at: number } }> | null>(null)
   const [batchDone, setBatchDone] = useState<Array<{ name: string; payload?: JobSharePayload; result?: JobImportResult; error?: boolean; newer?: boolean }> | null>(null)
   const pickMany = async (files: File[]) => {
     setError('')
@@ -253,12 +255,15 @@ export function ImportJobButton() {
     const out: NonNullable<typeof batchDone> = []
     for (const b of batch) {
       if (!b.payload) { out.push({ ...b, error: true }); continue }
-      try { out.push({ ...b, result: await bring(b.payload) }) } catch (e) { console.error(e); out.push({ ...b, error: true }) }
+      try { out.push({ ...b, result: await bring(b.payload) }); if (b.sync) await markReceived(b.sync.key, b.sync.at) } catch (e) { console.error(e); out.push({ ...b, error: true }) }
     }
     setBusy(false)
     setBatch(null)
     setBatchDone(out)
   }
+  /** Came through the server: already in, or waiting to know who sent them. */
+  const { arrived, held, seen } = useSync()
+  const review = async () => { await ask(held.map((h) => h.payload)); setBatch(held.map((h) => ({ name: h.key, payload: h.payload, sync: h }))) }
   const pick = async (file?: File) => {
     if (!file) return
     setError('')
@@ -303,6 +308,9 @@ export function ImportJobButton() {
       {/* No accept filter: phones grey out a .rtjob they don't know. A wrong file is refused after reading. */}
       <input ref={input} type="file" multiple hidden aria-label={t('jobShare.import')}
         onChange={(e) => { const fs = [...(e.target.files ?? [])]; if (fs.length > 1) void pickMany(fs); else void pick(fs[0]) }} />
+      <SyncNotice />
+      {arrived.length > 0 && <p role="status" className="notice order-last basis-full items-center text-sm" data-testid="sync-arrived"><span className="mr-auto">{t('sync.arrived', { count: arrived.length })}</span><Button onClick={() => { setBatchDone(arrived); seen() }}>{t('sync.see')}</Button></p>}
+      {held.length > 0 && <p role="alert" className="notice notice-warn order-last basis-full items-center text-sm" data-testid="sync-held"><span className="mr-auto">{t('sync.held', { count: held.length })}</span><Button mutates onClick={() => void review()}>{t('sync.answer')}</Button></p>}
       {error && <p role="alert" className="basis-full text-right text-sm text-alert">{error}</p>}
 
       <ReceiveJobDialog open={!!handoff} initial={handoff} onClose={() => setHandoff(undefined)} onAdded={(id) => nav(`/admin/jobs/${id}`)} />

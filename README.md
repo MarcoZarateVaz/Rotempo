@@ -20,6 +20,7 @@ La versión actual y sus cambios están en [CHANGELOG.md](CHANGELOG.md).
 | [docs/INSTALL.md](docs/INSTALL.md) | Guía paso a paso: requisitos, uso en la PC, publicación, instalación en Windows/Android/iPhone, PIN, actualizar, respaldos, cambio de dispositivo y problemas comunes. Compara opciones de hosting |
 | [docs/GUIA.es.md](docs/GUIA.es.md) · [en](docs/GUIA.en.md) · [it](docs/GUIA.it.md) | **Guía paso a paso para quien empieza**, con un GIF de cada paso. También publicada en [/guia/](https://marcozaratevaz.github.io/Rotempo/guia/) y enlazada desde la app (Ajustes). Cómo se regenera: [scripts/guide/README.md](scripts/guide/README.md) |
 | [docs/MANUAL.es.md](docs/MANUAL.es.md) · [en](docs/MANUAL.en.md) · [it](docs/MANUAL.it.md) | Manual de usuario breve |
+| [docs/SERVIDOR.md](docs/SERVIDOR.md) | Para sistemas: Rotempo en el servidor de la empresa, con sincronización automática entre técnicos y líder |
 | [docs/FUTURE.md](docs/FUTURE.md) | Fase 4: sincronización, cuentas y roles si la empresa lo aprueba (solo documentación) |
 | [docs/IMPROVEMENTS.md](docs/IMPROVEMENTS.md) | Mejoras sugeridas |
 | [docs/PLAN.md](docs/PLAN.md) | Plan y decisiones del proyecto |

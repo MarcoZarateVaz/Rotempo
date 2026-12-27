@@ -191,7 +191,7 @@ export const punch = {
   async finishJob(jobId: string, whole = false) {
     if (!(await settle(await openWork((e) => e.jobId === jobId)))) return
     await repos.punch.finish(jobId, whole)
-    if (useSettings.getState().settings.deviceRole === 'tech') useJustFinished.setState({ jobId })
+    if (useSettings.getState().settings.deviceRole === 'tech' && !useSettings.getState().settings.syncOn) useJustFinished.setState({ jobId })
   },
   /** The app is locked or was put away: what was closed without answering may be asked again. */
   reopened() { putOff = false },

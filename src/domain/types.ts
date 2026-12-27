@@ -82,6 +82,12 @@ export interface Settings {
   companyHolidays2027?: boolean
   /** 1.58: why each day off was added ("PTO"…), by "YYYY-MM-DD". Not in the work schedule, which goes to the lead with every job. */
   holidayReasons?: Record<string, string>
+  /** 1.64: finished jobs go to the lead by themselves through the company's server (data/sync.ts). Unset = off. */
+  syncOn?: boolean
+  /** This phone's code on that server. It stays when sync is turned off, to turn it on again with one tap. */
+  syncCode?: string
+  /** Lead: the version of each job already taken from the server. */
+  syncReceived?: Record<string, number>
   updatedAt: number
 }
 

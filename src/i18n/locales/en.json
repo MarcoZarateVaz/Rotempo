@@ -1662,5 +1662,38 @@
     "counts": "{{from}} to {{to}} counts as worked.",
     "undo": "Remove",
     "undoLabel": "Remove “I skipped lunch today”"
+  },
+  "sync": {
+    "title": "Automatic sync",
+    "on": "On",
+    "off": "Off",
+    "turnOn": "Turn on",
+    "turnOff": "Turn off",
+    "helpTech": "When you finish a job, it goes to the lead by itself, through the company's server. Without a connection it waits and goes later.",
+    "helpLead": "Jobs the technicians finish arrive and are joined by themselves, through the company's server.",
+    "none": "There is no sync server at this address, or it does not answer. Rotempo works as always, with files.",
+    "badCode": "The server doesn't know that code. Check it or ask for a new one.",
+    "wrongRole": {
+      "tech": "That code belongs to a technician ({{name}}) and this is a lead's phone.",
+      "lead": "That code belongs to a lead ({{name}}) and this is a technician's phone."
+    },
+    "code": "This phone's code",
+    "connect": "Connect",
+    "now": "Sync now",
+    "offline": "No connection to the server. It tries again by itself.",
+    "last": "Up to date at {{time}}",
+    "arrived_one": "{{count}} job arrived from the technicians.",
+    "arrived_other": "{{count}} jobs arrived from the technicians.",
+    "see": "View",
+    "held_one": "{{count}} job is waiting for your answer: a name is repeated.",
+    "held_other": "{{count}} jobs are waiting for your answer: a name is repeated.",
+    "answer": "Answer",
+    "problem": {
+      "refused": "The server no longer accepts this phone. Turn sync off and on again with a new code, in Settings.",
+      "newer": "A job made with a newer version of Rotempo arrived. Update the app to get it.",
+      "failed": "A job could not be received. It tries again when the app is opened.",
+      "notSent": "A job could not be sent to the server. It tries again by itself; you can also send it as a file."
+    },
+    "notOnlyHere": "Your data is on this device. Finished jobs are also kept on the company's server."
   }
 }

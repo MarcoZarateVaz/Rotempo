@@ -21,6 +21,7 @@ Arriba hay un solo menú, con lo que usa cada teléfono:
 - **Hoy no tomé lunch (1.57):** hasta abajo de **Control rápido**. Ese día no se te descuenta el lunch, solo a ti. **Quitar** lo regresa, y mañana se descuenta otra vez.
 - **El tiempo que ves** es siempre el mismo: lo que llevas **hoy en ese trabajo**, en horas y minutos y sin contar la comida, estés trabajando o en pausa.
 - **El medidor (1.51):** en **Control rápido** el tiempo va dentro de un medidor. Cada marca del borde es una etapa: verde si está terminada (punteada si la hizo otra persona), coral la actual y gris las que faltan. Las rayitas se encienden con los segundos mientras corre el tiempo.
+- **Sincronización automática (1.64):** en **Ajustes > Este teléfono**. Viene apagada y necesita el servidor de la empresa ([cómo instalarlo](SERVIDOR.md)). Encendida, los trabajos terminados le llegan solos al líder; si repite un nombre o algo no cuadra, la lista de **Trabajos** lo avisa. Mandar archivos sigue funcionando.
 - **Animaciones:** son cortas y no hay que esperarlas para tocar. Se apagan con la opción de **reducir movimiento** del teléfono.
 
 ## 3. Registrar un trabajo
