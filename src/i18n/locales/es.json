@@ -1662,5 +1662,38 @@
     "counts": "De {{from}} a {{to}} cuenta como trabajado.",
     "undo": "Quitar",
     "undoLabel": "Quitar «Hoy no tomé lunch»"
+  },
+  "sync": {
+    "title": "Sincronización automática",
+    "on": "Encendida",
+    "off": "Apagada",
+    "turnOn": "Activar",
+    "turnOff": "Apagar",
+    "helpTech": "Al terminar un trabajo se le manda solo al líder, por el servidor de la empresa. Sin conexión, espera y se manda después.",
+    "helpLead": "Los trabajos que terminan los técnicos llegan solos y se unen, por el servidor de la empresa.",
+    "none": "En esta dirección no hay servidor de sincronización, o no contesta. Rotempo sigue igual que siempre, con archivos.",
+    "badCode": "El servidor no conoce ese código. Revísalo o pide uno nuevo.",
+    "wrongRole": {
+      "tech": "Ese código es de un técnico ({{name}}) y este teléfono es de líder.",
+      "lead": "Ese código es de líder ({{name}}) y este teléfono es de un técnico."
+    },
+    "code": "Código de este teléfono",
+    "connect": "Conectar",
+    "now": "Sincronizar ahora",
+    "offline": "Sin conexión con el servidor. Se intenta otra vez solo.",
+    "last": "Al día a las {{time}}",
+    "arrived_one": "Llegó {{count}} trabajo de los técnicos.",
+    "arrived_other": "Llegaron {{count}} trabajos de los técnicos.",
+    "see": "Ver",
+    "held_one": "{{count}} trabajo espera tu respuesta: hay un nombre repetido.",
+    "held_other": "{{count}} trabajos esperan tu respuesta: hay un nombre repetido.",
+    "answer": "Responder",
+    "problem": {
+      "refused": "El servidor ya no acepta este teléfono. Apaga y activa la sincronización con un código nuevo, en Ajustes.",
+      "newer": "Llegó un trabajo hecho con una versión más nueva de Rotempo. Actualiza la app para recibirlo.",
+      "failed": "Un trabajo no se pudo recibir. Se intenta otra vez al abrir la app.",
+      "notSent": "Un trabajo no se pudo mandar al servidor. Se intenta otra vez solo; también puedes enviarlo como archivo."
+    },
+    "notOnlyHere": "Tus datos están en este dispositivo. Los trabajos terminados también se guardan en el servidor de la empresa."
   }
 }

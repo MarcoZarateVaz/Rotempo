@@ -46,6 +46,9 @@ export function markSent(jobId: string, at: number) {
   emit()
 }
 
+/** When this job last changed here. */
+export const changedAt = (jobId: string): number => read(CHANGED)[jobId] ?? 0
+
 export function unsentIds(): Set<string> {
   if (cache.version === version) return cache.ids
   const changed = read(CHANGED), sent = read(SENT)

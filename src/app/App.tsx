@@ -14,6 +14,7 @@ import { InactivityWatcher } from '../features/lock/InactivityWatcher'
 import { splitLegacyGroups } from '../data/legacyGroups'
 import { repairJobDates } from '../data/repairJobDates'
 import { oneOpenPerPerson } from '../data/oneOpen'
+import { useAutoSync } from '../features/sync/useAutoSync'
 import { PunchGuard } from '../features/punch/PunchGuard'
 
 export function App() {
@@ -24,6 +25,7 @@ export function App() {
   const locked = useLock((s) => s.locked)
   const initLock = useLock((s) => s.init)
   const [failed, setFailed] = useState(false)
+  useAutoSync()
 
   useEffect(() => {
     const start = async () => {

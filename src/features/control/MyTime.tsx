@@ -17,6 +17,7 @@ import { useDevice } from '../../ui/useDevice'
 import { Button, buttonBase, buttonSize, buttonVariants } from '../../ui/Button'
 import { GuideLink } from '../../ui/GuideLink'
 import { HourglassIcon, NextChevronIcon, PlayIcon, PlusIcon, UndoIcon } from '../../ui/icons'
+import { SyncNotice } from '../sync/SyncNotice'
 import { TechName } from '../device/DeviceSetup'
 import { useSideName } from '../jobs/OrderSides'
 import { SendToLeadButton } from '../jobs/ShareJob'
@@ -82,6 +83,7 @@ function Screen({ owner, data, toSend, picked }: { owner: Person; data: ControlD
       {saved && <p role="status" className="notice text-sm" data-testid="share-downloaded">{t('jobShare.downloaded', { name: saved })}</p>}
       {received && <p role="status" className="notice text-sm">{t('handoff.added', { order: received })}</p>}
 
+      <SyncNotice />
       {sendCards.length > 0 && (
         <section aria-labelledby="send-h" className="space-y-2">
           <h2 id="send-h" className="text-lg font-semibold">{t('quick.toSendTitle')}</h2>

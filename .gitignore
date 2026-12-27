@@ -1,5 +1,6 @@
 node_modules
 dist
+server/data
 dev-dist
 *.local
 test-results

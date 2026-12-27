@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.64.0] - 2026-12-27 · Sincronización automática, lista para activar
+
+### Agregado
+- **Sincronización automática,** apagada de fábrica, en **Ajustes > Este teléfono**. Con el servidor de la empresa, los trabajos terminados le llegan solos al líder y se unen como al importar. Se activa con un botón; la primera vez pide el código del teléfono. Sin servidor, la app sigue igual.
+- **El servidor** (`server/rotempo-server.mjs`): entrega la app y guarda los trabajos enviados. Un código por teléfono, que se puede quitar si se pierde. Cómo instalarlo: [docs/SERVIDOR.md](docs/SERVIDOR.md).
+
 ## [1.63.1] - 2026-12-26 · Lector de Excel al día
 
 ### Seguridad

@@ -14,6 +14,7 @@ import { ThemeSwitcher } from '../../ui/ThemeSwitcher'
 import { GuideLink } from '../../ui/GuideLink'
 import { LinkList, LinkRow } from '../../ui/LinkList'
 import { DevicePanel } from '../../features/device/DevicePanel'
+import { SyncPanel } from '../../features/sync/SyncPanel'
 import { ExcelExport, ReportHeader } from '../../features/reports/ReportsPage'
 import { useDevice } from '../../ui/useDevice'
 import { useSettings } from '../../stores/settingsStore'
@@ -23,7 +24,7 @@ interface Group { id: string; icon: Icon; /** Not on a technician's phone. */ le
 
 /** What each row of Settings opens (1.50). Titles and what is inside: settings.group.<id> and settings.groupHelp.<id>. */
 const GROUPS: Group[] = [
-  { id: 'phone', icon: PhoneIcon, content: <><DevicePanel /><Choice id="lang" label="lang.label"><LanguageSwitcher /></Choice><Choice id="theme" label="theme.label"><ThemeSwitcher /></Choice></> },
+  { id: 'phone', icon: PhoneIcon, content: <><DevicePanel /><SyncPanel /><Choice id="lang" label="lang.label"><LanguageSwitcher /></Choice><Choice id="theme" label="theme.label"><ThemeSwitcher /></Choice></> },
   { id: 'backup', icon: SaveIcon, content: <><BackupPanel /><LocalOnly /><StoragePanel /><DataPanel /></> },
   { id: 'pin', icon: ShieldIcon, content: <SecurityPanel /> },
   { id: 'schedule', icon: ClockIcon, content: <WorkPanel /> },
@@ -90,9 +91,10 @@ function Choice({ id, label, children }: { id: string; label: string; children: 
 
 function LocalOnly() {
   const { t } = useTranslation()
+  const sync = useSettings((s) => s.settings.syncOn)
   return (
     <section className="card">
-      <p className="flex items-center gap-2 font-semibold"><ShieldIcon /> {t('settings.localOnly')}</p>
+      <p className="flex items-center gap-2 font-semibold"><ShieldIcon /> {t(sync ? 'sync.notOnlyHere' : 'settings.localOnly')}</p>
       <p className="mt-2 flex items-start gap-2 text-sm text-muted"><AlertIcon className="shrink-0 text-alert" /> {t('settings.eraseWarning')}</p>
     </section>
   )
