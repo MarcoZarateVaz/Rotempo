@@ -1,12 +1,16 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { freshDb } from './helpers'
-import { createBackup, gunzip, gzip, NewerFileError, readBackup, restoreBackup } from '../../src/data/backup'
+import { backupFileName, createBackup, gunzip, gzip, NewerFileError, readBackup, restoreBackup } from '../../src/data/backup'
 import { createSecurityRepo } from '../../src/data/repositories/securityRepo'
 import { loadDemoData } from '../../src/data/demo'
 import { decryptWithPassword, encryptWithPassword, WrongPasswordError } from '../../src/security/crypto'
 
 describe('encrypted backup', () => {
+  it('has the local date and time in its name', () => {
+    expect(backupFileName(new Date(2026, 0, 5, 20, 7))).toBe('rotempo-respaldo-con-fotos-2026-01-05-20-07.rtbk')
+  })
+
   it('restores everything (replace) on another device', async () => {
     const a = await freshDb()
     await loadDemoData(a)

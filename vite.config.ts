@@ -19,9 +19,6 @@ const devCsp = (): Plugin => ({
 // Relative base so the app works from any host path and from a local server.
 import pkg from './package.json' with { type: 'json' }
 
-// VITE_CHANNEL=beta builds the test copy published at /beta/ (see .github/workflows/pages.yml).
-const beta = process.env.VITE_CHANNEL === 'beta'
-
 // Chrome only looks at the icon addresses in the manifest, never at the pictures: a new picture under the same
 // address leaves installed apps with the old icon. The ?v= comes from the file itself, so it changes with the picture.
 const icon = (file: string) =>
@@ -29,7 +26,7 @@ const icon = (file: string) =>
 
 export default defineConfig({
   base: './',
-  define: { __APP_VERSION__: JSON.stringify(pkg.version), __APP_CHANNEL__: JSON.stringify(beta ? 'beta' : 'stable') },
+  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   // Fonts are never inlined as data: URLs, which the CSP (font-src 'self') would block.
   build: { assetsInlineLimit: (file: string) => (/\.woff2?$/.test(file) ? false : undefined) },
   plugins: [
@@ -42,8 +39,8 @@ export default defineConfig({
       includeAssets: ['favicon.ico', 'icon.svg', 'icon-dark.svg', 'logo-light.svg', 'logo-dark.svg', 'robots.txt', 'icons/*.png', 'icons/*.svg'],
       manifest: {
         id: './',
-        name: beta ? 'Rotempo Beta' : 'Rotempo',
-        short_name: beta ? 'Rotempo β' : 'Rotempo',
+        name: 'Rotempo',
+        short_name: 'Rotempo',
         description: 'Tiempos y seguimiento de reconstrucción. 100 % local.',
         lang: 'es',
         start_url: './',
@@ -66,11 +63,10 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,txt,webmanifest}'],
         // jsPDF's optional helpers for .html() and SVG (html2canvas, DOMPurify, canvg) are never used: don't cache ~380 KB for nothing.
-        globIgnores: ['**/splash-links.html', '**/html2canvas-*.js', '**/purify.es-*.js', '**/index.es-*.js', 'guia/**', 'beta/**'],
+        globIgnores: ['**/splash-links.html', '**/html2canvas-*.js', '**/purify.es-*.js', '**/index.es-*.js', 'guia/**'],
         navigateFallback: 'index.html',
         // The step-by-step guide (public/guia) is a plain web page with large GIFs: online only, never the app shell.
-        // The beta copy under /beta/ is a separate app with its own service worker: never answer it with this one.
-        navigateFallbackDenylist: [/\/guia\//, /\/beta\//],
+        navigateFallbackDenylist: [/\/guia\//],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       },
     }),

@@ -45,14 +45,14 @@ export function NameDialog({ target, onClose, onDone }: {
   return (
     <Modal open title={title} onClose={onClose}
       footer={step === 'edit' ? <>
-        <Button variant="ghost" icon={TrashIcon} className="mr-auto !text-alert" mutates onClick={() => setStep('delete')}>{t('common.delete')}</Button>
+        <Button variant="ghost" icon={TrashIcon} className="mr-auto !text-alert" onClick={() => setStep('delete')}>{t('common.delete')}</Button>
         <Button onClick={onClose}>{t('common.cancel')}</Button>
-        <Button variant="primary" mutates onClick={() => void save()}>{t('common.save')}</Button>
+        <Button variant="primary" onClick={() => void save()}>{t('common.save')}</Button>
       </> : <>
         <Button onClick={() => setStep('edit')}>{t('common.cancel')}</Button>
         {step === 'delete'
-          ? <Button variant="danger" mutates onClick={() => void removeItem(db, kind, item.id).then(() => done())}>{t('common.delete')}</Button>
-          : <Button variant="primary" mutates onClick={() => void mergeItems(db, kind, item.id, other!.id).then(() => done(other!.name))}>{t('names.join')}</Button>}
+          ? <Button variant="danger" onClick={() => void removeItem(db, kind, item.id).then(() => done())}>{t('common.delete')}</Button>
+          : <Button variant="primary" onClick={() => void mergeItems(db, kind, item.id, other!.id).then(() => done(other!.name))}>{t('names.join')}</Button>}
       </>}>
       {step === 'edit' && (
         <div className="space-y-2">

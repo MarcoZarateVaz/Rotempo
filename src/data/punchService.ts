@@ -312,10 +312,10 @@ export function createPunchService(db: RotempoDB, clock: () => number = Date.now
         const shop = (await db.settings.get('app'))?.workSchedule ?? { workDays: [], start: '07:00', end: '16:00' }
         const shifts = await shiftsOf(personIds)
         const sameDay = (await db.timeEntries.where('startAt').between(startOfDay(day), addDays(startOfDay(day), 2), true, false).toArray())
-          .filter((e) => !e.deletedAt && e.kind === 'work' && e.overtime && e.source === 'manual')
+          .filter((e) => !e.deletedAt && e.kind === 'work' && e.overtime)
         for (const pid of personIds) {
           const shiftEnd = shiftEndOn(day, shiftOf({ ...shifts.get(pid), startAt: day }, shop))
-          const start = Math.max(shiftEnd, ...sameDay.filter((e) => e.startAt < addDays(startOfDay(shiftEnd), 1)).filter((e) => e.personId === pid).map((e) => e.endAt ?? e.startAt))
+          const start = Math.max(shiftEnd, ...sameDay.filter((e) => e.startAt < addDays(startOfDay(shiftEnd), 1)).filter((e) => e.personId === pid).map((e) => e.endAt ?? now))
           await r.put('timeEntries', {
             id: newId(), createdAt: now, updatedAt: now, jobId, jobStageId: stageId, personId: pid, kind: 'work',
             startAt: start, endAt: start + ms, source: 'manual', overtime: true, ...(note ? { note } : {}), ...shifts.get(pid),

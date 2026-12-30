@@ -1,5 +1,4 @@
 import type { Job, Person, TimeEntry } from './types'
-import { dueState } from './insights'
 import { describe, perPieceTotals, stageHours, type StatsInput } from './stats'
 import { effectiveMs, waitingMs } from './worktime'
 
@@ -10,7 +9,7 @@ import { effectiveMs, waitingMs } from './worktime'
  * averages, so a job half done does not look "fast".
  */
 
-export type HealthStatus = 'done' | 'prog' | 'wait' | 'late'
+export type HealthStatus = 'done' | 'prog' | 'wait'
 
 export interface StageHealth {
   jobStageId: string
@@ -71,7 +70,7 @@ export function jobHealth(input: StatsInput & { people?: Person[] }, jobs: Job[]
     const manHours = counting.reduce((a, e) => a + effectiveMs(e, now, s), 0)
     const perPiece = manHours / q
     const open = entries.some((e) => e.kind === 'pause' && e.endAt === undefined)
-    const status: HealthStatus = FINISHED.has(job.status) ? 'done' : open ? 'wait' : dueState(job, now) === 'overdue' ? 'late' : 'prog'
+    const status: HealthStatus = FINISHED.has(job.status) ? 'done' : open ? 'wait' : 'prog'
 
     const crewMap = new Map<string, number>()
     for (const e of work) crewMap.set(e.personId ?? '', (crewMap.get(e.personId ?? '') ?? 0) + effectiveMs(e, now, s))

@@ -38,7 +38,6 @@ export function TorquePanel({ job }: { job: Job }) {
   // Which form is open: spindles (test machine) or heads (torque wrench). null = closed.
   const [formMode, setFormMode] = useState<TorqueMode | null>(null)
   const f = useFormat()
-  const readOnly = useSettings((s) => s.settings.presentationMode)
   const presets = useSettings((s) => s.settings.torqueTargets) ?? TORQUE_TARGET_PRESETS
   const limLimit = useSettings((s) => s.settings.torqueLimit)
   const limDev = useSettings((s) => s.settings.torqueDevLimit)
@@ -201,8 +200,8 @@ export function TorquePanel({ job }: { job: Job }) {
                     {ks.map((k) => <td key={k} className={`py-1.5 text-right font-mono tabular-nums ${k === 'mean' || k === 'value' ? 'font-semibold' : ''}`}>{w8 ? fmtWrench(r.value) : fmt(r[k])}</td>)}
                     {perRow && (() => { const l = limitsOf(r); return <><td className="py-1.5 text-right font-mono tabular-nums text-muted">{fmt(l.limit)}</td><td className="py-1.5 text-right font-mono tabular-nums text-muted">{fmt(l.dev)}</td></> })()}
                     <td className="whitespace-nowrap py-0.5 text-right">
-                      <Button variant="ghost" mutates onClick={() => edit(r)}>{t('common.edit')}</Button>
-                      <Button variant="ghost" mutates className="!text-alert" onClick={() => setDel(r)}>{t('common.delete')}</Button>
+                      <Button variant="ghost" onClick={() => edit(r)}>{t('common.edit')}</Button>
+                      <Button variant="ghost" className="!text-alert" onClick={() => setDel(r)}>{t('common.delete')}</Button>
                     </td>
                   </tr>
                 )
@@ -215,7 +214,7 @@ export function TorquePanel({ job }: { job: Job }) {
   }
 
   const kindButton = (m: TorqueMode) => (
-    <Button mutates variant={formMode === m && !editing ? 'primary' : 'secondary'} icon={PlusIcon} aria-pressed={formMode === m && !editing}
+    <Button variant={formMode === m && !editing ? 'primary' : 'secondary'} icon={PlusIcon} aria-pressed={formMode === m && !editing}
       className="flex-1 basis-56 !justify-start text-left" onClick={() => openForm(m)}>
       <span className="flex flex-col leading-tight">
         <span className="font-semibold">{m === 'wrench' ? t('torque.addHeads') : t('torque.addSpindles')}</span>
@@ -233,9 +232,9 @@ export function TorquePanel({ job }: { job: Job }) {
       ].filter(Boolean).join(' · ') : t('torque.none')}>
       <div className="space-y-3">
         <p className="text-sm text-muted">{t('torque.helpButtons')}</p>
-        {!readOnly && <div className="flex flex-wrap gap-2">{kindButton('machine')}{kindButton('wrench')}</div>}
+        <div className="flex flex-wrap gap-2">{kindButton('machine')}{kindButton('wrench')}</div>
 
-        {!readOnly && formOpen && (
+        {formOpen && (
           <form className="space-y-2 rounded-lg border border-border p-3" onSubmit={(e) => { e.preventDefault(); void submit() }}>
             <div className="flex items-start gap-2">
               <div className="mr-auto min-w-0">
@@ -307,7 +306,7 @@ export function TorquePanel({ job }: { job: Job }) {
             {!wrench && limitText(draftLimits) && <p className="text-xs text-muted">{t('torque.limits')}: {limitText(draftLimits)} {t('torque.unit')}</p>}
             {error && <p className="text-sm text-alert" role="alert">{t(`torque.error.${error}`)}</p>}
             <div className="flex flex-wrap items-center gap-2">
-              <Button type="submit" variant="primary" mutates disabled={saving} icon={editing ? undefined : PlusIcon}>{editing ? t('torque.save') : t('torque.add')}</Button>
+              <Button type="submit" variant="primary" disabled={saving} icon={editing ? undefined : PlusIcon}>{editing ? t('torque.save') : t('torque.add')}</Button>
               <span className="text-xs text-muted">{t('torque.decimalHint')}</span>
             </div>
           </form>
@@ -319,7 +318,7 @@ export function TorquePanel({ job }: { job: Job }) {
         {(rows.length > 0 || formOpen || !!job.torqueTestNote) && (
           <label className="block text-sm">
             <span className="text-muted">{t('torque.conditions')}</span>
-            <input className="input mt-1 w-full" key={job.torqueTestNote ?? ''} defaultValue={job.torqueTestNote ?? ''} placeholder={t('torque.conditionsHint')} maxLength={200} disabled={readOnly}
+            <input className="input mt-1 w-full" key={job.torqueTestNote ?? ''} defaultValue={job.torqueTestNote ?? ''} placeholder={t('torque.conditionsHint')} maxLength={200}
               onBlur={(e) => { const v = e.target.value.trim() || undefined; if (v !== job.torqueTestNote) void repos.jobs.update(job.id, { torqueTestNote: v }) }} />
           </label>
         )}

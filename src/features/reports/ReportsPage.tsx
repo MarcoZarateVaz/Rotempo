@@ -3,7 +3,7 @@ import { ChartIcon, DownloadIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
 import { db } from '../../data/db'
 import { useSettings } from '../../stores/settingsStore'
-import { fromLocalInput } from '../../domain/time'
+import { dayKey, fromLocalInput } from '../../domain/time'
 import { Button } from '../../ui/Button'
 import { useBlobUrl } from '../../ui/useBlobUrl'
 import { buildWorkbookTables, exportXlsx, loadReportData, makeCtx } from './reportData'
@@ -12,7 +12,6 @@ import { WeekdayHint } from '../../ui/WeekdayHint'
 /** Excel export and report header settings, shown in Settings since 1.40 (each job keeps its own change history). */
 export function ExcelExport() {
   const { t } = useTranslation()
-  const company = useSettings((s) => s.settings.dataMode === 'company')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [busy, setBusy] = useState(false)
@@ -20,8 +19,8 @@ export function ExcelExport() {
     setBusy(true)
     try {
       const data = await loadReportData(db, { from: from ? fromLocalInput(`${from}T00:00`) : undefined, to: to ? fromLocalInput(`${to}T23:59`) : undefined })
-      const tables = buildWorkbookTables(data, makeCtx(data, t as never, company))
-      await exportXlsx(tables, `rotempo-${new Date().toISOString().slice(0, 10)}.xlsx`)
+      const tables = buildWorkbookTables(data, makeCtx(data, t as never))
+      await exportXlsx(tables, `rotempo-${dayKey(Date.now())}.xlsx`)
     } finally {
       setBusy(false)
     }
@@ -45,7 +44,6 @@ export function ReportHeader() {
   const { t } = useTranslation()
   const { settings, update } = useSettings()
   const logo = useBlobUrl(settings.reportLogo)
-  if (settings.dataMode !== 'company') return null
   return (
     <section className="card space-y-3">
       <h2 className="font-semibold">{t('reports.header')}</h2>

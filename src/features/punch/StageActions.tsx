@@ -71,37 +71,37 @@ export function StageActions({ jobId, stage, stages, here, people, suggestIn, on
 
   return (
     <>
-      {!meHere && <Button mutates variant={suggestIn && !live ? 'go' : 'secondary'} icon={PunchInIcon} className={cls}
+      {!meHere && <Button variant={suggestIn && !live ? 'go' : 'secondary'} icon={PunchInIcon} className={cls}
         onClick={() => (me ? void guard.in([me], jobId, { stageId: stage.id }) : setPunch({ stageId: stage.id }))} aria-label={`${t('punch.in')}: ${name}`} title={t('punch.in')}>
         <span>{t('punch.in')}</span>
       </Button>}
       {live && (
-        <Button mutates variant="secondary" icon={PunchOutIcon} className={`${cls} text-alert`}
+        <Button variant="secondary" icon={PunchOutIcon} className={`${cls} text-alert`}
           onClick={() => (me ? void guard.out([me]) : setOut(true))} aria-label={`${t('punch.out')}: ${name}`} title={t('punch.out')}>
           <span>{t('punch.out')}</span>
         </Button>
       )}
       {!complete && (
-        <Button mutates variant="secondary" icon={lastOpen ? CheckCircleIcon : CheckIcon} className={cls}
+        <Button variant="secondary" icon={lastOpen ? CheckCircleIcon : CheckIcon} className={cls}
           onClick={() => void close('done')} aria-label={`${t('punch.finishStage')}: ${name}`} title={t('punch.finishStage')}>
           <span>{t('punch.finishShort')}</span>
         </Button>
       )}
-      <Button mutates variant="ghost" icon={MoreIcon} className="min-h-14 shrink-0 px-3 max-sm:px-2" onClick={() => setMenu(true)}
+      <Button variant="ghost" icon={MoreIcon} className="min-h-14 shrink-0 px-3 max-sm:px-2" onClick={() => setMenu(true)}
         aria-label={`${t('punch.stageMenu')}: ${name}`} title={t('punch.stageMenu')} />
 
       <Modal open={menu} title={name} onClose={() => setMenu(false)} footer={<Button big onClick={() => setMenu(false)}>{t('common.close')}</Button>}>
         <div className="grid gap-2">
           <Button big icon={ClockIcon} className="justify-start" onClick={() => { setMenu(false); setTimes(true) }}>{t('stageTimes.open')}</Button>
-          <Button big mutates icon={TimerIcon} className="justify-start" onClick={() => { setMenu(false); setExtra(true) }}>{t('overtime.add')}</Button>
+          <Button big icon={TimerIcon} className="justify-start" onClick={() => { setMenu(false); setExtra(true) }}>{t('overtime.add')}</Button>
           {complete ? (
-            <Button big mutates icon={ReopenIcon} className="justify-start" onClick={() => { setMenu(false); void repos.punch.reopenStage(jobId, stage.id) }}>
+            <Button big icon={ReopenIcon} className="justify-start" onClick={() => { setMenu(false); void repos.punch.reopenStage(jobId, stage.id) }}>
               {stage.status === 'skipped' ? t('punch.cancelSkip') : t('punch.cancelFinish')}
             </Button>
           ) : (
-            <Button big mutates icon={NextIcon} className="justify-start" onClick={() => void close('skipped')}>{t('punch.skipStage')}</Button>
+            <Button big icon={NextIcon} className="justify-start" onClick={() => void close('skipped')}>{t('punch.skipStage')}</Button>
           )}
-          <Button big mutates icon={TrashIcon} className="justify-start !text-alert" onClick={() => { setMenu(false); setDel(true) }}>{t('punch.deleteStage')}</Button>
+          <Button big icon={TrashIcon} className="justify-start !text-alert" onClick={() => { setMenu(false); setDel(true) }}>{t('punch.deleteStage')}</Button>
           <p className="text-sm text-muted">{t('punch.stageMenuHelp')}</p>
         </div>
       </Modal>

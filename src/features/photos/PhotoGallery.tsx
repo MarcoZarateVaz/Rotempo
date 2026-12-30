@@ -73,9 +73,9 @@ export function Lightbox({ photo, onClose }: { photo: Photo; onClose: () => void
   return (
     <Modal open wide title={t('photos.photo')} onClose={onClose}
       footer={<>
-        <Button mutates icon={PencilIcon} onClick={() => setAnnotate(true)}>{t('photos.edit')}</Button>
+        <Button icon={PencilIcon} onClick={() => setAnnotate(true)}>{t('photos.edit')}</Button>
         {photo.original && <Button onClick={() => downloadBytes(photo.original!, `foto-original-${photo.id.slice(0, 8)}.jpg`)}>{t('photos.downloadOriginal')}</Button>}
-        <Button mutates className="!text-alert" onClick={() => setDel(true)}>{t('common.delete')}</Button>
+        <Button className="!text-alert" onClick={() => setDel(true)}>{t('common.delete')}</Button>
         <Button variant="primary" onClick={onClose}>{t('common.close')}</Button>
       </>}>
       <div className="relative mx-auto" style={{ aspectRatio: `${photo.width}/${photo.height}`, width: `min(100%, ${(65 * photo.width) / photo.height}vh)` }}>
@@ -111,7 +111,7 @@ function PhotoComment({ photo }: { photo: Photo }) {
             placeholder={t('photos.commentHint')} onChange={(e) => setDraft(e.target.value)} />
           <p className="text-xs text-muted">{t('photos.commentCount', { n: draft.length, max: PHOTO_COMMENT_MAX })}</p>
           <div className="flex flex-wrap gap-2">
-            <Button variant="primary" mutates onClick={() => void save()}>{t('common.save')}</Button>
+            <Button variant="primary" onClick={() => void save()}>{t('common.save')}</Button>
             <Button onClick={() => setDraft(null)}>{t('common.cancel')}</Button>
           </div>
         </>
@@ -119,12 +119,12 @@ function PhotoComment({ photo }: { photo: Photo }) {
         <>
           <p className="whitespace-pre-wrap break-words rounded-lg bg-surface-3 p-3">{photo.caption}</p>
           <div className="flex flex-wrap gap-2">
-            <Button mutates icon={PencilIcon} onClick={() => setDraft(photo.caption ?? '')}>{t('photos.editComment')}</Button>
-            <Button mutates className="!text-alert" onClick={() => setDel(true)}>{t('photos.deleteComment')}</Button>
+            <Button icon={PencilIcon} onClick={() => setDraft(photo.caption ?? '')}>{t('photos.editComment')}</Button>
+            <Button className="!text-alert" onClick={() => setDel(true)}>{t('photos.deleteComment')}</Button>
           </div>
         </>
       ) : (
-        <Button mutates icon={CommentIcon} onClick={() => setDraft('')}>{t('photos.addComment')}</Button>
+        <Button icon={CommentIcon} onClick={() => setDraft('')}>{t('photos.addComment')}</Button>
       )}
       <ConfirmDialog open={del} danger title={t('photos.deleteComment')} message={t('photos.deleteCommentMessage')} confirmLabel={t('common.delete')}
         onCancel={() => setDel(false)} onConfirm={async () => { await repos.photos.update(photo.id, { caption: undefined }); setDel(false) }} />

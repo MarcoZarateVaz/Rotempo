@@ -53,11 +53,11 @@ export function AddOrder({ job, className = '' }: { job: Job; className?: string
   if (job.orderNumber && !open) return null
   return (
     <>
-      <Button mutates icon={PlusIcon} className={className} onClick={() => setOpen(true)}>{t('jobs.addOrder')}</Button>
+      <Button icon={PlusIcon} className={className} onClick={() => setOpen(true)}>{t('jobs.addOrder')}</Button>
       <Modal sheet open={open} title={t('jobs.addOrder')} onClose={close}
         footer={<>
           <Button onClick={close}>{t('common.cancel')}</Button>
-          <Button variant="primary" mutates onClick={() => void save()}>{t('common.save')}</Button>
+          <Button variant="primary" onClick={() => void save()}>{t('common.save')}</Button>
         </>}>
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void save() }}>
           <OrderInput label={t('jobs.orderNumber')} help={t('jobs.orderHelp')} value={digits} onChange={(d) => { setDigits(d); setError('') }} />

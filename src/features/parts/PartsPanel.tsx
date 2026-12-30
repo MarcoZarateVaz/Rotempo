@@ -57,14 +57,14 @@ export function PartsPanel({ jobId }: { jobId: string }) {
                   <td className="text-right tabular-nums">{p.quantity}</td>
                   <td>{p.deliveredCorrect ? <span className="chip chip-ok"><CheckIcon size={13} />{t('parts.correct')}</span> : <span className="chip chip-alert whitespace-normal"><XIcon size={13} className="shrink-0" />{t('parts.wrong')}{p.errorReason ? `: ${p.errorReason}` : ''}</span>}</td>
                   <td className="text-right tabular-nums">{p.waitMinutes != null ? `${f.number(p.waitMinutes)} min` : ''}</td>
-                  <td className="text-right"><Button variant="ghost" mutates className="!text-alert" onClick={() => void remove(p)}>{t('common.delete')}</Button></td>
+                  <td className="text-right"><Button variant="ghost" className="!text-alert" onClick={() => void remove(p)}>{t('common.delete')}</Button></td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
-      {!adding && <Button mutates icon={PlusIcon} onClick={() => setAdding(true)}>{t('parts.add')}</Button>}
+      {!adding && <Button icon={PlusIcon} onClick={() => setAdding(true)}>{t('parts.add')}</Button>}
       {!parts?.length && !adding && <p className="mt-2 text-sm text-muted">{t('parts.none')}</p>}
       {adding && <form className="grid gap-2 sm:grid-cols-6" onSubmit={(e) => { e.preventDefault(); void add() }}>
         <input className="input sm:col-span-2" placeholder={t('parts.number')} aria-label={t('parts.number')} value={form.partNumber} onChange={(e) => set('partNumber', e.target.value)} />
@@ -73,7 +73,7 @@ export function PartsPanel({ jobId }: { jobId: string }) {
         <label className="flex min-h-11 items-center gap-2 sm:col-span-2"><input type="checkbox" className="h-5 w-5" checked={form.deliveredCorrect} onChange={(e) => set('deliveredCorrect', e.target.checked)} />{t('parts.deliveredCorrect')}</label>
         {!form.deliveredCorrect && <input className="input sm:col-span-2" placeholder={t('parts.errorReason')} aria-label={t('parts.errorReason')} value={form.errorReason} onChange={(e) => set('errorReason', e.target.value)} />}
         <input className="input" type="number" min={0} inputMode="numeric" placeholder={t('parts.waitMin')} aria-label={t('parts.waitMin')} value={form.waitMinutes} onChange={(e) => set('waitMinutes', e.target.value)} />
-        <Button type="submit" variant="primary" mutates>{t('common.save')}</Button>
+        <Button type="submit" variant="primary">{t('common.save')}</Button>
         <Button onClick={() => { setForm(empty); setAdding(false) }}>{t('common.cancel')}</Button>
       </form>}
     </Collapsible>

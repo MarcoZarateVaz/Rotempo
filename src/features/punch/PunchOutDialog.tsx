@@ -49,7 +49,7 @@ export function PunchOutDialog({ people, onClose }: Props) {
 
   return (
     <Modal open={open} title={t('punch.punchOutTitle')} onClose={onClose}
-      footer={<><Button big onClick={onClose}>{t('common.cancel')}</Button><Button big mutates variant="danger" icon={PunchOutIcon} onClick={() => void save()}>{t('punch.out')}</Button></>}>
+      footer={<><Button big onClick={onClose}>{t('common.cancel')}</Button><Button big variant="danger" icon={PunchOutIcon} onClick={() => void save()}>{t('punch.out')}</Button></>}>
       <div className="space-y-4">
         <ul className="space-y-1">
           {people?.map((p) => (

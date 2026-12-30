@@ -4,8 +4,8 @@ import { springLabel } from '../../domain/springs'
 import type { RotempoDB } from '../../data/db'
 import { resolveFields } from '../../data/repositories/sheetRepo'
 import type { Job, Photo, Settings } from '../../domain/types'
-import { formatHours } from '../../domain/time'
-import { elapsedEffective, entryWork, splitEntryByDay, waitingMs } from '../../domain/worktime'
+import { MS_MIN, formatHours } from '../../domain/time'
+import { elapsedEffective, entryWork, printedMs, splitEntryByDay, waitingMs } from '../../domain/worktime'
 import { calendarDaysBetween, workingDaysBetween } from '../../domain/schedule'
 import { jobHealth } from '../../domain/health'
 import { average, fieldValue } from '../../domain/sheets'
@@ -97,7 +97,7 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
   const job = await db.jobs.get(jobId)
   if (!job) throw new Error('job not found')
   const all = await loadReportData(db)
-  const c = makeCtx(all, t, true, now)
+  const c = makeCtx(all, t, now)
   const ws = o.settings.workSchedule
   const stages = all.stages.filter((s) => s.jobId === jobId)
   const entries = all.entries.filter((e) => e.jobId === jobId)
@@ -288,15 +288,17 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
   y = 60
 
   // ---------- Key figures ----------
-  const manHours = health?.manHours ?? 0
+  const sum = (list: typeof work) => list.reduce((a, e) => a + printedMs(e, now, ws), 0)
+  const extraOf = (e: (typeof work)[number]) => Math.min(printedMs(e, now, ws), Math.round(entryWork(e, now, ws).extra / MS_MIN) * MS_MIN)
+  const manHours = sum(work)
   const waitMs = pauses.filter((e) => !nonWorking.has(e.pauseReasonId ?? '')).reduce((a, e) => a + waitingMs(e, now, ws), 0)
-  const extraMs = work.reduce((a, e) => a + entryWork(e, now, ws).extra, 0)
+  const extraMs = work.reduce((a, e) => a + extraOf(e), 0)
   const first = entries.length ? Math.min(...entries.map((e) => e.startAt)) : undefined
   const last = entries.length ? Math.max(...entries.map((e) => e.endAt ?? now)) : undefined
   const crewIds = [...new Set(work.map((e) => e.personId ?? ''))]
   const tiles: Array<[string, string, string?, RGB?]> = [
     [t('jobs.manHours'), hrs(manHours)],
-    [t('pdf.perPiece'), hrs(health?.perPiece ?? 0)],
+    [t('pdf.perPiece'), hrs(manHours / Math.max(1, job.quantity))],
     [t('jobs.elapsed'), hrs(elapsedEffective(work, now, ws))],
     [t('jobs.waitHours'), hrs(waitMs)],
     [t('jobs.extraHours'), hrs(extraMs)],
@@ -353,8 +355,7 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
   if (shownHealth.length && health) {
     heading(t('admin.stages'))
     y += 1.5
-    // Health keeps the hours per piece; the report prints the whole stage, so the stages add up to the total.
-    const total = (s: (typeof shownHealth)[number]) => s.real * Math.max(1, job.quantity)
+    const total = (s: (typeof shownHealth)[number]) => sum(work.filter((e) => e.jobStageId === s.jobStageId))
     const max = Math.max(1, ...shownHealth.map(total)) * 1.12
     const barX = M + 70
     const barW = W - M - 44 - barX
@@ -392,8 +393,8 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
     table([t('sessions.person'), t('people.role'), t('pdf.ordinary'), t('jobs.extraHours'), t('jobs.manHours'), t('pdf.stagesWorked')],
       crewIds.map((pid) => {
         const mine = work.filter((e) => (e.personId ?? '') === pid)
-        const ord = mine.reduce((a, e) => a + entryWork(e, now, ws).ordinary, 0)
-        const ext = mine.reduce((a, e) => a + entryWork(e, now, ws).extra, 0)
+        const ext = mine.reduce((a, e) => a + extraOf(e), 0)
+        const ord = sum(mine) - ext
         const p = person(pid)
         const sts = [...new Set(mine.map((e) => stages.find((s) => s.id === e.jobStageId)).filter(Boolean).map((s) => c.stage(s!.stageTemplateId)))]
         return [p?.name ?? '-', p ? t(`people.roles.${p.role}`) : '-', hrs(ord), ext ? hrs(ext) : '-', hrs(ord + ext), sts.join(', ') || '-']
@@ -773,8 +774,8 @@ export async function buildOrderPdf(db: RotempoDB, jobIds: string[], o: PdfOptio
   const jobs = (await db.jobs.bulkGet(jobIds)).filter((j): j is Job => !!j && !j.deletedAt).sort((a, b) => a.receivedAt - b.receivedAt || a.createdAt - b.createdAt)
   if (!jobs.length) throw new Error('job not found')
   const all = await loadReportData(db)
-  const c = makeCtx(all, t, true, now)
-  const health = jobHealth({ ...all, people: [], schedule: o.settings.workSchedule }, jobs, now)
+  const c = makeCtx(all, t, now)
+  const hoursOf = (j: Job) => all.entries.filter((e) => e.jobId === j.id && e.kind === 'work').reduce((a, e) => a + printedMs(e, now, o.settings.workSchedule), 0)
   const order = jobs[0]!.orderNumber ?? ''
   const fmtDate = (ms?: number) => (ms ? new Date(ms).toLocaleDateString(locale, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }) : '-')
 
@@ -795,12 +796,12 @@ export async function buildOrderPdf(db: RotempoDB, jobIds: string[], o: PdfOptio
   doc.text(S(`${t('pdf.generated')}: ${fmtDate(now)}`), W - M, 29, { align: 'right' })
   doc.setFillColor(CORAL[0], CORAL[1], CORAL[2]); doc.rect(0, 40, W, 1.2, 'F')
   const pieces = jobs.reduce((a, j) => a + j.quantity, 0)
-  const hours = health.reduce((a, h) => a + h.manHours, 0)
+  const hours = jobs.reduce((a, j) => a + hoursOf(j), 0)
   autoTable(doc, {
     startY: 52, margin: { left: M, right: M },
     head: [[t('jobs.type'), t('jobs.model'), t('jobs.quantity'), t('jobs.status'), t('jobs.receivedAt'), t('jobs.manHours')].map(S)],
     body: [
-      ...jobs.map((j, i) => [c.jobType(j.jobTypeId), c.model(j.modelId) || '-', String(j.quantity), t(`status.${j.status}`), j.receivedUnknown ? '-' : fmtDate(j.receivedAt), formatHours(health[i]?.manHours ?? 0, locale)].map(S)),
+      ...jobs.map((j) => [c.jobType(j.jobTypeId), c.model(j.modelId) || '-', String(j.quantity), t(`status.${j.status}`), j.receivedUnknown ? '-' : fmtDate(j.receivedAt), formatHours(hoursOf(j), locale)].map(S)),
       [S(t('pdf.orderTotal')), '', String(pieces), '', '', formatHours(hours, locale)],
     ],
     theme: 'plain',

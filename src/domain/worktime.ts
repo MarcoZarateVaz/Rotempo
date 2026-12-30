@@ -292,7 +292,14 @@ export interface DaySegment {
  * unless the whole session counts nothing, which then stays as one piece.
  * Stored punches are not touched.
  */
-export function splitEntryByDay(e: Counted, now: number, shop?: WorkSchedule): DaySegment[] {
+export const splitEntryByDay = (e: Counted, now: number, shop?: WorkSchedule): DaySegment[] =>
+  // Whole minutes, as they are printed: the rows of the time log add up to its totals.
+  segmentsOf(e, now, shop).map((x) => ({ ...x, ms: Math.round(x.ms / MS_MIN) * MS_MIN }))
+
+/** What a session adds to the report's totals: its rows of the time log. */
+export const printedMs = (e: Counted, now: number, shop?: WorkSchedule): number => splitEntryByDay(e, now, shop).reduce((a, x) => a + x.ms, 0)
+
+function segmentsOf(e: Counted, now: number, shop?: WorkSchedule): DaySegment[] {
   const s = shop && shiftOf(e, shop)
   const fin = end(e, now)
   const whole = (): DaySegment[] => [{ from: e.startAt, to: fin, ms: effectiveMs(e, now, s), last: true }]

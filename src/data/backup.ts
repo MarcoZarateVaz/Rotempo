@@ -4,6 +4,7 @@ import { oneOpenPerPerson } from './oneOpen'
 import { INSPECTION_FIRST, inspectionFirst } from './stageOrder'
 import { findByName, knownPerson } from '../domain/names'
 import { orderKey } from '../domain/workOrder'
+import { toLocalInput } from '../domain/time'
 import type { Job } from '../domain/types'
 import { importJobShare, JOB_SHARE_FORMAT, OWNED, type JobSharePayload } from './jobShare'
 import { decryptWithPassword, encryptWithPassword, fromB64, InvalidBackupError, toB64 } from '../security/crypto'
@@ -277,4 +278,4 @@ export async function restoreBackup(db: RotempoDB, payload: BackupPayload, mode:
 }
 
 export const backupFileName = (date = new Date(), photos = true) =>
-  `rotempo-respaldo-${photos ? 'con-fotos' : 'datos'}-${date.toISOString().slice(0, 16).replace(/[:T]/g, '-')}.rtbk`
+  `rotempo-respaldo-${photos ? 'con-fotos' : 'datos'}-${toLocalInput(date.getTime()).replace(/[:T]/g, '-')}.rtbk`

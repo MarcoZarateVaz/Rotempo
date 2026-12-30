@@ -94,7 +94,7 @@ export function Dashboard() {
                   <span className={`block text-sm ${j.orderNumber ? 'font-mono' : 'text-muted'}`}>{j.orderNumber || t('jobs.noOrder')}</span>
                   <span className="block break-words text-sm text-muted">{names.jobTitle(j)}</span>
                 </span>
-                <StatusBadge job={j} now={now} />
+                <StatusBadge job={j} />
               </Link>
             </li>
           ))}

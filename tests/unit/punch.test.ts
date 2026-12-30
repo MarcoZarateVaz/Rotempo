@@ -366,6 +366,16 @@ describe('job time runs across days, overtime is added by hand', () => {
     await punch.undo()
     expect((await db.timeEntries.where('jobId').equals(job.id).toArray())).toHaveLength(2)
   })
+
+  it('puts overtime added by hand after the overtime already punched that day', async () => {
+    const { db, clock, punch, mk, ana } = await setup()
+    const job = await mk()
+    const at = (h: number) => new Date(2026, 0, 5, h).getTime()
+    await db.timeEntries.add({ id: 'live', createdAt: 1, updatedAt: 1, jobId: job.id, personId: ana.id, kind: 'work', startAt: at(15), endAt: at(18), source: 'live', overtime: true })
+    clock.set(at(19))
+    await punch.addOvertime([ana.id], job.id, undefined, at(0), H)
+    expect((await db.timeEntries.toArray()).find((e) => e.source === 'manual')!.startAt).toBe(at(18))
+  })
 })
 
 describe('correcting times from the board', () => {

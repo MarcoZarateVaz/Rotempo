@@ -20,7 +20,7 @@ export function DayOffDialog({ day, label, reason, schedule, onSave, onClose }: 
   return (
     <Modal open top title={t('schedule.whyTitle')} onClose={onClose} footer={<>
       <Button onClick={onClose}>{t('common.cancel')}</Button>
-      <Button mutates variant="primary" type="submit" form="day-off">{t('common.save')}</Button>
+      <Button variant="primary" type="submit" form="day-off">{t('common.save')}</Button>
     </>}>
       <form id="day-off" className="space-y-3" onSubmit={(e) => { e.preventDefault(); onSave(text.trim()) }}>
         <p className="font-semibold first-letter:uppercase">{label}</p>

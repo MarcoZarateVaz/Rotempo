@@ -135,10 +135,10 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
       )}
       {job && !sending && (
         <ActionMenu title={[names.customer(job.customerId), job.orderNumber].filter(Boolean).join(' · ') || names.jobTitle(job)}>
-          <MenuItem icon={PencilIcon} mutates onClick={() => setManual(true)}>{t('punch.manual')}</MenuItem>
+          <MenuItem icon={PencilIcon} onClick={() => setManual(true)}>{t('punch.manual')}</MenuItem>
           {!finished && <MenuItem icon={QrIcon} onClick={() => setPass(sides.filter((j) => !isFinished(j)))}>{t('handoff.pass')}</MenuItem>}
           <MenuItem icon={JobsIcon} onClick={() => nav(`/admin/jobs/${job.id}`)}>{t('quick.openJob')}</MenuItem>
-          {!finished && !a.whole && <MenuItem icon={CheckCircleIcon} mutates onClick={() => setFinishId(job.id)}>{t('timer.finishJob')}</MenuItem>}
+          {!finished && !a.whole && <MenuItem icon={CheckCircleIcon} onClick={() => setFinishId(job.id)}>{t('timer.finishJob')}</MenuItem>}
         </ActionMenu>
       )}
     </div>
@@ -289,13 +289,13 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
 
       <div className="grid grid-cols-3 gap-2">
         <Button big icon={CameraIcon} onClick={a.photo}>{t('punch.photo')}</Button>
-        <Button big mutates icon={waiting ? PlayIcon : HourglassIcon} onClick={a.wait}>{waiting ? t('quick.endWait') : t('quick.wait')}</Button>
-        <Button big mutates icon={UndoIcon} disabled={!undo} onClick={() => { a.show(); void repos.punch.undo() }}>{t('timer.undo')}</Button>
+        <Button big icon={waiting ? PlayIcon : HourglassIcon} onClick={a.wait}>{waiting ? t('quick.endWait') : t('quick.wait')}</Button>
+        <Button big icon={UndoIcon} disabled={!undo} onClick={() => { a.show(); void repos.punch.undo() }}>{t('timer.undo')}</Button>
       </div>
       <JobPhotos key={job.id} jobId={job.id} />
       {/* Seldom needed, so small and last (Joker, 1.45): a punch in they forgot. Left open since another day, the morning question sees to it. */}
       {!allDone && !(running && data.mine && isForgotten(data.mine, now, schedule)) && (
-        <Button mutates variant="ghost" icon={ClockIcon} className="self-center font-normal text-muted" onClick={a.late}>{t(a.working ? 'lateIn.fixTitle' : 'lateIn.open')}</Button>
+        <Button variant="ghost" icon={ClockIcon} className="self-center font-normal text-muted" onClick={a.late}>{t(a.working ? 'lateIn.fixTitle' : 'lateIn.open')}</Button>
       )}
       </>)}
       </div>
@@ -305,13 +305,13 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
         <div className="notice flex-col" data-testid="quick-side-ready">
           <p>{toDo.length ? t('sides.missing', { sides: toDo.map(sideName).join(', ') }) : t('sides.ready')}</p>
           {toDo.length ? toDo.map((j) => <Button key={j.id} big variant="primary" className="w-full" onClick={() => turn(j.id)}>{t('sides.goTo', { side: sideName(j) })}</Button>)
-            : <Button big mutates variant="go" icon={CheckIcon} className="w-full" onClick={() => void finishOrder()}>{t('sides.finish')}</Button>}
+            : <Button big variant="go" icon={CheckIcon} className="w-full" onClick={() => void finishOrder()}>{t('sides.finish')}</Button>}
         </div>
       )}
       {!several && !finished && allDone && (
         <div className="notice flex-col">
           <p>{t('quick.allDoneHelp')}</p>
-          <Button big mutates variant="go" icon={CheckCircleIcon} className="w-full" onClick={() => setFinishId(job.id)}>{t('timer.finishJob')}</Button>
+          <Button big variant="go" icon={CheckCircleIcon} className="w-full" onClick={() => setFinishId(job.id)}>{t('timer.finishJob')}</Button>
         </div>
       )}
       {a.dialogs}
@@ -394,9 +394,8 @@ function StageArrow({ label, icon: Icon, onClick }: { label: string; icon: typeo
 }
 
 function RoundButton({ label, icon: Icon, onClick, disabled }: { label: string; icon: typeof CheckIcon; onClick: () => void; disabled?: boolean }) {
-  const readOnly = useSettings((s) => s.settings.presentationMode)
   return (
-    <button type="button" onClick={onClick} disabled={disabled || readOnly}
+    <button type="button" onClick={onClick} disabled={disabled}
       className="flex w-full max-w-[6.5rem] flex-col items-center gap-1.5 text-center text-sm font-medium transition-transform active:scale-90 disabled:opacity-40 motion-reduce:transform-none">
       <span className="grid h-16 w-16 place-items-center rounded-full border border-border bg-surface-2 shadow-panel"><Icon size={26} aria-hidden /></span>
       <span className="leading-tight">{label}</span>
@@ -447,7 +446,7 @@ function Mini({ owner, data, job }: { owner: Person; data: ControlData; job: Job
           <PunchRing on={a.working} />
           {a.working ? <PauseIcon size={22} aria-hidden className="pop" /> : <PlayIcon size={22} aria-hidden className="pop" />}
         </button>
-        <Button mutates variant="ghost" icon={CheckIcon} className="min-h-12 px-3" disabled={allDone} onClick={a.finish}
+        <Button variant="ghost" icon={CheckIcon} className="min-h-12 px-3" disabled={allDone} onClick={a.finish}
           aria-label={`${a.whole ? t('timer.finishJob') : t('punch.finishShort')} · ${t('quick.title')}`} />
       </div>
       {a.dialogs}

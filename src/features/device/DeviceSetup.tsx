@@ -14,13 +14,13 @@ import { UsersIcon, WrenchIcon } from '../../ui/icons'
  */
 export async function saveDevice(role: DeviceRole, name?: string) {
   const update = useSettings.getState().update
-  if (role === 'lead') return update({ deviceRole: 'lead', dataMode: 'company' })
+  if (role === 'lead') return update({ deviceRole: 'lead' })
   const clean = (name ?? '').trim()
   const people = await repos.people.list()
   const same = findByName(people, clean)
   const owner = same ?? (await repos.people.create(clean, 'technician'))
   if (same && !same.active) await repos.people.update(same.id, { active: true })
-  await update({ deviceRole: 'tech', ownerPersonId: owner.id, dataMode: 'company' })
+  await update({ deviceRole: 'tech', ownerPersonId: owner.id })
 }
 
 /** Technician's name: one of the people on this phone, or a new one. */
@@ -47,7 +47,7 @@ export function TechName({ onSaved, initial = '' }: { onSaved: () => void; initi
         </div>
       )}
       {error && <p role="alert" className="text-alert">{error}</p>}
-      <Button big type="submit" variant="primary" mutates>{t('device.save')}</Button>
+      <Button big type="submit" variant="primary">{t('device.save')}</Button>
     </form>
   )
 }

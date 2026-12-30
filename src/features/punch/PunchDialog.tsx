@@ -76,7 +76,7 @@ export function PunchDialog({ open, onClose, personIds, jobId, stageId, hint }: 
 
   return (
     <Modal open={open} title={t('punch.punchIn')} onClose={onClose}
-      footer={<><Button big onClick={onClose}>{t('common.cancel')}</Button><Button big mutates variant="go" icon={PunchInIcon} onClick={() => void save()}>{t('punch.in')}</Button></>}>
+      footer={<><Button big onClick={onClose}>{t('common.cancel')}</Button><Button big variant="go" icon={PunchInIcon} onClick={() => void save()}>{t('punch.in')}</Button></>}>
       <div className="space-y-4">
         {hint && <p className="notice">{hint}</p>}
         {!me && <fieldset>

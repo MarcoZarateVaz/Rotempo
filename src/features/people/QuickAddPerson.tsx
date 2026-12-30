@@ -29,7 +29,7 @@ export function QuickAddPerson() {
           {ROLES.map((r) => <option key={r} value={r}>{t(`people.roles.${r}`)}</option>)}
         </select>
       </label>
-      <Button type="submit" mutates variant="primary" icon={PlusIcon}>{t('people.add')}</Button>
+      <Button type="submit" variant="primary" icon={PlusIcon}>{t('people.add')}</Button>
       {error && <p role="alert" className="text-alert sm:col-span-3">{error}</p>}
     </form>
   )

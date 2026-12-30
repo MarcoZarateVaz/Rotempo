@@ -304,13 +304,13 @@ export function ImportJobButton() {
 
   return (
     <>
-      <Button icon={UploadIcon} mutates onClick={() => input.current?.click()} title={t('jobShare.import')}>{t('jobShare.importShort')}</Button>
+      <Button icon={UploadIcon} onClick={() => input.current?.click()} title={t('jobShare.import')}>{t('jobShare.importShort')}</Button>
       {/* No accept filter: phones grey out a .rtjob they don't know. A wrong file is refused after reading. */}
       <input ref={input} type="file" multiple hidden aria-label={t('jobShare.import')}
         onChange={(e) => { const fs = [...(e.target.files ?? [])]; if (fs.length > 1) void pickMany(fs); else void pick(fs[0]) }} />
       <SyncNotice />
       {arrived.length > 0 && <p role="status" className="notice order-last basis-full items-center text-sm" data-testid="sync-arrived"><span className="mr-auto">{t('sync.arrived', { count: arrived.length })}</span><Button onClick={() => { setBatchDone(arrived); seen() }}>{t('sync.see')}</Button></p>}
-      {held.length > 0 && <p role="alert" className="notice notice-warn order-last basis-full items-center text-sm" data-testid="sync-held"><span className="mr-auto">{t('sync.held', { count: held.length })}</span><Button mutates onClick={() => void review()}>{t('sync.answer')}</Button></p>}
+      {held.length > 0 && <p role="alert" className="notice notice-warn order-last basis-full items-center text-sm" data-testid="sync-held"><span className="mr-auto">{t('sync.held', { count: held.length })}</span><Button onClick={() => void review()}>{t('sync.answer')}</Button></p>}
       {error && <p role="alert" className="basis-full text-right text-sm text-alert">{error}</p>}
 
       <ReceiveJobDialog open={!!handoff} initial={handoff} onClose={() => setHandoff(undefined)} onAdded={(id) => nav(`/admin/jobs/${id}`)} />
@@ -318,7 +318,7 @@ export function ImportJobButton() {
       <Modal open={!!payload} title={t('jobShare.importTitle')} onClose={() => setPayload(null)}
         footer={<>
           <Button onClick={() => setPayload(null)}>{t('common.cancel')}</Button>
-          <Button variant="primary" mutates disabled={busy || !answered(doubts, answers)} onClick={() => void add()}>{into ? t('jobShare.join') : t('jobShare.add')}</Button>
+          <Button variant="primary" disabled={busy || !answered(doubts, answers)} onClick={() => void add()}>{into ? t('jobShare.join') : t('jobShare.add')}</Button>
         </>}>
         {info && payload && (
           <div className="space-y-2 text-sm">
@@ -363,7 +363,7 @@ export function ImportJobButton() {
       <Modal open={!!batch} title={t('jobShare.batchTitle', { count: batch?.length ?? 0 })} onClose={() => setBatch(null)}
         footer={<>
           <Button onClick={() => setBatch(null)}>{t('common.cancel')}</Button>
-          <Button variant="primary" mutates disabled={busy || !batch?.some((b) => b.payload) || !answered(doubts, answers)} onClick={() => void importAll()}>{busy ? t('common.working') : t('jobShare.importAll')}</Button>
+          <Button variant="primary" disabled={busy || !batch?.some((b) => b.payload) || !answered(doubts, answers)} onClick={() => void importAll()}>{busy ? t('common.working') : t('jobShare.importAll')}</Button>
         </>}>
         {batch && (
           <div className="space-y-3 text-sm">

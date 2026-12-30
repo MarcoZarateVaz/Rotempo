@@ -73,6 +73,7 @@ export function SessionDialog({ open, jobId, entry, stageId: presetStage, onClos
     setEnd(entry?.endAt ? toLocalInput(entry.endAt) : entry ? '' : toLocalInput(now))
     setDay(today())
     setHours('')
+    setMinutes('')
     setOvertime(!!entry?.overtime)
     setNote(entry?.note ?? '')
     setError('')
@@ -153,7 +154,7 @@ export function SessionDialog({ open, jobId, entry, stageId: presetStage, onClos
 
   return (
     <Modal open={open} title={entry ? t('sessions.edit') : t('sessions.add')} onClose={onClose}
-      footer={<><Button onClick={onClose}>{t('common.cancel')}</Button><Button variant="primary" mutates onClick={() => void save()}>{t(anyway ? 'sessions.saveAnyway' : 'common.save')}</Button></>}>
+      footer={<><Button onClick={onClose}>{t('common.cancel')}</Button><Button variant="primary" onClick={() => void save()}>{t(anyway ? 'sessions.saveAnyway' : 'common.save')}</Button></>}>
       <div className="space-y-3">
         {!jobId && (
           <label className="label">{t('punch.job')}

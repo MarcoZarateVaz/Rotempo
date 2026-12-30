@@ -51,11 +51,11 @@ export function SplitOrder({ sides, className = '' }: { sides: readonly Job[]; c
 
   return (
     <>
-      <Button mutates icon={SplitIcon} className={className} onClick={() => setOpen(true)}>{t('split.title')}</Button>
+      <Button icon={SplitIcon} className={className} onClick={() => setOpen(true)}>{t('split.title')}</Button>
       <Modal sheet open={open} title={t('split.title')} onClose={close}
         footer={<>
           <Button onClick={close}>{t('common.cancel')}</Button>
-          <Button variant="primary" mutates disabled={!sides.some(touched)} onClick={() => void save()}>{t('common.save')}</Button>
+          <Button variant="primary" disabled={!sides.some(touched)} onClick={() => void save()}>{t('common.save')}</Button>
         </>}>
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void save() }}>
           <p className="text-sm text-muted">{[names.customer(sides[0]!.customerId), t('split.help')].filter(Boolean).join(' · ')}</p>

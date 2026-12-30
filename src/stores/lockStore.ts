@@ -15,7 +15,7 @@ interface LockState {
 }
 
 /** Last time this device was used (ms), kept across app restarts so reopening soon after doesn't ask for the PIN. 0 = it was locked. */
-const LAST_KEY = `rotempo${__APP_CHANNEL__ === 'beta' ? '-beta' : ''}.lastActive`
+const LAST_KEY = 'rotempo.lastActive'
 let lastSaved = 0
 const saveLast = (v: number) => {
   lastSaved = v

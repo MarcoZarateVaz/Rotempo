@@ -38,11 +38,7 @@
     "protectData": "Protect data"
   },
   "admin": {
-    "title": "Admin view",
-    "catalogs": "Starter catalogs",
-    "jobTypes": "Job types",
-    "stages": "Stages",
-    "pauseReasons": "Pause reasons"
+    "stages": "Stages"
   },
   "settings": {
     "title": "Settings",
@@ -113,7 +109,6 @@
     "back": "Back",
     "cancel": "Cancel",
     "close": "Close",
-    "confirm": "Confirm",
     "delete": "Delete",
     "edit": "Edit",
     "demoWord": "DEMO",
@@ -258,27 +253,13 @@
   },
   "data": {
     "title": "Data",
-    "mode": "Mode",
-    "personal": "Personal",
-    "company": "Company",
-    "personalHelp": "Job type, order, customer, quantity, stages, times and averages. No serial numbers, sheets or photos are stored.",
-    "companyHelp": "All features: customers, orders, serial numbers, technical sheets, photos and reports.",
-    "switchToCompany": "Turn on Company mode",
-    "switchToPersonal": "Back to Personal mode",
-    "confirmCompany": "Serial numbers, sheets, photos and reports will be shown and stored on this device.",
-    "confirmPersonal": "Serial numbers, sheets and photos already captured are hidden, not deleted. They show again if you turn Company mode back on.",
-    "presentation": "Presentation mode (read-only)",
-    "presentationHelp": "To show the app without risk of changing anything.",
-    "presentationBanner": "Presentation mode: read-only",
     "loadDemo": "Load demo data",
     "confirmDemo": "ALL your data will be DELETED and fictitious sample data (Cliente A, Modelo Demo 1…) will be loaded. Back up first if you have real data.",
     "eraseAll": "Delete everything",
-    "confirmErase": "All data on this device will be deleted, including the PIN. This cannot be undone.",
-    "exitPresentation": "PIN to leave presentation mode"
+    "confirmErase": "All data on this device will be deleted, including the PIN. This cannot be undone."
   },
   "timer": {
     "stageOf": "Stage {{n}} of {{total}}",
-    "pause": "Pause",
     "finishJob": "Finish job",
     "finishConfirm": "The job will be marked as done. You can reopen it by changing its status.",
     "undo": "Undo",
@@ -295,8 +276,6 @@
     "edit": "Edit job",
     "type": "Type",
     "model": "Model",
-    "newModel": "New model",
-    "newModelHint": "Type to add it",
     "quantity": "Quantity",
     "timingMode": "Timing mode",
     "timing": {
@@ -305,48 +284,38 @@
     },
     "status": "Status",
     "receivedAt": "Arrival date and time",
-    "dueAt": "Due date",
     "isRework": "Rework",
     "excludeFromStats": "Special case: exclude from averages",
     "customer": "Customer",
-    "newCustomer": "New customer",
     "orderNumber": "Order number",
     "items": "Serial numbers of the pieces",
     "serial": "Serial number",
-    "position": "Position",
     "notes": "Notes",
     "typeRequired": "Choose a job type.",
     "quantityInvalid": "Quantity must be 1 or more.",
     "openOnly": "Open",
     "count_one": "{{count}} job",
     "count_other": "{{count}} jobs",
-    "searchHint": "Order, customer, type, model, notes…",
-    "searchHintCompany": "Customer, order, model, serial…",
+    "searchHint": "Customer, order, model, serial…",
     "reworkTag": "Rework",
     "noCustomer": "No customer",
     "noOrder": "No order number",
-    "overdue": "Overdue",
     "notFound": "Job not found.",
     "receivedOn": "Arrived {{date}}",
-    "dueOn": "Due: {{date}}",
     "perPiece": "Per piece",
     "waitHours": "Waiting hours",
     "firstSession": "Start",
     "lastSession": "End / last session",
-    "calendarDays": "Calendar days",
     "workingDays": "Working / calendar days",
     "stageStatus": "Stage status",
     "excludeStage": "Exclude",
     "deleteTitle": "Delete job",
     "deleteMessage": "The job goes to the trash with its sessions: it leaves the board, reports and averages. You can restore it from Jobs › Trash.",
-    "dueSoon": "Due soon",
     "manHours": "Man-hours",
     "extraHours": "Overtime hours",
     "crew": "Worked on it",
     "hoursHelp": "Man-hours: everyone’s time inside the schedule (Monday to Friday, no meal break) plus marked overtime. Waiting counts working hours only.",
     "stageHoursHelp": "Stage duration (people working at the same time count once) · man-hours",
-    "stagePhotos_one": "{{count}} photo",
-    "stagePhotos_other": "{{count}} photos",
     "stagePhotosTitle": "Photos: {{stage}}",
     "generalPhotos": "General job photos",
     "stagePhotosButton_one": "Photos ({{count}})",
@@ -551,11 +520,8 @@
     "active": "People working",
     "openJobs": "Open jobs",
     "weekHours": "Hours this week",
-    "overdue": "Overdue",
     "openList": "Open jobs",
     "weekWait": "Waiting this week: {{hours}}",
-    "dueSoon_one": "{{count}} job is due within 2 days",
-    "dueSoon_other": "{{count}} jobs are due within 2 days",
     "waitingJobs_one": "{{count}} job on hold",
     "waitingJobs_other": "{{count}} jobs on hold",
     "toBoard": "Punch board",
@@ -585,7 +551,6 @@
   },
   "reports": {
     "pdf": "PDF report",
-    "pdfHint": "An order's PDF report and QR labels are on each job's detail page.",
     "header": "Report header",
     "headerHelp": "Your workshop name and logo for PDFs. Stored only on this device.",
     "companyName": "Workshop name",
@@ -593,8 +558,6 @@
     "chooseLogo": "Choose logo (PNG or JPG)"
   },
   "sheets": {
-    "open": "Open sheet",
-    "title": "Technical sheet",
     "piece": "Piece",
     "arrival": "On arrival",
     "departure": "On departure",
@@ -608,36 +571,12 @@
       "replacedParts": "Replaced parts",
       "observations": "Observations"
     },
-    "copyArrival": "Copy arrival settings",
-    "copyHelp": "Copies arrival values to the departure column. Departure measured torque is never copied: it is measured again.",
-    "other": "Other…",
-    "reading": "Reading",
-    "addReading": "Add reading",
     "average": "Average",
     "unitLabel": "Unit",
     "unit": {
       "lbf_in": "lbf·in",
       "N_m": "N·m"
-    },
-    "diffNumber": "Differs from arrival ({{delta}})",
-    "diffText": "Differs from arrival",
-    "tolerance": "tolerance ±{{tol}}",
-    "reason": "Reason for the change",
-    "reasonPlaceholder": "Why did it change? (required)",
-    "reasonsMissing_one": "Reason missing for {{count}} difference.",
-    "reasonsMissing_other": "Reasons missing for {{count}} differences.",
-    "save": "Save sheet",
-    "inSpec": "Within spec",
-    "spec": {
-      "low": "Below spec",
-      "high": "Above spec",
-      "mismatch": "Does not match spec"
-    },
-    "previous": "Previous setup for the same customer and model ({{date}}, serial {{serial}})",
-    "history": "History of serial number {{serial}}",
-    "noHistory": "No previous visits.",
-    "marksCount_one": "{{count}} marking",
-    "marksCount_other": "{{count}} markings"
+    }
   },
   "photos": {
     "title": "Photos",
@@ -645,8 +584,6 @@
     "jobGallery": "Job gallery",
     "camera": "Camera",
     "gallery": "Gallery",
-    "tags": "Tags",
-    "filter": "Filter by tag",
     "tag": {
       "before": "Before",
       "after": "After",
@@ -709,12 +646,12 @@
     "numbered": "Photo {{n}}",
     "markPhoto": "Mark up or write on the photo",
     "colors": {
+      "111111": "Black",
       "FFC21A": "Yellow",
       "FF3B3B": "Red",
       "3CCB7F": "Green",
       "3D8BFF": "Blue",
-      "FFFFFF": "White",
-      "111111": "Black"
+      "FFFFFF": "White"
     },
     "editor": {
       "title": "Edit photo",
@@ -771,74 +708,19 @@
     "viewAll": "See and edit photos ({{n}})"
   },
   "laser": {
-    "title": "Laser marking",
-    "add": "Add marking",
-    "edit": "Edit marking",
-    "none": "No markings.",
     "content": "What was marked",
-    "contentKind": "Kind",
-    "kind": {
-      "text": "Text",
-      "serial": "Serial number",
-      "code": "Code"
-    },
     "location": "Location",
-    "params": "Parameters (optional)",
-    "preset": "Use saved parameters",
-    "param": {
-      "power": "Power",
-      "speed": "Speed",
-      "frequency": "Frequency",
-      "passes": "Passes",
-      "program": "File or program"
-    },
     "verifiedCorrect": "Mark is correct (verified)",
-    "verifiedLegible": "Mark is legible (verified)",
-    "verified": "Verified",
-    "notVerified": "Not verified",
-    "remarkReason": "Re-marked: reason",
-    "remarkHint": "Fill only if it was re-marked",
-    "remarkedOn": "Re-marked {{date}}",
-    "evidence": "Evidence photo",
-    "presets": "Laser parameters by material",
-    "presetsHelp": "Optional. Enter your own values; they can be applied when recording a marking.",
-    "material": "Material",
-    "newPreset": "New material"
+    "verifiedLegible": "Mark is legible (verified)"
   },
   "models": {
     "sheet": "Model sheet",
-    "companyOnly": "Available in Company mode.",
     "attachments": "Main photo, documents and diagrams",
     "mainPhoto": "Main photo",
     "noPhoto": "No photo",
     "setMain": "Make main",
     "open": "Open",
-    "addFiles": "Add photos or files (PDF…)",
-    "specs": "Reference specifications",
-    "specsHelp": "You enter them (per model and, optionally, per customer). The sheet warns when a value is outside.",
-    "field": "Field",
-    "anyCustomer": "Any customer",
-    "min": "Min",
-    "max": "Max",
-    "newMin": "New minimum",
-    "newMax": "New maximum",
-    "expected": "Expected value (text)",
-    "fields": "Sheet fields",
-    "scope": "Apply to",
-    "scopeModel": "This model only",
-    "scopeType": "Whole type",
-    "fieldsHelp": "Rename fields, edit options (comma separated), the arrival/departure comparison tolerance, deactivate fields or add new ones.",
-    "options": "Options",
-    "optionsHint": "E.g. red, blue, green",
-    "toleranceLabel": "Tolerance ±",
-    "newField": "New field name",
-    "fieldType": "Field type",
-    "type": {
-      "text": "Text",
-      "number": "Number",
-      "select": "Option list",
-      "torque": "Torque with readings"
-    }
+    "addFiles": "Add photos or files (PDF…)"
   },
   "checklists": {
     "help": "Checklists you define. They appear on the job (or its stage) when the type and model match. Leave “any” to apply to all.",
@@ -869,14 +751,7 @@
   },
   "approval": {
     "title": "Final approval",
-    "help": "The approver types their name and signs on screen with a finger or stylus.",
-    "name": "Approver name",
-    "note": "Comment (optional)",
-    "signHere": "Sign here",
-    "clear": "Clear signature",
-    "approve": "Approve and sign",
-    "revoke": "Revoke approval",
-    "signatureOf": "Signature of {{name}}"
+    "name": "Approver name"
   },
   "insights": {
     "title": "Trends",
@@ -887,7 +762,6 @@
     "warehouse": "Warehouse errors: {{wrong}} of {{total}} parts",
     "noWarehouseErrors": "No warehouse errors recorded.",
     "partsWait": "Total wait for parts: {{hours}}",
-    "failures": "Most frequent failures (arrival sheets)",
     "empty": "No data yet.",
     "emptyFinished": "Appears once you finish jobs."
   },
@@ -918,13 +792,10 @@
   },
   "pdf": {
     "title": "Job report",
-    "field": "Item",
-    "value": "Value",
     "generated": "Generated",
     "diffReason": "Reason for the difference",
     "item": "Item",
     "date": "Date",
-    "notApproved": "Pending approval.",
     "page": "Page {{n}} of {{total}}",
     "language": "Report language",
     "includePhotos": "Include photos (with annotations)",
@@ -967,19 +838,6 @@
     "workingDays": "Working / cal. days",
     "testConditions": "Test conditions",
     "timeLogTotal": "Time log total ({{count}} people)"
-  },
-  "qr": {
-    "title": "QR label",
-    "labels": "Piece QR labels",
-    "print": "Print label",
-    "printAll": "Print labels",
-    "help": "Scanning it with the phone camera opens this piece in Rotempo (on the same device, or wherever the app is installed at the same address).",
-    "scan": "Scan QR",
-    "scanTitle": "Scan QR label",
-    "scanHelp": "Point the camera at the piece's QR label. Everything is processed on this device.",
-    "noCamera": "This browser cannot use the camera.",
-    "cameraDenied": "The camera could not be opened. Check the browser's camera permission.",
-    "unknown": "That code is not a Rotempo piece label on this device."
   },
   "people": {
     "title": "Staff",
@@ -1057,8 +915,6 @@
     "showCurrent": "Show only the current stages",
     "daysIn_one": "punched in since yesterday",
     "daysIn_other": "punched in {{count}} days ago",
-    "vsEstimate": "{{real}} of ~{{est}} estimated",
-    "overEstimate": "above the usual",
     "inTo": "Punch in: {{stage}}"
   },
   "health": {
@@ -1068,12 +924,8 @@
     "kpiAria": "Key figures",
     "kpi": {
       "open": "Open jobs",
-      "openSub": "{{wait}} on hold · {{late}} overdue",
       "week": "Man-hours this week",
       "weekSub": "Last week: {{hours}}",
-      "onTime": "Delivered on time",
-      "onTimeSub_one": "Of {{count}} with a due date",
-      "onTimeSub_other": "Of {{count}} with a due date",
       "wait": "Hours on hold",
       "waitSub": "{{reason}}: {{pct}} %",
       "overtime": "Overtime",
@@ -1403,10 +1255,6 @@
     "pickYourself": "Pick your name from the list or type it.",
     "save": "Save",
     "hello": "Hi, {{name}}",
-    "notYou": "Not me",
-    "inFor": "In since {{time}}",
-    "out": "Out",
-    "pickStage": "Tap In on the stage you are going to work on.",
     "newVersion": "New: each technician now tracks their own time on their own phone."
   },
   "shop": {
@@ -1474,7 +1322,6 @@
     "qrAlt": "QR code with the job format",
     "qrFailed": "The code could not be made. Send the file instead.",
     "noOrder": "No order number",
-    "receive": "Receive",
     "receiveTitle": "Receive a job",
     "scanHelp": "Point at the code on your coworker's phone.",
     "openFile": "Open file",

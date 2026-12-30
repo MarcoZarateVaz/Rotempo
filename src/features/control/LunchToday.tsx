@@ -33,11 +33,11 @@ export function LunchToday({ ownerId, now }: { ownerId: string; now: number }) {
     for (const id of new Set(jobs.map((e) => e.jobId))) markChanged(id)
   }
 
-  if (!skipped) return <Button mutates variant="ghost" icon={UtensilsIcon} className="self-center font-normal text-muted" onClick={() => void set(true)}>{t('lunch.skip')}</Button>
+  if (!skipped) return <Button variant="ghost" icon={UtensilsIcon} className="self-center font-normal text-muted" onClick={() => void set(true)}>{t('lunch.skip')}</Button>
   return (
     <div role="status" className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-2 py-1 pl-4 pr-1 text-sm" data-testid="no-lunch">
       <p><b className="font-semibold">{t('lunch.skipped')}</b> {t('lunch.counts', { from: f.time(meal[0]), to: f.time(meal[1]) })}</p>
-      <Button mutates variant="ghost" className="shrink-0" aria-label={t('lunch.undoLabel')} onClick={() => void set(false)}>{t('lunch.undo')}</Button>
+      <Button variant="ghost" className="shrink-0" aria-label={t('lunch.undoLabel')} onClick={() => void set(false)}>{t('lunch.undo')}</Button>
     </div>
   )
 }

@@ -4,7 +4,6 @@ import { CheckIcon, CropIcon, DownloadIcon, EraserIcon, PencilIcon, RedoIcon, Tr
 import {
   DIM_TEXT_MAX, SHAPE_COLORS, SHAPE_TEXT_MAX, THICKNESS_START, WHOLE, cropSize, dimPart, hitShape, lineWidth, moveDimEnd, moveShape, sameCrop, shapeBounds, shapeIsVisible, shapesToCrop, textHeight, thicknessOf, withThickness, type Crop, type Dim, type DimStyle, type PenTip, type Shape,
 } from '../../domain/photos'
-import { useSettings } from '../../stores/settingsStore'
 import { useBlobUrl } from '../../ui/useBlobUrl'
 import { Modal } from '../../ui/Modal'
 import { downloadBytes } from '../../ui/files'
@@ -70,7 +69,6 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
   onSave: (edit: { shapes: Shape[]; crop?: Crop }) => void | Promise<void>
 }) {
   const { t } = useTranslation()
-  const readOnly = useSettings((s) => s.settings.presentationMode)
   const url = useBlobUrl(blob)
   const [size, setSize] = useImageSize(blob, width && height ? { width, height } : undefined)
   const [shapes, setShapes] = useState<Shape[]>(initial)
@@ -454,7 +452,7 @@ export function Annotator({ blob, width, height, shapes: initial, crop: initialC
           <button type="button" className={`key h-12 w-12 shrink-0 gap-2 font-semibold sm:w-auto sm:px-4 ${cropping ? 'ml-auto' : ''}`} disabled={!size || download === 'busy'} onClick={() => void downloadCopy()} aria-label={t('photos.editor.download')} title={t('photos.editor.download')} data-testid="editor-download">
             <DownloadIcon size={21} /><span className="hidden sm:inline">{t('photos.editor.download')}</span>
           </button>
-          <button type="button" className="key key-go h-12 gap-2 px-4 font-bold min-[440px]:px-5" disabled={saving || readOnly} onClick={() => void save()} data-testid="editor-save">
+          <button type="button" className="key key-go h-12 gap-2 px-4 font-bold min-[440px]:px-5" disabled={saving} onClick={() => void save()} data-testid="editor-save">
             <CheckIcon size={20} strokeWidth={3} className="hidden min-[440px]:block" />{saving ? t('common.working') : t('common.save')}
           </button>
         </header>

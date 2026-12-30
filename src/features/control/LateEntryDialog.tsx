@@ -63,7 +63,7 @@ export function LateEntryDialog({ ownerId, job, stageId, where, mine, today, job
     <Modal sheet open title={t(mine ? 'lateIn.fixTitle' : 'lateIn.title')} onClose={onClose}
       footer={<>
         <Button big onClick={onClose}>{t('common.cancel')}</Button>
-        <Button big mutates variant="go" icon={CheckIcon} disabled={!ok || unchanged || saving} onClick={() => void save()}>
+        <Button big variant="go" icon={CheckIcon} disabled={!ok || unchanged || saving} onClick={() => void save()}>
           {ok ? t(mine ? 'lateIn.fixAt' : 'lateIn.inAt', { time: f.time(at) }) : t('punch.in')}
         </Button>
       </>}>

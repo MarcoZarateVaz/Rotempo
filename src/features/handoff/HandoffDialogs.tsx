@@ -101,7 +101,7 @@ function Preview({ h, onAdded, onOpen, onClose }: { h: Handoff; onAdded: (id: st
       {error && <p role="alert" className="text-sm text-alert">{t('jobShare.importFailed')}</p>}
       {here
         ? <Button big variant="primary" className="w-full" onClick={() => onOpen(here.id)}>{t('jobShare.open')}</Button>
-        : <Button big mutates variant="primary" className="w-full" icon={PlusIcon} disabled={busy || here === undefined} onClick={() => void add()}>{t('handoff.add')}</Button>}
+        : <Button big variant="primary" className="w-full" icon={PlusIcon} disabled={busy || here === undefined} onClick={() => void add()}>{t('handoff.add')}</Button>}
       <Button className="w-full" onClick={onClose}>{t('common.cancel')}</Button>
     </div>
   )

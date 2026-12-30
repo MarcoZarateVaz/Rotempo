@@ -21,8 +21,6 @@ export const defaultSettings = (): Settings => ({
   language: 'en',
   theme: 'dark',
   view: 'work',
-  // 1.40: everything on (photos, parts, serials); the Personal mode is only kept for older devices.
-  dataMode: 'company',
   setupCompleted: false,
   lockEnabled: true,
   // 1.40 (Joker): 5 minutes locked it all the time; 15 is his pick.
@@ -34,7 +32,6 @@ export const defaultSettings = (): Settings => ({
   photoMaxDim: 2560,
   photoQuality: 0.85,
   photoKeepOriginal: false,
-  presentationMode: false,
   updatedAt: now(),
 })
 

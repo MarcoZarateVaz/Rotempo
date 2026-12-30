@@ -75,7 +75,15 @@ async function sendFinished(): Promise<SyncProblem | undefined> {
     // Still punched in on it: it goes when they leave.
     if ((await db.timeEntries.where('jobId').equals(id).toArray()).some((e) => !e.deletedAt && e.kind === 'work' && e.endAt === undefined)) continue
     const at = Date.now()
-    const body = await jobShareBytes(await buildJobShare(db, id, owner.name, { id: owner.id, shift }))
+    let body: Awaited<ReturnType<typeof jobShareBytes>>
+    try {
+      body = await jobShareBytes(await buildJobShare(db, id, owner.name, { id: owner.id, shift }))
+    } catch (e) {
+      // One job that can't be read (a damaged photo) doesn't hold back the others.
+      console.error(e)
+      problem = 'failed'
+      continue
+    }
     const res = await call(`jobs/${id}`, { method: 'PUT', body }, FILE_TIMEOUT)
     // Its own answer, not the page of some WiFi login in between: only then is it sent.
     if (res.ok && ((await res.json()) as { app?: string }).app === 'rotempo') markSent(id, at)
@@ -125,8 +133,8 @@ async function receive(): Promise<SyncProblem | undefined> {
 export async function syncNow({ ask = false } = {}): Promise<void> {
   // One at a time, also with the app open in two windows.
   await navigator.locks.request(`${DB_NAME}.sync`, { ifAvailable: true }, async (lock) => {
-    const { syncOn, presentationMode, deviceRole } = useSettings.getState().settings
-    if (!lock || !syncOn || presentationMode) return
+    const { syncOn, deviceRole } = useSettings.getState().settings
+    if (!lock || !syncOn) return
     useSync.setState({ busy: true })
     if (ask) failed.clear()
     try {

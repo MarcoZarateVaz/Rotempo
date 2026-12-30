@@ -12,6 +12,8 @@ import { effectiveMs, shiftOf } from '../domain/worktime'
 import { exactName, findByName, knownPerson } from '../domain/names'
 import { joinValues } from '../domain/measures'
 import { orderKey } from '../domain/workOrder'
+import { dayKey } from '../domain/time'
+import { UNDO_WINDOW_MS } from './punchService'
 import { INSPECTION_FIRST, inspectionFirst } from './stageOrder'
 
 /**
@@ -515,6 +517,12 @@ export async function importJobShare(db: RotempoDB, payload: JobSharePayload, in
     }
     let reopened = false
     const times: NonNullable<JobSource['times']> = {}
+    // Their phone can only have undone, since its last file, what was minutes old then. Anything older that is missing
+    // or goes back (e.g. an old backup restored there) stays as it is here. What was corrected here stays too.
+    const undoable = (id: string, updatedAt: unknown) => {
+      const was = base?.times?.[id]
+      return !!was && !stale && was.u === updatedAt && was.u > base!.at - UNDO_WINDOW_MS
+    }
     const people = new Map((await db.people.toArray()).map((p) => [p.id, p.name]))
     for (const n of OWNED) {
       const table = db.table(n)
@@ -603,7 +611,10 @@ export async function importJobShare(db: RotempoDB, payload: JobSharePayload, in
             result.updated++
             continue
           }
-          if (Number(r.updatedAt ?? 0) <= Number(cur.updatedAt ?? 0)) continue
+          // Undone on that phone after its last file: the row went back to how it was, with its older date.
+          const undone = n === 'timeEntries' && undoable(id, cur.updatedAt) && Number(r.updatedAt ?? 0) < Number(cur.updatedAt ?? 0)
+          if (undone) times[id]!.u = Number(r.updatedAt ?? 0)
+          else if (Number(r.updatedAt ?? 0) <= Number(cur.updatedAt ?? 0)) continue
           if (r.deletedAt) await table.update(id, { deletedAt: r.deletedAt, updatedAt: r.updatedAt })
           else await table.put(clean({ ...fix[n](r), id, jobId }))
           result.updated++
@@ -621,6 +632,11 @@ export async function importJobShare(db: RotempoDB, payload: JobSharePayload, in
         await table.add(row)
         result.added++
       }
+    }
+    // Undone there after its last file: it is not in this one.
+    for (const id of Object.keys(base?.times ?? {})) if (!times[id]) {
+      const cur = await db.timeEntries.get(id)
+      if (cur && !cur.deletedAt && undoable(id, cur.updatedAt)) { await db.timeEntries.update(id, { deletedAt: t, updatedAt: t }); result.updated++ }
     }
     // Stages finished by different technicians: once every stage is done here, the job is ready for testing, as when punching.
     const after = await db.jobs.get(jobId)
@@ -675,7 +691,7 @@ export async function importJobShare(db: RotempoDB, payload: JobSharePayload, in
 
 /** "rotempo-trabajo-ORD-1234.rtjob", or "rotempo-trabajo-ORD-1234-Ana.rtjob" from a technician's phone. */
 export const jobShareFileName = (job: Pick<Job, 'orderNumber' | 'receivedAt'>, who?: string) =>
-  `rotempo-trabajo-${[job.orderNumber || new Date(job.receivedAt).toISOString().slice(0, 10), who].filter(Boolean).join('-').replace(/[^\w.-]+/g, '_')}${JOB_SHARE_EXT}`
+  `rotempo-trabajo-${[job.orderNumber || dayKey(job.receivedAt), who].filter(Boolean).join('-').replace(/[^\w.-]+/g, '_')}${JOB_SHARE_EXT}`
 
 /** "rotempo-3-trabajos-Ana.rtjob": several jobs in one file. */
 export const jobShareBundleName = (n: number, who?: string) => `rotempo-${n}-trabajos${who ? `-${who.replace(/[^\w.-]+/g, '_')}` : ''}${JOB_SHARE_EXT}`
