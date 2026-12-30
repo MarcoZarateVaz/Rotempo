@@ -13,7 +13,7 @@ import { useSettings } from '../../stores/settingsStore'
 import { useFormat, useNow } from '../../ui/hooks'
 import { useNames } from '../../ui/useNames'
 import { Button } from '../../ui/Button'
-import { AlertIcon, ArrowIcon, CheckIcon, CogIcon, HealthIcon, HourglassIcon, TableIcon, XIcon } from '../../ui/icons'
+import { ArrowIcon, CheckIcon, CogIcon, HealthIcon, HourglassIcon, TableIcon, XIcon } from '../../ui/icons'
 import { ShopTabs } from '../shop/ShopTabs'
 import { Beeswarm, type SwarmGroup, type SwarmView } from './Beeswarm'
 
@@ -25,7 +25,6 @@ const STATUS_CHIP: Record<HealthStatus, { cls: string; Icon: typeof CheckIcon }>
   done: { cls: 'chip-ok', Icon: CheckIcon },
   prog: { cls: 'chip-neutral', Icon: CogIcon },
   wait: { cls: 'chip-warn', Icon: HourglassIcon },
-  late: { cls: 'chip-alert', Icon: AlertIcon },
 }
 
 function StatusChip({ s }: { s: HealthStatus }) {
@@ -107,8 +106,8 @@ export function HealthPage() {
     [t('health.kpi.overtime'), hm(otMs), '', t('health.kpi.overtimeSub', { count: new Set(otEntries.map((e) => e.personId)).size })],
   ]
 
-  const watch = rows.filter((r) => r.status === 'late' || r.status === 'wait' || (r.dev ?? 0) > 0.35)
-    .sort((a, b) => Number(b.status === 'late') - Number(a.status === 'late') || (b.dev ?? 0) - (a.dev ?? 0)).slice(0, 8)
+  const watch = rows.filter((r) => r.status === 'wait' || (r.dev ?? 0) > 0.35)
+    .sort((a, b) => (b.dev ?? 0) - (a.dev ?? 0)).slice(0, 8)
   const sel = rows.find((r) => r.job.id === selected) ?? null
   const title = (r: JobHealth) => `${names.jobType(r.job.jobTypeId)}${r.job.modelId ? ` · ${names.model(r.job.modelId)}` : ''}${r.job.quantity > 1 ? ` ×${r.job.quantity}` : ''}`
   const ref = (r: JobHealth) => r.job.orderNumber || f.date(r.job.receivedAt)

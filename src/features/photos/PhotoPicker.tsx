@@ -99,8 +99,8 @@ export function PhotoPicker({ links, defaultTags = [], big, onAdded, direct, onT
   return (
     <div className="space-y-2">
       {!direct && <div className="flex flex-wrap gap-2">
-        <Button big={big} mutates variant="primary" icon={CameraIcon} disabled={busy} onClick={openCamera}>{t('photos.camera')}</Button>
-        <Button big={big} mutates icon={ImageIcon} disabled={busy} onClick={() => gal.current?.click()}>{t('photos.gallery')}</Button>
+        <Button big={big} variant="primary" icon={CameraIcon} disabled={busy} onClick={openCamera}>{t('photos.camera')}</Button>
+        <Button big={big} icon={ImageIcon} disabled={busy} onClick={() => gal.current?.click()}>{t('photos.gallery')}</Button>
       </div>}
       <input ref={cam} type="file" accept="image/*" capture="environment" className="hidden" aria-label={t('photos.camera')} data-testid="photo-camera-input" onChange={(e) => picked(e.target.files, 'camera')} />
       <input ref={gal} type="file" accept="image/*" multiple={!onTake} className="hidden" aria-label={t('photos.gallery')} data-testid="photo-gallery-input" onChange={(e) => picked(e.target.files, 'gallery')} />
@@ -113,7 +113,7 @@ export function PhotoPicker({ links, defaultTags = [], big, onAdded, direct, onT
           <Button icon={from === 'gallery' ? ImageIcon : CameraIcon} disabled={busy} onClick={again}>
             {from === 'gallery' ? (many ? t('photos.pickOthers') : t('photos.pickAnother')) : t('photos.retake')}
           </Button>
-          <Button variant="primary" mutates disabled={busy} onClick={() => void confirm()}>
+          <Button variant="primary" disabled={busy} onClick={() => void confirm()}>
             {busy ? t('common.working') : many ? t('photos.confirmMany', { count: items.length }) : t('photos.confirm')}
           </Button>
         </>}>
@@ -121,7 +121,7 @@ export function PhotoPicker({ links, defaultTags = [], big, onAdded, direct, onT
           {items.map((it, i) => (
             <li key={it.key} className="space-y-1" aria-label={t('photos.numbered', { n: i + 1 })}>
               <Preview file={it.view ?? it.file} shapes={it.shapes} small={many} />
-              <Button mutates icon={PencilIcon} disabled={busy} className="w-full" data-testid="photo-mark"
+              <Button icon={PencilIcon} disabled={busy} className="w-full" data-testid="photo-mark"
                 onClick={() => setEditing(it.key)}>
                 {it.shapes.length || it.crop ? t('photos.edit') : t('photos.markPhoto')}
               </Button>

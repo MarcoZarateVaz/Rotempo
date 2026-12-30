@@ -29,7 +29,6 @@ export function JobsList() {
   const { t } = useTranslation()
   const names = useNames()
   const f = useFormat()
-  const company = useSettings((s) => s.settings.dataMode === 'company')
   const schedule = useSettings((s) => s.settings.workSchedule)
   const { tech } = useDevice()
   const unsent = useUnsent()
@@ -103,7 +102,7 @@ export function JobsList() {
       <div className="flex gap-2">
         <div className="relative min-w-0 flex-1">
           <SearchIcon size={20} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-          <input type="search" className="input min-h-12 !pl-10" aria-label={t('common.search')} value={q} onChange={(e) => setQ(e.target.value)} placeholder={company ? t('jobs.searchHintCompany') : t('jobs.searchHint')} />
+          <input type="search" className="input min-h-12 !pl-10" aria-label={t('common.search')} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('jobs.searchHint')} />
         </div>
         <Button className={`relative min-h-12 px-3.5 ${extra ? '!border-accent' : ''}`} icon={FilterIcon} onClick={() => setFilters(true)} aria-label={extra ? `${t('jobs.filters')} (${extra})` : t('jobs.filters')} title={t('jobs.filters')}>
           {extra > 0 && <span aria-hidden className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-xs font-bold text-on-accent">{extra}</span>}

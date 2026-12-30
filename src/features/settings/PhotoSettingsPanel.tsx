@@ -8,7 +8,6 @@ const QUALITIES = [0.7, 0.8, 0.85, 0.9, 0.95]
 export function PhotoSettingsPanel() {
   const { t } = useTranslation()
   const { settings, update } = useSettings()
-  if (settings.dataMode !== 'company') return null
   return (
     <section className="card space-y-3" aria-labelledby="ph-h">
       <h2 id="ph-h" className="font-semibold">{t('photos.settingsTitle')}</h2>

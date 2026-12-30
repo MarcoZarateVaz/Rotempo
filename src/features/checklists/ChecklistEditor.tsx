@@ -47,7 +47,7 @@ export function ChecklistEditor() {
             }} />
           <div className="flex items-center gap-3">
             <label className="flex items-center gap-1 text-sm"><input type="checkbox" checked={c.active} onChange={(e) => void put({ ...c, active: e.target.checked })} />{t('catalogs.active')}</label>
-            <Button variant="ghost" mutates className="ml-auto !text-alert" onClick={() => void put({ ...c, deletedAt: now() })}>{t('common.delete')}</Button>
+            <Button variant="ghost" className="ml-auto !text-alert" onClick={() => void put({ ...c, deletedAt: now() })}>{t('common.delete')}</Button>
           </div>
         </div>
       ))}
@@ -59,7 +59,7 @@ export function ChecklistEditor() {
         setName('')
       }}>
         <input className="input flex-1" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('checklists.newName')} aria-label={t('checklists.newName')} />
-        <Button type="submit" variant="primary" mutates>{t('common.add')}</Button>
+        <Button type="submit" variant="primary">{t('common.add')}</Button>
       </form>
     </section>
   )

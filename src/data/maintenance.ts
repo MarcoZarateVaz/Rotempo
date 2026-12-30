@@ -1,4 +1,4 @@
-import type { RotempoDB } from './db'
+import { DB_NAME, type RotempoDB } from './db'
 import { ensureSeeded } from './seed'
 
 /**
@@ -12,5 +12,7 @@ export async function eraseAllData(db: RotempoDB, opts: { keepPin?: boolean } = 
       await t.clear()
     }
   })
+  // Kept outside the database: jobs sent, the ones that arrived by themselves (with their customers) and the last one open.
+  if (db.name === DB_NAME) for (const k of Object.keys(localStorage)) if (k.startsWith('rotempo.') && k !== 'rotempo.lastActive') localStorage.removeItem(k)
   await ensureSeeded(db)
 }

@@ -26,7 +26,6 @@ export function TopBar() {
         <Link to="/" className="mr-auto hidden items-center rounded-md sm:flex" aria-label={t('app.name')}>
           <Logo className="h-8" />
         </Link>
-        {__APP_CHANNEL__ === 'beta' && <span className="self-center rounded bg-accent px-1.5 py-0.5 text-xs font-bold tracking-wide text-on-accent">BETA</span>}
         <nav aria-label={t('nav.main')} className="min-w-0 flex-1 sm:flex-none">
           <ul className="relative flex">
             <SlidingMark id="menu" className="after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t after:bg-accent" />

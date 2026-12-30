@@ -15,20 +15,14 @@ import { downloadBytes } from '../../ui/files'
 
 /** Model catalog page: main photo and documents/diagrams/PDFs. */
 export function ModelPage() {
-  const { t } = useTranslation()
   const { id = '' } = useParams()
   const names = useNames()
   const model = useLiveQuery(() => db.models.get(id), [id])
-  const company = useSettings((s) => s.settings.dataMode === 'company')
   if (!model) return null
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{names.jobType(model.jobTypeId)} · {model.name}</h1>
-      {company ? (
-        <>
-          <Attachments modelId={model.id} />
-        </>
-      ) : <p className="text-muted">{t('models.companyOnly')}</p>}
+      <Attachments modelId={model.id} />
     </div>
   )
 }
@@ -67,15 +61,15 @@ function Attachments({ modelId }: { modelId: string }) {
             <li key={a.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
               {a.kind === 'photo' ? <ImageIcon size={18} className="shrink-0 text-muted" /> : a.mime === 'application/pdf' ? <FileIcon size={18} className="shrink-0 text-alert" /> : <FilePlainIcon size={18} className="shrink-0 text-muted" />}
               <span className="flex-1 truncate">{a.name}</span>
-              {a.kind === 'photo' && !a.isMain && <Button variant="ghost" mutates onClick={() => void setMain(a)}>{t('models.setMain')}</Button>}
+              {a.kind === 'photo' && !a.isMain && <Button variant="ghost" onClick={() => void setMain(a)}>{t('models.setMain')}</Button>}
               {a.isMain && <span className="chip chip-ok"><StarIcon size={12} />{t('models.mainPhoto')}</span>}
               <Button variant="ghost" onClick={() => downloadBytes(a.blob, a.name, a.mime)}>{t('models.open')}</Button>
-              <Button variant="ghost" mutates className="!text-alert" onClick={() => void db.modelAttachments.put({ ...a, blob: new Blob(), deletedAt: now(), updatedAt: now() })}>{t('common.delete')}</Button>
+              <Button variant="ghost" className="!text-alert" onClick={() => void db.modelAttachments.put({ ...a, blob: new Blob(), deletedAt: now(), updatedAt: now() })}>{t('common.delete')}</Button>
             </li>
           ))}
         </ul>
       </div>
-      <Button mutates icon={PlusIcon} onClick={() => input.current?.click()}>{t('models.addFiles')}</Button>
+      <Button icon={PlusIcon} onClick={() => input.current?.click()}>{t('models.addFiles')}</Button>
       <input ref={input} type="file" multiple accept="image/*,application/pdf,.dwg,.dxf,.doc,.docx,.xls,.xlsx,.txt" className="hidden" aria-label={t('models.addFiles')} onChange={(e) => void add(e.target.files)} />
     </section>
   )

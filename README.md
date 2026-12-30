@@ -49,7 +49,7 @@ Para publicar en HTTPS e instalar en el celular, sigue [docs/INSTALL.md](docs/IN
 ## Privacidad
 - Sin nube, cuentas, analíticas ni rastreo. La CSP (`connect-src 'self'`) bloquea cualquier conexión externa. Una prueba automática verifica que la app no haga peticiones de red.
 - Publicar la app solo sube código e íconos, nunca datos. `noindex` y `robots.txt` evitan que aparezca en buscadores.
-- Los únicos caminos para que los datos salgan del dispositivo los inicias tú: el respaldo cifrado (`.rtbk`) y los archivos que exportas (Excel, PDF).
+- Los únicos caminos para que los datos salgan del dispositivo los inicias tú: el respaldo cifrado (`.rtbk`), los trabajos que envías al líder, los archivos que exportas (Excel, PDF) y, solo si la enciendes, la **sincronización automática**: desde ahí los trabajos terminados salen solos hacia el servidor de tu empresa ([docs/SERVIDOR.md](docs/SERVIDOR.md)).
 - El PIN se guarda como hash PBKDF2 y nunca va en los respaldos.
 - La app no inventa especificaciones, tolerancias ni torques: todo lo captura el usuario. Los datos de prueba son ficticios.
 

@@ -1,13 +1,10 @@
 import type { ButtonHTMLAttributes, ComponentType, SVGProps } from 'react'
-import { useSettings } from '../stores/settingsStore'
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'go' | 'danger'
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant
   /** Work-view size: at least 56 px tall for gloved hands. */
   big?: boolean
-  /** Changes data: disabled in read-only presentation mode. */
-  mutates?: boolean
   /** Leading icon (decorative). */
   icon?: ComponentType<SVGProps<SVGSVGElement> & { size?: number }>
 }
@@ -30,13 +27,12 @@ export const buttonBase =
 export const buttonSize = (big?: boolean) =>
   big ? 'min-h-14 text-lg max-sm:min-h-16 max-sm:flex-col max-sm:gap-1 max-sm:px-2 max-sm:text-[0.9375rem] max-sm:leading-tight' : 'min-h-11 text-sm'
 
-export function Button({ variant = 'secondary', big, mutates, icon: Icon, className = '', disabled, children, ...rest }: Props) {
-  const readOnly = useSettings((s) => s.settings.presentationMode)
+export function Button({ variant = 'secondary', big, icon: Icon, className = '', disabled, children, ...rest }: Props) {
   return (
     <button
       type="button"
       className={`${buttonBase} ${buttonSize(big)} ${buttonVariants[variant]} ${className}`}
-      disabled={disabled || (mutates && readOnly)}
+      disabled={disabled}
       {...rest}
     >
       {Icon && <Icon size={big ? 22 : 18} aria-hidden className="shrink-0" />}

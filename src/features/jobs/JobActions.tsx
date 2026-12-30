@@ -66,19 +66,19 @@ export function JobActions({ job, stages, crew, person, waiting, sides, onFinish
       {waiting && (
         <div className="notice notice-warn flex flex-wrap items-center gap-x-3 gap-y-2">
           <p className="flex min-w-0 flex-1 items-center gap-2 font-semibold text-warn"><HourglassIcon size={18} className="shrink-0" />{t('punch.waiting', { reason: names.reason(waiting.pauseReasonId) })}</p>
-          {!closed && <Button mutates icon={PlayIcon} onClick={() => void repos.punch.endWaiting(job.id)}>{t('punch.endWaiting')}</Button>}
+          {!closed && <Button icon={PlayIcon} onClick={() => void repos.punch.endWaiting(job.id)}>{t('punch.endWaiting')}</Button>}
         </div>
       )}
       <div className="grid gap-2 sm:grid-flow-col sm:auto-cols-fr">
-        {!closed && working && <Button mutates variant="primary" icon={PauseIcon} className={BIG} onClick={goOut}>{t('punch.out')}</Button>}
+        {!closed && working && <Button variant="primary" icon={PauseIcon} className={BIG} onClick={goOut}>{t('punch.out')}</Button>}
         {/* The lead's phone never punches: there it is only in ⋯. */}
-        {!closed && !allDone && !lead && !(owner && working) && <Button mutates variant="go" icon={PlayIcon} className={BIG} onClick={goIn}>{stage ? t('punch.inTo', { stage: stageName }) : t('punch.in')}</Button>}
-        {!closed && allDone && <Button mutates variant="go" icon={CheckCircleIcon} className={BIG} onClick={onFinish}>{t('timer.finishJob')}</Button>}
+        {!closed && !allDone && !lead && !(owner && working) && <Button variant="go" icon={PlayIcon} className={BIG} onClick={goIn}>{stage ? t('punch.inTo', { stage: stageName }) : t('punch.in')}</Button>}
+        {!closed && allDone && <Button variant="go" icon={CheckCircleIcon} className={BIG} onClick={onFinish}>{t('timer.finishJob')}</Button>}
         {sendFirst && <Button variant="primary" icon={share.icon} disabled={share.busy} className={BIG} onClick={() => void share.send()}>{share.label}</Button>}
-        {!tech && job.status === 'done' && <Button mutates icon={PackageCheckIcon} className={BIG} onClick={() => void ship()}>{t('jobs.markShipped')}</Button>}
+        {!tech && job.status === 'done' && <Button icon={PackageCheckIcon} className={BIG} onClick={() => void ship()}>{t('jobs.markShipped')}</Button>}
       </div>
       <div className="grid auto-cols-fr grid-flow-col gap-2">
-        <Tile icon={CameraIcon} mutates onClick={() => setPhoto(true)}>{t('punch.photo')}</Tile>
+        <Tile icon={CameraIcon} onClick={() => setPhoto(true)}>{t('punch.photo')}</Tile>
         <Tile icon={FileIcon} onClick={() => setPdf(true)}>PDF</Tile>
         {!sendFirst && <Tile icon={share.icon} disabled={share.busy} label={share.label} onClick={() => void share.send()}>{share.ready ? share.label : t('jobShare.send')}</Tile>}
       </div>

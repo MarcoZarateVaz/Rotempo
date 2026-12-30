@@ -43,7 +43,7 @@ export function PeoplePage() {
                 <input type="checkbox" className="h-5 w-5" checked={p.active} onChange={(e) => void repos.people.update(p.id, { active: e.target.checked })} />
                 {t('people.active')}
               </label>
-              <Button mutates variant="ghost" icon={TrashIcon} className="!text-alert" onClick={() => setDel(p)} aria-label={`${t('common.delete')}: ${p.name}`} />
+              <Button variant="ghost" icon={TrashIcon} className="!text-alert" onClick={() => setDel(p)} aria-label={`${t('common.delete')}: ${p.name}`} />
               {p.shift && <p className="text-sm text-muted sm:col-span-full sm:-mt-2">{t('people.shift', { start: p.shift.start, end: p.shift.end })}</p>}
             </li>
           ))}

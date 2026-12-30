@@ -47,7 +47,7 @@ export function TrashPage() {
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="mr-auto flex items-center gap-2 text-2xl font-bold tracking-tight"><TrashIcon aria-hidden /> {t('trash.title')}</h1>
         <Link to="/admin/jobs" className="text-sm text-muted underline underline-offset-4 hover:text-text">{t('trash.backToJobs')}</Link>
-        {data.jobs.length > 0 && <Button mutates className="!text-alert" onClick={() => setPurge('all')}>{t('trash.empty')}</Button>}
+        {data.jobs.length > 0 && <Button className="!text-alert" onClick={() => setPurge('all')}>{t('trash.empty')}</Button>}
       </div>
       <p className="text-sm text-muted">{t('trash.help')}</p>
       {data.jobs.length === 0 && <p className="card text-muted">{t('trash.none')}</p>}
@@ -61,9 +61,9 @@ export function TrashPage() {
               </p>
             </div>
             <span className="tabular-nums">{formatHours(data.work.get(job.id) ?? 0, f.locale)}</span>
-            <Button mutates variant="primary" icon={ReopenIcon} aria-label={`${t('trash.restore')}: ${names.jobTitle(job)}`}
+            <Button variant="primary" icon={ReopenIcon} aria-label={`${t('trash.restore')}: ${names.jobTitle(job)}`}
               onClick={async () => { await repos.jobs.restore(job.id); nav(`/admin/jobs/${job.id}`) }}>{t('trash.restore')}</Button>
-            <Button mutates className="!text-alert" aria-label={`${t('trash.purge')}: ${names.jobTitle(job)}`} onClick={() => setPurge(job)}>{t('trash.purge')}</Button>
+            <Button className="!text-alert" aria-label={`${t('trash.purge')}: ${names.jobTitle(job)}`} onClick={() => setPurge(job)}>{t('trash.purge')}</Button>
           </li>
         ))}
       </ul>

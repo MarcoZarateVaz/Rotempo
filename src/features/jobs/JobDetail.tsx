@@ -61,7 +61,7 @@ export function JobDetail() {
   const names = useNames()
   const { tech, owner } = useDevice()
   const lead = useSettings((s) => s.settings.deviceRole === 'lead')
-  const { workSchedule: schedule, dataMode } = useSettings((s) => s.settings)
+  const schedule = useSettings((s) => s.settings.workSchedule)
   const [sessionOpen, setSessionOpen] = useState(false)
   const [punchOpen, setPunchOpen] = useState(false)
   const [photoStage, setPhotoStage] = useState<string | null>(null)
@@ -129,21 +129,21 @@ export function JobDetail() {
           <ActionMenu title={[customer, job.orderNumber].filter(Boolean).join(' · ') || title}>
             <MenuItem icon={PencilIcon} to={`/admin/jobs/${job.id}/edit`}>{t('common.edit')}</MenuItem>
             {!closed && <>
-              {lead && <MenuItem icon={PlayIcon} mutates onClick={() => setPunchOpen(true)}>{t('punch.punchIn')}</MenuItem>}
-              {!waiting && <MenuItem icon={HourglassIcon} mutates onClick={() => setWaitOpen(true)}>{t('punch.setWaiting')}</MenuItem>}
-              <MenuItem icon={CheckCircleIcon} mutates onClick={() => setFinishOpen(true)}>{t('timer.finishJob')}</MenuItem>
+              {lead && <MenuItem icon={PlayIcon} onClick={() => setPunchOpen(true)}>{t('punch.punchIn')}</MenuItem>}
+              {!waiting && <MenuItem icon={HourglassIcon} onClick={() => setWaitOpen(true)}>{t('punch.setWaiting')}</MenuItem>}
+              <MenuItem icon={CheckCircleIcon} onClick={() => setFinishOpen(true)}>{t('timer.finishJob')}</MenuItem>
             </>}
-            {data.undo && <MenuItem icon={UndoIcon} mutates onClick={() => void repos.punch.undo()}>{t('timer.undo')}</MenuItem>}
-            {closed && <MenuItem icon={ReopenIcon} mutates onClick={() => void repos.jobs.update(job.id, { status: 'in_progress', closedAt: undefined, shippedAt: undefined })}>{t('jobs.reopen')}</MenuItem>}
+            {data.undo && <MenuItem icon={UndoIcon} onClick={() => void repos.punch.undo()}>{t('timer.undo')}</MenuItem>}
+            {closed && <MenuItem icon={ReopenIcon} onClick={() => void repos.jobs.update(job.id, { status: 'in_progress', closedAt: undefined, shippedAt: undefined })}>{t('jobs.reopen')}</MenuItem>}
             {tech && owner && !closed && <MenuItem icon={QrIcon} onClick={() => setPass((sides ?? [job]).filter((j) => !isFinished(j)))}>{t('handoff.pass')}</MenuItem>}
             <MenuItem icon={CopyIcon} to={`/admin/jobs/new?from=${job.id}`}>{t('jobs.duplicate')}</MenuItem>
-            <MenuItem icon={TrashIcon} mutates danger onClick={() => setDelJob(true)}>{t('common.delete')}</MenuItem>
+            <MenuItem icon={TrashIcon} danger onClick={() => setDelJob(true)}>{t('common.delete')}</MenuItem>
           </ActionMenu>
         </div>
         {/* The customer and the order tell one job from another; many share the same pieces. */}
         <div className="flex items-start justify-between gap-3">
           <h1 className={`min-w-0 break-words text-2xl font-bold tracking-tight ${customer ? '' : 'text-muted'}`}>{customer || t('jobs.noCustomer')}</h1>
-          <span className="mt-1 shrink-0"><StatusBadge job={job} now={now} /></span>
+          <span className="mt-1 shrink-0"><StatusBadge job={job} /></span>
         </div>
         <p className={job.orderNumber ? 'font-mono text-lg font-semibold' : 'text-muted'}>{job.orderNumber || t('jobs.noOrder')}</p>
         <p className="break-words text-muted" data-testid="job-pieces">{title}</p>
@@ -256,7 +256,7 @@ export function JobDetail() {
               entries.some((e) => e.kind === 'pause') && t('sessions.waitCount', { count: entries.filter((e) => e.kind === 'pause').length }),
             ].filter(Boolean).join(' · ')}</p>}
           </div>
-          <Button mutates icon={PlusIcon} onClick={() => { setEditEntry(undefined); setSessionOpen(true) }}>{t('sessions.add')}</Button>
+          <Button icon={PlusIcon} onClick={() => { setEditEntry(undefined); setSessionOpen(true) }}>{t('sessions.add')}</Button>
         </div>
         {!entries.length && <p className="text-muted">{t('sessions.none')}</p>}
         {[...byDay.entries()].map(([day, list]) => (
@@ -276,8 +276,8 @@ export function JobDetail() {
                   {e.source === 'manual' && <span className="inline-flex items-center gap-1 text-xs text-muted"><PencilIcon size={12} />{t('sessions.manual')}</span>}
                   {e.note && <span className="w-full text-muted">“{e.note}”</span>}
                   <span className="ml-auto flex gap-1">
-                    <Button mutates variant="ghost" onClick={() => { setEditEntry(e); setSessionOpen(true) }}>{t('common.edit')}</Button>
-                    <Button mutates variant="ghost" className="!text-alert" onClick={() => setDelEntry(e)}>{t('common.delete')}</Button>
+                    <Button variant="ghost" onClick={() => { setEditEntry(e); setSessionOpen(true) }}>{t('common.edit')}</Button>
+                    <Button variant="ghost" className="!text-alert" onClick={() => setDelEntry(e)}>{t('common.delete')}</Button>
                   </span>
                 </li>
               ))}
@@ -287,11 +287,11 @@ export function JobDetail() {
         </div>
       </Collapsible>
 
-      {dataMode === 'company' && <PartsPanel jobId={job.id} />}
+      <PartsPanel jobId={job.id} />
       <AuditTrail jobId={job.id} />
       </SectionList>
 
-      {dataMode === 'company' && items.length > 0 && (
+      {items.length > 0 && (
         <section className="card">
           <h2 className="mb-2 font-semibold">{t('jobs.items')}</h2>
           <ul className="space-y-1">

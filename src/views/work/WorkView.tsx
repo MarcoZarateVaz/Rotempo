@@ -114,8 +114,8 @@ function PunchBoard() {
           <h1 className="text-2xl font-bold tracking-tight">{t('work.title')}</h1>
           <p className="text-sm text-muted">{t('punch.subtitle')}</p>
         </div>
-        <Button mutates icon={PencilIcon} onClick={() => setManual(true)}>{t('punch.manual')}</Button>
-        {undo && <Button mutates icon={UndoIcon} onClick={() => void repos.punch.undo()}>{t('timer.undo')}</Button>}
+        <Button icon={PencilIcon} onClick={() => setManual(true)}>{t('punch.manual')}</Button>
+        {undo && <Button icon={UndoIcon} onClick={() => void repos.punch.undo()}>{t('timer.undo')}</Button>}
       </div>
 
 
@@ -224,11 +224,11 @@ function PersonPanel({ people, person, onPick, openWork, jobs, stages, now, toda
       <div className={`grid gap-px border-t border-border bg-border ${working ? 'grid-cols-2' : 'grid-cols-1'}`}>
         {working ? (
           <>
-            <Button big mutates variant="ghost" icon={SwitchIcon} className="rounded-none bg-surface-2" onClick={onIn} aria-label={`${t('punch.change')}: ${person.name}`}>{t('punch.change')}</Button>
-            <Button big mutates variant="ghost" icon={PunchOutIcon} className="rounded-none bg-surface-2 text-alert" onClick={() => onOut(entry)} aria-label={`${t('punch.out')}: ${person.name}`}>{t('punch.out')}</Button>
+            <Button big variant="ghost" icon={SwitchIcon} className="rounded-none bg-surface-2" onClick={onIn} aria-label={`${t('punch.change')}: ${person.name}`}>{t('punch.change')}</Button>
+            <Button big variant="ghost" icon={PunchOutIcon} className="rounded-none bg-surface-2 text-alert" onClick={() => onOut(entry)} aria-label={`${t('punch.out')}: ${person.name}`}>{t('punch.out')}</Button>
           </>
         ) : (
-          <Button big mutates variant="ghost" icon={PunchInIcon} className="rounded-none bg-surface-2 text-ok" onClick={onIn} aria-label={`${t('punch.in')}: ${person.name}`}>{t('punch.in')}</Button>
+          <Button big variant="ghost" icon={PunchInIcon} className="rounded-none bg-surface-2 text-ok" onClick={onIn} aria-label={`${t('punch.in')}: ${person.name}`}>{t('punch.in')}</Button>
         )}
       </div>
     </div>
@@ -367,16 +367,16 @@ function JobCard({ job, stages, open, work, people, now, onIn, onOut, onWait, on
         {/* A job timed as a whole (no stages) still punches in and out here. */}
         {whole && (
           <>
-            <Button big mutates variant="ghost" icon={PunchInIcon} className="rounded-none bg-surface-2 text-ok" onClick={onIn}>{t('punch.in')}</Button>
-            <Button big mutates variant="ghost" icon={PunchOutIcon} className="rounded-none bg-surface-2 text-alert" disabled={!crew.length} onClick={onOut}>{t('punch.out')}</Button>
+            <Button big variant="ghost" icon={PunchInIcon} className="rounded-none bg-surface-2 text-ok" onClick={onIn}>{t('punch.in')}</Button>
+            <Button big variant="ghost" icon={PunchOutIcon} className="rounded-none bg-surface-2 text-alert" disabled={!crew.length} onClick={onOut}>{t('punch.out')}</Button>
           </>
         )}
         {wait ? (
-          <Button big mutates variant="ghost" icon={PlayIcon} className="rounded-none bg-surface-2" onClick={() => void repos.punch.endWaiting(job.id)}>{t('punch.endWaiting')}</Button>
+          <Button big variant="ghost" icon={PlayIcon} className="rounded-none bg-surface-2" onClick={() => void repos.punch.endWaiting(job.id)}>{t('punch.endWaiting')}</Button>
         ) : (
-          <Button big mutates variant="ghost" icon={HourglassIcon} className="rounded-none bg-surface-2" onClick={onWait}>{t('punch.setWaiting')}</Button>
+          <Button big variant="ghost" icon={HourglassIcon} className="rounded-none bg-surface-2" onClick={onWait}>{t('punch.setWaiting')}</Button>
         )}
-        <Button big mutates variant="ghost" icon={CheckCircleIcon} className="rounded-none bg-surface-2" onClick={onFinish}>{t('timer.finishJob')}</Button>
+        <Button big variant="ghost" icon={CheckCircleIcon} className="rounded-none bg-surface-2" onClick={onFinish}>{t('timer.finishJob')}</Button>
       </div>
     </li>
   )

@@ -111,7 +111,7 @@ function Screen({ owner, data, toSend, picked }: { owner: Person; data: ControlD
         )}
       </section>
 
-      {undo && <Button mutates variant="ghost" icon={UndoIcon} className="self-center" onClick={doUndo}>{t('timer.undo')}</Button>}
+      {undo && <Button variant="ghost" icon={UndoIcon} className="self-center" onClick={doUndo}>{t('timer.undo')}</Button>}
       {names.ready && <BackupNotice line hasData={data.jobs.length > 0} />}
     </>
   )
@@ -154,7 +154,6 @@ function OpenJob({ owner, data, sides }: { owner: Person; data: ControlData; sid
   const target = (job ?? open[0] ?? sides[0]!).id
   const waiting = sides.map((j) => data.waiting.get(j.id)).find(Boolean)
   const what = [names.customer(sides[0]!.customerId), sides[0]!.orderNumber].filter(Boolean).join(' ') || names.jobTitle(sides[0]!)
-  const readOnly = useSettings((s) => s.settings.presentationMode)
   return (
     <li className={`flex items-center gap-3 pr-4 transition-colors duration-300 ${mine ? 'bg-ok/10' : ''}`} data-current={mine ? '' : undefined}>
       <Link to="/work/control" onClick={() => selectControlJob(target)} className="min-w-0 flex-1 py-3 pl-4">
@@ -173,7 +172,7 @@ function OpenJob({ owner, data, sides }: { owner: Person; data: ControlData; sid
         {!job && <span className="mt-1 block text-sm font-medium text-warn">{t('quick.allDone')}</span>}
       </Link>
       {job && !mine ? (
-        <button type="button" disabled={readOnly} onClick={() => void punch.in([owner.id], job.id, stage ? { stageId: stage.id } : {})}
+        <button type="button" onClick={() => void punch.in([owner.id], job.id, stage ? { stageId: stage.id } : {})}
           aria-label={`${t('punch.in')}: ${what}`} title={t('punch.in')}
           className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-ok text-on-ok transition active:scale-90 disabled:opacity-40 motion-reduce:transform-none">
           <PlayIcon size={24} />

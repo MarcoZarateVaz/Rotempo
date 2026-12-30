@@ -41,8 +41,8 @@ export function SyncPanel() {
           <h2 id="sync-h" className="font-semibold">{t('sync.title')}</h2>
           <p className="text-sm">{on ? t('sync.on') : t('sync.off')}</p>
         </div>
-        {on ? <Button mutates onClick={() => void update({ syncOn: false })}>{t('sync.turnOff')}</Button>
-          : !asking && <Button variant="primary" mutates disabled={checking} icon={checking ? SpinnerIcon : undefined} onClick={() => void turnOn()}>{t('sync.turnOn')}</Button>}
+        {on ? <Button onClick={() => void update({ syncOn: false })}>{t('sync.turnOff')}</Button>
+          : !asking && <Button variant="primary" disabled={checking} icon={checking ? SpinnerIcon : undefined} onClick={() => void turnOn()}>{t('sync.turnOn')}</Button>}
       </div>
       <p className="text-sm text-muted">{t(role === 'tech' ? 'sync.helpTech' : 'sync.helpLead')}</p>
       {on && (
@@ -59,7 +59,7 @@ export function SyncPanel() {
           </label>
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => { setAsking(false); setError('') }}>{t('common.cancel')}</Button>
-            <Button type="submit" variant="primary" mutates disabled={checking || !code.trim()} icon={checking ? SpinnerIcon : undefined}>{t('sync.connect')}</Button>
+            <Button type="submit" variant="primary" disabled={checking || !code.trim()} icon={checking ? SpinnerIcon : undefined}>{t('sync.connect')}</Button>
           </div>
         </form>
       )}

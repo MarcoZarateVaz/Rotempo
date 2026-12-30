@@ -27,7 +27,7 @@ export function TorqueSettingsPanel() {
           <li key={v} className="chip chip-neutral gap-1 font-mono">
             {f.number(v, 3)} {t('torque.unitLbFt')}
             <button type="button" className="ml-1 inline-flex min-h-8 min-w-8 items-center justify-center rounded hover:text-alert" aria-label={t('torque.removePreset', { value: f.number(v, 3) })}
-              disabled={settings.presentationMode} onClick={() => void update({ torqueTargets: list.filter((x) => x !== v) })}><XIcon size={14} /></button>
+              onClick={() => void update({ torqueTargets: list.filter((x) => x !== v) })}><XIcon size={14} /></button>
           </li>
         ))}
         {!list.length && <li className="text-sm text-muted">{t('torque.noPresets')}</li>}
@@ -35,8 +35,8 @@ export function TorqueSettingsPanel() {
       <form className="flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); add() }}>
         <input className="input w-28 font-mono" inputMode="decimal" aria-label={t('torque.newPreset')} placeholder={t('torque.unitLbFt')}
           value={draft} onChange={(e) => setDraft(e.target.value.replace(/[^0-9.,]/g, ''))} disabled={list.length >= MAX_TORQUE_PRESETS} />
-        <Button type="submit" mutates disabled={list.length >= MAX_TORQUE_PRESETS}>{t('common.add')}</Button>
-        <Button type="button" variant="ghost" mutates onClick={() => void update({ torqueTargets: undefined })}>{t('torque.resetPresets')}</Button>
+        <Button type="submit" disabled={list.length >= MAX_TORQUE_PRESETS}>{t('common.add')}</Button>
+        <Button type="button" variant="ghost" onClick={() => void update({ torqueTargets: undefined })}>{t('torque.resetPresets')}</Button>
       </form>
     </section>
   )
@@ -50,7 +50,7 @@ export function TorqueLimitsPanel() {
   const lim = limitsFromSettings(settings)
   const field = (key: 'torqueLimit' | 'torqueDevLimit', label: string, value: number | undefined) => (
     <label className="text-sm"><span className="text-muted">{label} ({t('torque.unit')})</span>
-      <input className="input mt-1 w-32 font-mono tabular-nums" inputMode="decimal" autoComplete="off" disabled={settings.presentationMode}
+      <input className="input mt-1 w-32 font-mono tabular-nums" inputMode="decimal" autoComplete="off"
         key={`${key}-${value ?? ''}`} defaultValue={value === undefined ? '' : formatReading(value, f.locale)}
         onBlur={(e) => {
           const shown = value === undefined ? '' : formatReading(value, f.locale)
@@ -69,7 +69,7 @@ export function TorqueLimitsPanel() {
       <div className="flex flex-wrap items-end gap-3">
         {field('torqueLimit', t('torque.limit'), lim.limit)}
         {field('torqueDevLimit', t('torque.devLimit'), lim.dev)}
-        <Button type="button" variant="ghost" mutates disabled={settings.presentationMode} onClick={() => void update({ torqueLimit: undefined, torqueDevLimit: undefined })}>{t('torque.resetLimits')}</Button>
+        <Button type="button" variant="ghost" onClick={() => void update({ torqueLimit: undefined, torqueDevLimit: undefined })}>{t('torque.resetLimits')}</Button>
       </div>
     </section>
   )

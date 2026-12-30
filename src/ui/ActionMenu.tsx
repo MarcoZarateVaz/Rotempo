@@ -24,11 +24,10 @@ export function ActionMenu({ title, children }: { title: string; children: React
 
 const row = 'min-h-12 w-full !justify-start !px-3 !text-base'
 
-export function MenuItem({ icon: Icon, to, onClick, mutates, disabled, danger, children }: {
+export function MenuItem({ icon: Icon, to, onClick, disabled, danger, children }: {
   icon: Icon
   to?: string
   onClick?: () => void
-  mutates?: boolean
   disabled?: boolean
   danger?: boolean
   children: ReactNode
@@ -37,15 +36,15 @@ export function MenuItem({ icon: Icon, to, onClick, mutates, disabled, danger, c
     <li>
       {to
         ? <Link to={to} className={`${buttonBase} ${buttonSize()} ${buttonVariants.ghost} ${row}`}><Icon size={18} aria-hidden className="shrink-0" />{children}</Link>
-        : <Button variant="ghost" icon={Icon} mutates={mutates} disabled={disabled} className={`${row} ${danger ? '!text-alert' : ''}`} onClick={onClick}>{children}</Button>}
+        : <Button variant="ghost" icon={Icon} disabled={disabled} className={`${row} ${danger ? '!text-alert' : ''}`} onClick={onClick}>{children}</Button>}
     </li>
   )
 }
 
 /** Secondary button beside or under the big one: icon over its name. `label`: the full name, for screen readers. */
-export function Tile({ icon: Icon, onClick, mutates, disabled, label, children }: { icon: Icon; onClick: () => void; mutates?: boolean; disabled?: boolean; label?: string; children: ReactNode }) {
+export function Tile({ icon: Icon, onClick, disabled, label, children }: { icon: Icon; onClick: () => void; disabled?: boolean; label?: string; children: ReactNode }) {
   return (
-    <Button mutates={mutates} disabled={disabled} aria-label={label} title={label} className="min-h-16 min-w-0 flex-col !gap-1 rounded-xl !px-1 leading-tight max-[359px]:text-sm" onClick={onClick}>
+    <Button disabled={disabled} aria-label={label} title={label} className="min-h-16 min-w-0 flex-col !gap-1 rounded-xl !px-1 leading-tight max-[359px]:text-sm" onClick={onClick}>
       <Icon size={22} className="shrink-0" />{children}
     </Button>
   )

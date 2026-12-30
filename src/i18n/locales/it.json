@@ -38,11 +38,7 @@
     "protectData": "Proteggi i dati"
   },
   "admin": {
-    "title": "Vista Amministrativa",
-    "catalogs": "Cataloghi iniziali",
-    "jobTypes": "Tipi di lavoro",
-    "stages": "Fasi",
-    "pauseReasons": "Motivi di pausa"
+    "stages": "Fasi"
   },
   "settings": {
     "title": "Impostazioni",
@@ -113,7 +109,6 @@
     "back": "Indietro",
     "cancel": "Annulla",
     "close": "Chiudi",
-    "confirm": "Conferma",
     "delete": "Elimina",
     "edit": "Modifica",
     "demoWord": "DEMO",
@@ -258,27 +253,13 @@
   },
   "data": {
     "title": "Dati",
-    "mode": "Modalità",
-    "personal": "Personale",
-    "company": "Azienda",
-    "personalHelp": "Tipo di lavoro, ordine, cliente, quantità, fasi, tempi e medie. Non salva numeri di serie, schede né foto.",
-    "companyHelp": "Tutte le funzioni: clienti, ordini, numeri di serie, schede tecniche, foto e report.",
-    "switchToCompany": "Attiva modalità Azienda",
-    "switchToPersonal": "Torna a modalità Personale",
-    "confirmCompany": "Numeri di serie, schede, foto e report saranno mostrati e salvati su questo dispositivo.",
-    "confirmPersonal": "Numeri di serie, schede e foto già inseriti vengono nascosti, non cancellati. Torneranno visibili se riattivi la modalità Azienda.",
-    "presentation": "Modalità presentazione (sola lettura)",
-    "presentationHelp": "Per mostrare l'app senza rischio di modificare nulla.",
-    "presentationBanner": "Modalità presentazione: sola lettura",
     "loadDemo": "Carica dati demo",
     "confirmDemo": "TUTTI i dati saranno ELIMINATI e verranno caricati dati fittizi (Cliente A, Modelo Demo 1…). Fai prima un backup se hai dati reali.",
     "eraseAll": "Elimina tutto",
-    "confirmErase": "Tutti i dati su questo dispositivo saranno eliminati, incluso il PIN. Non si può annullare.",
-    "exitPresentation": "PIN per uscire dalla modalità presentazione"
+    "confirmErase": "Tutti i dati su questo dispositivo saranno eliminati, incluso il PIN. Non si può annullare."
   },
   "timer": {
     "stageOf": "Fase {{n}} di {{total}}",
-    "pause": "Pausa",
     "finishJob": "Termina lavoro",
     "finishConfirm": "Il lavoro sarà segnato come terminato. Puoi riaprirlo cambiando lo stato.",
     "undo": "Annulla azione",
@@ -295,8 +276,6 @@
     "edit": "Modifica lavoro",
     "type": "Tipo",
     "model": "Modello",
-    "newModel": "Nuovo modello",
-    "newModelHint": "Scrivi per aggiungerlo",
     "quantity": "Quantità",
     "timingMode": "Modalità di misura",
     "timing": {
@@ -305,48 +284,38 @@
     },
     "status": "Stato",
     "receivedAt": "Data e ora di arrivo",
-    "dueAt": "Data di consegna",
     "isRework": "Rilavorazione",
     "excludeFromStats": "Caso speciale: escludi dalle medie",
     "customer": "Cliente",
-    "newCustomer": "Nuovo cliente",
     "orderNumber": "Numero d'ordine",
     "items": "Numeri di serie dei pezzi",
     "serial": "Numero di serie",
-    "position": "Posizione",
     "notes": "Note",
     "typeRequired": "Scegli un tipo di lavoro.",
     "quantityInvalid": "La quantità deve essere 1 o più.",
     "openOnly": "Aperti",
     "count_one": "{{count}} lavoro",
     "count_other": "{{count}} lavori",
-    "searchHint": "Ordine, cliente, tipo, modello, note…",
-    "searchHintCompany": "Cliente, ordine, modello, serie…",
+    "searchHint": "Cliente, ordine, modello, serie…",
     "reworkTag": "Rilavorazione",
     "noCustomer": "Nessun cliente",
     "noOrder": "Nessun numero d'ordine",
-    "overdue": "In ritardo",
     "notFound": "Lavoro non trovato.",
     "receivedOn": "Arrivato il {{date}}",
-    "dueOn": "Consegna: {{date}}",
     "perPiece": "Per pezzo",
     "waitHours": "Ore di attesa",
     "firstSession": "Inizio",
     "lastSession": "Fine / ultima sessione",
-    "calendarDays": "Giorni di calendario",
     "workingDays": "Giorni lavorativi / di calendario",
     "stageStatus": "Stato della fase",
     "excludeStage": "Escludi",
     "deleteTitle": "Elimina lavoro",
     "deleteMessage": "Il lavoro va nel cestino con le sue sessioni: esce dalla bacheca, dai report e dalle medie. Puoi ripristinarlo da Lavori › Cestino.",
-    "dueSoon": "In scadenza",
     "manHours": "Ore-uomo",
     "extraHours": "Ore di straordinario",
     "crew": "Hanno lavorato",
     "hoursHelp": "Ore-uomo: il tempo di ciascuno dentro l’orario (lunedì–venerdì, senza pranzo) più lo straordinario indicato. L’attesa conta solo in ore lavorative.",
     "stageHoursHelp": "Durata della fase (chi lavora in contemporanea conta una volta) · ore-uomo",
-    "stagePhotos_one": "{{count}} foto",
-    "stagePhotos_other": "{{count}} foto",
     "stagePhotosTitle": "Foto: {{stage}}",
     "generalPhotos": "Foto generali del lavoro",
     "stagePhotosButton_one": "Foto ({{count}})",
@@ -551,11 +520,8 @@
     "active": "Persone al lavoro",
     "openJobs": "Lavori aperti",
     "weekHours": "Ore questa settimana",
-    "overdue": "In ritardo",
     "openList": "Lavori aperti",
     "weekWait": "Attesa questa settimana: {{hours}}",
-    "dueSoon_one": "{{count}} lavoro scade entro 2 giorni",
-    "dueSoon_other": "{{count}} lavori scadono entro 2 giorni",
     "waitingJobs_one": "{{count}} lavoro in attesa",
     "waitingJobs_other": "{{count}} lavori in attesa",
     "toBoard": "Bacheca timbrature",
@@ -585,7 +551,6 @@
   },
   "reports": {
     "pdf": "Report PDF",
-    "pdfHint": "Il rapporto PDF di un ordine e le etichette QR sono nel dettaglio di ogni lavoro.",
     "header": "Intestazione dei rapporti",
     "headerHelp": "Nome dell'officina e logo per i PDF. Salvati solo su questo dispositivo.",
     "companyName": "Nome dell'officina",
@@ -593,8 +558,6 @@
     "chooseLogo": "Scegli logo (PNG o JPG)"
   },
   "sheets": {
-    "open": "Apri scheda",
-    "title": "Scheda tecnica",
     "piece": "Pezzo",
     "arrival": "All'arrivo",
     "departure": "All'uscita",
@@ -608,36 +571,12 @@
       "replacedParts": "Parti sostituite",
       "observations": "Osservazioni"
     },
-    "copyArrival": "Copia impostazioni d'arrivo",
-    "copyHelp": "Copia i valori d'arrivo nella colonna d'uscita. La coppia misurata in uscita non viene mai copiata: si misura di nuovo.",
-    "other": "Altro…",
-    "reading": "Lettura",
-    "addReading": "Aggiungi lettura",
     "average": "Media",
     "unitLabel": "Unità",
     "unit": {
       "lbf_in": "lbf·in",
       "N_m": "N·m"
-    },
-    "diffNumber": "Diverso dall'arrivo ({{delta}})",
-    "diffText": "Diverso dall'arrivo",
-    "tolerance": "tolleranza ±{{tol}}",
-    "reason": "Motivo della modifica",
-    "reasonPlaceholder": "Perché è cambiato? (obbligatorio)",
-    "reasonsMissing_one": "Manca il motivo di {{count}} differenza.",
-    "reasonsMissing_other": "Manca il motivo di {{count}} differenze.",
-    "save": "Salva scheda",
-    "inSpec": "Entro specifica",
-    "spec": {
-      "low": "Sotto specifica",
-      "high": "Sopra specifica",
-      "mismatch": "Non corrisponde alla specifica"
-    },
-    "previous": "Configurazione precedente stesso cliente e modello ({{date}}, serie {{serial}})",
-    "history": "Storico del numero di serie {{serial}}",
-    "noHistory": "Nessuna visita precedente.",
-    "marksCount_one": "{{count}} marcatura",
-    "marksCount_other": "{{count}} marcature"
+    }
   },
   "photos": {
     "title": "Foto",
@@ -645,8 +584,6 @@
     "jobGallery": "Galleria del lavoro",
     "camera": "Fotocamera",
     "gallery": "Galleria",
-    "tags": "Etichette",
-    "filter": "Filtra per etichetta",
     "tag": {
       "before": "Prima",
       "after": "Dopo",
@@ -709,12 +646,12 @@
     "numbered": "Foto {{n}}",
     "markPhoto": "Segna o scrivi sulla foto",
     "colors": {
+      "111111": "Nero",
       "FFC21A": "Giallo",
       "FF3B3B": "Rosso",
       "3CCB7F": "Verde",
       "3D8BFF": "Blu",
-      "FFFFFF": "Bianco",
-      "111111": "Nero"
+      "FFFFFF": "Bianco"
     },
     "editor": {
       "title": "Modifica foto",
@@ -771,74 +708,19 @@
     "viewAll": "Vedi e modifica le foto ({{n}})"
   },
   "laser": {
-    "title": "Marcatura laser",
-    "add": "Aggiungi marcatura",
-    "edit": "Modifica marcatura",
-    "none": "Nessuna marcatura.",
     "content": "Cosa è stato marcato",
-    "contentKind": "Tipo",
-    "kind": {
-      "text": "Testo",
-      "serial": "Numero di serie",
-      "code": "Codice"
-    },
     "location": "Posizione",
-    "params": "Parametri (facoltativi)",
-    "preset": "Usa parametri salvati",
-    "param": {
-      "power": "Potenza",
-      "speed": "Velocità",
-      "frequency": "Frequenza",
-      "passes": "Passate",
-      "program": "File o programma"
-    },
     "verifiedCorrect": "Marcatura corretta (verificata)",
-    "verifiedLegible": "Marcatura leggibile (verificata)",
-    "verified": "Verificata",
-    "notVerified": "Non verificata",
-    "remarkReason": "Rimarcatura: motivo",
-    "remarkHint": "Compila solo se è stata rimarcata",
-    "remarkedOn": "Rimarcata {{date}}",
-    "evidence": "Foto di evidenza",
-    "presets": "Parametri laser per materiale",
-    "presetsHelp": "Facoltativo. Inserisci i tuoi valori; si possono applicare registrando una marcatura.",
-    "material": "Materiale",
-    "newPreset": "Nuovo materiale"
+    "verifiedLegible": "Marcatura leggibile (verificata)"
   },
   "models": {
     "sheet": "Scheda modello",
-    "companyOnly": "Disponibile in modalità Azienda.",
     "attachments": "Foto principale, documenti e schemi",
     "mainPhoto": "Foto principale",
     "noPhoto": "Nessuna foto",
     "setMain": "Rendi principale",
     "open": "Apri",
-    "addFiles": "Aggiungi foto o file (PDF…)",
-    "specs": "Specifiche di riferimento",
-    "specsHelp": "Le inserisci tu (per modello e, se vuoi, per cliente). La scheda avvisa quando un valore è fuori.",
-    "field": "Campo",
-    "anyCustomer": "Qualsiasi cliente",
-    "min": "Min",
-    "max": "Max",
-    "newMin": "Nuovo minimo",
-    "newMax": "Nuovo massimo",
-    "expected": "Valore atteso (testo)",
-    "fields": "Campi della scheda",
-    "scope": "Applica a",
-    "scopeModel": "Solo questo modello",
-    "scopeType": "Tutto il tipo",
-    "fieldsHelp": "Rinomina campi, modifica opzioni (separate da virgola), la tolleranza di confronto arrivo/uscita, disattiva campi o aggiungine di nuovi.",
-    "options": "Opzioni",
-    "optionsHint": "Es.: rosso, blu, verde",
-    "toleranceLabel": "Tolleranza ±",
-    "newField": "Nome del nuovo campo",
-    "fieldType": "Tipo di campo",
-    "type": {
-      "text": "Testo",
-      "number": "Numero",
-      "select": "Elenco opzioni",
-      "torque": "Coppia con letture"
-    }
+    "addFiles": "Aggiungi foto o file (PDF…)"
   },
   "checklists": {
     "help": "Checklist definite da te. Compaiono nel lavoro (o nella sua fase) quando tipo e modello coincidono. Lascia «qualsiasi» per applicarle a tutti.",
@@ -869,14 +751,7 @@
   },
   "approval": {
     "title": "Approvazione finale",
-    "help": "Chi approva scrive il nome e firma sullo schermo con il dito o una penna.",
-    "name": "Nome di chi approva",
-    "note": "Commento (facoltativo)",
-    "signHere": "Firma qui",
-    "clear": "Cancella firma",
-    "approve": "Approva e firma",
-    "revoke": "Annulla approvazione",
-    "signatureOf": "Firma di {{name}}"
+    "name": "Nome di chi approva"
   },
   "insights": {
     "title": "Tendenze",
@@ -887,7 +762,6 @@
     "warehouse": "Errori di magazzino: {{wrong}} su {{total}} ricambi",
     "noWarehouseErrors": "Nessun errore di magazzino registrato.",
     "partsWait": "Attesa totale per ricambi: {{hours}}",
-    "failures": "Guasti più frequenti (schede d'arrivo)",
     "empty": "Ancora nessun dato.",
     "emptyFinished": "Compare quando finisci dei lavori."
   },
@@ -918,13 +792,10 @@
   },
   "pdf": {
     "title": "Rapporto del lavoro",
-    "field": "Dato",
-    "value": "Valore",
     "generated": "Generato",
     "diffReason": "Motivo della differenza",
     "item": "Punto",
     "date": "Data",
-    "notApproved": "In attesa di approvazione.",
     "page": "Pagina {{n}} di {{total}}",
     "language": "Lingua del rapporto",
     "includePhotos": "Includi foto (con annotazioni)",
@@ -967,19 +838,6 @@
     "workingDays": "Giorni lav. / cal.",
     "testConditions": "Condizioni della prova",
     "timeLogTotal": "Totale ore del registro ({{count}} persone)"
-  },
-  "qr": {
-    "title": "Etichetta QR",
-    "labels": "Etichette QR dei pezzi",
-    "print": "Stampa etichetta",
-    "printAll": "Stampa etichette",
-    "help": "Scansionandolo con la fotocamera del telefono apre questo pezzo in Rotempo (sullo stesso dispositivo o dove l'app è installata allo stesso indirizzo).",
-    "scan": "Scansiona QR",
-    "scanTitle": "Scansiona etichetta QR",
-    "scanHelp": "Inquadra l'etichetta QR del pezzo. Tutto viene elaborato su questo dispositivo.",
-    "noCamera": "Questo browser non può usare la fotocamera.",
-    "cameraDenied": "Impossibile aprire la fotocamera. Controlla il permesso della fotocamera del browser.",
-    "unknown": "Questo codice non è un'etichetta di un pezzo Rotempo su questo dispositivo."
   },
   "people": {
     "title": "Personale",
@@ -1057,8 +915,6 @@
     "showCurrent": "Mostra solo le fasi in corso",
     "daysIn_one": "registrato da ieri",
     "daysIn_other": "registrato da {{count}} giorni",
-    "vsEstimate": "{{real}} su ~{{est}} stimate",
-    "overEstimate": "sopra il solito",
     "inTo": "Entrata: {{stage}}"
   },
   "health": {
@@ -1068,12 +924,8 @@
     "kpiAria": "Indicatori",
     "kpi": {
       "open": "Lavori aperti",
-      "openSub": "{{wait}} in attesa · {{late}} in ritardo",
       "week": "Ore-uomo questa settimana",
       "weekSub": "Settimana scorsa: {{hours}}",
-      "onTime": "Consegnati in tempo",
-      "onTimeSub_one": "Su {{count}} con scadenza",
-      "onTimeSub_other": "Su {{count}} con scadenza",
       "wait": "Ore in attesa",
       "waitSub": "{{reason}}: {{pct}} %",
       "overtime": "Straordinari",
@@ -1403,10 +1255,6 @@
     "pickYourself": "Scegli il tuo nome dalla lista o scrivilo.",
     "save": "Salva",
     "hello": "Ciao, {{name}}",
-    "notYou": "Non sono io",
-    "inFor": "Dentro dalle {{time}}",
-    "out": "Fuori",
-    "pickStage": "Tocca Entrata sulla fase in cui lavorerai.",
     "newVersion": "Novità: ora ogni tecnico segna il suo tempo sul proprio telefono."
   },
   "shop": {
@@ -1474,7 +1322,6 @@
     "qrAlt": "Codice QR con il formato del lavoro",
     "qrFailed": "Impossibile creare il codice. Invia il file.",
     "noOrder": "Senza numero ordine",
-    "receive": "Ricevi",
     "receiveTitle": "Ricevi un lavoro",
     "scanHelp": "Inquadra il codice sul telefono del collega.",
     "openFile": "Apri file",

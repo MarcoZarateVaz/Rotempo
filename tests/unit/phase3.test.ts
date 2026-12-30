@@ -1,29 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { dueState, delayCauses, frequentFailures, warehouseErrors, weeklyWork, DUE_SOON_MS } from '../../src/domain/insights'
+import { delayCauses, warehouseErrors, weeklyWork } from '../../src/domain/insights'
 import { pdfSafe } from '../../src/domain/pdfText'
 import { applicableChecklists } from '../../src/domain/checklists'
 import { buildWorkbookTables, loadReportData, makeCtx } from '../../src/features/reports/reportData'
 import { loadDemoData } from '../../src/data/demo'
-import type { ChecklistTemplate, ItemSheet, Job, PartUsed, TimeEntry } from '../../src/domain/types'
+import type { ChecklistTemplate, PartUsed, TimeEntry } from '../../src/domain/types'
 import { freshDb } from './helpers'
 
 const H = 3600_000
 const base = { createdAt: 0, updatedAt: 0 }
-const job = (o: Partial<Job>): Job => ({ id: 'j', ...base, jobTypeId: 't', quantity: 1, status: 'in_progress', timingMode: 'total', isRework: false, excludeFromStats: false, isRetroactive: false, receivedAt: 0, ...o })
-
-describe('due dates', () => {
-  const now = new Date(2026, 5, 10, 12).getTime()
-  it('flags overdue and due-soon open jobs only', () => {
-    const on = { useDue: true }
-    expect(dueState(job({ dueAt: now - 1 }), now, on)).toBe('overdue')
-    expect(dueState(job({ dueAt: now + DUE_SOON_MS - 1 }), now, on)).toBe('soon')
-    expect(dueState(job({ dueAt: now + DUE_SOON_MS + H }), now, on)).toBeUndefined()
-    expect(dueState(job({ dueAt: now - 1, status: 'done' }), now, on)).toBeUndefined()
-    expect(dueState(job({}), now, on)).toBeUndefined()
-    // 1.40: the promised date is not used any more.
-    expect(dueState(job({ dueAt: now - 1 }), now)).toBeUndefined()
-  })
-})
 
 describe('insights', () => {
   const now = new Date(2026, 5, 10, 12).getTime() // a Wednesday
@@ -48,12 +33,6 @@ describe('insights', () => {
     const s = warehouseErrors([p({}), p({ deliveredCorrect: false, errorReason: 'Wrong number ', waitMinutes: 30 }), p({ deliveredCorrect: false, errorReason: 'wrong  number' }), p({ deliveredCorrect: false, deletedAt: 1 })])
     expect(s).toMatchObject({ total: 3, wrong: 2, waitMinutes: 30 })
     expect(s.reasons).toEqual([{ key: 'wrong number', value: 2 }])
-  })
-  it('counts frequent failures from typed text, case-insensitively', () => {
-    const sh = (values: Record<string, string>): ItemSheet => ({ id: Math.random().toString(), ...base, jobId: 'j', jobItemId: 'i', phase: 'arrival', values, torqueReadings: [], torqueUnit: 'lbf_in', diffReasons: {} })
-    const rows = frequentFailures([sh({ damage: 'Golpe, desgaste' }), sh({ damage: 'desgaste', replacedParts: 'Sello' })])
-    expect(rows[0]).toEqual({ key: 'desgaste', value: 2 })
-    expect(rows).toHaveLength(3)
   })
 })
 
@@ -81,14 +60,11 @@ describe('excel tables', () => {
     const db = await freshDb()
     await loadDemoData(db)
     const data = await loadReportData(db)
-    const tables = buildWorkbookTables(data, makeCtx(data, (k) => k, true))
+    const tables = buildWorkbookTables(data, makeCtx(data, (k) => k))
     expect(Object.keys(tables)).toEqual(['excel.sheetJobs', 'excel.sheetStages', 'excel.sheetSessions', 'excel.sheetParts', 'excel.sheetSheets', 'excel.sheetAverages'])
     for (const rows of Object.values(tables)) for (const r of rows) expect(r.length).toBe(rows[0]!.length)
     expect(tables['excel.sheetJobs']!.length).toBe(data.jobs.length + 1)
     expect(tables['excel.sheetParts']!.some((r) => r.includes('DEMO-P-009'))).toBe(true)
-    const personal = buildWorkbookTables(data, makeCtx(data, (k) => k, false))
-    expect(personal['excel.sheetParts']).toBeUndefined()
-    expect(personal['excel.sheetJobs']![0]).not.toContain('jobs.customer')
     await db.delete()
   })
 })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { effectiveMs, splitEntryByDay } from '../../src/domain/worktime'
+import { effectiveMs, printedMs, splitEntryByDay } from '../../src/domain/worktime'
 import type { TimeEntry, WorkSchedule } from '../../src/domain/types'
 
 const H = 3_600_000
@@ -19,6 +19,14 @@ describe('time log split by day', () => {
       { from: at(7, 7), to: at(7, 11), ms: 4 * H, last: true },
     ])
     expect(segs.reduce((a, s) => a + s.ms, 0)).toBe(effectiveMs(entry, 0, S))
+  })
+
+  it('counts whole minutes, so the printed rows add up to the printed total', () => {
+    const one = e({ startAt: at(5, 8), endAt: at(5, 9) + 25_000 })
+    expect(splitEntryByDay(one, 0, S)[0]!.ms).toBe(H)
+    expect(printedMs(one, 0, S) * 3).toBe(3 * H)
+    const days = e({ startAt: at(5, 8) + 40_000, endAt: at(7, 11) + 40_000 })
+    expect(printedMs(days, 0, S)).toBe(splitEntryByDay(days, 0, S).reduce((a, s) => a + s.ms, 0))
   })
 
   it('keeps a same-day session as it is', () => {

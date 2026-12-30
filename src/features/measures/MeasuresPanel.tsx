@@ -12,7 +12,6 @@ import { Button } from '../../ui/Button'
 import { Collapsible, rememberOpen } from '../../ui/Collapsible'
 import { ConfirmDialog } from '../../ui/ConfirmDialog'
 import { Modal } from '../../ui/Modal'
-import { useReadOnly } from '../../ui/hooks'
 import { useBlobUrl } from '../../ui/useBlobUrl'
 import { useSettings } from '../../stores/settingsStore'
 import { Lightbox } from '../photos/PhotoGallery'
@@ -27,7 +26,6 @@ import { isGripperType } from './isGripperType'
  */
 export function MeasuresPanel({ job }: { job: Job }) {
   const { t } = useTranslation()
-  const readOnly = useReadOnly()
   const addPhoto = useAddPhoto(job.id)
   const type = useLiveQuery(() => db.jobTypes.get(job.jobTypeId), [job.jobTypeId])
   const gripper = isGripperType(type)
@@ -54,12 +52,12 @@ export function MeasuresPanel({ job }: { job: Job }) {
           <section key={m.id} aria-label={m.name} className="rounded-xl border border-border bg-surface p-3">
             <div className="mb-3 flex items-center gap-2">
               <h3 className="min-w-0 flex-1 break-words font-bold">{m.name}</h3>
-              <Button mutates variant="ghost" className="!px-3" icon={PencilIcon} aria-label={t('measures.edit', { name: m.name })} onClick={() => setEditing(m)} />
+              <Button variant="ghost" className="!px-3" icon={PencilIcon} aria-label={t('measures.edit', { name: m.name })} onClick={() => setEditing(m)} />
             </div>
             {m.photo
-              ? <ReferencePhoto measure={m} disabled={readOnly && data.draft} onOpen={() => void write(async () => setViewing(m.id))} />
+              ? <ReferencePhoto measure={m} onOpen={() => void write(async () => setViewing(m.id))} />
               : (
-                <button type="button" disabled={readOnly} onClick={() => setShooting(m)}
+                <button type="button" onClick={() => setShooting(m)}
                   className="mb-3 flex w-full flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-border-strong bg-surface-2 px-3 py-8 transition-colors hover:bg-surface-3 disabled:opacity-45">
                   <CameraIcon size={32} aria-hidden className="mb-1 text-accent" />
                   <span className="font-semibold">{t('measures.takePhoto')}</span>
@@ -68,13 +66,13 @@ export function MeasuresPanel({ job }: { job: Job }) {
               )}
             <div className="grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-4">
               {Array.from({ length: total }, (_, i) => (
-                <MmBox key={i} label={t(head ? 'measures.headValue' : 'measures.value', { n: i + 1 })} value={m.values[i] ?? null} readOnly={readOnly}
+                <MmBox key={i} label={t(head ? 'measures.headValue' : 'measures.value', { n: i + 1 })} value={m.values[i] ?? null}
                   onSave={(v) => write(() => repos.measures.setValue(m.id, i, v))} />
               ))}
             </div>
           </section>
         ))}
-        <Button big mutates variant="primary" className="w-full !flex-row" icon={PlusIcon} onClick={() => setEditing('new')}>{t('measures.add')}</Button>
+        <Button big variant="primary" className="w-full !flex-row" icon={PlusIcon} onClick={() => setEditing('new')}>{t('measures.add')}</Button>
       </div>
 
       {shooting && (
@@ -110,7 +108,7 @@ export function AddHeadMeasure({ job }: { job: Job }) {
   if (!none && !open) return null
   return (
     <>
-      <Button mutates variant="ghost" className="mt-2 !px-2 !text-muted" icon={PlusIcon} onClick={() => setOpen(true)}>{t('measures.addToHead')}</Button>
+      <Button variant="ghost" className="mt-2 !px-2 !text-muted" icon={PlusIcon} onClick={() => setOpen(true)}>{t('measures.addToHead')}</Button>
       {open && <MeasureDialog suggested={t('measures.next', { n: 1 })} onClose={() => setOpen(false)} onSave={async (name, photo) => {
         rememberOpen('job.measures')
         const id = await repos.measures.add(job.id, name)
@@ -120,7 +118,7 @@ export function AddHeadMeasure({ job }: { job: Job }) {
   )
 }
 
-function ReferencePhoto({ measure, disabled, onOpen }: { measure: MeasureDraft; disabled: boolean; onOpen: () => void }) {
+function ReferencePhoto({ measure, onOpen }: { measure: MeasureDraft; onOpen: () => void }) {
   const { t } = useTranslation()
   const photo = measure.photo!
   // Every save reads the photo again: the same one keeps its picture on screen, unless it was cropped.
@@ -129,7 +127,7 @@ function ReferencePhoto({ measure, disabled, onOpen }: { measure: MeasureDraft; 
   const blob = useMemo(() => photo.blob, [photo.id, x, y, w, h])
   const url = useBlobUrl(blob)
   return (
-    <button type="button" disabled={disabled} onClick={onOpen} aria-label={t('measures.openPhoto', { name: measure.name })}
+    <button type="button" onClick={onOpen} aria-label={t('measures.openPhoto', { name: measure.name })}
       className="mb-3 flex w-full justify-center overflow-hidden rounded-lg border border-border bg-surface-3">
       {/* Whole photo, never cropped: the marks drawn on it must be seen. */}
       <span className="relative block" style={{ aspectRatio: `${photo.width}/${photo.height}`, width: `min(100%, ${(20 * photo.width) / photo.height}rem)` }}>
@@ -141,7 +139,7 @@ function ReferencePhoto({ measure, disabled, onOpen }: { measure: MeasureDraft; 
 }
 
 /** Saved when the box is left, like "How they arrived". */
-function MmBox({ label, value, readOnly, onSave }: { label: string; value: number | null; readOnly: boolean; onSave: (v: number | null) => Promise<void> }) {
+function MmBox({ label, value, onSave }: { label: string; value: number | null; onSave: (v: number | null) => Promise<void> }) {
   const { t } = useTranslation()
   /** Only while typing; otherwise the box shows what is stored. */
   const [text, setText] = useState<string | null>(null)
@@ -156,7 +154,7 @@ function MmBox({ label, value, readOnly, onSave }: { label: string; value: numbe
   }
   return (
     <label className="label">{label}
-      <input className="input mt-1 font-bold" inputMode="decimal" readOnly={readOnly} aria-invalid={bad} value={text ?? (value === null ? '' : String(value))}
+      <input className="input mt-1 font-bold" inputMode="decimal" aria-invalid={bad} value={text ?? (value === null ? '' : String(value))}
         onChange={(e) => setText(e.target.value)} onBlur={() => void leave()} />
       {bad && <span role="alert" className="mt-1 block text-xs text-alert">{t('measures.badNumber')}</span>}
     </label>
@@ -187,9 +185,9 @@ function MeasureDialog({ measure, suggested, onClose, onSave, onDelete }: {
   return (
     <Modal open title={measure ? t('measures.editTitle') : t('measures.newTitle')} onClose={onClose}
       footer={<>
-        {onDelete && <Button mutates icon={TrashIcon} disabled={busy} className="w-full !text-alert" onClick={() => setAsking(true)}>{t('measures.delete')}</Button>}
+        {onDelete && <Button icon={TrashIcon} disabled={busy} className="w-full !text-alert" onClick={() => setAsking(true)}>{t('measures.delete')}</Button>}
         <Button disabled={busy} onClick={onClose}>{t('common.cancel')}</Button>
-        <Button variant="primary" mutates disabled={busy || !name.trim()} onClick={() => void run(() => onSave(name, photo))}>{busy ? t('common.working') : t('common.save')}</Button>
+        <Button variant="primary" disabled={busy || !name.trim()} onClick={() => void run(() => onSave(name, photo))}>{busy ? t('common.working') : t('common.save')}</Button>
       </>}>
       <label className="label">{t('measures.name')}
         <input className="input mt-1" value={name} maxLength={60} onFocus={(e) => e.target.select()} onChange={(e) => setName(e.target.value)} />

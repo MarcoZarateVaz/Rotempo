@@ -49,7 +49,7 @@ export function SameWork({ job }: { job: Job }) {
           {others.map((o) => (
             <div key={o.job.id} className="flex w-full flex-wrap items-center justify-between gap-2">
               <p className="text-sm">{[names.jobTitle(o.job), names.customer(o.job.customerId), o.who.join(', '), formatHours(o.ms, f.locale)].filter(Boolean).join(' · ')}</p>
-              <Button mutates onClick={() => setAsk(o.job.id)}>{t('jobs.sameWorkJoin')}</Button>
+              <Button onClick={() => setAsk(o.job.id)}>{t('jobs.sameWorkJoin')}</Button>
             </div>
           ))}
         </div>

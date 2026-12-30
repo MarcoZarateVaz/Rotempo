@@ -1,11 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { freshDb } from './helpers'
+import { fakeClock, freshDb } from './helpers'
 import { loadDemoData } from '../../src/data/demo'
 import { buildJobShare, importJobShare, jobShareBytes, readJobShare, InvalidJobFileError } from '../../src/data/jobShare'
 import { createBackup, NewerFileError } from '../../src/data/backup'
 import { createTorqueRepo } from '../../src/data/repositories/torqueRepo'
 import { findMergeTarget } from '../../src/data/jobShare'
+import { createPunchService } from '../../src/data/punchService'
 import { createJobRepo } from '../../src/data/repositories/jobRepo'
 import type { RotempoDB } from '../../src/data/db'
 import type { Job } from '../../src/domain/types'
@@ -242,6 +243,36 @@ describe('what the technician corrects reaches the lead (1.41)', () => {
     // Both changed it: the lead's value stays and it is reported.
     await x.ana.db.jobs.update(x.ana.jobId, { quantity: 5, updatedAt: 30 })
     expect((await x.resend()).conflicts).toEqual([{ field: 'quantity', mine: '3', theirs: '5' }])
+    await x.done()
+  })
+
+  it('what was undone after sending is undone on the lead too, but not what the lead corrected', async () => {
+    for (const corrected of [false, true]) {
+      const x = await setup()
+      const live = async (db: RotempoDB) => (await db.timeEntries.toArray()).filter((e) => !e.deletedAt).map((e) => [e.startAt, e.endAt, !!e.overtime]).sort()
+      const before = await live(x.lead)
+      const clock = fakeClock(Date.now() - 5 * 60_000)
+      const punch = createPunchService(x.ana.db, clock)
+      await punch.markOvertime(['e-Ana'])
+      clock.advance(1000)
+      await punch.addOvertime([x.ana.personId], x.ana.jobId, x.ana.stageId, day, 7_200_000)
+      await x.resend()
+      expect(await live(x.lead)).toEqual(await live(x.ana.db))
+      expect(await live(x.lead)).toHaveLength(2)
+      if (corrected) await x.lead.timeEntries.toCollection().modify((e) => { e.endAt! += 60_000; e.updatedAt = Date.now() + 1 })
+      const mine = await live(x.lead)
+      expect(await punch.undo() && await punch.undo()).toBe(true)
+      await x.resend()
+      expect(await live(x.lead)).toEqual(corrected ? mine : before)
+      await x.done()
+    }
+  })
+
+  it('hours missing on that phone because an old backup was restored stay on the lead', async () => {
+    const x = await setup()
+    await x.ana.db.timeEntries.delete('e-Ana')
+    await x.resend()
+    expect((await x.lead.timeEntries.toArray()).filter((e) => !e.deletedAt)).toHaveLength(1)
     await x.done()
   })
 

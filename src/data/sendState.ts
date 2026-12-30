@@ -13,9 +13,8 @@ import type { Job } from '../domain/types'
  * stay with the open ones until they are sent.
  */
 export const isFinished = (j: Pick<Job, 'status'>) => j.status === 'done' || j.status === 'shipped'
-const PREFIX = `rotempo${__APP_CHANNEL__ === 'beta' ? '-beta' : ''}.`
-const CHANGED = `${PREFIX}jobChanged`
-const SENT = `${PREFIX}jobSent`
+const CHANGED = 'rotempo.jobChanged'
+const SENT = 'rotempo.jobSent'
 type Times = Record<string, number>
 
 const read = (k: string): Times => {

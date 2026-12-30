@@ -37,9 +37,6 @@ export function useFormat() {
   }
 }
 
-/** True in read-only presentation mode: every button that changes data is disabled. */
-export const useReadOnly = () => useSettings((s) => s.settings.presentationMode)
-
 /** Screen Wake Lock while `active` (keeps the bench screen on while timing). */
 export function useWakeLock(active: boolean) {
   useEffect(() => {

@@ -23,8 +23,8 @@ export function FinishJobDialog({ jobId, onClose }: { jobId: string | null; onCl
   if (tech && left) return (
     <Modal sheet open={!!jobId} title={t('timer.finishJob')} onClose={onClose}
       footer={<>
-        <Button big variant="primary" mutates className="w-full" onClick={() => finish(true)}>{t('timer.finishWhole')}</Button>
-        <Button big mutates className="w-full" onClick={() => finish()}>{t('timer.finishPart')}</Button>
+        <Button big variant="primary" className="w-full" onClick={() => finish(true)}>{t('timer.finishWhole')}</Button>
+        <Button big className="w-full" onClick={() => finish()}>{t('timer.finishPart')}</Button>
         <Button className="w-full" variant="ghost" onClick={onClose}>{t('common.cancel')}</Button>
       </>}>
       <p>{t('timer.finishLeft', { count: left })}</p>

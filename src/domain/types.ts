@@ -13,7 +13,6 @@ export interface BaseEntity {
   deletedAt?: number
 }
 
-export type DataMode = 'personal' | 'company'
 export type ThemeName = 'light' | 'dark'
 export type ViewName = 'work' | 'admin'
 export type LockTimeoutMin = 0 | 1 | 5 | 15 | 30 | 60 | 120 | 240 | 480
@@ -40,7 +39,6 @@ export interface Settings {
   language: 'es' | 'en' | 'it'
   theme: ThemeName
   view: ViewName
-  dataMode: DataMode
   setupCompleted: boolean
   /** PIN lock on/off (the PIN itself stays stored). */
   lockEnabled: boolean
@@ -60,8 +58,6 @@ export interface Settings {
   photoMaxDim: number
   photoQuality: number
   photoKeepOriginal: boolean
-  /** Read-only presentation mode for showing the app to someone. */
-  presentationMode: boolean
   /** Company name and logo printed on PDF reports (user supplied). */
   reportCompanyName?: string
   reportLogo?: Blob
@@ -150,7 +146,6 @@ export interface Job extends BaseEntity {
   /** Promised delivery date (Phase 3 alerts). Taken out in 1.40 (Joker): no longer asked, shown or flagged; old values stay stored. */
   dueAt?: number
   shippedAt?: number
-  /** Company mode only */
   customerId?: string
   /** 1.43: optional again (Joker): work often starts before the order is known, and it is added later. */
   orderNumber?: string
@@ -320,7 +315,7 @@ export interface SecurityRecord {
   webauthnCredentialId?: string
 }
 
-// ---------- Phase 2: technical sheets and evidence (company mode) ----------
+// ---------- Phase 2: technical sheets and evidence ----------
 
 export interface ModelAttachment extends BaseEntity {
   modelId: string

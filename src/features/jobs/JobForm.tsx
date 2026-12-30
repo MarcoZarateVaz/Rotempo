@@ -11,7 +11,6 @@ import { newId, now } from '../../data/ids'
 import type { Job, JobItem, JobStatus, TimingMode } from '../../domain/types'
 import { isHeadType } from '../torque/isHeadType'
 import { fromLocalInput, toLocalInput } from '../../domain/time'
-import { useSettings } from '../../stores/settingsStore'
 import { useNames } from '../../ui/useNames'
 import { useDevice } from '../../ui/useDevice'
 import { selectControlJob } from '../control/useControl'
@@ -50,7 +49,6 @@ export function JobForm({ back }: { back?: string } = {}) {
   const fromId = id ? undefined : search.get('from') ?? undefined
   const nav = useNavigate()
   const f = useFormat()
-  const company = useSettings((s) => s.settings.dataMode === 'company')
   const names = useNames()
   const { tech, owner } = useDevice()
   const existing = useLiveQuery(() => (id ? db.jobs.get(id) : undefined), [id])
@@ -177,15 +175,14 @@ export function JobForm({ back }: { back?: string } = {}) {
       receivedAt: typed ?? t0,
       receivedUnknown: typed === undefined ? true : undefined,
       isRework: form.isRework, excludeFromStats: form.excludeFromStats,
-      // Order and customer are kept in both modes; serial numbers only in company mode.
       customerId, orderNumber, setId,
     })
-    const itemsOf = (p: Piece) => (company ? p.items.filter((i) => i.serialNumber?.trim() || i.position?.trim() || i.arrivalSet !== undefined || i.arrivalReal !== undefined || !!i.spring1Color || i.spring2Lines !== undefined) : [])
+    const itemsOf = (p: Piece) => p.items.filter((i) => i.serialNumber?.trim() || i.position?.trim() || i.arrivalSet !== undefined || i.arrivalReal !== undefined || !!i.spring1Color || i.spring2Lines !== undefined)
     if (existing) {
       // The order goes to the jobs written down with this one too.
       await setJobOrder(db, existing.id, orderNumber)
       await repos.jobs.update(existing.id, { ...(await dataOf(first)), status: form.status, receivedAt: typed ?? [existing.receivedAt, t0].find((x) => Number.isFinite(x))! })
-      if (company) await repos.jobs.saveItems(existing.id, itemsOf(first).map((i) => ({ ...i, jobId: existing.id })))
+      await repos.jobs.saveItems(existing.id, itemsOf(first).map((i) => ({ ...i, jobId: existing.id })))
     }
     const created: Job[] = []
     for (const p of added) created.push(await repos.jobs.create(await dataOf(p), itemsOf(p).map((i) => ({ serialNumber: i.serialNumber, position: i.position }))))
@@ -240,7 +237,7 @@ export function JobForm({ back }: { back?: string } = {}) {
               </p>
             )}
             {/* Heads: serials go in "How they arrived" on the job page, not when creating it (1.40, Joker). */}
-            {company && !isHeadType(type) && (
+            {!isHeadType(type) && (
               <div className="sm:col-span-2">
                 <p className="label">{t('jobs.items')}</p>
                 {Array.from({ length: Math.max(p.quantity, p.items.length) }, (_, n) => {
@@ -305,12 +302,12 @@ export function JobForm({ back }: { back?: string } = {}) {
         {error && <p role="alert" className="text-alert">{error}</p>}
         <div className="flex justify-end gap-2 max-sm:[&>button]:flex-1">
           <Button className="min-h-12" onClick={() => nav(-1)}>{t('common.cancel')}</Button>
-          <Button type="submit" variant="primary" mutates className="min-h-12">{t('common.save')}</Button>
+          <Button type="submit" variant="primary" className="min-h-12">{t('common.save')}</Button>
         </div>
       </div>
       <Modal open={!!twin} title={t('jobs.twinTitle')} onClose={() => setTwin(null)}
         footer={<>
-          <Button mutates onClick={() => void save(true)}>{t('jobs.twinCreate')}</Button>
+          <Button onClick={() => void save(true)}>{t('jobs.twinCreate')}</Button>
           <Button variant="primary" onClick={() => nav(`/admin/jobs/${twin!.id}`)}>{t('jobs.twinOpen')}</Button>
         </>}>
         {twin && <p>{t('jobs.twinText', { job: [names.jobTitle(twin), twin.orderNumber].filter(Boolean).join(' · '), status: t(`status.${twin.status}`) })}</p>}
@@ -343,7 +340,7 @@ function ReceiveJob({ ownerId }: { ownerId: string }) {
   }
   return (
     <>
-      <Button mutates icon={QrIcon} className="w-full" onClick={() => setOpen(true)}>{t('myTime.receive')}</Button>
+      <Button icon={QrIcon} className="w-full" onClick={() => setOpen(true)}>{t('myTime.receive')}</Button>
       <ReceiveJobDialog open={open} onClose={() => setOpen(false)} onAdded={(id) => void added(id)} />
     </>
   )

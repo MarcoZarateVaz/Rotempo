@@ -23,7 +23,7 @@ export async function loadDemoData(db: RotempoDB, today = Date.now()): Promise<v
   const [head, spindle, chuck] = types
   if (!head || !spindle || !chuck) return
   const settings = await db.settings.get('app')
-  if (settings) await db.settings.put({ ...settings, setupCompleted: true, dataMode: 'company' })
+  if (settings) await db.settings.put({ ...settings, setupCompleted: true })
 
   const model = (jobTypeId: string, name: string): Model => ({ id: newId(), createdAt: t, updatedAt: t, jobTypeId, name, active: true })
   const models = [model(head.id, 'Modelo Demo 1'), model(head.id, 'Modelo Demo 2'), model(spindle.id, 'Modelo Demo 3'), model(chuck.id, 'Modelo Demo 4')]
@@ -56,7 +56,7 @@ export async function loadDemoData(db: RotempoDB, today = Date.now()): Promise<v
     const start = nextWorkDay(addDays(today, -daysAgo - 1))
     const job = await jobs.create({
       jobTypeId: m.jobTypeId, modelId: m.id, quantity: qty, status: 'done', timingMode: 'stages', isRework: rework,
-      excludeFromStats: false, receivedAt: start, closedAt: addDays(start, 3), dueAt: addDays(start, factor > 1.3 ? 2 : 4),
+      excludeFromStats: false, receivedAt: start, closedAt: addDays(start, 3),
       customerId: customers[serial % 2]!.id, orderNumber: `ORD-DEMO-${String(serial).padStart(3, '0')}`,
     }, Array.from({ length: qty }, () => ({ serialNumber: `DEMO-${String(serial++).padStart(3, '0')}` })))
     const stages = await jobs.stages(job.id)
@@ -87,10 +87,10 @@ export async function loadDemoData(db: RotempoDB, today = Date.now()): Promise<v
   await jobs.create({
     jobTypeId: head.id, modelId: models[0]!.id, quantity: 1, status: 'received', timingMode: 'stages', isRework: false,
     excludeFromStats: false, receivedAt: addDays(today, -1), customerId: customers[1]!.id, orderNumber: 'ORD-DEMO-100',
-    notes: 'Trabajo de demostración', dueAt: startOfDay(addDays(today, 1)) + 17 * MS_HOUR,
+    notes: 'Trabajo de demostración',
   }, [{ serialNumber: 'DEMO-001' }])
 
-  // Two more open jobs so the shop-health page has something to watch: one overdue with
+  // Two more open jobs so the shop-health page has something to watch: one with
   // its first stages worked, one on hold waiting for parts.
   const openPlan: Array<[Model, number, string, boolean]> = [[models[2]!, 3, 'ORD-DEMO-101', false], [models[3]!, 2, 'ORD-DEMO-102', true]]
   for (const [m, worked, orderNumber, waiting] of openPlan) {
@@ -98,7 +98,6 @@ export async function loadDemoData(db: RotempoDB, today = Date.now()): Promise<v
     const job = await jobs.create({
       jobTypeId: m.jobTypeId, modelId: m.id, quantity: 1, status: waiting ? 'waiting_parts' : 'in_progress', timingMode: 'stages', isRework: false,
       excludeFromStats: false, receivedAt: start, customerId: customers[0]!.id, orderNumber,
-      dueAt: waiting ? addDays(today, 5) : startOfDay(addDays(today, -1)) + 16 * MS_HOUR,
     }, [{ serialNumber: `DEMO-${String(serial++).padStart(3, '0')}` }])
     const stages = await jobs.stages(job.id)
     let cursor = start + 7 * MS_HOUR - (start - startOfDay(start))

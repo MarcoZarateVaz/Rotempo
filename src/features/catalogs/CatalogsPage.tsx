@@ -80,7 +80,7 @@ function CatalogEditor({ table, kind, withCategory }: { table: Table<CatalogItem
             <label className="flex items-center gap-1 text-sm"><input type="checkbox" checked={it.active} onChange={(e) => void save(it, { active: e.target.checked })} />{t('catalogs.active')}</label>
             <Button variant="ghost" className="px-2.5" aria-label={t('catalogs.up')} disabled={i === 0} onClick={() => void move(i, -1)}><UpIcon size={18} /></Button>
             <Button variant="ghost" className="px-2.5" aria-label={t('catalogs.down')} disabled={i === items.length - 1} onClick={() => void move(i, 1)}><DownIcon size={18} /></Button>
-            <Button variant="ghost" className="!text-alert" mutates onClick={() => void save(it, { deletedAt: now() })}>{t('common.delete')}</Button>
+            <Button variant="ghost" className="!text-alert" onClick={() => void save(it, { deletedAt: now() })}>{t('common.delete')}</Button>
           </li>
         ))}
       </ul>
@@ -93,7 +93,7 @@ function CatalogEditor({ table, kind, withCategory }: { table: Table<CatalogItem
         setNewName('')
       }}>
         <input className="input flex-1" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder={t('catalogs.newItem')} aria-label={t('catalogs.newItem')} />
-        <Button type="submit" variant="primary" mutates>{t('common.add')}</Button>
+        <Button type="submit" variant="primary">{t('common.add')}</Button>
       </form>
     </section>
   )
@@ -144,7 +144,7 @@ function ModelsEditor() {
           {types.map((x) => <option key={x.id} value={x.id}>{names.jobType(x.id)}</option>)}
         </select>
         <input className="input flex-1" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('catalogs.newModel')} aria-label={t('catalogs.newModel')} />
-        <Button type="submit" variant="primary" mutates>{t('common.add')}</Button>
+        <Button type="submit" variant="primary">{t('common.add')}</Button>
       </form>
       <NameDialog target={editing ? { kind: 'models', id: editing } : null} onClose={() => setEditing(null)} />
     </section>
@@ -175,7 +175,7 @@ function CustomersEditor() {
         setName('')
       }}>
         <input className="input flex-1" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('catalogs.newCustomer')} aria-label={t('catalogs.newCustomer')} />
-        <Button type="submit" variant="primary" mutates>{t('common.add')}</Button>
+        <Button type="submit" variant="primary">{t('common.add')}</Button>
       </form>
       <NameDialog target={editing ? { kind: 'customers', id: editing } : null} onClose={() => setEditing(null)} />
     </section>
@@ -246,7 +246,7 @@ function StageConfigEditor() {
         ))}
       </ol>
       <div className="flex items-center gap-3">
-        <Button variant="primary" mutates onClick={() => void save()}>{t('common.save')}</Button>
+        <Button variant="primary" onClick={() => void save()}>{t('common.save')}</Button>
         {saved && <span role="status" className="inline-flex items-center gap-1 text-ok"><CheckIcon size={16} />{t('common.saved')}</span>}
       </div>
     </section>

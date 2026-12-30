@@ -65,7 +65,7 @@ export function OvertimeDialog({ open, onClose, jobId, stageId, stageName, perso
 
   return (
     <Modal open={open} title={t('overtime.title', { stage: stageName })} onClose={onClose}
-      footer={<><Button big onClick={onClose}>{t('common.cancel')}</Button><Button big mutates variant="primary" icon={TimerIcon} onClick={() => void save()}>{t('overtime.save')}</Button></>}>
+      footer={<><Button big onClick={onClose}>{t('common.cancel')}</Button><Button big variant="primary" icon={TimerIcon} onClick={() => void save()}>{t('overtime.save')}</Button></>}>
       <div className="space-y-4">
         <p className="text-sm text-muted">{t('overtime.help')}</p>
         <fieldset>

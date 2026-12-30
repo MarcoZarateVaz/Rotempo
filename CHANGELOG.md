@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.64.1] - 2026-12-29 · Arreglos de la auditoría
+
+### Corregido
+- **Horas deshechas:** si un técnico deshace algo después de enviar el trabajo y lo vuelve a enviar, el líder también deja de contarlo. Lo que el líder corrigió se queda como está. Las horas que ya estaban mal en el teléfono del líder no se arreglan solas.
+- **Total del PDF:** cada fila del registro de tiempos cuenta minutos completos, así que las filas siempre suman el total.
+- **Tiempo extra a mano:** se acomoda después del tiempo extra que ya se había marcado ese día, no encima.
+- **Captura por duración:** los minutos de la captura anterior ya no se quedan puestos.
+- **Sincronización automática:** un trabajo que no se puede preparar ya no frena el envío de los demás.
+- **Borrar todo** también quita la lista de trabajos que llegaron solos y las marcas de enviado.
+- **Nombre del respaldo y fechas del Excel:** usan la hora local.
+
+### Quitado
+- La copia de prueba en `/beta/`, que seguía en la 1.42.0.
+- Restos de funciones que ya no se usaban: fecha prometida, guardar fichas técnicas (las viejas se siguen imprimiendo), modo Personal, modo presentación y textos sin uso. Un teléfono que siguiera en modo Personal o presentación pasa al modo normal.
+
 ## [1.64.0] - 2026-12-27 · Sincronización automática, lista para activar
 
 ### Agregado

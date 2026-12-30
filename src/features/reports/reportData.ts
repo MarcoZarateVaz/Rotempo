@@ -1,6 +1,6 @@
 import type { RotempoDB } from '../../data/db'
 import type { CatalogItem, Job } from '../../domain/types'
-import { decimalHours } from '../../domain/time'
+import { dayKey, decimalHours } from '../../domain/time'
 import { effectiveMs, sumEffective, waitingMs } from '../../domain/worktime'
 import { describe, perPieceTotals } from '../../domain/stats'
 import { BUILTIN_FIELDS, average } from '../../domain/sheets'
@@ -42,7 +42,6 @@ export type ReportData = Awaited<ReturnType<typeof loadReportData>>
 
 /** Names and words the export needs; supplied by the UI so the output follows the chosen language. */
 export interface ReportCtx {
-  company: boolean
   now: number
   t: (k: string, o?: Record<string, unknown>) => string
   jobType: (id?: string) => string
@@ -55,11 +54,11 @@ export interface ReportCtx {
 type TFn = (k: string, o?: Record<string, unknown>) => string
 
 /** Name lookups in a given language (the report language can differ from the screen's). */
-export function makeCtx(data: ReportData, t: TFn, company: boolean, now = Date.now()): ReportCtx {
+export function makeCtx(data: ReportData, t: TFn, now = Date.now()): ReportCtx {
   const cat = (kind: string, i?: CatalogItem) => (!i ? '' : i.name || (i.builtinKey ? t(`seed.${kind}.${i.builtinKey}`) : ''))
   const c = data.catalogs
   return {
-    company, now, t,
+    now, t,
     jobType: (id) => cat('jobTypes', c.jobTypes.find((x) => x.id === id)),
     model: (id) => c.models.find((x) => x.id === id)?.name ?? '',
     stage: (id) => cat('stages', c.stages.find((x) => x.id === id)),
@@ -79,11 +78,11 @@ export function buildWorkbookTables(data: ReportData, c: ReportCtx): Record<stri
   const { t } = c
   const nonWorking = new Set(data.reasons.filter((r) => r.category === 'nonWorking').map((r) => r.id))
   const jobById = new Map(data.jobs.map((j) => [j.id, j]))
-  const ref = (j?: Job) => (j ? j.orderNumber || `${c.jobType(j.jobTypeId)} ${new Date(j.receivedAt).toISOString().slice(0, 10)}` : '')
+  const ref = (j?: Job) => (j ? j.orderNumber || `${c.jobType(j.jobTypeId)} ${dayKey(j.receivedAt)}` : '')
   const out: Record<string, Table> = {}
 
   const jobHead = [
-    ...(c.company ? [t('jobs.orderNumber'), t('jobs.customer')] : []),
+    t('jobs.orderNumber'), t('jobs.customer'),
     t('jobs.type'), t('jobs.model'), t('jobs.quantity'), t('jobs.status'), t('jobs.receivedAt'), t('excel.closedAt'),
     t('excel.workH'), t('excel.waitH'), t('excel.perPieceH'), t('jobs.isRework'), t('grease.excel'), t('jobs.notes'),
   ]
@@ -92,7 +91,7 @@ export function buildWorkbookTables(data: ReportData, c: ReportCtx): Record<stri
     const work = sumEffective(es, c.now, data.schedule, (e) => e.kind === 'work')
     const wait = es.filter((e) => e.kind === 'pause' && !nonWorking.has(e.pauseReasonId ?? '')).reduce((a, e) => a + waitingMs(e, c.now, data.schedule), 0)
     return [
-      ...(c.company ? [j.orderNumber ?? '', c.customer(j.customerId)] : []),
+      j.orderNumber ?? '', c.customer(j.customerId),
       c.jobType(j.jobTypeId), c.model(j.modelId), j.quantity, t(`status.${j.status}`), j.receivedUnknown ? '' : d(j.receivedAt), d(j.closedAt),
       h(work), h(wait), h(work / Math.max(1, j.quantity)), j.isRework ? t('common.yes') : '', j.greaseFilled === undefined ? '' : t(j.greaseFilled ? 'common.yes' : 'common.no'), j.notes ?? '',
     ]
@@ -113,27 +112,25 @@ export function buildWorkbookTables(data: ReportData, c: ReportCtx): Record<stri
     ]),
   ]
 
-  if (c.company) {
-    out[t('excel.sheetParts')] = [
-      [t('excel.job'), t('parts.number'), t('parts.description'), t('parts.quantity'), t('parts.deliveredCorrect'), t('parts.errorReason'), t('parts.waitMin')],
-      ...data.parts.map((p) => [ref(jobById.get(p.jobId)), p.partNumber, p.description ?? '', p.quantity, p.deliveredCorrect ? t('common.yes') : t('common.no'), p.errorReason ?? '', p.waitMinutes ?? null]),
-    ]
-    const keys = [...new Set(data.sheets.flatMap((s) => Object.keys(s.values)))]
-    const label = (k: string) => {
-      const custom = data.fields.find((f) => f.key === k)
-      if (custom?.label) return custom.label
-      const b = BUILTIN_FIELDS.find((f) => f.key === k)
-      return b?.builtinKey ? t(`sheets.field.${b.builtinKey}`) : k
-    }
-    const serial = new Map(data.items.map((i) => [i.id, i.serialNumber ?? '']))
-    out[t('excel.sheetSheets')] = [
-      [t('excel.job'), t('jobs.serial'), t('excel.phase'), ...keys.map(label), t('excel.readings'), t('sheets.average'), t('sheets.unitLabel')],
-      ...data.sheets.map((s) => [
-        ref(jobById.get(s.jobId)), serial.get(s.jobItemId) ?? '', s.phase === 'arrival' ? t('sheets.arrival') : t('sheets.departure'),
-        ...keys.map((k) => s.values[k] ?? ''), s.torqueReadings.join(' / '), average(s.torqueReadings), s.torqueReadings.length ? t(`sheets.unit.${s.torqueUnit}`) : '',
-      ]),
-    ]
+  out[t('excel.sheetParts')] = [
+    [t('excel.job'), t('parts.number'), t('parts.description'), t('parts.quantity'), t('parts.deliveredCorrect'), t('parts.errorReason'), t('parts.waitMin')],
+    ...data.parts.map((p) => [ref(jobById.get(p.jobId)), p.partNumber, p.description ?? '', p.quantity, p.deliveredCorrect ? t('common.yes') : t('common.no'), p.errorReason ?? '', p.waitMinutes ?? null]),
+  ]
+  const keys = [...new Set(data.sheets.flatMap((s) => Object.keys(s.values)))]
+  const label = (k: string) => {
+    const custom = data.fields.find((f) => f.key === k)
+    if (custom?.label) return custom.label
+    const b = BUILTIN_FIELDS.find((f) => f.key === k)
+    return b?.builtinKey ? t(`sheets.field.${b.builtinKey}`) : k
   }
+  const serial = new Map(data.items.map((i) => [i.id, i.serialNumber ?? '']))
+  out[t('excel.sheetSheets')] = [
+    [t('excel.job'), t('jobs.serial'), t('excel.phase'), ...keys.map(label), t('excel.readings'), t('sheets.average'), t('sheets.unitLabel')],
+    ...data.sheets.map((s) => [
+      ref(jobById.get(s.jobId)), serial.get(s.jobItemId) ?? '', s.phase === 'arrival' ? t('sheets.arrival') : t('sheets.departure'),
+      ...keys.map((k) => s.values[k] ?? ''), s.torqueReadings.join(' / '), average(s.torqueReadings), s.torqueReadings.length ? t(`sheets.unit.${s.torqueUnit}`) : '',
+    ]),
+  ]
 
   const totals = perPieceTotals({ jobs: data.jobs, stages: data.stages, entries: data.entries, people: data.people, schedule: data.schedule }, {}, c.now)
   const groups = new Map<string, { job: Job; v: number[] }>()

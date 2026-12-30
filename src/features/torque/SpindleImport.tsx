@@ -54,7 +54,7 @@ export function SpindleImport({ existing, onImport }: { existing: string[]; onIm
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-lg bg-surface-2 p-2 text-sm">
       <span className="text-muted">{t('torque.import.lead')}</span>
-      <Button type="button" mutates icon={SpreadsheetIcon} onClick={() => input.current?.click()}>{t('torque.import.button')}</Button>
+      <Button type="button" icon={SpreadsheetIcon} onClick={() => input.current?.click()}>{t('torque.import.button')}</Button>
       <Button type="button" variant="ghost" icon={DownloadIcon} onClick={() => void downloadSpindleTemplate(t)}>{t('torque.import.template')}</Button>
       <input ref={input} type="file" hidden aria-label={t('torque.import.button')} accept=".xlsx,.xls,.ods,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
         onChange={(e) => void pick(e.target.files?.[0])} />
@@ -63,7 +63,7 @@ export function SpindleImport({ existing, onImport }: { existing: string[]; onIm
       <Modal open={!!parsed} wide title={t('torque.import.title')} onClose={() => setParsed(null)}
         footer={<>
           <Button onClick={() => setParsed(null)}>{t('common.cancel')}</Button>
-          <Button variant="primary" mutates disabled={busy || !toAdd.length} onClick={() => void confirm()}>{t('torque.import.add', { count: toAdd.length })}</Button>
+          <Button variant="primary" disabled={busy || !toAdd.length} onClick={() => void confirm()}>{t('torque.import.add', { count: toAdd.length })}</Button>
         </>}>
         {parsed && (
           <div className="space-y-3 text-sm">

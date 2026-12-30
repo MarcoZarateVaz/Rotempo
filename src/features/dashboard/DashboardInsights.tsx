@@ -15,7 +15,6 @@ export function DashboardInsights() {
   const f = useFormat()
   const now = useNow(60000)
   const names = useNames()
-  const company = useSettings((s) => s.settings.dataMode === 'company')
   const schedule = useSettings((s) => s.settings.workSchedule)
   const data = useLiveQuery(async () => ({
     jobs: await db.jobs.toArray(),
@@ -41,12 +40,10 @@ export function DashboardInsights() {
         <BarList title={t('insights.weekly')} rows={weeks} format={hours} empty={t('insights.empty')} />
         <BarList title={t('insights.avgByType')} rows={avg} format={(v) => formatHours(v, f.locale)} empty={t('insights.emptyFinished')} />
         <BarList title={t('insights.delays')} rows={delays} format={hours} empty={t('insights.empty')} />
-        {company && (
-          <div className="space-y-3">
-            <BarList title={t('insights.warehouse', { wrong: wh.wrong, total: wh.total })} rows={wh.reasons.map((b) => ({ ...b, label: b.key }))} format={(v) => f.number(v)} empty={t('insights.noWarehouseErrors')} />
-            {wh.waitMinutes > 0 && <p className="text-sm text-muted">{t('insights.partsWait', { hours: formatHours(wh.waitMinutes * MS_MIN, f.locale) })}</p>}
-          </div>
-        )}
+        <div className="space-y-3">
+          <BarList title={t('insights.warehouse', { wrong: wh.wrong, total: wh.total })} rows={wh.reasons.map((b) => ({ ...b, label: b.key }))} format={(v) => f.number(v)} empty={t('insights.noWarehouseErrors')} />
+          {wh.waitMinutes > 0 && <p className="text-sm text-muted">{t('insights.partsWait', { hours: formatHours(wh.waitMinutes * MS_MIN, f.locale) })}</p>}
+        </div>
       </div>
     </section>
   )

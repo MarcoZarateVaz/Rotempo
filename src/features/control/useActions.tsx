@@ -83,14 +83,14 @@ export function useActions(owner: Person, data: ControlData, job: Job | undefine
       <Sheet open={ask?.kind === 'finish'} title={whole ? t('quick.finishJobTitle') : t('quick.finishTitle', { stage: stageName })} onClose={() => setAsk(null)}
         footer={<>
           <Button big onClick={() => setAsk(null)}>{t('common.cancel')}</Button>
-          <Button big mutates variant="go" icon={CheckIcon} onClick={() => void close(false)}>{next && !whole && !away ? t('quick.finishAndGo') : t('punch.finishShort')}</Button>
+          <Button big variant="go" icon={CheckIcon} onClick={() => void close(false)}>{next && !whole && !away ? t('quick.finishAndGo') : t('punch.finishShort')}</Button>
         </>}>
         <p>{confirmText}</p>
       </Sheet>
       <Sheet open={ask?.kind === 'other'} title={t('quick.otherTitle', { stage: stageName })} onClose={() => setAsk(null)}
         footer={<>
           <Button big onClick={() => setAsk(null)}>{t('common.cancel')}</Button>
-          <Button big mutates variant="primary" icon={UsersIcon} onClick={() => void close(true)}>{t('quick.otherConfirm')}</Button>
+          <Button big variant="primary" icon={UsersIcon} onClick={() => void close(true)}>{t('quick.otherConfirm')}</Button>
         </>}>
         <div className="space-y-3">
           <p>{t('quick.otherText')}</p>

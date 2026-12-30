@@ -54,7 +54,7 @@ export function StageTimesDialog({ open, jobId, stageId, title, onClose }: Props
     <>
       <Modal open={open} title={t('stageTimes.title', { stage: title })} onClose={onClose}
         footer={<>
-          <Button big mutates icon={PlusIcon} onClick={() => setEdit('new')}>{t('stageTimes.add')}</Button>
+          <Button big icon={PlusIcon} onClick={() => setEdit('new')}>{t('stageTimes.add')}</Button>
           <Button big onClick={onClose}>{t('common.close')}</Button>
         </>}>
         {!data?.entries.length ? <p className="text-muted">{t('stageTimes.none')}</p> : (
@@ -78,12 +78,12 @@ export function StageTimesDialog({ open, jobId, stageId, title, onClose }: Props
                     {e.note && <p className="text-sm text-muted">“{e.note}”</p>}
                     <div className="flex flex-wrap gap-2">
                       {running && (
-                        <Button mutates icon={PunchOutIcon} className="!text-alert" onClick={() => setOut(e)}
+                        <Button icon={PunchOutIcon} className="!text-alert" onClick={() => setOut(e)}
                           aria-label={`${t('punch.out')}: ${name(e.personId)}`}>{t('punch.out')}</Button>
                       )}
-                      <Button mutates icon={PencilIcon} onClick={() => setEdit(e)}
+                      <Button icon={PencilIcon} onClick={() => setEdit(e)}
                         aria-label={`${t('common.edit')}: ${name(e.personId)} ${f.dateTime(e.startAt)}`}>{t('common.edit')}</Button>
-                      <Button mutates icon={TrashIcon} className="!text-alert" onClick={() => setDel(e)}
+                      <Button icon={TrashIcon} className="!text-alert" onClick={() => setDel(e)}
                         aria-label={`${t('common.delete')}: ${name(e.personId)} ${f.dateTime(e.startAt)}`}>{t('common.delete')}</Button>
                     </div>
                   </li>
