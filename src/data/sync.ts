@@ -20,6 +20,7 @@ export interface Arrived { name: string; payload: JobSharePayload; result: JobIm
 const ARRIVED = `${DB_NAME}.syncArrived`
 const LAST = `${DB_NAME}.syncLast`
 const readArrived = (): Arrived[] => { try { return JSON.parse(localStorage.getItem(ARRIVED) ?? '[]') as Arrived[] } catch { return [] } }
+const readLast = () => { try { return Number(localStorage.getItem(LAST)) || undefined } catch { return undefined } }
 const keepArrived = (a: Arrived[]) => { try { localStorage.setItem(ARRIVED, JSON.stringify(a)) } catch { /* storage full: shown until the app is closed */ } }
 
 interface SyncState {
@@ -39,7 +40,7 @@ interface SyncState {
   seen(): void
 }
 export const useSync = create<SyncState>((set) => ({
-  busy: false, offline: false, held: [], arrived: readArrived(), lastAt: Number(localStorage.getItem(LAST)) || undefined,
+  busy: false, offline: false, held: [], arrived: readArrived(), lastAt: readLast(),
   seen() { keepArrived([]); set({ arrived: [] }) },
 }))
 

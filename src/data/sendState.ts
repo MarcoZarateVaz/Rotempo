@@ -49,7 +49,7 @@ export function markSent(jobId: string, at: number) {
 export const changedAt = (jobId: string): number => read(CHANGED)[jobId] ?? 0
 
 /** Whether the lead was ever given this job. */
-export const wasSent = (jobId: string): boolean => jobId in read(SENT)
+export const wasSent = (jobId: string): boolean => Object.hasOwn(read(SENT), jobId)
 
 export function unsentIds(): Set<string> {
   if (cache.version === version) return cache.ids

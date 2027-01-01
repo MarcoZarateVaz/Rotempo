@@ -264,6 +264,10 @@ test('the manager sees the jobs of every team, and filters by team', async ({ br
   await boss.getByRole('dialog', { name: 'Filtros' }).getByRole('button', { name: /^Ver/ }).click()
   await expect(card('300109').getByTestId('job-card-team')).toHaveText('Sur')
   await expect(card('300108')).toHaveCount(0)
+  await boss.getByRole('button', { name: /^Filtros/ }).click()
+  await boss.getByRole('dialog', { name: 'Filtros' }).getByRole('button', { name: 'Quitar filtros' }).click()
+  await boss.getByRole('dialog', { name: 'Filtros' }).getByRole('button', { name: /^Ver/ }).click()
+  await expect(card('300108')).toHaveCount(1)
 })
 
 test('a job also sent by hand with sync on still goes through the server', async ({ browser }) => {
