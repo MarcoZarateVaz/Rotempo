@@ -3,6 +3,7 @@ import { useSettings } from '../stores/settingsStore'
 import type { Job } from '../domain/types'
 import { DB_NAME, db } from './db'
 import { NewerFileError } from './backup'
+import { renameOwner } from './device'
 import { buildJobShare, importJobShare, jobShareBytes, nameDoubts, readJobShare, type JobImportResult, type JobSharePayload } from './jobShare'
 import { changedAt, isFinished, markSent, unsentIds, wasSent } from './sendState'
 
@@ -60,11 +61,12 @@ const call = async (path: string, init: RequestInit = {}, timeout = 20_000) => {
 /** Photos over a slow connection. */
 const FILE_TIMEOUT = 10 * 60_000
 
+export interface ServerName { name: string; role: 'tech' | 'lead'; team?: string; all?: boolean }
 /** What this address answers to a code (or to none): no Rotempo server here, a code it doesn't know, or whose it is. */
-export async function askServer(code?: string): Promise<'none' | 'unknown' | { name: string; role: 'tech' | 'lead' }> {
+export async function askServer(code?: string): Promise<'none' | 'unknown' | ServerName> {
   try {
     const res = await fetch('./api/me', { cache: 'no-store', signal: AbortSignal.timeout(20_000), headers: code ? { authorization: `Bearer ${code}` } : {} })
-    const me = (await res.json()) as { app?: string; name: string; role: 'tech' | 'lead' }
+    const me = (await res.json()) as ServerName & { app?: string }
     return me.app !== 'rotempo' ? 'none' : res.ok ? me : 'unknown'
   } catch { return 'none' }
 }
@@ -195,6 +197,8 @@ export async function syncNow({ ask = false, all = false } = {}): Promise<void> 
         if (me.app !== 'rotempo') throw new Error('no server')
         const mine: Me = { phone: me.name, team: me.team, allTeams: me.all }
         useSync.setState(mine)
+        // Names are given on the server (1.66, Joker): a technician's phone takes its own from there.
+        if (deviceRole === 'tech' && me.name) await renameOwner(me.name)
         try { localStorage.setItem(ME, JSON.stringify(mine)) } catch { /* storage full: shown until the app is closed */ }
       }
       const problem = deviceRole === 'tech' ? await sendChanged(all) : await receive()

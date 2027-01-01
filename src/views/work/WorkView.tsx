@@ -131,7 +131,7 @@ function PunchBoard() {
         {!selected ? (
           <div className="card space-y-3">
             <p>{t('punch.noPeople')}</p>
-            <QuickAddPerson />
+            {useSettings.getState().settings.syncOn ? <p className="text-sm text-muted">{t('people.synced')}</p> : <QuickAddPerson />}
             <p className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border pt-3 text-sm text-muted">{t('guide.firstTime')} <GuideLink /></p>
           </div>
         ) : (

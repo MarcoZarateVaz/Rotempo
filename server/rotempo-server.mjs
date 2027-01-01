@@ -4,6 +4,7 @@
  * Un solo archivo, sin dependencias. Instalación: docs/SERVIDOR.md
  *
  *   node rotempo-server.mjs                     arranca
+ *   node rotempo-server.mjs agregar             pregunta paso a paso: puesto, equipo y nombre
  *   node rotempo-server.mjs agregar Marco tecnico   crea el código de un teléfono (tecnico | lider)
  *   node rotempo-server.mjs agregar Ana tecnico Norte   lo mismo, en un equipo: cada líder recibe solo lo de su equipo
  *   node rotempo-server.mjs agregar Sara gerente   como un líder, pero recibe lo de todos los equipos
@@ -19,6 +20,7 @@ import { createReadStream, createWriteStream, readFileSync } from 'node:fs'
 import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import http from 'node:http'
 import https from 'node:https'
+import { createInterface } from 'node:readline'
 import { extname, join, resolve, sep } from 'node:path'
 import { Transform } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
@@ -126,17 +128,54 @@ const stored = await devices()
 const list = stored.filter((d) => !d.gone)
 /** As it was written the first time: Norte and norte are one team. */
 const teamName = (team) => (!team || team === '-' ? undefined : stored.find((d) => same(d.team, team))?.team ?? team)
-if (cmd === 'agregar') {
-  const r = ROLES[role?.toLowerCase()]
-  if (!name || !r) throw new Error('Uso: agregar <nombre> <tecnico|lider|gerente> [equipo]')
-  const all = role.toLowerCase() === 'gerente'
-  if (all && group) throw new Error('El gerente recibe lo de todos los equipos: no lleva equipo.')
-  if (list.some((d) => d.name.toLowerCase() === name.toLowerCase())) throw new Error(`Ya existe ${name}. Quítalo primero, o usa otro nombre para su segundo teléfono.`)
+const addDevice = async ({ name, role, all, team }) => {
   const abc = 'ABCDEFGHJKMNPQRSTVWXYZ23456789' // without the ones that look alike
   let code = ''
   while (code.length < 20) for (const b of randomBytes(32)) if (b < 240 && code.length < 20) code += abc[b % abc.length]
-  await saveDevices([...stored, { id: randomUUID(), name, role: r, team: teamName(group), ...(all ? { all } : {}), hash: hash(code) }])
-  console.log(`Código de ${name}: ${code.match(/.{5}/g).join('-')}\nSolo se muestra esta vez. Escríbelo en Ajustes > Modo de trabajo.`)
+  await saveDevices([...(await devices()), { id: randomUUID(), name, role, team, ...(all ? { all } : {}), hash: hash(code) }])
+  console.log(`\nCódigo de ${name}: ${code.match(/.{5}/g).join('-')}\nSolo se muestra esta vez. Escríbelo en el aparato al abrir Rotempo por primera vez, o en Ajustes > Modo de trabajo.`)
+}
+/** `agregar` alone asks for everything, one phone after another (1.66, Joker). Ctrl+D leaves. */
+async function askDevices() {
+  const rl = createInterface({ input: process.stdin })
+  const lines = rl[Symbol.asyncIterator]()
+  const ask = async (text) => {
+    process.stdout.write(text)
+    const { value, done } = await lines.next()
+    if (done) { console.log('\nListo.'); process.exit(0) }
+    return value.trim()
+  }
+  const pick = { 1: 'gerente', 2: 'lider', 3: 'tecnico' }
+  do {
+    console.log('\nAgregar un aparato. ¿Quién lo va a usar?\n  1. Gerente (recibe lo de todos los equipos)\n  2. Líder\n  3. Técnico')
+    let kind
+    while (!kind) { const a = (await ask('Escribe 1, 2 o 3: ')).toLowerCase(); kind = pick[a] ?? (ROLES[a] && a) }
+    const all = kind === 'gerente'
+    let team
+    if (!all) {
+      const teams = [...new Set((await devices()).filter((d) => !d.gone && d.team).map((d) => d.team))]
+      if (teams.length) console.log(`\nEquipos:\n${teams.map((x, i) => `  ${i + 1}. ${x}`).join('\n')}`)
+      const a = await ask(teams.length ? 'Equipo (su número, o el nombre de uno nuevo; Enter = sin equipo): ' : '\nNombre del equipo (Enter = sin equipo): ')
+      team = teams[a - 1] ?? teams.find((x) => same(x, a)) ?? (a === '-' ? undefined : a || undefined)
+    }
+    let who = ''
+    while (!who) {
+      who = await ask('Nombre de la persona: ')
+      if ((await devices()).some((d) => !d.gone && same(d.name, who))) { console.log(`Ya existe ${who}. Usa otro nombre, también para su segundo aparato.`); who = '' }
+    }
+    await addDevice({ name: who, role: ROLES[kind], all, team })
+  } while (/^s/i.test(await ask('\n¿Agregar otro? (s/n): ')))
+  rl.close()
+}
+if (cmd === 'agregar' && !name) {
+  await askDevices()
+} else if (cmd === 'agregar') {
+  const r = ROLES[role?.toLowerCase()]
+  if (!r) throw new Error('Uso: agregar <nombre> <tecnico|lider|gerente> [equipo]. Con "agregar" solo, te lo pregunta paso a paso.')
+  const all = role.toLowerCase() === 'gerente'
+  if (all && group) throw new Error('El gerente recibe lo de todos los equipos: no lleva equipo.')
+  if (list.some((d) => d.name.toLowerCase() === name.toLowerCase())) throw new Error(`Ya existe ${name}. Quítalo primero, o usa otro nombre para su segundo teléfono.`)
+  await addDevice({ name, role: r, all, team: teamName(group) })
 } else if (cmd === 'renombrar') {
   const d = list.find((x) => same(x.name, name))
   if (!name || !role) throw new Error('Uso: renombrar <nombre> <nombre nuevo>')

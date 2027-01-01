@@ -24,7 +24,7 @@ const panel = (page: Page) => page.locator('section', { has: page.getByRole('hea
 async function turnOn(page: Page, code: string) {
   await page.goto('./#/admin/settings/mode')
   await panel(page).getByRole('button', { name: /^Sincronizado/ }).click()
-  await panel(page).getByLabel('Código de este teléfono').fill(code)
+  await panel(page).getByLabel('Parte 1 de 4').fill(code)
   await panel(page).getByRole('button', { name: 'Conectar' }).click()
 }
 async function work(page: Page, name: string, order: string) {
@@ -53,13 +53,31 @@ test('finished jobs reach the lead by themselves; a repeated name is asked, and 
   const anaCode = addPhone('Ana', 'tecnico')
   await turnOn(lead, anaCode)
   await expect(panel(lead).getByText(/es de un técnico \(Ana\)/)).toBeVisible()
-  await panel(lead).getByLabel('Código de este teléfono').fill(addPhone('Kevin', 'lider'))
+  await panel(lead).getByLabel('Parte 1 de 4').fill(addPhone('Kevin', 'lider'))
   await panel(lead).getByRole('button', { name: 'Conectar' }).click()
   await expect(panel(lead).getByRole('button', { name: /^Sincronizado/, pressed: true })).toBeVisible()
   await turnOn(ana, anaCode)
   await expect(panel(ana).getByText(/Última sincronización: \d/)).toBeVisible()
 
-  // Off and on again: one tap, no code.
+  // Locked: the mode, the name and starting over need the code of the phone (1.66).
+  await expect(panel(ana).getByRole('button', { name: /^Sin internet/ })).toBeDisabled()
+  await ana.goto('./#/admin/settings/phone')
+  await expect(ana.getByText('se asignan en el servidor')).toBeVisible()
+  await expect(ana.getByRole('button', { name: /^Cambiar/ })).toHaveCount(0)
+  await ana.goto('./#/admin/settings/backup')
+  await expect(ana.getByText('primero sal del modo Sincronizado')).toBeVisible()
+  await expect(ana.getByRole('button', { name: 'Borrar todo' })).toHaveCount(0)
+  await lead.goto('./#/admin/people')
+  await expect(lead.getByText('llegan del servidor')).toBeVisible()
+  await expect(lead.getByRole('button', { name: 'Agregar persona' })).toHaveCount(0)
+  await ana.goto('./#/admin/settings/mode')
+  await panel(ana).getByRole('button', { name: 'Cambiar modo o código' }).click()
+  await panel(ana).getByLabel('Parte 1 de 4').fill('AAAAA-AAAAA-AAAAA-AAAAA')
+  await panel(ana).getByRole('button', { name: 'Continuar' }).click()
+  await expect(panel(ana).getByText('Ese no es el código')).toBeVisible()
+  await panel(ana).getByLabel('Parte 1 de 4').fill(anaCode.toLowerCase())
+  await panel(ana).getByRole('button', { name: 'Continuar' }).click()
+  // Off and on again, without the code.
   await panel(ana).getByRole('button', { name: /^Sin internet/ }).click()
   await panel(ana).getByRole('button', { name: /^Sincronizado/ }).click()
   await expect(panel(ana).getByRole('button', { name: /^Sincronizado/, pressed: true })).toBeVisible()
@@ -82,12 +100,12 @@ test('finished jobs reach the lead by themselves; a repeated name is asked, and 
   await done.getByRole('button', { name: 'Cerrar' }).click()
   await expect(lead.getByTestId('sync-arrived')).toBeHidden()
 
-  // Two called Juan: the second waits for the lead's answer.
+  // Two called Juan but for the accent: the second waits for the lead's answer.
   await turnOn(juan, addPhone('Juan', 'tecnico'))
   await work(juan, 'Juan', '300102')
   await juan.goto('./#/work')
-  await turnOn(juan2, addPhone('Juan 2', 'tecnico'))
-  await work(juan2, 'Juan', '300103')
+  await turnOn(juan2, addPhone('Juán', 'tecnico'))
+  await work(juan2, 'Juán', '300103')
   await juan2.goto('./#/work')
   await expect(juan.getByTestId('to-send')).toBeHidden({ timeout: 45_000 })
   await look(lead)
@@ -142,10 +160,9 @@ test('an open job reaches the lead with every change; the floating button refres
   await expect(async () => { await refresh(lead).click(); await expect(card.getByTestId('working-now')).toContainText('Ana trabaja en esto desde', { timeout: 1000 }) }).toPass({ timeout: 15_000 })
   await expect(card.getByTestId('job-card-stage')).toContainText(/Etapa: \S/)
   // A new name on their phone is still the same person for the lead.
+  cli('renombrar', 'Ana', 'Anita')
   await ana.goto('./#/admin/settings/phone')
-  await ana.getByRole('button', { name: 'Cambiar mi nombre' }).click()
-  await ana.getByLabel('Tu nombre').fill('Anita')
-  await ana.getByRole('button', { name: 'Guardar' }).click()
+  await refresh(ana).click()
   await expect(ana.getByText('Técnico: Anita')).toBeVisible()
   await openControl(ana, '300105')
   // Nothing to look at: no notice for a job that goes on.
@@ -214,6 +231,46 @@ test('a job deleted by a technician: the lead is told, and keeps it or deletes i
   await ana.getByRole('button', { name: /^Restaurar: / }).click()
   await sync(async () => { await expect(card('300107')).toHaveCount(1, { timeout: 1000 }) })
   await expect(notice).toBeHidden()
+})
+
+test('a new phone is set up with its code: role, name and team come from the server', async ({ browser }) => {
+  // Asked step by step: technician of Norte, a lead of that team by its number, and a manager without one.
+  const out = execFileSync(process.execPath, ['server/rotempo-server.mjs', 'agregar'], { env, input: '3\nNorte\nAna López\ns\n2\n1\nana lópez\nKevin\ns\n9\n1\nSara\nn\n' }).toString()
+  const codes = [...out.matchAll(/: ([A-Z0-9-]{23})/g)].map((m) => m[1]!)
+  expect(cli('lista')).toContain('Ana López\ttécnico\tNorte\nKevin\tlíder\tNorte\nSara\tgerente\ttodos los equipos')
+  const start = async () => {
+    const page = await (await browser.newContext({ baseURL: base, serviceWorkers: 'block' })).newPage()
+    await page.goto('./')
+    await page.getByRole('button', { name: 'Español' }).click()
+    await page.getByRole('button', { name: 'Siguiente' }).click()
+    await page.getByRole('button', { name: /^Sincronizado/ }).click()
+    return page
+  }
+  const ana = await start()
+  const box = (n: number) => ana.getByLabel(`Parte ${n} de 4`)
+  await box(1).click()
+  // Each full box goes on to the next; deleting in an empty one goes back.
+  await ana.keyboard.type(codes[0]!.replaceAll('-', '').slice(0, 10).toLowerCase())
+  await expect(box(3)).toBeFocused()
+  await ana.keyboard.press('Backspace')
+  await expect(box(2)).toBeFocused()
+  await box(3).click()
+  await ana.keyboard.type(codes[0]!.replaceAll('-', '').slice(10))
+  for (const n of [1, 2, 3, 4]) await expect(box(n)).toHaveValue(codes[0]!.split('-')[n - 1]!)
+  await ana.keyboard.press('Enter')
+  await expect(ana.getByRole('status')).toContainText(/Ana López.*Técnico.*Equipo: Norte/s)
+  await ana.getByRole('button', { name: 'Siguiente' }).click()
+  await typePin(ana, PIN)
+  await expect(ana.getByRole('heading', { name: 'Confirma tu PIN' })).toBeVisible()
+  await typePin(ana, PIN)
+  await ana.getByRole('button', { name: 'Empezar' }).click()
+  await expect(ana.getByTestId('sync-team')).toHaveText('Norte')
+  await ana.goto('./#/admin/settings/phone')
+  await expect(ana.getByText('Técnico: Ana López')).toBeVisible()
+  const boss = await start()
+  await boss.getByLabel('Parte 1 de 4').fill(codes[2]!)
+  await boss.getByRole('button', { name: 'Conectar' }).click()
+  await expect(boss.getByRole('status')).toContainText(/Sara.*(Gerente|Manager).*Todos los equipos/s)
 })
 
 test('teams: each lead gets only what their technicians send', async () => {
@@ -322,5 +379,5 @@ test('without a sync server the button says so and nothing changes', async ({ pa
   page.on('request', (r) => { if (r.url().includes('/api/')) calls.push(r.url()) })
   await page.waitForTimeout(21_000)
   expect(calls).toEqual([])
-  await expect(panel(page).getByLabel('Código de este teléfono')).toBeHidden()
+  await expect(panel(page).getByLabel('Parte 1 de 4')).toBeHidden()
 })

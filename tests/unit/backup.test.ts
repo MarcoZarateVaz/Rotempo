@@ -27,6 +27,14 @@ describe('encrypted backup', () => {
     expect((await b.settings.get('app'))?.setupCompleted).toBe(true)
   })
 
+  it('a synced phone keeps whose it is, whatever the backup says (1.66)', async () => {
+    const a = await freshDb(), b = await freshDb()
+    await a.settings.update('app', { deviceRole: 'lead', syncOn: false })
+    await b.settings.update('app', { deviceRole: 'tech', syncOn: true, syncCode: 'MIO' })
+    await restoreBackup(b, await readBackup(await createBackup(a, 'x'), 'x'), 'replace')
+    expect(await b.settings.get('app')).toMatchObject({ deviceRole: 'tech', syncOn: true, syncCode: 'MIO' })
+  })
+
   it('a data-only backup has no photos, and replacing with it keeps the photos already on the device', async () => {
     const a = await freshDb()
     await loadDemoData(a)

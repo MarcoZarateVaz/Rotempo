@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useSettings } from '../../stores/settingsStore'
 import { repos } from '../../data/repositories'
 import type { Person, PersonRole } from '../../domain/types'
 import { defaultCountsForStats } from '../../data/repositories/peopleRepo'
@@ -13,6 +14,8 @@ import { QuickAddPerson, ROLES } from './QuickAddPerson'
 export function PeoplePage() {
   const { t } = useTranslation()
   const people = useLiveQuery(() => repos.people.list(), [])
+  // Names come from the server (1.66, Joker): here nobody is added, renamed or removed.
+  const synced = useSettings((s) => !!s.settings.syncOn)
   const [del, setDel] = useState<Person | null>(null)
   if (!people) return null
   return (
@@ -22,16 +25,16 @@ export function PeoplePage() {
         <p className="text-muted">{t('people.help')}</p>
       </div>
       <section className="card">
-        <QuickAddPerson />
+        {synced ? <p className="text-sm text-muted">{t('people.synced')}</p> : <QuickAddPerson />}
       </section>
       <section className="card">
         {!people.length && <p className="text-muted">{t('people.none')}</p>}
         <ul className="divide-y divide-border">
           {people.map((p) => (
             <li key={p.id} className={`grid gap-3 py-3 sm:grid-cols-[minmax(0,1fr)_11rem_auto_auto_auto] sm:items-center ${p.active ? '' : 'opacity-60'}`}>
-              <input aria-label={t('people.name')} className="input font-medium" defaultValue={p.name}
-                onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== p.name) void repos.people.update(p.id, { name: v }) }} />
-              <select aria-label={t('people.role')} className="input" value={p.role}
+              {synced ? <p className="font-medium">{p.name}</p> : <input aria-label={t('people.name')} className="input font-medium" defaultValue={p.name}
+                onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== p.name) void repos.people.update(p.id, { name: v }) }} />}
+              <select aria-label={t('people.role')} className="input" disabled={synced} value={p.role}
                 onChange={(e) => { const role = e.target.value as PersonRole; void repos.people.update(p.id, { role, countsForStats: defaultCountsForStats(role) }) }}>
                 {ROLES.map((r) => <option key={r} value={r}>{t(`people.roles.${r}`)}</option>)}
               </select>
@@ -43,7 +46,7 @@ export function PeoplePage() {
                 <input type="checkbox" className="h-5 w-5" checked={p.active} onChange={(e) => void repos.people.update(p.id, { active: e.target.checked })} />
                 {t('people.active')}
               </label>
-              <Button variant="ghost" icon={TrashIcon} className="!text-alert" onClick={() => setDel(p)} aria-label={`${t('common.delete')}: ${p.name}`} />
+              {!synced && <Button variant="ghost" icon={TrashIcon} className="!text-alert" onClick={() => setDel(p)} aria-label={`${t('common.delete')}: ${p.name}`} />}
               {p.shift && <p className="text-sm text-muted sm:col-span-full sm:-mt-2">{t('people.shift', { start: p.shift.start, end: p.shift.end })}</p>}
             </li>
           ))}

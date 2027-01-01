@@ -251,7 +251,9 @@ export async function restoreBackup(db: RotempoDB, payload: BackupPayload, mode:
         if (table.name === 'settings') {
           const local = (await table.get('app')) as Record<string, Json> | undefined
           const remote = incoming[0] as Record<string, Json> | undefined
-          if (remote) await table.put({ ...remote, setupCompleted: true, language: local?.language ?? remote.language })
+          if (remote) await table.put({ ...remote, setupCompleted: true, language: local?.language ?? remote.language,
+            // Synced: whose phone it is was given on the server, and a backup doesn't change it (1.66).
+            ...(local?.syncOn ? { syncOn: true, syncCode: local.syncCode!, deviceRole: local.deviceRole! } : {}) })
           continue
         }
         await table.clear()

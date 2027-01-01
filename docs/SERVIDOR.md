@@ -47,7 +47,13 @@ Cada trabajo viaja completo, con sus horas, fotos, cliente y mediciones, cada ve
 
 ## Un código por teléfono
 
-Con la misma `ROTEMPO_DATA` que usa el servidor:
+Con la misma `ROTEMPO_DATA` que usa el servidor. Lo más fácil es dejar que pregunte (1.66):
+
+```bash
+node server/rotempo-server.mjs agregar
+```
+
+Pide el puesto (gerente, líder o técnico), el equipo y el nombre, y muestra el código. Luego ofrece agregar otro. También se puede todo en una línea:
 
 ```bash
 node server/rotempo-server.mjs agregar Marco tecnico
@@ -57,7 +63,7 @@ node server/rotempo-server.mjs renombrar Marco Junior
 node server/rotempo-server.mjs quitar Marco
 ```
 
-`agregar` muestra el código una sola vez; el servidor solo guarda su huella. Un técnico solo puede mandar lo suyo, y solo un líder puede leer. **Si se pierde un teléfono o alguien se va, usa `quitar`:** deja de entrar en ese momento, y lo que ya mandó se conserva. `renombrar` cambia el nombre con el que el servidor conoce un aparato, sin darle otro código (1.66).
+`agregar` muestra el código una sola vez; el servidor solo guarda su huella. Un técnico solo puede mandar lo suyo, y solo un líder puede leer. **Si se pierde un teléfono o alguien se va, usa `quitar`:** deja de entrar en ese momento, y lo que ya mandó se conserva. `renombrar` cambia el nombre sin dar otro código, y el aparato lo toma solo (1.66).
 
 ### Varios equipos
 
@@ -80,7 +86,9 @@ node server/rotempo-server.mjs equipo Marco Norte
 
 1. Abre Rotempo en la dirección nueva e instálala.
 2. Si ese teléfono ya usaba Rotempo en otra dirección, sus datos no se pasan solos. Crea un respaldo **con fotos** en la app vieja e impórtalo en la nueva con **Reemplazar todo**.
-3. Ve a **Ajustes > Modo de trabajo** y toca **Sincronizado**. Pide el código solo la primera vez.
+3. En un aparato nuevo, los pasos iniciales preguntan cómo va a trabajar: elige **Sincronizado** y escribe su código. El nombre, el puesto y el equipo salen del servidor (1.66). Si ya usaba Rotempo ahí, ve a **Ajustes > Modo de trabajo**.
+
+En el modo Sincronizado, quien usa el aparato no puede cambiar su nombre, puesto, equipo ni personal, ni borrar todo. Para cambiar el modo o el código hay que escribir el código que tiene ese aparato: guárdalo. Si se pierde, usa `quitar` y el aparato deja poner uno nuevo.
 
 Conviene activar primero al líder, luego a un técnico, y probar con un trabajo antes de seguir con los demás.
 
