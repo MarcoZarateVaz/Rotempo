@@ -1257,7 +1257,10 @@
     "pickYourself": "Elige tu nombre de la lista o escríbelo.",
     "save": "Guardar",
     "hello": "Hola, {{name}}",
-    "newVersion": "Novedad: ahora cada técnico marca su tiempo en su propio teléfono."
+    "newVersion": "Novedad: ahora cada técnico marca su tiempo en su propio teléfono.",
+    "rename": "Cambiar mi nombre",
+    "renameHelp": "Tus horas siguen siendo tuyas. El líder ve el nombre nuevo con el siguiente cambio que le llegue de ti.",
+    "nameTaken": "Ya hay alguien con ese nombre en este teléfono."
   },
   "shop": {
     "summary": "Resumen",
@@ -1562,6 +1565,9 @@
       "others": "También se van las horas de {{names}}."
     },
     "team": "Equipo: {{team}}",
-    "allTeams": "Gerente: recibe lo de todos los equipos."
+    "allTeams": "Gerente: recibe lo de todos los equipos.",
+    "phone": "En el servidor, este aparato es {{name}}.",
+    "noTeam": "sin equipo",
+    "every": "Todos los equipos"
   }
 }

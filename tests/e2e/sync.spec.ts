@@ -140,11 +140,20 @@ test('an open job reaches the lead with every change; the floating button refres
   const card = lead.getByTestId('job-card').filter({ hasText: 'WO-300105' })
   // The technician's upload may still be on its way.
   await expect(async () => { await refresh(lead).click(); await expect(card.getByTestId('working-now')).toContainText('Ana trabaja en esto desde', { timeout: 1000 }) }).toPass({ timeout: 15_000 })
+  await expect(card.getByTestId('job-card-stage')).toContainText(/Etapa: \S/)
+  // A new name on their phone is still the same person for the lead.
+  await ana.goto('./#/admin/settings/phone')
+  await ana.getByRole('button', { name: 'Cambiar mi nombre' }).click()
+  await ana.getByLabel('Tu nombre').fill('Anita')
+  await ana.getByRole('button', { name: 'Guardar' }).click()
+  await expect(ana.getByText('Técnico: Anita')).toBeVisible()
+  await openControl(ana, '300105')
   // Nothing to look at: no notice for a job that goes on.
   await expect(lead.getByTestId('sync-arrived')).toBeHidden()
   // Out again, and nobody touches a button: it gets there too.
-  await ana.getByRole('button', { name: 'Salida: Ana' }).click()
+  await ana.getByRole('button', { name: 'Salida: Anita' }).click()
   await expect(card.getByTestId('working-now')).toBeHidden({ timeout: 70_000 })
+  await expect(card.getByTestId('job-card-crew')).toHaveText(/Anita$/)
   await expect(card).toHaveCount(1)
   await expect(lead.getByText('Abiertos 1')).toBeVisible()
 })
@@ -228,6 +237,13 @@ test('teams: each lead gets only what their technicians send', async () => {
   expect((await api('Luis', `jobs/${key}`)).status).toBe(403)
   expect(await (await api('Ana', 'me')).json()).toMatchObject({ team: 'Norte' })
 
+  // Another name, same code and same folder.
+  expect(cli('renombrar', 'ana', 'Anita')).toContain('Su código es el mismo')
+  expect(() => cli('renombrar', 'Anita', 'juan')).toThrow()
+  expect(await (await api('Ana', 'me')).json()).toMatchObject({ name: 'Anita', team: 'Norte' })
+  expect(await jobs('Kevin')).toEqual(['a1'])
+  cli('renombrar', 'Anita', 'Ana')
+
   // To another team with the same code: what was sent before stays where it was.
   expect(cli('equipo', 'ana', 'SUR')).toContain('en el equipo Sur')
   await send('Ana', 'a2')
@@ -246,9 +262,11 @@ test('the manager sees the jobs of every team, and filters by team', async ({ br
   const code = (...args: string[]) => /: ([A-Z0-9-]{23})/.exec(cli('agregar', ...args))![1]!
   await turnOn(ana, code('Ana', 'tecnico', 'Norte'))
   await expect(panel(ana)).toContainText('Equipo: Norte')
+  await expect(ana.getByTestId('sync-team')).toHaveText('Norte')
   await turnOn(juan, code('Juan', 'tecnico', 'Sur'))
   await turnOn(boss, code('Sara', 'gerente'))
   await expect(panel(boss)).toContainText('todos los equipos')
+  await expect(boss.getByTestId('sync-team')).toHaveText('Todos los equipos')
   await work(ana, 'Ana', '300108')
   await work(juan, 'Juan', '300109')
   await boss.goto('./#/admin/jobs')

@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.66.0] - 2027-01-01 · Etapa y equipo a la vista
+
+### Agregado
+- **Etapa actual en la lista de Trabajos:** cada trabajo empezado dice en qué etapa va, o cuál sigue si la anterior ya se terminó. En una orden con varias piezas, cada pieza dice la suya.
+- **Nombre del equipo:** en el botón **Actualizar** de cada aparato. El gerente ve **Todos los equipos**. **Ajustes > Modo de trabajo** dice también cómo se llama el aparato en el servidor.
+- **Cambiar mi nombre,** en Ajustes > Este teléfono, para el técnico. Sus horas siguen siendo suyas, y el líder ve el nombre nuevo con el siguiente cambio que le llegue. Un nombre que el líder haya escrito en Personal se queda como está.
+- **Servidor:** `renombrar` le cambia el nombre a un aparato sin cambiar su código ([cómo](docs/SERVIDOR.md)).
+
 ## [1.65.0] - 2027-01-01 · Todo se sincroniza al momento
 
 ### Agregado

@@ -1257,7 +1257,10 @@
     "pickYourself": "Pick your name from the list or type it.",
     "save": "Save",
     "hello": "Hi, {{name}}",
-    "newVersion": "New: each technician now tracks their own time on their own phone."
+    "newVersion": "New: each technician now tracks their own time on their own phone.",
+    "rename": "Change my name",
+    "renameHelp": "Your hours stay yours. The lead sees the new name with the next change that arrives from you.",
+    "nameTaken": "Someone on this phone already has that name."
   },
   "shop": {
     "summary": "Summary",
@@ -1562,6 +1565,9 @@
       "others": "The hours of {{names}} go too."
     },
     "team": "Team: {{team}}",
-    "allTeams": "Manager: gets what every team sends."
+    "allTeams": "Manager: gets what every team sends.",
+    "phone": "On the server, this device is {{name}}.",
+    "noTeam": "no team",
+    "every": "All teams"
   }
 }

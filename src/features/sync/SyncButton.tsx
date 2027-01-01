@@ -8,7 +8,8 @@ import { RefreshIcon } from '../../ui/icons'
 export function SyncButton({ lift, inDial }: { lift?: boolean; inDial?: boolean }) {
   const { t } = useTranslation()
   const f = useFormat()
-  const { busy, lastAt, offline, problem } = useSync()
+  const { busy, lastAt, offline, problem, team, allTeams } = useSync()
+  const group = allTeams ? t('sync.every') : team
   if (!useSettings((s) => s.settings.syncOn)) return null
   const bad = offline || !!problem
   const label = busy ? t('sync.busy') : offline ? t('sync.noNet') : problem ? t('sync.check') : t('sync.refresh')
@@ -18,7 +19,7 @@ export function SyncButton({ lift, inDial }: { lift?: boolean; inDial?: boolean 
       <RefreshIcon size={20} aria-hidden className={`shrink-0 ${bad ? 'text-warn' : 'text-accent'} ${busy ? 'animate-spin motion-reduce:animate-none' : ''}`} />
       <span className="leading-tight">
         <span className={inDial ? 'sr-only' : 'block text-sm font-semibold'}>{label}</span>
-        <span className="block text-[0.8125rem] tabular-nums text-muted">{inDial ? <><span className="sr-only">{t('sync.lastShort', { time: '' })}</span>{lastAt ? f.moment(lastAt) : t('sync.never')}</> : t('sync.lastShort', { time: lastAt ? f.moment(lastAt) : t('sync.never') })}</span>
+        <span className="block text-[0.8125rem] tabular-nums text-muted">{inDial ? <><span className="sr-only">{t('sync.lastShort', { time: '' })}</span>{lastAt ? f.moment(lastAt) : t('sync.never')}</> : <span className="flex">{group && <><span className="max-w-36 truncate font-semibold text-text" data-testid="sync-team">{group}</span><span aria-hidden className="px-1">·</span></>}{t('sync.lastShort', { time: lastAt ? f.moment(lastAt) : t('sync.never') })}</span>}</span>
       </span>
     </button>
   )

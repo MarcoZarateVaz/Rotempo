@@ -50,6 +50,7 @@ export function JobsList() {
     entries: await db.timeEntries.toArray(),
     items: await db.jobItems.toArray(),
     people: await db.people.toArray(),
+    stages: (await db.jobStages.toArray()).filter((s) => !s.deletedAt).sort((a, b) => a.order - b.order),
   }), [])
 
   const { rows, open } = useMemo(() => {
@@ -94,6 +95,14 @@ export function JobsList() {
     return { rows, open: [...cards.values()].filter((c) => isOpen(c[0]!)).length }
   }, [data, q, status, typeId, team, from, to, names, schedule, tech, unsent])
 
+  /** Where an unfinished job is (1.66, Joker): the stages started, or the one that comes next. Nothing before it starts. */
+  const stageOf = (j: Job) => {
+    if (isFinished(j) || j.timingMode !== 'stages') return ''
+    const own = data?.stages.filter((s) => s.jobId === j.id) ?? []
+    const active = own.filter((s) => s.status === 'active'), next = own.find((s) => s.status === 'pending')
+    if (active.length) return active.map((s) => names.stage(s.stageTemplateId)).join(', ')
+    return next && own.some((s) => s.status === 'done') ? t('jobs.nextStage', { stage: names.stage(next.stageTemplateId) }) : ''
+  }
   const teams = [...new Set(data?.jobs.flatMap(teamsOf))].sort()
   const chips = [['open', `${t('jobs.openOnly')} ${open}`], ['done', t('jobs.chipDone')], ['shipped', t('jobs.chipShipped')], ['', t('common.all')]] as const
   // How many choices of the filter window are on (a status that has its own chip is not one of them).
@@ -193,13 +202,14 @@ export function JobsList() {
                     <li key={j.id}>
                       <Link to={`/admin/jobs/${j.id}`} className="-mx-2 flex min-h-12 items-center justify-between gap-3 rounded-lg px-2 py-2 hover:bg-surface-3">
                         <span className="min-w-0 break-words"><span className="font-semibold" data-testid="job-card-title">{names.jobTitle(j)}</span>{j.isRework ? ` · ${t('jobs.reworkTag')}` : ''}
-                          <span className="block text-sm text-muted">{j.status === 'received' ? t('sides.notStarted') : t(`status.${j.status}`)}</span></span>
+                          <span className="block text-sm text-muted">{j.status === 'received' ? t('sides.notStarted') : t(`status.${j.status}`)}{stageOf(j) && ` · ${stageOf(j)}`}</span></span>
                         <span className="shrink-0 tabular-nums">{formatHours(ms, f.locale)}</span>
                       </Link>
                     </li>
                   ))}
                 </ul>
               ) : null}
+              {sides.length === 1 && stageOf(job) && <p className="mt-1 break-words text-sm" data-testid="job-card-stage"><span className="text-muted">{t('punch.stage')}: </span><b className="font-semibold">{stageOf(job)}</b></p>}
               {!tech && <WorkingNow jobs={sides.map((s) => s.job)} />}
               {/* One line: the piece and who worked on it, with the time at the end. When it arrived is on the job's page. */}
               <div className="mt-1 flex items-end justify-between gap-3">

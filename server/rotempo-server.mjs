@@ -8,6 +8,7 @@
  *   node rotempo-server.mjs agregar Ana tecnico Norte   lo mismo, en un equipo: cada líder recibe solo lo de su equipo
  *   node rotempo-server.mjs agregar Sara gerente   como un líder, pero recibe lo de todos los equipos
  *   node rotempo-server.mjs equipo Marco Norte  lo cambia de equipo, con el mismo código ("-" lo deja sin equipo)
+ *   node rotempo-server.mjs renombrar Marco Junior  le cambia el nombre, con el mismo código
  *   node rotempo-server.mjs quitar Marco        ese teléfono deja de entrar
  *   node rotempo-server.mjs lista
  *
@@ -136,6 +137,13 @@ if (cmd === 'agregar') {
   while (code.length < 20) for (const b of randomBytes(32)) if (b < 240 && code.length < 20) code += abc[b % abc.length]
   await saveDevices([...stored, { id: randomUUID(), name, role: r, team: teamName(group), ...(all ? { all } : {}), hash: hash(code) }])
   console.log(`Código de ${name}: ${code.match(/.{5}/g).join('-')}\nSolo se muestra esta vez. Escríbelo en Ajustes > Modo de trabajo.`)
+} else if (cmd === 'renombrar') {
+  const d = list.find((x) => same(x.name, name))
+  if (!name || !role) throw new Error('Uso: renombrar <nombre> <nombre nuevo>')
+  if (!d) throw new Error(`No existe ${name}`)
+  if (list.some((x) => x !== d && same(x.name, role))) throw new Error(`Ya existe ${role}. Usa otro nombre.`)
+  await saveDevices(stored.map((x) => (x === d ? { ...d, name: role } : x)))
+  console.log(`${d.name} ahora se llama ${role}. Su código es el mismo.`)
 } else if (cmd === 'quitar') {
   if (!list.some((d) => same(d.name, name))) throw new Error(`No existe ${name}`)
   await saveDevices(stored.map((d) => (!d.gone && same(d.name, name) ? formerly(d) : d)))
@@ -155,7 +163,7 @@ if (cmd === 'agregar') {
   if (!same(d.team, team)) await saveDevices([...stored.map((x) => (x === d ? formerly(d) : x)), { ...d, id: randomUUID(), team }])
   console.log(`${d.name} está ${team ? `en el equipo ${team}` : 'sin equipo'}. Su código es el mismo.`)
 } else if (cmd) {
-  throw new Error(`No conozco "${cmd}". Usa: agregar, equipo, quitar o lista.`)
+  throw new Error(`No conozco "${cmd}". Usa: agregar, renombrar, equipo, quitar o lista.`)
 } else {
   const { TLS_CERT, TLS_KEY, PORT = '8080', HOST = '127.0.0.1' } = process.env
   const handler = (req, res) => serve(req, res).catch((e) => {

@@ -53,10 +53,11 @@ Con la misma `ROTEMPO_DATA` que usa el servidor:
 node server/rotempo-server.mjs agregar Marco tecnico
 node server/rotempo-server.mjs agregar Kevin lider
 node server/rotempo-server.mjs lista
+node server/rotempo-server.mjs renombrar Marco Junior
 node server/rotempo-server.mjs quitar Marco
 ```
 
-`agregar` muestra el código una sola vez; el servidor solo guarda su huella. Un técnico solo puede mandar lo suyo, y solo un líder puede leer. **Si se pierde un teléfono o alguien se va, usa `quitar`:** deja de entrar en ese momento, y lo que ya mandó se conserva.
+`agregar` muestra el código una sola vez; el servidor solo guarda su huella. Un técnico solo puede mandar lo suyo, y solo un líder puede leer. **Si se pierde un teléfono o alguien se va, usa `quitar`:** deja de entrar en ese momento, y lo que ya mandó se conserva. `renombrar` cambia el nombre con el que el servidor conoce un aparato, sin darle otro código (1.66).
 
 ### Varios equipos
 
@@ -72,6 +73,7 @@ node server/rotempo-server.mjs equipo Marco Norte
 - `equipo` cambia a alguien que ya tenía código, sin darle otro. Lo que un técnico mandó antes se queda con el equipo anterior; lo que cambie desde ese momento va al nuevo.
 - Los que no tienen equipo forman uno entre ellos, así que sin equipos todo sigue igual. Con `-` en lugar del nombre, alguien vuelve a quedar sin equipo.
 - Para el gerente: `agregar Sara gerente`. Recibe lo de todos los equipos, y en **Trabajos** ve de qué equipo es cada uno y puede filtrar. En su teléfono elige **Soy líder**. Lo que cambie o borre ahí no les llega a los líderes.
+- Cada aparato muestra su equipo en el botón **Actualizar**, y el nombre que le da el servidor en **Ajustes > Modo de trabajo** (1.66). Un cambio se ve al abrir la app o al tocar **Actualizar**.
 - `lista` avisa si un equipo se quedó sin líder.
 
 ## Activarlo en cada teléfono
