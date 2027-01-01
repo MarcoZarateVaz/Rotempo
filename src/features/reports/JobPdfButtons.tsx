@@ -27,7 +27,7 @@ export function JobPdfButtons({ jobId, title, compact, db, onDone }: { jobId: st
       .finally(() => setDownloading(false))
   }
   const busy = downloading || share.busy
-  const cls = compact ? 'min-h-14 px-3' : ''
+  const cls = compact ? 'px-3' : ''
   const shareLabel = share.ready ? t('pdf.shareNow') : t('pdf.share')
   return (
     <>

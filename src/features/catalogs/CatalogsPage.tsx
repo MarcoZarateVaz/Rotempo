@@ -1,6 +1,6 @@
 import { SlidingMark } from '../../ui/Moving'
 import { useEffect, useState } from 'react'
-import { CheckIcon, DownIcon, PencilIcon, UpIcon } from '../../ui/icons'
+import { CheckIcon, DownIcon, PencilIcon, TrashIcon, UpIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
 import { useLiveQuery } from 'dexie-react-hooks'
 import type { Table } from 'dexie'
@@ -23,11 +23,11 @@ export function CatalogsPage() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t('catalogs.title')}</h1>
-      <div role="tablist" className="relative flex flex-wrap gap-2">
-        <SlidingMark id="catalogs" className="z-[1] rounded-lg bg-accent" />
+      <div role="tablist" className="pills">
+        <SlidingMark id="catalogs" className="rounded-full bg-text" />
         {tabs.map((x) => (
           <button key={x} role="tab" aria-selected={tab === x} onClick={() => setTab(x)}
-            className={`relative min-h-11 rounded-lg border px-3 text-sm transition-colors ${tab === x ? 'z-[2] border-transparent text-on-accent' : 'border-border bg-surface-2'}`}>
+            className="pill">
             {t(`catalogs.tabs.${x}`)}
           </button>
         ))}
@@ -63,7 +63,7 @@ function CatalogEditor({ table, kind, withCategory }: { table: Table<CatalogItem
   return (
     <section className="card space-y-2">
       <p className="text-sm text-muted">{t('catalogs.help')}</p>
-      <ul className="divide-y divide-border">
+      <ul className="cascade divide-y divide-border">
         {items.map((it, i) => (
           <li key={it.id} className="flex flex-wrap items-center gap-2 py-2">
             <input className="input min-w-40 flex-1" aria-label={t('catalogs.name')} defaultValue={label(it)}
@@ -77,10 +77,10 @@ function CatalogEditor({ table, kind, withCategory }: { table: Table<CatalogItem
                 <option value="nonWorking">{t('catalogs.nonWorking')}</option>
               </select>
             )}
-            <label className="flex items-center gap-1 text-sm"><input type="checkbox" checked={it.active} onChange={(e) => void save(it, { active: e.target.checked })} />{t('catalogs.active')}</label>
+            <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={it.active} onChange={(e) => void save(it, { active: e.target.checked })} />{t('catalogs.active')}</label>
             <Button variant="ghost" className="px-2.5" aria-label={t('catalogs.up')} disabled={i === 0} onClick={() => void move(i, -1)}><UpIcon size={18} /></Button>
             <Button variant="ghost" className="px-2.5" aria-label={t('catalogs.down')} disabled={i === items.length - 1} onClick={() => void move(i, 1)}><DownIcon size={18} /></Button>
-            <Button variant="ghost" className="!text-alert" onClick={() => void save(it, { deletedAt: now() })}>{t('common.delete')}</Button>
+            <Button variant="ghost" icon={TrashIcon} className="ml-auto px-2.5 !text-alert" aria-label={`${t('common.delete')}: ${label(it)}`} onClick={() => void save(it, { deletedAt: now() })} />
           </li>
         ))}
       </ul>
@@ -103,7 +103,7 @@ function CatalogEditor({ table, kind, withCategory }: { table: Table<CatalogItem
 function NameButton({ name, onClick }: { name: string; onClick: () => void }) {
   const { t } = useTranslation()
   return (
-    <button type="button" onClick={onClick} aria-label={t('names.editName', { name })} className="flex min-h-11 min-w-40 flex-1 items-center gap-2 rounded-lg px-2 text-left hover:bg-surface-3">
+    <button type="button" onClick={onClick} aria-label={t('names.editName', { name })} className="flex min-h-11 min-w-40 flex-1 items-center gap-2 rounded-lg px-2 text-left transition-colors hover:bg-surface-3">
       <span className="min-w-0 flex-1 break-words font-medium">{name}</span>
       <PencilIcon size={18} className="shrink-0 text-muted" />
     </button>
@@ -122,13 +122,13 @@ function ModelsEditor() {
   if (!models) return null
   return (
     <section className="card space-y-2">
-      <ul className="divide-y divide-border">
+      <ul className="cascade divide-y divide-border">
         {models.map((m) => (
           <li key={m.id} className="flex flex-wrap items-center gap-2 py-2">
             <span className="w-32 text-sm text-muted">{names.jobType(m.jobTypeId)}</span>
             <NameButton name={m.name} onClick={() => setEditing(m.id)} />
             <input className="input w-24" placeholder={t('catalogs.code')} aria-label={t('catalogs.code')} defaultValue={m.code ?? ''} onBlur={(e) => void db.models.update(m.id, { code: e.target.value.trim() || undefined, updatedAt: now() })} />
-            <label className="flex items-center gap-1 text-sm"><input type="checkbox" checked={m.active} onChange={(e) => void db.models.put({ ...m, active: e.target.checked, updatedAt: now() })} />{t('catalogs.active')}</label>
+            <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={m.active} onChange={(e) => void db.models.put({ ...m, active: e.target.checked, updatedAt: now() })} />{t('catalogs.active')}</label>
             <Link to={`/admin/models/${m.id}`} className="min-h-11 inline-flex items-center px-2 text-sm underline">{t('models.sheet')}</Link>
           </li>
         ))}
@@ -140,10 +140,10 @@ function ModelsEditor() {
         void db.models.add({ id: newId(), createdAt: t0, updatedAt: t0, jobTypeId: typeId, name: name.trim(), active: true })
         setName('')
       }}>
-        <select className="input w-auto" value={typeId} onChange={(e) => setTypeId(e.target.value)} aria-label={t('jobs.type')}>
+        <select className="input w-auto max-sm:flex-1" value={typeId} onChange={(e) => setTypeId(e.target.value)} aria-label={t('jobs.type')}>
           {types.map((x) => <option key={x.id} value={x.id}>{names.jobType(x.id)}</option>)}
         </select>
-        <input className="input flex-1" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('catalogs.newModel')} aria-label={t('catalogs.newModel')} />
+        <input className="input flex-1 max-sm:order-first max-sm:basis-full" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('catalogs.newModel')} aria-label={t('catalogs.newModel')} />
         <Button type="submit" variant="primary">{t('common.add')}</Button>
       </form>
       <NameDialog target={editing ? { kind: 'models', id: editing } : null} onClose={() => setEditing(null)} />
@@ -159,7 +159,7 @@ function CustomersEditor() {
   if (!customers) return null
   return (
     <section className="card space-y-2">
-      <ul className="divide-y divide-border">
+      <ul className="cascade divide-y divide-border">
         {customers.map((c) => (
           <li key={c.id} className="flex flex-wrap items-center gap-2 py-2">
             <NameButton name={c.name} onClick={() => setEditing(c.id)} />

@@ -11,11 +11,19 @@ interface SettingsState {
   update(patch: Partial<Omit<Settings, 'id'>>): Promise<void>
 }
 
+const deviceLight = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: light)') : undefined
+/** Colours of the page and the logo (index.css), and of the phone's bar above the app. */
+const applyTheme = (theme: Settings['theme']) => {
+  const shown = theme === 'auto' ? (deviceLight?.matches ? 'light' : 'dark') : theme
+  document.documentElement.dataset.theme = shown
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', shown === 'light' ? '#fbfefe' : '#041214') // --bar
+}
+
 /** Applies settings that live outside React (language, theme attribute). */
 const applySideEffects = (s: Settings) => {
   void i18n.changeLanguage(s.language)
   document.documentElement.lang = s.language
-  document.documentElement.dataset.theme = s.theme
+  applyTheme(s.theme)
 }
 
 export const useSettings = create<SettingsState>((set) => ({
@@ -32,3 +40,6 @@ export const useSettings = create<SettingsState>((set) => ({
     set({ settings })
   },
 }))
+
+// The device changes (at sunset, for example) with the app open.
+deviceLight?.addEventListener?.('change', () => applyTheme(useSettings.getState().settings.theme))

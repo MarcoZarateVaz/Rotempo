@@ -24,9 +24,9 @@ export function TorqueSettingsPanel() {
       <p className="text-sm text-muted">{t('torque.settingsHelp')}</p>
       <ul className="flex flex-wrap gap-2" aria-label={t('torque.settingsTitle')}>
         {list.map((v) => (
-          <li key={v} className="chip chip-neutral gap-1 font-mono">
+          <li key={v} className="chip chip-neutral !gap-0 !rounded-lg !py-0 !pl-3 !pr-0 font-mono !text-sm">
             {f.number(v, 3)} {t('torque.unitLbFt')}
-            <button type="button" className="ml-1 inline-flex min-h-8 min-w-8 items-center justify-center rounded hover:text-alert" aria-label={t('torque.removePreset', { value: f.number(v, 3) })}
+            <button type="button" className="inline-flex min-h-11 min-w-10 items-center justify-center rounded hover:text-alert" aria-label={t('torque.removePreset', { value: f.number(v, 3) })}
               onClick={() => void update({ torqueTargets: list.filter((x) => x !== v) })}><XIcon size={14} /></button>
           </li>
         ))}
@@ -36,7 +36,7 @@ export function TorqueSettingsPanel() {
         <input className="input w-28 font-mono" inputMode="decimal" aria-label={t('torque.newPreset')} placeholder={t('torque.unitLbFt')}
           value={draft} onChange={(e) => setDraft(e.target.value.replace(/[^0-9.,]/g, ''))} disabled={list.length >= MAX_TORQUE_PRESETS} />
         <Button type="submit" disabled={list.length >= MAX_TORQUE_PRESETS}>{t('common.add')}</Button>
-        <Button type="button" variant="ghost" onClick={() => void update({ torqueTargets: undefined })}>{t('torque.resetPresets')}</Button>
+        <Button type="button" variant="ghost" className="-ml-2 !px-2" onClick={() => void update({ torqueTargets: undefined })}>{t('torque.resetPresets')}</Button>
       </form>
     </section>
   )
@@ -69,7 +69,7 @@ export function TorqueLimitsPanel() {
       <div className="flex flex-wrap items-end gap-3">
         {field('torqueLimit', t('torque.limit'), lim.limit)}
         {field('torqueDevLimit', t('torque.devLimit'), lim.dev)}
-        <Button type="button" variant="ghost" onClick={() => void update({ torqueLimit: undefined, torqueDevLimit: undefined })}>{t('torque.resetLimits')}</Button>
+        <Button type="button" variant="ghost" className="-ml-2 !px-2" onClick={() => void update({ torqueLimit: undefined, torqueDevLimit: undefined })}>{t('torque.resetLimits')}</Button>
       </div>
     </section>
   )

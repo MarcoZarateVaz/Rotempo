@@ -25,7 +25,7 @@ export function DashboardInsights() {
   }), [])
   if (!data || !names.ready) return null
   const hours = (ms: number) => formatHours(ms, f.locale)
-  const weeks = weeklyWork(data.entries, now, 8, schedule).map((b) => ({ key: b.key, label: t('insights.weekOf', { date: f.date(Number(b.key)) }), value: b.value }))
+  const weeks = weeklyWork(data.entries, now, 8, schedule).map((b) => ({ key: b.key, label: t('insights.weekOf', { date: f.day(Number(b.key)) }), value: b.value }))
   const nonWorking = new Set(data.reasons.filter((r) => r.category === 'nonWorking').map((r) => r.id))
   const delays = delayCauses(data.entries, now, (id) => nonWorking.has(id), now - 90 * 864e5, schedule).map((b) => ({ ...b, label: names.reason(b.key) }))
   const totals = perPieceTotals({ jobs: data.jobs, stages: [], entries: data.entries, people: data.people, schedule }, {}, now)

@@ -47,7 +47,7 @@ function useSendJobs(jobs: Job[], title: string, onSent?: (how: 'shared' | 'down
     sent.current = { at: Date.now(), ids: jobs.map((j) => j.id) }
     const who = tech ? owner?.name : undefined
     const files = []
-    for (const j of jobs) files.push(await buildJobShare(db, j.id, who, tech && owner ? { id: owner.id, shift } : undefined))
+    for (const j of jobs) files.push(await buildJobShare(db, j.id, who, tech && owner ? { id: owner.id, shift, team: useSync.getState().team } : undefined))
     const bytes = files.length === 1 ? await jobShareBytes(files[0]!) : await jobShareBundleBytes(files)
     const file = new File([bytes], files.length === 1 || new Set(jobs.map(cardKey)).size === 1 ? jobShareFileName(jobs[0]!, who) : jobShareBundleName(files.length, who), { type: 'application/octet-stream' })
     // Share sheets refuse .rtjob, and Android's says so only when sharing (canShare answers yes, then share fails):
@@ -309,7 +309,7 @@ export function ImportJobButton() {
 
   return (
     <>
-      <Button icon={UploadIcon} onClick={() => input.current?.click()} title={t('jobShare.import')}>{t('jobShare.importShort')}</Button>
+      <Button icon={UploadIcon} className="max-[389px]:!px-3" onClick={() => input.current?.click()} title={t('jobShare.import')}>{t('jobShare.importShort')}</Button>
       {/* No accept filter: phones grey out a .rtjob they don't know. A wrong file is refused after reading. */}
       <input ref={input} type="file" multiple hidden aria-label={t('jobShare.import')}
         onChange={(e) => { const fs = [...(e.target.files ?? [])]; if (fs.length > 1) void pickMany(fs); else void pick(fs[0]) }} />
@@ -349,7 +349,7 @@ export function ImportJobButton() {
                 <span className="flex-1">
                   <span>{t('jobShare.joinOther')}</span>
                   {!!into && into !== found?.job.id && (
-                    <select aria-label={t('jobShare.joinOther')} className="mt-1 block min-h-11 w-full rounded-lg border border-border bg-surface-2 px-2" value={into} onChange={(e) => setInto(e.target.value)}>
+                    <select aria-label={t('jobShare.joinOther')} className="input mt-1" value={into} onChange={(e) => setInto(e.target.value)}>
                       {jobs?.filter((j) => j.id !== found?.job.id).map((j) => <option key={j.id} value={j.id}>{[names.jobTitle(j), j.orderNumber, f.date(j.receivedAt)].filter(Boolean).join(' · ')}</option>)}
                     </select>
                   )}

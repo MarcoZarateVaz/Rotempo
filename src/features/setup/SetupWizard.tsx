@@ -64,11 +64,11 @@ export function SetupWizard() {
       <p className="text-center text-sm text-muted" aria-live="polite">{t('setup.step', { n: idx + 1, total: steps.length })}</p>
 
       {step === 'language' && (
-        <section className="flex flex-col gap-3">
+        <section className="swap-in flex flex-col gap-3">
           <h1 className="text-2xl font-bold">{t('setup.welcome')}</h1>
           <p>{t('setup.chooseLanguage')}</p>
           {LANGUAGES.map((l) => (
-            <Button key={l} big variant={settings.language === l ? 'primary' : 'secondary'} lang={l} onClick={() => void update({ language: l })}>
+            <Button key={l} big aria-pressed={settings.language === l} className={settings.language === l ? '!border-ok !bg-ok/10 !font-semibold' : ''} lang={l} onClick={() => void update({ language: l })}>
               {t(`lang.${l}`)}
             </Button>
           ))}
@@ -77,12 +77,12 @@ export function SetupWizard() {
       )}
 
       {step === 'mode' && (
-        <section className="flex flex-col gap-4">
+        <section className="swap-in flex flex-col gap-4">
           <h1 className="text-2xl font-bold">{t('setup.mode')}</h1>
           <Mode on={synced} title={t('sync.mode.on')} help={t('setup.syncedHelp')} onClick={() => setSynced(true)} />
           {synced && !who && <CodeForm onCode={connect} />}
           {synced && who && (
-            <div role="status" className="card space-y-1">
+            <div role="status" className="mini-down card space-y-1">
               <p className="text-lg font-semibold">{who.name}</p>
               <p>{t(`people.roles.${who.all ? 'manager' : who.role === 'lead' ? 'area_lead' : 'technician'}`)}</p>
               <p className="text-sm text-muted">{who.all ? t('sync.every') : t('sync.team', { team: who.team ?? t('sync.noTeam') })}</p>
@@ -97,7 +97,7 @@ export function SetupWizard() {
       )}
 
       {step === 'device' && (
-        <section className="flex flex-col gap-4">
+        <section className="swap-in flex flex-col gap-4">
           <h1 className="text-2xl font-bold">{t('device.question')}</h1>
           <DeviceSetup onDone={() => setStep('pin')} />
           <div><Button onClick={() => setStep(hasServer ? 'mode' : 'language')}>{t('common.back')}</Button></div>
@@ -105,7 +105,7 @@ export function SetupWizard() {
       )}
 
       {step === 'pin' && (
-        <section className="flex flex-col gap-4">
+        <section className="swap-in flex flex-col gap-4">
           <h1 className="text-2xl font-bold">{t('setup.createPin')}</h1>
           <p className="text-sm text-muted">{t('setup.pinHelp')}</p>
           <PinPad value={pin} onChange={(v) => { setPin(v); setError('') }} label={t('setup.createPin')}
@@ -119,7 +119,7 @@ export function SetupWizard() {
       )}
 
       {step === 'confirm' && (
-        <section className="flex flex-col gap-4">
+        <section className="swap-in flex flex-col gap-4">
           <h1 className="text-2xl font-bold">{t('setup.confirmPin')}</h1>
           <PinPad value={pin2} onChange={(v) => { setPin2(v); setError('') }} label={t('setup.confirmPin')}
             onSubmit={async (v) => {
@@ -140,7 +140,7 @@ export function SetupWizard() {
       )}
 
       {step === 'backup' && (
-        <section className="flex flex-col gap-4">
+        <section className="swap-in flex flex-col gap-4">
           <h1 className="flex items-center gap-2 text-2xl font-bold"><ShieldIcon /> {t('setup.backupTitle')}</h1>
           <ul className="list-disc space-y-2 pl-5">
             <li>{t(synced ? 'sync.notOnlyHere' : 'setup.backup1')}</li>

@@ -215,7 +215,7 @@ export function TorquePanel({ job }: { job: Job }) {
 
   const kindButton = (m: TorqueMode) => (
     <Button variant={formMode === m && !editing ? 'primary' : 'secondary'} icon={PlusIcon} aria-pressed={formMode === m && !editing}
-      className="flex-1 basis-56 !justify-start text-left" onClick={() => openForm(m)}>
+      className="flex-1 basis-56 !justify-start py-2.5 text-left" onClick={() => openForm(m)}>
       <span className="flex flex-col leading-tight">
         <span className="font-semibold">{m === 'wrench' ? t('torque.addHeads') : t('torque.addSpindles')}</span>
         <span className="text-xs font-normal opacity-80">{m === 'wrench' ? t('torque.addHeadsHint') : t('torque.addSpindlesHint')}</span>

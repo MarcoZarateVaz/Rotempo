@@ -8,6 +8,8 @@ import { formatHours } from '../../domain/time'
 import { effectiveMs } from '../../domain/worktime'
 import { useSettings } from '../../stores/settingsStore'
 import { useFormat, useNow } from '../../ui/hooks'
+import { HelpChip } from '../../ui/HelpChip'
+import { entryHelp } from '../../domain/help'
 import { Modal } from '../../ui/Modal'
 import { Button } from '../../ui/Button'
 import { ConfirmDialog } from '../../ui/ConfirmDialog'
@@ -43,7 +45,7 @@ export function StageTimesDialog({ open, jobId, stageId, title, onClose }: Props
     const entries = (await db.timeEntries.where('jobId').equals(jobId).toArray())
       .filter((e) => !e.deletedAt && e.kind === 'work' && (stageId ? e.jobStageId === stageId : !e.jobStageId))
       .sort((a, b) => b.startAt - a.startAt)
-    return { entries, people: await repos.people.list() }
+    return { entries, job: await db.jobs.get(jobId), people: await repos.people.list() }
   }, [open, jobId, stageId])
 
   const name = (pid?: string) => data?.people.find((p) => p.id === pid)?.name ?? '—'
@@ -67,6 +69,7 @@ export function StageTimesDialog({ open, jobId, stageId, title, onClose }: Props
                   <li key={e.id} className={`space-y-2 px-3 py-2.5 ${running ? 'bg-ok/[0.07]' : ''}`}>
                     <div className="flex flex-wrap items-baseline gap-x-2">
                       <b className="font-semibold">{name(e.personId)}</b>
+                      <HelpChip help={entryHelp(e, data.job)} />
                       {e.overtime && <span className="chip chip-warn">{t('punch.overtimeTag')}</span>}
                       <span className="readout ml-auto text-sm">{formatHours(effectiveMs(e, now, schedule), f.locale)}</span>
                     </div>

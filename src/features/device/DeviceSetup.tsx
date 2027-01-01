@@ -39,16 +39,17 @@ export function TechName({ onSaved, initial = '' }: { onSaved: () => void; initi
 export function DeviceSetup({ onDone }: { onDone: () => void }) {
   const { t } = useTranslation()
   const [tech, setTech] = useState(false)
-  const option = 'flex min-h-20 w-full items-start gap-3 rounded-xl border border-border bg-surface-2 p-4 text-left transition-colors hover:bg-surface-3'
+  const option = 'flex min-h-20 w-full items-start gap-3 rounded-xl border p-4 text-left transition-colors'
+  const rest = 'border-border bg-surface-2 hover:bg-surface-3'
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-muted">{t('device.help')}</p>
-      <button type="button" className={`${option} ${tech ? 'ring-2 ring-accent' : ''}`} aria-pressed={tech} onClick={() => setTech(true)}>
+      <button type="button" className={`${option} ${tech ? 'border-ok bg-ok/10' : rest}`} aria-pressed={tech} onClick={() => setTech(true)}>
         <WrenchIcon className="mt-0.5 shrink-0" />
         <span><b className="block text-lg">{t('device.tech')}</b><span className="text-sm text-muted">{t('device.techHelp')}</span></span>
       </button>
-      {tech && <TechName onSaved={onDone} />}
-      <button type="button" className={option} onClick={() => void saveDevice('lead').then(onDone)}>
+      {tech && <div className="mini-down"><TechName onSaved={onDone} /></div>}
+      <button type="button" className={`${option} ${rest}`} onClick={() => void saveDevice('lead').then(onDone)}>
         <UsersIcon className="mt-0.5 shrink-0" />
         <span><b className="block text-lg">{t('device.lead')}</b><span className="text-sm text-muted">{t('device.leadHelp')}</span></span>
       </button>

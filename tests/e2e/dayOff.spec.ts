@@ -18,7 +18,7 @@ test('a technician adds their PTO: it asks why, warns about time already punched
   await page.clock.setSystemTime(new Date(2026, 11, 17, 12))
   await page.clock.runFor(61_000)
   await unlockIfNeeded(page)
-  await expect(page.getByTestId('quick-timer')).toHaveText(/^2 h/)
+  await expect(page.getByTestId('quick-timer')).toHaveText(/^2\sh/)
 
   await page.goto('./#/admin/settings/schedule')
   const toast = page.getByRole('button', { name: 'Cerrar', exact: true })

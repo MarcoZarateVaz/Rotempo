@@ -3,6 +3,7 @@ import type { ComponentType, SVGProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 import { HealthIcon, JobsIcon, MoreIcon, SettingsIcon, TimerIcon, WrenchIcon } from '../ui/icons'
+import { WhoLine } from '../features/sync/WhoAmI'
 import { Logo } from '../ui/Logo'
 import { useSettings } from '../stores/settingsStore'
 import { MENU_TO, menuFor, menuTab, type MenuTab } from './pageMotion'
@@ -45,6 +46,7 @@ export function TopBar() {
           </ul>
         </nav>
       </div>
+      <WhoLine />
     </header>
   )
 }

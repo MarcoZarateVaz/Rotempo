@@ -13,7 +13,8 @@ export interface BaseEntity {
   deletedAt?: number
 }
 
-export type ThemeName = 'light' | 'dark'
+/** `auto`: light or dark as the device is (1.67, Joker). */
+export type ThemeName = 'auto' | 'light' | 'dark'
 export type ViewName = 'work' | 'admin'
 export type LockTimeoutMin = 0 | 1 | 5 | 15 | 30 | 60 | 120 | 240 | 480
 
@@ -45,6 +46,8 @@ export interface Settings {
   lockTimeoutMin: LockTimeoutMin
   /** 1.40: the lock default was moved to 15 minutes once. */
   lockDefault15?: boolean
+  /** The old fixed dark default became `auto` on this device. */
+  themeDefaultAuto?: boolean
   adminRequiresPin: boolean
   /** No longer used (the long-session alert was removed in 1.9.0); older devices may still store it. */
   longTimerWarnMin?: number
@@ -151,6 +154,8 @@ export interface Job extends BaseEntity {
   orderNumber?: string
   /** 1.43: jobs written down together (4 grippers and 4 heads of one order) share it. See data/jobSet.ts. */
   setId?: string
+  /** 1.67: on a technician's phone, the other team this job is for. It leaves the phone as `help` of their time. */
+  help?: string
   /** Free text with the torque test settings (program, speed, load…), as written on the sheet. */
   torqueTestNote?: string
   /** How new rows are taken by default: 'machine' (N·m) or 'wrench' (lb·ft). Unset = by job type. Rows keep their own. */
@@ -176,6 +181,9 @@ export interface Job extends BaseEntity {
   mergedFrom?: string[]
 }
 
+/** Work done by a technician of team `from` (unset = without one) for team `to` (1.67). */
+export interface TeamHelp { from?: string; to: string }
+
 export interface JobSource {
   /** When that file was made. */
   at: number
@@ -197,6 +205,8 @@ export interface JobSource {
   deleted?: { at: number; kept?: boolean }
   /** The team of the phone that sent it: only on the manager's phone, which gets those of every team (1.65). */
   team?: string
+  /** They did it to help another team (1.67). */
+  help?: TeamHelp
 }
 
 export interface JobItem extends BaseEntity {
@@ -292,6 +302,8 @@ export interface TimeEntry extends BaseEntity {
   note?: string
   /** Shift this time is counted with, when it came from a phone with its own (1.42). Unset = the shift of this device. */
   shift?: WorkSchedule
+  /** Worked to help another team (1.67). */
+  help?: TeamHelp
 }
 
 export interface TimerEvent extends BaseEntity {

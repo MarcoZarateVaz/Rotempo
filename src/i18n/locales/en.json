@@ -28,6 +28,7 @@
   },
   "theme": {
     "label": "Theme",
+    "auto": "Automatic",
     "light": "Light",
     "dark": "Dark"
   },
@@ -925,7 +926,7 @@
   },
   "health": {
     "title": "Shop health",
-    "kicker": "{{jobs}} jobs / {{hours}} man-hours",
+    "kicker": "{{jobs}} jobs · {{hours}} man-hours",
     "tableView": "Show table",
     "kpiAria": "Key figures",
     "kpi": {
@@ -933,7 +934,7 @@
       "week": "Man-hours this week",
       "weekSub": "Last week: {{hours}}",
       "wait": "Hours on hold",
-      "waitSub": "{{reason}}: {{pct}} %",
+      "waitSub": "{{reason}}: {{pct}} %",
       "overtime": "Overtime",
       "overtimeSub_one": "{{count}} person",
       "overtimeSub_other": "{{count}} people",
@@ -1008,7 +1009,6 @@
   "trash": {
     "title": "Trash",
     "link": "Trash ({{count}})",
-    "backToJobs": "Back to jobs",
     "help": "Deleted jobs stay here. Restoring one brings it back with its stages, pieces, photos and the sessions deleted with it. Delete forever asks for the PIN and cannot be undone.",
     "none": "The trash is empty.",
     "deletedOn": "Deleted {{date}}",
@@ -1579,6 +1579,23 @@
     "change": "Change mode or code",
     "unlockHelp": "Type the code this device has now. If it was lost, remove it on the server and create another.",
     "unlock": "Continue",
-    "otherCode": "That is not this device’s code."
+    "otherCode": "That is not this device’s code.",
+    "lead": "Lead: {{name}}",
+    "noLead": "no lead",
+    "techs": "Technicians: {{names}}",
+    "noTechs": "No technicians yet.",
+    "leads": "Leads"
+  },
+  "help": {
+    "tag": "Help",
+    "column": "Help to another team",
+    "to": "Helping {{to}}",
+    "fromTo": "Help from {{from}} to {{to}}",
+    "title": "Help another team",
+    "change": "Change who it helps",
+    "start": "Start a job",
+    "mine": "It is my team's",
+    "about": "Your jobs always go to your team. Use this only when you work for another one: both leads get the job and your time is marked as help.",
+    "formNote": "Only this job. Both leads get it and your time is marked as help."
   }
 }

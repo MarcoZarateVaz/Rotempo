@@ -1,7 +1,7 @@
 import type { ComponentType, ReactNode, SVGProps } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, Navigate, useParams } from 'react-router'
-import { AlertIcon, BackIcon, CameraIcon, ClockIcon, FolderIcon, PhoneIcon, RefreshIcon, SaveIcon, ShieldIcon, SpreadsheetIcon } from '../../ui/icons'
+import { Navigate, useParams } from 'react-router'
+import { AlertIcon, CameraIcon, ClockIcon, FolderIcon, PhoneIcon, RefreshIcon, SaveIcon, ShieldIcon, SpreadsheetIcon } from '../../ui/icons'
 import { SecurityPanel } from '../../features/settings/SecurityPanel'
 import { BackupPanel, backupDue } from '../../features/settings/BackupPanel'
 import { DataPanel } from '../../features/settings/DataPanel'
@@ -11,6 +11,7 @@ import { PhotoSettingsPanel } from '../../features/settings/PhotoSettingsPanel'
 import { TorqueLimitsPanel, TorqueSettingsPanel } from '../../features/settings/TorqueSettingsPanel'
 import { LanguageSwitcher } from '../../ui/LanguageSwitcher'
 import { ThemeSwitcher } from '../../ui/ThemeSwitcher'
+import { BackLink } from '../../ui/BackLink'
 import { GuideLink } from '../../ui/GuideLink'
 import { LinkList, LinkRow } from '../../ui/LinkList'
 import { DevicePanel } from '../../features/device/DevicePanel'
@@ -72,8 +73,8 @@ export function SettingsGroupPage() {
   if (!group) return <Navigate to="/admin/settings" replace />
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <div>
-        <Link to="/admin/settings" className="-ml-1 -mt-2 inline-flex min-h-11 items-center gap-2 px-1 text-muted hover:text-text"><BackIcon size={20} aria-hidden />{t('settings.title')}</Link>
+      <div className="-mt-2">
+        <BackLink to="/admin/settings">{t('settings.title')}</BackLink>
         <h1 className="text-2xl font-bold tracking-tight">{t(`settings.group.${group.id}`)}</h1>
       </div>
       {group.content}

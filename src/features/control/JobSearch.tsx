@@ -29,7 +29,7 @@ export function JobSearch({ cards, workingOn, onPick, onClose }: { cards: Job[][
             aria-label={t('quick.searchLabel')} placeholder={t('quick.searchLabel')} />
         </div>
         {found.length ? (
-          <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border" data-testid="search-results">
+          <ul className="cascade divide-y divide-border overflow-hidden rounded-xl border border-border" data-testid="search-results">
             {found.map((c) => {
               const job = c[0]!
               const note = c.some((j) => j.id === workingOn) ? t('myTime.working') : c.every(isFinished) ? t('quick.toSendTitle') : ''

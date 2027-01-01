@@ -33,7 +33,8 @@ export function formatHours(ms: number, locale: string): string {
   const h = Math.floor(totalMin / 60)
   const m = totalMin % 60
   const nf = new Intl.NumberFormat(locale)
-  return h > 0 ? `${nf.format(h)} h ${String(m).padStart(2, '0')} min` : `${m} min`
+  // Spaces that never break: a time is not left half on one line and half on the next.
+  return h > 0 ? `${nf.format(h)}\u00a0h\u00a0${String(m).padStart(2, '0')}\u00a0min` : `${m}\u00a0min`
 }
 
 /** Decimal hours (e.g. 7.5) as used on payroll timesheets. */

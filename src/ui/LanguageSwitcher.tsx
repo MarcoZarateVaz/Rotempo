@@ -10,7 +10,7 @@ export function LanguageSwitcher({ bar }: { bar?: boolean }) {
   const update = useSettings((s) => s.update)
   return (
     <div role="group" aria-label={t('lang.label')} className={`relative flex gap-0.5 rounded-lg border p-0.5 ${bar ? 'border-bar-border bg-bar-2' : 'border-border bg-surface-2 shadow-panel'}`}>
-      <SlidingMark id="language" className="rounded-md bg-accent" />
+      <SlidingMark id="language" className="rounded-md bg-text" />
       {LANGUAGES.map((lng) => {
         const on = language === lng
         return (
@@ -22,7 +22,7 @@ export function LanguageSwitcher({ bar }: { bar?: boolean }) {
             title={t(`lang.${lng}`)}
             onClick={() => void update({ language: lng })}
             className={`relative min-h-11 min-w-11 rounded-md px-2 font-mono text-xs font-semibold uppercase tracking-wider transition-colors ${
-              on ? 'text-on-accent' : bar ? 'text-bar-muted hover:bg-bar-border hover:text-bar-text' : 'text-muted hover:bg-surface-3 hover:text-text'
+              on ? 'text-surface' : bar ? 'text-bar-muted hover:bg-bar-border hover:text-bar-text' : 'text-muted hover:bg-surface-3 hover:text-text'
             }`}
           >
             {lng}

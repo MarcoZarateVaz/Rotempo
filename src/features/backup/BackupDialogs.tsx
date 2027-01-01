@@ -148,7 +148,7 @@ export function ImportBackupDialog({ open, onClose, onRestored }: { open: boolea
           <fieldset className="space-y-2">
             <legend className="label mb-1">{t('backup.mode')}</legend>
             {(['merge', 'replace'] as const).map((m) => (
-              <label key={m} className="flex items-start gap-2 rounded-lg border border-border p-3">
+              <label key={m} className="option !items-start py-3">
                 <input type="radio" name="mode" checked={mode === m} onChange={() => setMode(m)} className="mt-1" />
                 <span><b>{t(`backup.${m}`)}</b><br /><span className="text-sm text-muted">{t(`backup.${m}Help`)}</span></span>
               </label>

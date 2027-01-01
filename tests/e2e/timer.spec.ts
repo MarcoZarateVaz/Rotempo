@@ -36,6 +36,7 @@ test('punches people in and out per stage, puts a job on hold, finishes a stage,
   await dlg.getByText('Técnico Demo B').click()
   await dlg.getByRole('button', { name: 'Entrada' }).click()
   await expect(job.getByText('En espera: Falta de partes')).toBeHidden()
+  await expect(page.locator('dialog', { hasText: 'Técnico Demo B' })).toHaveCount(0) // the window has left
   await expect(job.getByText('Técnico Demo B', { exact: true })).toBeVisible()
   // No punch in / out for the whole job: only per stage.
   await expect(job.getByRole('button', { name: 'Entrada', exact: true })).toHaveCount(0)

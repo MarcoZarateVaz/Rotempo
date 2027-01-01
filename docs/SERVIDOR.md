@@ -79,8 +79,9 @@ node server/rotempo-server.mjs equipo Marco Norte
 - Cada líder recibe solo lo de su equipo, y el servidor no le entrega lo de los demás. Un equipo puede tener más de un líder.
 - `equipo` cambia a alguien que ya tenía código, sin darle otro. Lo que un técnico mandó antes se queda con el equipo anterior; lo que cambie desde ese momento va al nuevo.
 - Los que no tienen equipo forman uno entre ellos, así que sin equipos todo sigue igual. Con `-` en lugar del nombre, alguien vuelve a quedar sin equipo.
-- Para el gerente: `agregar Sara gerente`. Recibe lo de todos los equipos, y en **Trabajos** ve de qué equipo es cada uno y puede filtrar. Lo que cambie o borre ahí no les llega a los líderes.
+- Para el gerente: `agregar Sara gerente`. Recibe lo de todos los equipos, y ve sus **Trabajos** divididos por equipo, con un botón para ver solo uno (1.67). Arriba salen los líderes, y al tocar uno, sus técnicos. Lo que cambie o borre ahí no les llega a los líderes.
 - Cada aparato muestra su equipo en el botón **Actualizar**, y el nombre que le da el servidor en **Ajustes > Modo de trabajo** (1.66). Un cambio se ve al abrir la app o al tocar **Actualizar**.
+- Un técnico puede ayudar a otro equipo (1.67): en su teléfono, **Mi tiempo > Ayudar a otro equipo**. Salen los equipos que hay aquí, con su líder. Ese trabajo les llega a los dos líderes y al gerente, señalado como ayuda. Si después lo marca para otro equipo, el que ya lo había recibido se queda con su copia.
 - `lista` avisa si un equipo se quedó sin líder.
 
 ## Activarlo en cada teléfono

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
 import { repos } from '../../data/repositories'
@@ -11,7 +11,8 @@ import { useNames } from '../../ui/useNames'
 import { useFormat } from '../../ui/hooks'
 import { useSettings } from '../../stores/settingsStore'
 import { Button } from '../../ui/Button'
-import { ReopenIcon, TrashIcon } from '../../ui/icons'
+import { BackLink } from '../../ui/BackLink'
+import { ReopenIcon } from '../../ui/icons'
 import { PinCheckDialog } from '../lock/PinCheckDialog'
 
 /** Deleted jobs: restore them (with their sessions) or erase them for good (PIN). */
@@ -44,14 +45,16 @@ export function TrashPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <h1 className="mr-auto flex items-center gap-2 text-2xl font-bold tracking-tight"><TrashIcon aria-hidden /> {t('trash.title')}</h1>
-        <Link to="/admin/jobs" className="text-sm text-muted underline underline-offset-4 hover:text-text">{t('trash.backToJobs')}</Link>
-        {data.jobs.length > 0 && <Button className="!text-alert" onClick={() => setPurge('all')}>{t('trash.empty')}</Button>}
+      <div className="-mt-2">
+        <BackLink to="/admin/jobs">{t('nav.jobs')}</BackLink>
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="mr-auto text-2xl font-bold">{t('trash.title')}</h1>
+          {data.jobs.length > 0 && <Button className="!text-alert" onClick={() => setPurge('all')}>{t('trash.empty')}</Button>}
+        </div>
+        <p className="mt-1 text-sm text-muted">{t('trash.help')}</p>
       </div>
-      <p className="text-sm text-muted">{t('trash.help')}</p>
       {data.jobs.length === 0 && <p className="card text-muted">{t('trash.none')}</p>}
-      <ul className="space-y-2">
+      <ul className="cascade space-y-2">
         {data.jobs.map((job) => (
           <li key={job.id} className="card flex flex-wrap items-center gap-3">
             <div className="min-w-0 flex-1">

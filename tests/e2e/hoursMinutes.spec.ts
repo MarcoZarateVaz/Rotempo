@@ -22,7 +22,7 @@ test('times show as hours and minutes, and the job PDF has no average comparison
   await dlg.getByLabel('Minutos', { exact: true }).fill('56')
   await dlg.getByRole('button', { name: 'Guardar' }).click()
   await expect(dlg).toBeHidden()
-  await expect(sessions.getByText(/1 h 56 min trabajadas/)).toBeVisible()
+  await expect(sessions.getByText(/1\sh\s56\smin trabajadas/)).toBeVisible()
 
   await openPdf(page)
   await page.getByRole('link', { name: /^Más opciones del PDF/ }).click()
@@ -35,5 +35,5 @@ test('times show as hours and minutes, and the job PDF has no average comparison
   const text = (await readFile((await file.path())!)).toString('latin1')
   expect(text).toContain('1 h 56 min')
   expect(text).not.toContain('CONTRA EL PROMEDIO')
-  expect(text).not.toMatch(/\d\.\d+ h\b/)
+  expect(text).not.toMatch(/\d\.\d+\sh\b/)
 })

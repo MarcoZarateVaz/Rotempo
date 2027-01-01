@@ -34,13 +34,34 @@ test.describe('app shell', () => {
     await expect(page.getByRole('heading', { name: 'Bacheca timbrature' })).toBeVisible()
   })
 
-  test('toggles dark and light theme', async ({ page }) => {
+  test('the theme and the logo follow the device until one is picked', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' })
     await completeSetup(page)
-    const html = page.locator('html')
+    const html = page.locator('html'), bar = page.locator('meta[name="theme-color"]')
     await expect(html).toHaveAttribute('data-theme', 'dark')
+    const dark = await bar.getAttribute('content')
     await page.goto('./#/admin/settings/phone')
-    await page.getByRole('group', { name: 'Tema' }).getByRole('button', { name: 'Claro' }).click()
+    const theme = page.getByRole('group', { name: 'Tema' })
+    await expect(theme.getByRole('button', { name: 'Automático', pressed: true })).toBeVisible()
+    // The device changes with the app open.
+    await page.emulateMedia({ colorScheme: 'light' })
     await expect(html).toHaveAttribute('data-theme', 'light')
+    await expect(bar).not.toHaveAttribute('content', dark!)
+    await theme.getByRole('button', { name: 'Oscuro' }).click()
+    await expect(html).toHaveAttribute('data-theme', 'dark')
+    await page.reload()
+    await expect(html).toHaveAttribute('data-theme', 'dark')
+    await theme.getByRole('button', { name: 'Claro' }).click()
+    await expect(html).toHaveAttribute('data-theme', 'light')
+  })
+
+  test('on first use the logo has the colours of the device', async ({ page }) => {
+    for (const colorScheme of ['dark', 'light'] as const) {
+      await page.emulateMedia({ colorScheme })
+      await page.goto('./')
+      await expect(page.locator(`img[src="./logo-${colorScheme}.svg"]`).first()).toBeVisible()
+      await expect(page.locator(`img[src="./logo-${colorScheme === 'dark' ? 'light' : 'dark'}.svg"]`).first()).toBeHidden()
+    }
   })
 
   test('is served with noindex and a restrictive CSP', async ({ page }) => {

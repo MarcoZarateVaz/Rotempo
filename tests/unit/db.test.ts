@@ -37,6 +37,20 @@ describe('database seed', () => {
     expect(await db.jobTypes.count()).toBe(3)
   })
 
+  it('the old dark default follows the device, once; a light pick and a later dark one stay (1.67)', async () => {
+    for (const [was, after] of [['dark', 'auto'], ['light', 'light']] as const) {
+      const db = fresh(); opened.push(db)
+      await ensureSeeded(db)
+      const repo = createSettingsRepo(db)
+      await repo.update({ theme: was, themeDefaultAuto: undefined })
+      await ensureSeeded(db)
+      expect((await repo.get()).theme).toBe(after)
+      await repo.update({ theme: 'dark' })
+      await ensureSeeded(db)
+      expect((await repo.get()).theme).toBe('dark')
+    }
+  })
+
   it('uses UUIDs for every seeded record', async () => {
     const db = fresh(); opened.push(db)
     await ensureSeeded(db)

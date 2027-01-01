@@ -28,6 +28,7 @@
   },
   "theme": {
     "label": "Tema",
+    "auto": "Automático",
     "light": "Claro",
     "dark": "Oscuro"
   },
@@ -853,7 +854,7 @@
     "roles": {
       "technician": "Técnico",
       "area_lead": "Líder",
-      "manager": "Manager"
+      "manager": "Gerente"
     },
     "countsForStats": "Cuenta para promedios",
     "countsHelp": "Por defecto solo los técnicos cuentan para los promedios individuales y por equipo. Los líderes y managers se pueden marcar en un trabajo; su tiempo queda registrado pero no altera los promedios salvo que actives esta opción.",
@@ -925,7 +926,7 @@
   },
   "health": {
     "title": "Salud del taller",
-    "kicker": "{{jobs}} trabajos / {{hours}} h-hombre",
+    "kicker": "{{jobs}} trabajos · {{hours}} h-hombre",
     "tableView": "Ver tabla",
     "kpiAria": "Indicadores",
     "kpi": {
@@ -933,7 +934,7 @@
       "week": "H-hombre esta semana",
       "weekSub": "Semana pasada: {{hours}}",
       "wait": "Horas en espera",
-      "waitSub": "{{reason}}: {{pct}} %",
+      "waitSub": "{{reason}}: {{pct}} %",
       "overtime": "Horas extra",
       "overtimeSub_one": "{{count}} persona",
       "overtimeSub_other": "{{count}} personas",
@@ -1008,7 +1009,6 @@
   "trash": {
     "title": "Papelera",
     "link": "Papelera ({{count}})",
-    "backToJobs": "Volver a trabajos",
     "help": "Aquí quedan los trabajos borrados. Al restaurar uno vuelve con sus etapas, piezas, fotos y las sesiones que se borraron con él. Borrar para siempre pide el PIN y no se puede deshacer.",
     "none": "La papelera está vacía.",
     "deletedOn": "Borrado el {{date}}",
@@ -1579,6 +1579,23 @@
     "change": "Cambiar modo o código",
     "unlockHelp": "Escribe el código que tiene ahora este aparato. Si se perdió, quítalo en el servidor y crea otro.",
     "unlock": "Continuar",
-    "otherCode": "Ese no es el código de este aparato."
+    "otherCode": "Ese no es el código de este aparato.",
+    "lead": "Líder: {{name}}",
+    "noLead": "sin líder",
+    "techs": "Técnicos: {{names}}",
+    "noTechs": "Todavía no tiene técnicos.",
+    "leads": "Líderes"
+  },
+  "help": {
+    "tag": "Ayuda",
+    "column": "Ayuda a otro equipo",
+    "to": "Ayuda a {{to}}",
+    "fromTo": "Ayuda de {{from}} a {{to}}",
+    "title": "Ayudar a otro equipo",
+    "change": "Cambiar a quién ayuda",
+    "start": "Empezar trabajo",
+    "mine": "Es de mi equipo",
+    "about": "Tus trabajos van siempre a tu equipo. Usa esto solo cuando trabajes para otro: el trabajo les llega a los dos líderes y tu tiempo sale marcado como ayuda.",
+    "formNote": "Solo este trabajo. Les llega a los dos líderes y tu tiempo sale marcado como ayuda."
   }
 }

@@ -255,3 +255,30 @@ describe('several jobs in one file, and several leads (1.42)', () => {
     for (const x of [ana.db, luis.db, one, two, boss]) await x.delete()
   })
 })
+
+describe('helping another team (1.67)', () => {
+  it('goes with the time of who helps, also when it is marked or changed later, and stays apart from the other team', async () => {
+    const ana = await phone('Ana'), leo = await phone('Leo'), kevin = await lead()
+    await ana.work('w1', at(0, 8), at(0, 10))
+    await leo.work('w1', at(0, 8), at(0, 9))
+    const send = async (from?: string) => {
+      const p = await readJobShare(await jobShareBytes(await buildJobShare(ana.db, ana.jobId, 'Ana', { id: ana.personId, shift: DAY, team: from })))
+      p.createdAt = mon + 50_000 + sent++
+      return importJobShare(kevin, p)
+    }
+    let sent = 0
+    const helps = async () => Object.fromEntries((await kevin.timeEntries.toArray()).map((e) => [e.id, e.help]))
+    await importJobShare(kevin, await leo.file())
+    await send('Cotorrisa')
+    expect(await helps()).toEqual({ [ana.id('w1')]: undefined, [leo.id('w1')]: undefined })
+    await ana.db.jobs.update(ana.jobId, { help: 'Norte' })
+    const { jobId } = await send('Cotorrisa')
+    expect(await helps()).toEqual({ [ana.id('w1')]: { from: 'Cotorrisa', to: 'Norte' }, [leo.id('w1')]: undefined })
+    const job = (await kevin.jobs.get(jobId))!
+    expect(job.help).toBeUndefined()
+    expect(Object.values(job.sources!).map((s) => s.help)).toEqual([undefined, { from: 'Cotorrisa', to: 'Norte' }])
+    await ana.db.jobs.update(ana.jobId, { help: undefined })
+    await send('Cotorrisa')
+    expect(Object.values(await helps())).toEqual([undefined, undefined])
+  })
+})

@@ -46,7 +46,7 @@ export function ChecklistEditor() {
               void put({ ...c, items })
             }} />
           <div className="flex items-center gap-3">
-            <label className="flex items-center gap-1 text-sm"><input type="checkbox" checked={c.active} onChange={(e) => void put({ ...c, active: e.target.checked })} />{t('catalogs.active')}</label>
+            <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={c.active} onChange={(e) => void put({ ...c, active: e.target.checked })} />{t('catalogs.active')}</label>
             <Button variant="ghost" className="ml-auto !text-alert" onClick={() => void put({ ...c, deletedAt: now() })}>{t('common.delete')}</Button>
           </div>
         </div>

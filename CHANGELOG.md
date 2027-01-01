@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.67.0] - 2027-01-01 · Quién es quién, y ayuda entre equipos
+
+### Agregado
+- **Nombre, puesto, equipo y líder a la vista:** en **Mi tiempo** del técnico y en **Trabajos** del líder y del gerente. El líder ve también los nombres de sus técnicos. El gerente ve a todos los líderes, y al tocar uno salen sus técnicos. En las demás pantallas, el nombre, el puesto, el equipo y el líder salen en una línea discreta debajo del menú. Los datos salen del servidor. En el modo Sin internet, el técnico ve su nombre y su puesto.
+- **Trabajos del gerente divididos por equipo:** cada equipo con su título, su líder y cuántos trabajos tiene. Arriba hay un botón por equipo para ver solo ese. Un trabajo de ayuda sale con el equipo que la recibe.
+- **Ayudar a otro equipo,** en el modo Sincronizado y cuando hay más de un equipo. Los trabajos de un técnico van siempre a su equipo; para trabajar con otro está el botón **Ayudar a otro equipo**, en **Mi tiempo**: elige el equipo y empieza el trabajo. Un trabajo que ya existe se marca o se regresa al equipo propio desde su menú **⋯**.
+- **Señalado en todos lados:** ese trabajo les llega al líder del técnico, al líder del equipo que recibe la ayuda y al gerente, con **Ayuda de Norte a Sur** en la lista, en las horas, en el PDF y en Excel. Si el otro equipo tiene la misma orden y el mismo modelo, las horas se juntan y las de ayuda siguen señaladas.
+
+### Cambiado
+- **El logo y los colores siguen al dispositivo:** en **Ajustes > Este teléfono > Tema** hay una tercera opción, **Automático**: claro u oscuro según esté el teléfono o la computadora, y cambia solo con la app abierta. Viene puesta. Quien tenía **Claro** se queda en claro; quien tenía **Oscuro**, que era lo que venía de fábrica, pasa a **Automático** una vez. También cambian la barra del teléfono y el logo de la pestaña del navegador. El ícono de la app instalada no cambia.
+- **Un solo estilo en toda la app:** lo elegido se ve igual en todos lados (filtros, equipos, pestañas, idioma y tema), y las casillas, las listas para elegir, los títulos y el botón de regresar también. **Salud del taller** usa las mismas tarjetas que **Resumen**. En **Personal**, cada persona ocupa menos espacio. En **Catálogos**, borrar es el bote de basura.
+- **Mejor acomodo de cada pantalla (maquetación):** en un teléfono angosto y con nombres largos, nada sale encimado, cortado ni apretado. Las horas ya no se parten en dos renglones, los filtros se quedan en una sola línea que se desliza, el nombre del cliente o de la pieza usa todo el ancho y el estado va junto a la orden. Las etapas de un trabajo, el tablero, **Personal**, **Salud del taller**, **Promedios** y **Ajustes** tienen menos cosas por renglón. En el teléfono, el botón **Actualizar** es más chico: el símbolo y la hora.
+- **Más movimiento, con el mismo estilo:** las ventanas también se animan al cerrarse, las listas entran renglón por renglón, y los avisos, las casillas y los primeros pasos se mueven al aparecer. Con "reducir movimiento" en el teléfono, nada se mueve.
+
 ## [1.66.0] - 2027-01-01 · Etapa y equipo a la vista, y todo se asigna en el servidor
 
 ### Agregado

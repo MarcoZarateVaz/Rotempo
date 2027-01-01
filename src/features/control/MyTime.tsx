@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useLocation } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { repos } from '../../data/repositories'
 import { isComplete } from '../../data/punchService'
@@ -16,7 +16,11 @@ import { useNames } from '../../ui/useNames'
 import { useDevice } from '../../ui/useDevice'
 import { Button, buttonBase, buttonSize, buttonVariants } from '../../ui/Button'
 import { GuideLink } from '../../ui/GuideLink'
-import { HourglassIcon, NextChevronIcon, PlayIcon, PlusIcon, UndoIcon } from '../../ui/icons'
+import { HourglassIcon, NextChevronIcon, PlayIcon, PlusIcon, UndoIcon, UsersIcon } from '../../ui/icons'
+import { HelpTeamDialog, useOtherTeams } from '../sync/HelpTeam'
+import { WhoAmI } from '../sync/WhoAmI'
+import { HelpChip } from '../../ui/HelpChip'
+import { jobHelp } from '../../domain/help'
 import { SyncNotice } from '../sync/SyncNotice'
 import { TechName } from '../device/DeviceSetup'
 import { useSideName } from '../jobs/OrderSides'
@@ -57,6 +61,9 @@ function Screen({ owner, data, toSend, picked }: { owner: Person; data: ControlD
   const names = useNames()
   /** Name of the file saved when there was no share sheet: its card is gone, so it is said here. */
   const [saved, setSaved] = useState('')
+  const nav = useNavigate()
+  const teams = useOtherTeams()
+  const [helping, setHelping] = useState(false)
   /** An order just received by QR while working on another job. */
   const received = (useLocation().state as { received?: string } | null)?.received
   const undo = useLiveQuery(() => repos.punch.lastUndoable(), [data])
@@ -73,6 +80,7 @@ function Screen({ owner, data, toSend, picked }: { owner: Person; data: ControlD
 
   return (
     <>
+      <WhoAmI />
       {!list.length && (
         <div className="card space-y-2">
           <p className="text-lg font-semibold">{t('device.hello', { name: owner.name })}</p>
@@ -109,7 +117,9 @@ function Screen({ owner, data, toSend, picked }: { owner: Person; data: ControlD
             {list.map((c) => <OpenJob key={cardKey(c[0]!)} owner={owner} data={data} sides={c} />)}
           </ul>
         )}
+        {teams.length > 0 && <Button variant="ghost" icon={UsersIcon} className="mx-auto !flex w-fit" onClick={() => setHelping(true)}>{t('help.title')}</Button>}
       </section>
+      <HelpTeamDialog open={helping} submit={t('help.start')} onClose={() => setHelping(false)} onPick={(team) => nav(`/work/new?help=${encodeURIComponent(team!)}`)} />
 
       {undo && <Button variant="ghost" icon={UndoIcon} className="self-center" onClick={doUndo}>{t('timer.undo')}</Button>}
       {names.ready && <BackupNotice line hasData={data.jobs.length > 0} />}
@@ -158,6 +168,7 @@ function OpenJob({ owner, data, sides }: { owner: Person; data: ControlData; sid
     <li className={`flex items-center gap-3 pr-4 transition-colors duration-300 ${mine ? 'bg-ok/10' : ''}`} data-current={mine ? '' : undefined}>
       <Link to="/work/control" onClick={() => selectControlJob(target)} className="min-w-0 flex-1 py-3 pl-4">
         <JobName sides={sides} />
+        {jobHelp({ help: sides.find((j) => j.help)?.help }).map((h) => <span key={h.to} className="mt-1 block"><HelpChip help={h} /></span>)}
         {started && (
           <span className={`mt-1 flex items-start gap-2 text-sm font-semibold ${mine ? 'text-ok' : 'text-muted'}`}>
             <span aria-hidden className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${mine ? 'bg-ok motion-safe:animate-pulse' : 'border-2 border-steel'}`} />

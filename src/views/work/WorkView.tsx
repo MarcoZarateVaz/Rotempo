@@ -123,10 +123,12 @@ function PunchBoard() {
 
       {/* One person at a time, picked from a list: their status and punch buttons. */}
       <section aria-labelledby="people-h" className="space-y-3">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h2 id="people-h" className="eyebrow mr-auto flex items-center gap-2"><UsersIcon size={15} />{t('punch.people')}</h2>
-          <span className="text-sm text-muted">{t('punch.workingCount', { n: data.people.filter((p) => openWork(p.id)).length, total: data.people.length })}</span>
-          <Link to="/admin/people" className="text-sm text-muted underline-offset-4 hover:underline">{t('punch.managePeople')}</Link>
+        <div className="flex items-center gap-3">
+          <div className="mr-auto">
+            <h2 id="people-h" className="eyebrow flex items-center gap-2"><UsersIcon size={15} />{t('punch.people')}</h2>
+            <p className="text-sm text-muted">{t('punch.workingCount', { n: data.people.filter((p) => openWork(p.id)).length, total: data.people.length })}</p>
+          </div>
+          <Link to="/admin/people" className="inline-flex min-h-11 items-center text-right text-sm text-muted underline underline-offset-4 hover:text-text">{t('punch.managePeople')}</Link>
         </div>
         {!selected ? (
           <div className="card space-y-3">
@@ -148,7 +150,7 @@ function PunchBoard() {
           <Link to="/work/new" className={`${buttonBase} ${buttonSize(false)} ${buttonVariants.secondary}`}><PlusIcon size={18} />{t('jobs.new')}</Link>
         </div>
         {!data.jobs.length && <p className="card text-muted">{t('timer.noOpenJobs')}</p>}
-        <ul className="grid gap-4 lg:grid-cols-2">
+        <ul className="cascade grid gap-4 lg:grid-cols-2">
           {orderCards(data.jobs).map((sides) => <OrderCard key={cardKey(sides[0]!)} sides={sides} now={now}>{(j) => {
             const open = data.open.filter((e) => e.jobId === j.id)
             return (
@@ -206,7 +208,6 @@ function PersonPanel({ people, person, onPick, openWork, jobs, stages, now, toda
             <span className={`relative inline-flex h-3 w-3 rounded-full ${working ? 'bg-ok' : 'border-2 border-steel'}`} />
           </span>
           <div className="min-w-0">
-            <p className="text-xs text-muted">{t(`people.roles.${person.role}`)}</p>
             {working && job ? (
               <p className="text-sm">
                 <span className="font-medium text-ok">{t('punch.working')}</span>{' · '}
@@ -217,7 +218,7 @@ function PersonPanel({ people, person, onPick, openWork, jobs, stages, now, toda
                 {entry.overtime && <span className="chip chip-warn ml-2">{t('punch.overtimeTag')}</span>}
               </p>
             ) : <p className="text-sm text-muted">{t('punch.free')}</p>}
-            <p className="readout mt-0.5 text-xs text-muted">{t('punch.today', { hours: formatHours(todayMs, f.locale) })}</p>
+            <p className="mt-0.5 text-sm tabular-nums text-muted">{t(`people.roles.${person.role}`)} · {t('punch.today', { hours: formatHours(todayMs, f.locale) })}</p>
           </div>
         </div>
       </div>
@@ -266,27 +267,28 @@ function JobCard({ job, stages, open, work, people, now, onIn, onOut, onWait, on
   return (
     <li id={`job-${job.id}`} className={`flex scroll-mt-20 flex-col overflow-hidden rounded-xl border bg-surface-2 shadow-panel ${tone}`}>
       {wait && (
-        <p className="flex flex-wrap items-center gap-2 border-b border-accent/40 bg-accent/15 px-4 py-2 text-sm font-semibold text-warn">
-          <HourglassIcon size={16} className="shrink-0" />
-          {t('punch.waiting', { reason: names.reason(wait.pauseReasonId) })}
-          <span className="font-normal text-muted">· {t('punch.since', { time: f.dateTime(wait.startAt) })}</span>
+        <p className="flex items-start gap-2 border-b border-accent/40 bg-accent/15 px-4 py-2 text-sm font-semibold text-warn">
+          <HourglassIcon size={16} className="mt-0.5" />
+          <span className="min-w-0 flex-1">{t('punch.waiting', { reason: names.reason(wait.pauseReasonId) })}
+          <span className="block font-normal text-muted">{t('punch.since', { time: f.dateTime(wait.startAt) })}</span></span>
         </p>
       )}
       <div className="space-y-3 p-4">
-        <div className="flex items-start gap-2">
-          <div className="min-w-0 flex-1">
-            <Link to={`/admin/jobs/${job.id}`} className="group inline-flex max-w-full items-center gap-1.5 text-lg font-bold">
-              <span className="line-clamp-2 break-words underline-offset-4 group-hover:underline">{names.jobTitle(job)}</span>
-              <ArrowIcon size={18} className="shrink-0 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            </Link>
-            <p className="text-sm text-muted">
-              {job.orderNumber && <><span className="font-mono">{job.orderNumber}</span> · </>}
-              {t(`status.${job.status}`)}
+        <div>
+          <Link to={`/admin/jobs/${job.id}`} className="group inline-flex max-w-full items-center gap-1.5 text-lg font-bold leading-snug">
+            <span className="min-w-0 break-words underline-offset-4 group-hover:underline">{names.jobTitle(job)}</span>
+            <ArrowIcon size={18} className="shrink-0 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </Link>
+          {/* The name keeps the whole width; the small buttons go beside the order, which is always short. */}
+          <div className="flex items-center justify-between gap-2">
+            <p className="min-w-0 text-sm text-muted">
+              {job.orderNumber && <><span className="block whitespace-nowrap font-mono">{job.orderNumber}</span><span className="sr-only"> · </span></>}
+              <span className="block whitespace-nowrap">{t(`status.${job.status}`)}</span>
             </p>
-          </div>
-          <div className="flex shrink-0 items-center">
-            <JobPdfButtons compact jobId={job.id} title={names.jobTitle(job)} />
-            <Button variant="ghost" icon={CameraIcon} className="min-h-14 px-3" onClick={() => onPhoto(undefined)} aria-label={t('punch.jobPhoto')} />
+            <div className="-mr-3 flex shrink-0 items-center">
+              <JobPdfButtons compact jobId={job.id} title={names.jobTitle(job)} />
+              <Button variant="ghost" icon={CameraIcon} className="px-3" onClick={() => onPhoto(undefined)} aria-label={t('punch.jobPhoto')} />
+            </div>
           </div>
         </div>
         {cur && (
@@ -338,8 +340,8 @@ function JobCard({ job, stages, open, work, people, now, onIn, onOut, onWait, on
                     {skipped ? <NextIcon size={14} /> : isDone ? <CheckIcon size={14} /> : live ? <PlayIcon size={12} /> : paused ? <PauseIcon size={12} /> : i + 1}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className={`truncate font-medium ${isDone ? 'text-muted' : ''}`}>{stageName}</p>
-                    <p className="truncate text-xs text-muted">{status}</p>
+                    <p className={`break-words font-medium leading-snug ${isDone ? 'text-muted' : ''}`}>{stageName}</p>
+                    <p className="break-words text-xs text-muted">{status}</p>
                     {sessions.length > 0 && <TimesButton count={sessions.length} ms={hours} label={stageName} onClick={() => onTimes(s.id, stageName)} />}
                   </div>
                 </div>
@@ -389,7 +391,7 @@ function TimesButton({ count, ms, label, onClick }: { count: number; ms: number;
   const f = useFormat()
   return (
     <button type="button" onClick={onClick} aria-label={`${t('stageTimes.open')}: ${label}`}
-      className="readout -mx-1 inline-flex max-w-full items-center gap-1 rounded px-1 py-0.5 text-xs text-muted underline decoration-dotted underline-offset-4 hover:bg-surface-3 hover:text-text">
+      className="readout -mx-1 inline-flex min-h-11 max-w-full items-center gap-1 rounded px-1 text-xs text-muted underline decoration-dotted underline-offset-4 hover:bg-surface-3 hover:text-text">
       <span className="truncate">{t('punch.stageTimes', { count, hours: formatHours(ms, f.locale) })}</span>
       <PencilIcon size={12} aria-hidden className="shrink-0" />
     </button>

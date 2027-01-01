@@ -71,10 +71,10 @@ export function StatsPage() {
     </tr></thead>
   )
   const section = (title: string, help: string | null, body: ReactNode) => (
-    <section className="card overflow-x-auto">
+    <section className="card">
       <h2 className="mb-1 font-semibold">{title}</h2>
       {help && <p className="mb-2 text-sm text-muted">{help}</p>}
-      {body}
+      <div className="scroll-x">{body}</div>
     </section>
   )
   const noData = <p className="text-muted">{t('stats.noData')}</p>

@@ -76,7 +76,7 @@ export function SecurityPanel() {
       <div className="flex flex-wrap gap-2">
         <Button onClick={() => setChangeOpen(true)}>{hasPin ? t('security.changePin') : t('security.createPin')}</Button>
         {hasPin && settings.lockEnabled && <Button onClick={lock}>{t('security.lockNow')}</Button>}
-        <Button variant="ghost" onClick={() => setExplain(true)}>{t('security.whatPinProtects')}</Button>
+        <Button variant="ghost" className="-ml-2 !px-2" onClick={() => setExplain(true)}>{t('security.whatPinProtects')}</Button>
       </div>
 
       <ChangePinDialog open={changeOpen} requireCurrent={hasPin} onClose={() => setChangeOpen(false)}

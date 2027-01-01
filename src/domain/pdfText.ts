@@ -14,6 +14,7 @@ export function pdfSafe(s: string | number | undefined | null): string {
   if (s === undefined || s === null) return ''
   return String(s)
     .normalize('NFC')
+    .replace(/\u00a0/g, ' ')
     .replace(NOT_LATIN1, (ch) => {
       const mapped = MAP[ch.codePointAt(0) ?? 0]
       if (mapped) return mapped

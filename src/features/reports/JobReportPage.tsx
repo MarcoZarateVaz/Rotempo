@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import { BackIcon, DownloadIcon, ShareIcon, SpinnerIcon } from '../../ui/icons'
+import { DownloadIcon, ShareIcon, SpinnerIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { LANGUAGES, type Language } from '../../i18n'
 import { db } from '../../data/db'
 import { useSettings } from '../../stores/settingsStore'
 import { useNames } from '../../ui/useNames'
+import { BackLink } from '../../ui/BackLink'
 import { Button } from '../../ui/Button'
 import { DEFAULT_PDF_LANGUAGE, buildJobPdfFile, downloadFile } from './exportJobPdf'
 import { usePdfShare } from './usePdfShare'
@@ -44,8 +45,10 @@ export function JobReportPage() {
   const busy = downloading || share.busy
   return (
     <div className="space-y-4">
-      <Link to={`/admin/jobs/${id}`} className="group inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted hover:text-text"><BackIcon size={16} className="transition-transform group-hover:-translate-x-0.5" />{names.jobTitle(job)}</Link>
-      <h1 className="text-2xl font-bold">{t('reports.pdf')}</h1>
+      <div className="-mt-2">
+        <BackLink to={`/admin/jobs/${id}`}>{names.jobTitle(job)}</BackLink>
+        <h1 className="text-2xl font-bold">{t('reports.pdf')}</h1>
+      </div>
       <section className="card space-y-3">
         <label className="block max-w-xs"><span className="label">{t('pdf.language')}</span>
           <select className="input mt-1" value={lang} onChange={(e) => setLang(e.target.value as Language)}>
@@ -54,7 +57,7 @@ export function JobReportPage() {
         </label>
         <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className="h-5 w-5" checked={photos} onChange={(e) => setPhotos(e.target.checked)} />{t('pdf.includePhotos')}</label>
         <p className="text-sm text-muted">{t('pdf.help')}</p>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid max-w-md grid-cols-2 gap-2">
           <Button variant="primary" big icon={downloading ? SpinnerIcon : DownloadIcon} disabled={busy} onClick={() => void download()}>{downloading ? t('pdf.generating') : t('pdf.download')}</Button>
           <Button variant={share.ready ? 'primary' : 'secondary'} big icon={share.busy ? SpinnerIcon : ShareIcon} disabled={busy}
             onClick={() => share.run(() => buildJobPdfFile(id, opts))}>{share.busy ? t('pdf.generating') : share.ready ? t('pdf.shareNow') : t('pdf.share')}</Button>

@@ -34,7 +34,7 @@ export function CodeForm({ onCode, onCancel, submit }: { onCode: (code: string) 
     try { setError((await onCode(parts.join('-'))) ?? '') } finally { setBusy(false) }
   }
   return (
-    <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void send() }}>
+    <form className="mini-down space-y-3" onSubmit={(e) => { e.preventDefault(); void send() }}>
       <fieldset>
         <legend className="label">{t('sync.code')}</legend>
         <div className="mt-1 flex items-center gap-1">

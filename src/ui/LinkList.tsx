@@ -6,7 +6,7 @@ type Icon = ComponentType<SVGProps<SVGSVGElement> & { size?: number }>
 
 /** A short list of places to go, one row each (the "More" page and Settings). */
 export function LinkList({ label, children }: { label: string; children: ReactNode }) {
-  return <ul aria-label={label} className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface-2 shadow-panel">{children}</ul>
+  return <ul aria-label={label} className="cascade divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface-2 shadow-panel">{children}</ul>
 }
 
 /** The whole row opens it. `warn`: what is missing there, in yellow. */
