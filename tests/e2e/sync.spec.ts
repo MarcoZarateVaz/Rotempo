@@ -209,7 +209,7 @@ test('a job deleted by a technician: the lead is told, and keeps it or deletes i
 
 test('teams: each lead gets only what their technicians send', async () => {
   const code: Record<string, string> = {}
-  for (const [name, role, team] of [['Ana', 'tecnico', 'Norte'], ['Kevin', 'lider', 'norte'], ['Juan', 'tecnico', 'Sur'], ['Luis', 'lider', 'Sur'], ['Eva', 'tecnico', ''], ['Rosa', 'lider', '']] as const) {
+  for (const [name, role, team] of [['Ana', 'tecnico', 'Norte'], ['Kevin', 'lider', 'norte'], ['Juan', 'tecnico', 'Sur'], ['Luis', 'lider', 'Sur'], ['Eva', 'tecnico', ''], ['Rosa', 'lider', ''], ['Sara', 'gerente', '']] as const) {
     code[name] = /: ([A-Z0-9-]{23})/.exec(cli('agregar', name, role, ...(team ? [team] : [])))![1]!
   }
   const api = (who: string, path: string, init: RequestInit = {}) => fetch(`${base}api/${path}`, { ...init, headers: { authorization: `Bearer ${code[who]}` } })
@@ -220,6 +220,8 @@ test('teams: each lead gets only what their technicians send', async () => {
   await send('Juan', 'j1')
   await send('Eva', 'e1')
   expect([await jobs('Kevin'), await jobs('Luis'), await jobs('Rosa')]).toEqual([['a1'], ['j1'], ['e1']])
+  // The manager gets them all, and whose they are.
+  expect(((await (await api('Sara', 'jobs')).json()) as Array<{ key: string; team?: string }>).map((j) => [j.key.split('/')[1], j.team]).sort()).toEqual([['a1', 'Norte'], ['e1', undefined], ['j1', 'Sur']])
   // Not by asking for it by name either.
   const key = (await keys('Kevin'))[0]!
   expect((await api('Kevin', `jobs/${key}`)).status).toBe(200)
@@ -236,6 +238,32 @@ test('teams: each lead gets only what their technicians send', async () => {
   cli('quitar', 'Kevin')
   cli('agregar', 'Ana', 'tecnico', 'Norte')
   expect(cli('lista')).toContain('el equipo Norte no tiene líder')
+})
+
+test('the manager sees the jobs of every team, and filters by team', async ({ browser }) => {
+  test.setTimeout(120_000)
+  const ana = await phone(browser, 'Ana'), juan = await phone(browser, 'Juan'), boss = await phone(browser)
+  const code = (...args: string[]) => /: ([A-Z0-9-]{23})/.exec(cli('agregar', ...args))![1]!
+  await turnOn(ana, code('Ana', 'tecnico', 'Norte'))
+  await expect(panel(ana)).toContainText('Equipo: Norte')
+  await turnOn(juan, code('Juan', 'tecnico', 'Sur'))
+  await turnOn(boss, code('Sara', 'gerente'))
+  await expect(panel(boss)).toContainText('todos los equipos')
+  await work(ana, 'Ana', '300108')
+  await work(juan, 'Juan', '300109')
+  await boss.goto('./#/admin/jobs')
+  const card = (order: string) => boss.getByTestId('job-card').filter({ hasText: `WO-${order}` })
+  await expect(async () => {
+    for (const p of [ana, juan, boss]) await p.getByTestId('sync-button').click()
+    await expect(card('300109')).toHaveCount(1, { timeout: 1000 })
+    await expect(card('300108')).toHaveCount(1, { timeout: 1000 })
+  }).toPass({ timeout: 30_000 })
+  await expect(card('300108').getByTestId('job-card-team')).toHaveText('Norte')
+  await boss.getByRole('button', { name: 'Filtros' }).click()
+  await boss.getByLabel('Equipo').selectOption('Sur')
+  await boss.getByRole('dialog', { name: 'Filtros' }).getByRole('button', { name: /^Ver/ }).click()
+  await expect(card('300109').getByTestId('job-card-team')).toHaveText('Sur')
+  await expect(card('300108')).toHaveCount(0)
 })
 
 test('a job also sent by hand with sync on still goes through the server', async ({ browser }) => {

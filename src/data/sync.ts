@@ -29,6 +29,8 @@ interface SyncState {
   offline: boolean
   /** The team of this phone on the server, when the shop has more than one (1.65). */
   team?: string
+  /** The manager's code: it gets what every team sends. */
+  allTeams?: boolean
   problem?: SyncProblem
   /** Someone in them has the name of a person here with another phone: only the lead knows if it is the same one. */
   held: Held[]
@@ -133,7 +135,7 @@ async function receive(): Promise<SyncProblem | undefined> {
   const res = await call('jobs')
   if (!res.ok) return 'failed'
   let problem: SyncProblem | undefined
-  for (const { key, at } of (await res.json()) as Array<{ key: string; at: number }>) {
+  for (const { key, at, team } of (await res.json()) as Array<{ key: string; at: number; team?: string }>) {
     if (useSettings.getState().settings.syncReceived?.[key] === at || useSync.getState().held.some((h) => h.key === key && h.at === at)) continue
     const before = failed.get(key)
     if (before?.at === at) { problem = before.problem; continue }
@@ -156,6 +158,7 @@ async function receive(): Promise<SyncProblem | undefined> {
         continue
       }
       const result = await importJobShare(db, payload)
+      if (team) await db.jobs.where('id').equals(result.jobId).modify((j) => { const s = j.sources?.[payload.job.id]; if (s) s.team = team })
       await markReceived(key, at)
       // An open job comes again with every punch: it is told only when there is something to look at.
       const check = result.overlaps.length || result.conflicts.length || result.kept.length || result.sameOrder.length || result.twin || result.extraPieces || result.late
@@ -187,9 +190,9 @@ export async function syncNow({ ask = false, all = false } = {}): Promise<void> 
     if (ask) failed.clear()
     try {
       if (ask) {
-        const me = (await (await call('me')).json()) as { app?: string; team?: string }
+        const me = (await (await call('me')).json()) as { app?: string; team?: string; all?: boolean }
         if (me.app !== 'rotempo') throw new Error('no server')
-        useSync.setState({ team: me.team })
+        useSync.setState({ team: me.team, allTeams: me.all })
       }
       const problem = deviceRole === 'tech' ? await sendChanged(all) : await receive()
       useSync.setState({ offline: false, problem })

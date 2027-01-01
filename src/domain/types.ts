@@ -195,6 +195,8 @@ export interface JobSource {
   since?: number
   /** They deleted it on their phone (1.65): the lead is asked what to do with this one, until `kept`. */
   deleted?: { at: number; kept?: boolean }
+  /** The team of the phone that sent it: only on the manager's phone, which gets those of every team (1.65). */
+  team?: string
 }
 
 export interface JobItem extends BaseEntity {

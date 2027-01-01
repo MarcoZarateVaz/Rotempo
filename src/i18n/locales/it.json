@@ -373,7 +373,8 @@
     "nothingFound": "Nessun lavoro trovato.",
     "nothingHere": "Nessun lavoro qui.",
     "searchAll": "Cerca in tutti",
-    "nextStage": "poi {{stage}}"
+    "nextStage": "poi {{stage}}",
+    "team": "Squadra"
   },
   "sessions": {
     "count_one": "{{count}} sessione",
@@ -1560,6 +1561,7 @@
       "confirm": "Il lavoro va nel tuo cestino con tutte le sue ore. Puoi ripristinarlo da Lavori › Cestino.",
       "others": "Vanno via anche le ore di {{names}}."
     },
-    "team": "Squadra: {{team}}"
+    "team": "Squadra: {{team}}",
+    "allTeams": "Direttore: riceve i lavori di tutte le squadre."
   }
 }

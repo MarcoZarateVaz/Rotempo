@@ -373,7 +373,8 @@
     "nothingFound": "No jobs found.",
     "nothingHere": "No jobs here.",
     "searchAll": "Search all jobs",
-    "nextStage": "next: {{stage}}"
+    "nextStage": "next: {{stage}}",
+    "team": "Team"
   },
   "sessions": {
     "count_one": "{{count}} session",
@@ -1560,6 +1561,7 @@
       "confirm": "The job goes to your trash with all its hours. You can restore it from Jobs › Trash.",
       "others": "The hours of {{names}} go too."
     },
-    "team": "Team: {{team}}"
+    "team": "Team: {{team}}",
+    "allTeams": "Manager: gets what every team sends."
   }
 }

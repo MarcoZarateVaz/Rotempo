@@ -373,7 +373,8 @@
     "nothingFound": "No se encontró ningún trabajo.",
     "nothingHere": "No hay trabajos aquí.",
     "searchAll": "Buscar en todos",
-    "nextStage": "sigue {{stage}}"
+    "nextStage": "sigue {{stage}}",
+    "team": "Equipo"
   },
   "sessions": {
     "count_one": "{{count}} sesión",
@@ -1560,6 +1561,7 @@
       "confirm": "El trabajo se va a tu papelera con todas sus horas. Lo puedes restaurar desde Trabajos › Papelera.",
       "others": "También se van las horas de {{names}}."
     },
-    "team": "Equipo: {{team}}"
+    "team": "Equipo: {{team}}",
+    "allTeams": "Gerente: recibe lo de todos los equipos."
   }
 }
