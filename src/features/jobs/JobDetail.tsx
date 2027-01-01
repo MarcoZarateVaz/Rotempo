@@ -40,6 +40,8 @@ import { SplitOrder } from './SplitOrder'
 import { SameWork } from './SameWork'
 import { SideTabs, useSides } from './OrderSides'
 import { useDevice } from '../../ui/useDevice'
+import { DeletedQuestion } from '../sync/DeletedByTech'
+import { WorkingNow } from '../sync/WorkingNow'
 
 export function JobDetail() {
   const { t } = useTranslation()
@@ -151,8 +153,10 @@ export function JobDetail() {
         {crew.length > 0 && !owner && (
           <p className="mt-2 flex flex-wrap items-center gap-1.5 text-sm"><UsersIcon size={16} className="text-muted" />{crew.map((e) => <span key={e.id} className="chip chip-ok">{person(e.personId)}</span>)}</p>
         )}
+        {lead && <WorkingNow jobs={[job]} />}
         {partsDone.length > 0 && <p className="mt-1 text-sm" data-testid="parts-done">{t('jobs.partsDone', { names: new Intl.ListFormat(f.locale).format(partsDone) })}</p>}
       </div>
+      {lead && <DeletedQuestion job={job} crew={[...new Set(entries.filter((e) => isWork(e) && !e.deletedAt).map((e) => person(e.personId)))]} />}
       {sides && sides.length > 1 && <SideTabs sides={sides} value={job.id} now={now} onPick={(x) => nav(`/admin/jobs/${x}`, { replace: true })} />}
 
       <JobActions key={job.id} job={job} stages={stages} crew={crew} person={person} waiting={waiting} sides={sides} onFinish={() => setFinishOpen(true)} />

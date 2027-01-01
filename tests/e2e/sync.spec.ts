@@ -1,7 +1,7 @@
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
 import { join } from 'node:path'
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { completeSetup, finishJob, openControl } from './helpers.ts'
+import { PIN, completeSetup, finishJob, jobMenu, openControl, typePin } from './helpers.ts'
 
 // The real server (server/rotempo-server.mjs), with the build the other tests use.
 let server: ChildProcess, base = '', env: NodeJS.ProcessEnv
@@ -20,10 +20,10 @@ async function phone(browser: Browser, tech?: string): Promise<Page> {
   await completeSetup(page, { tech })
   return page
 }
-const panel = (page: Page) => page.locator('section', { has: page.getByRole('heading', { name: 'Sincronización automática' }) })
+const panel = (page: Page) => page.locator('section', { has: page.getByRole('heading', { name: 'Cómo se pasan los trabajos' }) })
 async function turnOn(page: Page, code: string) {
-  await page.goto('./#/admin/settings/phone')
-  await panel(page).getByRole('button', { name: 'Activar' }).click()
+  await page.goto('./#/admin/settings/mode')
+  await panel(page).getByRole('button', { name: /^Sincronizado/ }).click()
   await panel(page).getByLabel('Código de este teléfono').fill(code)
   await panel(page).getByRole('button', { name: 'Conectar' }).click()
 }
@@ -41,7 +41,7 @@ async function work(page: Page, name: string, order: string) {
 
 /** Now, without waiting for the minute. */
 async function look(lead: Page) {
-  await lead.goto('./#/admin/settings/phone')
+  await lead.goto('./#/admin/settings/mode')
   await panel(lead).getByRole('button', { name: 'Sincronizar ahora' }).click()
   await lead.goto('./#/admin/jobs')
 }
@@ -55,14 +55,14 @@ test('finished jobs reach the lead by themselves; a repeated name is asked, and 
   await expect(panel(lead).getByText(/es de un técnico \(Ana\)/)).toBeVisible()
   await panel(lead).getByLabel('Código de este teléfono').fill(addPhone('Kevin', 'lider'))
   await panel(lead).getByRole('button', { name: 'Conectar' }).click()
-  await expect(panel(lead).getByText('Encendida')).toBeVisible()
+  await expect(panel(lead).getByRole('button', { name: /^Sincronizado/, pressed: true })).toBeVisible()
   await turnOn(ana, anaCode)
-  await expect(panel(ana).getByText(/Al día a las/)).toBeVisible()
+  await expect(panel(ana).getByText(/Última sincronización: \d/)).toBeVisible()
 
   // Off and on again: one tap, no code.
-  await panel(ana).getByRole('button', { name: 'Apagar' }).click()
-  await panel(ana).getByRole('button', { name: 'Activar' }).click()
-  await expect(panel(ana).getByText('Encendida')).toBeVisible()
+  await panel(ana).getByRole('button', { name: /^Sin internet/ }).click()
+  await panel(ana).getByRole('button', { name: /^Sincronizado/ }).click()
+  await expect(panel(ana).getByRole('button', { name: /^Sincronizado/, pressed: true })).toBeVisible()
 
   await work(ana, 'Ana', '300101')
   await expect(ana.getByRole('dialog', { name: 'Trabajo terminado' })).toBeHidden()
@@ -106,23 +106,203 @@ test('finished jobs reach the lead by themselves; a repeated name is asked, and 
 
   // Nothing comes twice.
   await lead.reload()
-  await lead.goto('./#/admin/settings/phone')
+  await lead.goto('./#/admin/settings/mode')
   await panel(lead).getByRole('button', { name: 'Sincronizar ahora' }).click()
-  await expect(panel(lead).getByText(/Al día a las/)).toBeVisible()
+  await expect(panel(lead).getByText(/Última sincronización: \d/)).toBeVisible()
   await lead.goto('./#/admin/jobs')
   await expect(lead.getByTestId('job-card')).toHaveCount(3)
 
   cli('quitar', 'Ana')
-  await ana.goto('./#/admin/settings/phone')
+  await ana.goto('./#/admin/settings/mode')
   await panel(ana).getByRole('button', { name: 'Sincronizar ahora' }).click()
   await expect(panel(ana).getByTestId('sync-problem')).toContainText('ya no acepta este teléfono')
 })
 
+test('an open job reaches the lead with every change; the floating button refreshes on both phones', async ({ browser }) => {
+  test.setTimeout(120_000)
+  const ana = await phone(browser, 'Ana'), lead = await phone(browser)
+  const refresh = (p: Page) => p.getByTestId('sync-button')
+  await expect(refresh(ana)).toBeHidden()
+  await turnOn(ana, addPhone('Ana', 'tecnico'))
+  await turnOn(lead, addPhone('Kevin', 'lider'))
+  await expect(refresh(lead)).toContainText(/Última: \d/)
+  await ana.goto('./#/work')
+  await ana.getByRole('link', { name: 'Nuevo trabajo' }).click()
+  await expect(refresh(ana)).toBeHidden()
+  await ana.getByLabel('Número de orden').fill('300105')
+  await ana.getByLabel('Modelo', { exact: true }).fill('VP-730')
+  await ana.getByRole('button', { name: 'Guardar' }).click()
+  await openControl(ana, '300105')
+  await ana.getByRole('button', { name: 'Entrada: Ana' }).click()
+  await expect(ana.getByRole('button', { name: 'Salida: Ana' })).toBeVisible()
+  await refresh(ana).click()
+  await lead.goto('./#/admin/jobs')
+  const card = lead.getByTestId('job-card').filter({ hasText: 'WO-300105' })
+  // The technician's upload may still be on its way.
+  await expect(async () => { await refresh(lead).click(); await expect(card.getByTestId('working-now')).toContainText('Ana trabaja en esto desde', { timeout: 1000 }) }).toPass({ timeout: 15_000 })
+  // Nothing to look at: no notice for a job that goes on.
+  await expect(lead.getByTestId('sync-arrived')).toBeHidden()
+  // Out again, and nobody touches a button: it gets there too.
+  await ana.getByRole('button', { name: 'Salida: Ana' }).click()
+  await expect(card.getByTestId('working-now')).toBeHidden({ timeout: 70_000 })
+  await expect(card).toHaveCount(1)
+  await expect(lead.getByText('Abiertos 1')).toBeVisible()
+})
+
+test('a job deleted by a technician: the lead is told, and keeps it or deletes it', async ({ browser }) => {
+  test.setTimeout(150_000)
+  const ana = await phone(browser, 'Ana'), lead = await phone(browser)
+  await turnOn(ana, addPhone('Ana', 'tecnico'))
+  await turnOn(lead, addPhone('Kevin', 'lider'))
+  await work(ana, 'Ana', '300106')
+  await work(ana, 'Ana', '300107')
+  await lead.goto('./#/admin/jobs')
+  const notice = lead.getByTestId('deleted-notice'), question = lead.getByTestId('deleted-question')
+  const sync = async (check: () => Promise<void>) => expect(async () => {
+    await ana.getByTestId('sync-button').click()
+    await lead.getByTestId('sync-button').click()
+    await check()
+  }).toPass({ timeout: 30_000 })
+  const card = (order: string) => lead.getByTestId('job-card').filter({ hasText: `WO-${order}` })
+  await ana.goto('./#/admin/jobs')
+  await sync(async () => { for (const o of ['300106', '300107']) await expect(card(o)).toHaveCount(1, { timeout: 1000 }) })
+
+  const remove = async (order: string) => {
+    await ana.goto('./#/admin/jobs')
+    await ana.getByRole('button', { name: 'Todos', exact: true }).click()
+    await ana.getByTestId('job-card').filter({ hasText: `WO-${order}` }).click()
+    await jobMenu(ana, 'Borrar')
+    await typePin(ana, PIN)
+    await expect(ana).toHaveURL(/#\/admin\/jobs$/)
+  }
+  await remove('300106')
+  await sync(async () => { await expect(notice).toContainText('Un técnico borró un trabajo', { timeout: 1000 }) })
+  await notice.getByRole('link', { name: /WO-300106.*Lo borró Ana/ }).click()
+  await expect(question).toContainText('Ana borró este trabajo')
+  await question.getByRole('button', { name: 'Conservar' }).click()
+  await expect(question).toBeHidden()
+  // Erased for good there: it was already answered, so nobody asks again.
+  await ana.getByRole('link', { name: 'Papelera (1)' }).click()
+  await ana.getByRole('button', { name: /^Borrar para siempre: / }).click()
+  await typePin(ana, PIN)
+  await expect(ana.getByText('La papelera está vacía.')).toBeVisible()
+
+  await remove('300107')
+  await lead.goto('./#/admin/jobs')
+  await sync(async () => { await expect(notice).toContainText('WO-300107', { timeout: 1000 }) })
+  await expect(notice).not.toContainText('WO-300106')
+  // Three taps: open, delete, confirm.
+  await notice.getByRole('link', { name: /WO-300107/ }).click()
+  await question.getByRole('button', { name: 'Borrar' }).click()
+  await lead.getByRole('dialog', { name: 'Borrar trabajo' }).getByRole('button', { name: 'Borrar' }).click()
+  await expect(lead.getByRole('link', { name: 'Papelera (1)' })).toBeVisible()
+  await expect(notice).toBeHidden()
+  await expect(card('300106')).toHaveCount(1)
+  await expect(card('300107')).toHaveCount(0)
+
+  // Taken out of the trash by the technician: the lead has it again.
+  await ana.getByRole('link', { name: 'Papelera (1)' }).click()
+  await ana.getByRole('button', { name: /^Restaurar: / }).click()
+  await sync(async () => { await expect(card('300107')).toHaveCount(1, { timeout: 1000 }) })
+  await expect(notice).toBeHidden()
+})
+
+test('teams: each lead gets only what their technicians send', async () => {
+  const code: Record<string, string> = {}
+  for (const [name, role, team] of [['Ana', 'tecnico', 'Norte'], ['Kevin', 'lider', 'norte'], ['Juan', 'tecnico', 'Sur'], ['Luis', 'lider', 'Sur'], ['Eva', 'tecnico', ''], ['Rosa', 'lider', ''], ['Sara', 'gerente', '']] as const) {
+    code[name] = /: ([A-Z0-9-]{23})/.exec(cli('agregar', name, role, ...(team ? [team] : [])))![1]!
+  }
+  const api = (who: string, path: string, init: RequestInit = {}) => fetch(`${base}api/${path}`, { ...init, headers: { authorization: `Bearer ${code[who]}` } })
+  const send = async (who: string, job: string) => expect((await api(who, `jobs/${job}`, { method: 'PUT', body: who })).status).toBe(200)
+  const keys = async (who: string) => ((await (await api(who, 'jobs')).json()) as Array<{ key: string }>).map((j) => j.key)
+  const jobs = async (who: string) => (await keys(who)).map((k) => k.split('/')[1]).sort()
+  await send('Ana', 'a1')
+  await send('Juan', 'j1')
+  await send('Eva', 'e1')
+  expect([await jobs('Kevin'), await jobs('Luis'), await jobs('Rosa')]).toEqual([['a1'], ['j1'], ['e1']])
+  // The manager gets them all, and whose they are.
+  expect(((await (await api('Sara', 'jobs')).json()) as Array<{ key: string; team?: string }>).map((j) => [j.key.split('/')[1], j.team]).sort()).toEqual([['a1', 'Norte'], ['e1', undefined], ['j1', 'Sur']])
+  // Not by asking for it by name either.
+  const key = (await keys('Kevin'))[0]!
+  expect((await api('Kevin', `jobs/${key}`)).status).toBe(200)
+  expect((await api('Luis', `jobs/${key}`)).status).toBe(403)
+  expect(await (await api('Ana', 'me')).json()).toMatchObject({ team: 'Norte' })
+
+  // To another team with the same code: what was sent before stays where it was.
+  expect(cli('equipo', 'ana', 'SUR')).toContain('en el equipo Sur')
+  await send('Ana', 'a2')
+  expect([await jobs('Kevin'), await jobs('Luis')]).toEqual([['a1'], ['a2', 'j1']])
+  cli('quitar', 'Ana')
+  expect((await api('Ana', 'me')).status).toBe(401)
+  expect([await jobs('Kevin'), await jobs('Luis'), await jobs('Rosa')]).toEqual([['a1'], ['a2', 'j1'], ['e1']])
+  cli('quitar', 'Kevin')
+  cli('agregar', 'Ana', 'tecnico', 'Norte')
+  expect(cli('lista')).toContain('el equipo Norte no tiene líder')
+})
+
+test('the manager sees the jobs of every team, and filters by team', async ({ browser }) => {
+  test.setTimeout(120_000)
+  const ana = await phone(browser, 'Ana'), juan = await phone(browser, 'Juan'), boss = await phone(browser)
+  const code = (...args: string[]) => /: ([A-Z0-9-]{23})/.exec(cli('agregar', ...args))![1]!
+  await turnOn(ana, code('Ana', 'tecnico', 'Norte'))
+  await expect(panel(ana)).toContainText('Equipo: Norte')
+  await turnOn(juan, code('Juan', 'tecnico', 'Sur'))
+  await turnOn(boss, code('Sara', 'gerente'))
+  await expect(panel(boss)).toContainText('todos los equipos')
+  await work(ana, 'Ana', '300108')
+  await work(juan, 'Juan', '300109')
+  await boss.goto('./#/admin/jobs')
+  const card = (order: string) => boss.getByTestId('job-card').filter({ hasText: `WO-${order}` })
+  await expect(async () => {
+    for (const p of [ana, juan, boss]) await p.getByTestId('sync-button').click()
+    await expect(card('300109')).toHaveCount(1, { timeout: 1000 })
+    await expect(card('300108')).toHaveCount(1, { timeout: 1000 })
+  }).toPass({ timeout: 30_000 })
+  await expect(card('300108').getByTestId('job-card-team')).toHaveText('Norte')
+  await boss.getByRole('button', { name: 'Filtros' }).click()
+  await boss.getByLabel('Equipo').selectOption('Sur')
+  await boss.getByRole('dialog', { name: 'Filtros' }).getByRole('button', { name: /^Ver/ }).click()
+  await expect(card('300109').getByTestId('job-card-team')).toHaveText('Sur')
+  await expect(card('300108')).toHaveCount(0)
+  await boss.getByRole('button', { name: /^Filtros/ }).click()
+  await boss.getByRole('dialog', { name: 'Filtros' }).getByRole('button', { name: 'Quitar filtros' }).click()
+  await boss.getByRole('dialog', { name: 'Filtros' }).getByRole('button', { name: /^Ver/ }).click()
+  await expect(card('300108')).toHaveCount(1)
+})
+
+test('a job also sent by hand with sync on still goes through the server', async ({ browser }) => {
+  test.setTimeout(120_000)
+  const ana = await phone(browser, 'Ana')
+  await turnOn(ana, addPhone('Ana', 'tecnico'))
+  await expect(panel(ana).getByRole('button', { name: /^Sincronizado/, pressed: true })).toBeVisible()
+  await work(ana, 'Ana', '300104')
+  await ana.goto('./#/work')
+  const card = ana.getByTestId('to-send')
+  const file = ana.waitForEvent('download')
+  await card.getByRole('button', { name: 'Enviar al líder' }).click()
+  await file
+  // It was sent by the server, not only marked as sent: the lead gets it.
+  await expect(card).toBeHidden({ timeout: 45_000 })
+  const lead = await phone(browser)
+  await turnOn(lead, addPhone('Kevin', 'lider'))
+  await look(lead)
+  await expect(lead.getByTestId('sync-arrived')).toContainText('Llegó 1 trabajo')
+})
+
 test('without a sync server the button says so and nothing changes', async ({ page }) => {
   await completeSetup(page)
-  await page.goto('./#/admin/settings/phone')
-  await panel(page).getByRole('button', { name: 'Activar' }).click()
+  await page.goto('./#/admin/settings/mode')
+  await panel(page).getByRole('button', { name: /^Sincronizado/ }).click()
   await expect(panel(page).getByText(/no hay servidor de sincronización/)).toBeVisible()
-  await expect(panel(page).getByText('Apagada')).toBeVisible()
+  await expect(panel(page).getByRole('button', { name: /^Sin internet/, pressed: true })).toBeVisible()
+  // The mode in use can be read in the list of Settings, and there is nothing to refresh.
+  await page.goto('./#/admin/settings')
+  await expect(page.getByRole('link', { name: /Modo de trabajo.*Sin internet/ })).toBeVisible()
+  await expect(page.getByTestId('sync-button')).toBeHidden()
+  // Offline mode talks to no server, not even when it would be time to sync.
+  const calls: string[] = []
+  page.on('request', (r) => { if (r.url().includes('/api/')) calls.push(r.url()) })
+  await page.waitForTimeout(21_000)
+  expect(calls).toEqual([])
   await expect(panel(page).getByLabel('Código de este teléfono')).toBeHidden()
 })

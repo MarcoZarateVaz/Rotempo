@@ -52,6 +52,7 @@
     "lowSpace": "Storage on this device is running low",
     "version": "Version {{version}}",
     "group": {
+      "mode": "Work mode",
       "phone": "This phone",
       "backup": "Backup and data",
       "pin": "PIN and lock",
@@ -372,7 +373,8 @@
     "nothingFound": "No jobs found.",
     "nothingHere": "No jobs here.",
     "searchAll": "Search all jobs",
-    "nextStage": "next: {{stage}}"
+    "nextStage": "next: {{stage}}",
+    "team": "Team"
   },
   "sessions": {
     "count_one": "{{count}} session",
@@ -1511,14 +1513,10 @@
     "undoLabel": "Remove “I skipped lunch today”"
   },
   "sync": {
-    "title": "Automatic sync",
-    "on": "On",
-    "off": "Off",
-    "turnOn": "Turn on",
-    "turnOff": "Turn off",
-    "helpTech": "When you finish a job, it goes to the lead by itself, through the company's server. Without a connection it waits and goes later.",
-    "helpLead": "Jobs the technicians finish arrive and are joined by themselves, through the company's server.",
-    "none": "There is no sync server at this address, or it does not answer. Rotempo works as always, with files.",
+    "title": "How jobs are passed on",
+    "helpTech": "Every change to your jobs goes to the lead by itself, through the company's server. Without a connection it waits and goes later.",
+    "helpLead": "Everything the technicians do arrives and is joined by itself, through the company's server.",
+    "none": "There is no sync server at this address, or it does not answer. You stay in offline mode.",
     "badCode": "The server doesn't know that code. Check it or ask for a new one.",
     "wrongRole": {
       "tech": "That code belongs to a technician ({{name}}) and this is a lead's phone.",
@@ -1528,7 +1526,7 @@
     "connect": "Connect",
     "now": "Sync now",
     "offline": "No connection to the server. It tries again by itself.",
-    "last": "Up to date at {{time}}",
+    "last": "Last sync: {{time}}",
     "arrived_one": "{{count}} job arrived from the technicians.",
     "arrived_other": "{{count}} jobs arrived from the technicians.",
     "see": "View",
@@ -1536,11 +1534,34 @@
     "held_other": "{{count}} jobs are waiting for your answer: a name is repeated.",
     "answer": "Answer",
     "problem": {
-      "refused": "The server no longer accepts this phone. Turn sync off and on again with a new code, in Settings.",
+      "refused": "The server no longer accepts this phone. In Settings, Work mode, choose Offline and then Synced with a new code.",
       "newer": "A job made with a newer version of Rotempo arrived. Update the app to get it.",
       "failed": "A job could not be received. It tries again when the app is opened.",
       "notSent": "A job could not be sent to the server. It tries again by itself; you can also send it as a file."
     },
-    "notOnlyHere": "Your data is on this device. Finished jobs are also kept on the company's server."
+    "notOnlyHere": "Your data is on this device. Jobs are also kept on the company's server.",
+    "refresh": "Refresh",
+    "busy": "Refreshing…",
+    "noNet": "No connection",
+    "check": "Check",
+    "lastShort": "Last: {{time}}",
+    "never": "Not yet",
+    "workingSince": "{{name}} has been working on this since {{time}}",
+    "mode": {
+      "off": "Offline",
+      "offHelp": "Nothing leaves this phone by itself. Jobs are passed on as files, when you choose.",
+      "on": "Synced"
+    },
+    "deleted": {
+      "title_one": "A technician deleted a job",
+      "title_other": "The technicians deleted {{count}} jobs",
+      "by": "Deleted by {{name}}. Decide whether to keep it.",
+      "question": "{{name}} deleted this job on their phone. Delete it here too?",
+      "keep": "Keep",
+      "confirm": "The job goes to your trash with all its hours. You can restore it from Jobs › Trash.",
+      "others": "The hours of {{names}} go too."
+    },
+    "team": "Team: {{team}}",
+    "allTeams": "Manager: gets what every team sends."
   }
 }

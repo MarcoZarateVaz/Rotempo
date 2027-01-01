@@ -20,6 +20,11 @@ import { ImportJobButton } from './ShareJob'
 import { isFinished, useUnsent } from '../../data/sendState'
 import { useDevice } from '../../ui/useDevice'
 import { cardKey, cardStatus, orderCards } from '../../domain/orderCards'
+import { DeletedNotice } from '../sync/DeletedByTech'
+import { WorkingNow } from '../sync/WorkingNow'
+
+/** Only the manager's phone knows them. */
+const teamsOf = (j: Job) => Object.values(j.sources ?? {}).flatMap((s) => s.team ?? [])
 
 /**
  * Every job, with search (customer, order, model, serial, notes). What is looked for all day is a chip away (open, finished,
@@ -35,6 +40,7 @@ export function JobsList() {
   const [q, setQ] = useState('')
   const [status, setStatus] = useState<'' | 'open' | JobStatus>('open')
   const [typeId, setTypeId] = useState('')
+  const [team, setTeam] = useState('')
   const [filters, setFilters] = useState(false)
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
@@ -70,6 +76,7 @@ export function JobsList() {
     const found = data.jobs
       .filter((j) => !status || (status === 'open' ? isOpen(j) : statusOf(j) === status))
       .filter((j) => !typeId || j.jobTypeId === typeId)
+      .filter((j) => !team || teamsOf(j).includes(team))
       .filter((j) => !from || j.receivedAt >= new Date(from).getTime())
       .filter((j) => !to || j.receivedAt <= new Date(to).getTime() + 86_399_999)
       .filter((j) => {
@@ -85,12 +92,13 @@ export function JobsList() {
       work: sides.reduce((a, j) => a + (workBy.get(j.id) ?? 0), 0), crew: [...new Set(sides.flatMap((j) => [...(crewBy.get(j.id) ?? [])]))],
     }))
     return { rows, open: [...cards.values()].filter((c) => isOpen(c[0]!)).length }
-  }, [data, q, status, typeId, from, to, names, schedule, tech, unsent])
+  }, [data, q, status, typeId, team, from, to, names, schedule, tech, unsent])
 
+  const teams = [...new Set(data?.jobs.flatMap(teamsOf))].sort()
   const chips = [['open', `${t('jobs.openOnly')} ${open}`], ['done', t('jobs.chipDone')], ['shipped', t('jobs.chipShipped')], ['', t('common.all')]] as const
   // How many choices of the filter window are on (a status that has its own chip is not one of them).
-  const extra = [typeId, from, to, chips.some(([k]) => k === status) ? '' : status].filter(Boolean).length
-  const clear = () => { setTypeId(''); setFrom(''); setTo(''); if (!chips.some(([k]) => k === status)) setStatus('open') }
+  const extra = [typeId, team, from, to, chips.some(([k]) => k === status) ? '' : status].filter(Boolean).length
+  const clear = () => { setTypeId(''); setTeam(''); setFrom(''); setTo(''); if (!chips.some(([k]) => k === status)) setStatus('open') }
 
   return (
     <div className="space-y-3">
@@ -99,6 +107,7 @@ export function JobsList() {
         <ImportJobButton />
         <Link to="/admin/jobs/new" aria-label={t('jobs.new')} className={`${buttonBase} ${buttonSize()} ${buttonVariants.primary}`}><PlusIcon size={18} />{t('myTime.new')}</Link>
       </div>
+      {!tech && data && <DeletedNotice jobs={data.jobs} />}
       <div className="flex gap-2">
         <div className="relative min-w-0 flex-1">
           <SearchIcon size={20} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
@@ -127,6 +136,14 @@ export function JobsList() {
               {names.data?.jobTypes.filter((x) => !x.deletedAt).map((x) => <option key={x.id} value={x.id}>{names.jobType(x.id)}</option>)}
             </select>
           </label>
+          {teams.length > 0 && (
+            <label className="label">{t('jobs.team')}
+              <select className="input mt-1" value={team} onChange={(e) => setTeam(e.target.value)}>
+                <option value="">{t('common.all')}</option>
+                {teams.map((x) => <option key={x}>{x}</option>)}
+              </select>
+            </label>
+          )}
           <label className="label">{t('jobs.status')}
             <select className="input mt-1" value={status} onChange={(e) => setStatus(e.target.value as typeof status)}>
               <option value="">{t('common.all')}</option>
@@ -163,6 +180,7 @@ export function JobsList() {
                 </p>
                 <span className="flex flex-wrap items-center gap-1">
                   {toSend && <span className="chip chip-warn text-xs">{t('jobShare.unsent')}</span>}
+                  {[...new Set(sides.flatMap((s) => teamsOf(s.job)))].map((x) => <span key={x} className="chip text-xs" data-testid="job-card-team">{x}</span>)}
                   <StatusBadge job={{ ...job, status }} />
                 </span>
               </div>
@@ -182,6 +200,7 @@ export function JobsList() {
                   ))}
                 </ul>
               ) : null}
+              {!tech && <WorkingNow jobs={sides.map((s) => s.job)} />}
               {/* One line: the piece and who worked on it, with the time at the end. When it arrived is on the job's page. */}
               <div className="mt-1 flex items-end justify-between gap-3">
                 <p className="min-w-0 break-words text-sm text-muted">

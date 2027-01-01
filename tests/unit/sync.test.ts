@@ -16,6 +16,12 @@ vi.mock('../../src/data/jobShare', async (real) => {
 beforeEach(async () => { localStorage.clear(); await ensureSeeded(db) })
 
 describe('automatic sync', () => {
+  it('opens with the browser storage blocked, without the last time', async () => {
+    const blocked = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked') })
+    vi.resetModules()
+    try { expect((await import('../../src/data/sync')).useSync.getState().lastAt).toBeUndefined() } finally { blocked.mockRestore() }
+  })
+
   it('a job that can not be prepared does not hold back the next ones', async () => {
     const type = (await db.jobTypes.toArray())[0]!
     await db.people.add({ id: 'ana', createdAt: 1, updatedAt: 1, name: 'Ana', role: 'technician', countsForStats: true, active: true })

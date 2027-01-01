@@ -1,5 +1,6 @@
 import { PunchRing } from '../../ui/Moving'
 import { StageDial } from './StageDial'
+import { SyncButton } from '../sync/SyncButton'
 import { AddOrder } from '../jobs/OrderNumber'
 import { SplitOrder } from '../jobs/SplitOrder'
 import { SideTabs, useJobHours, useSideName } from '../jobs/OrderSides'
@@ -153,6 +154,7 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
           <Link to="/work/new" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-accent px-4 font-semibold text-on-accent"><PlusIcon size={18} />{t('jobs.new')}</Link>
         </div>
         <LunchToday ownerId={owner.id} now={now} />
+        <SyncButton />
       </section>
     )
   }
@@ -183,6 +185,7 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
       }}>
       {header}
       {savedNote}
+      {(sending || (finished && several)) && <SyncButton />}
 
       {/* Which job: ◀ ▶ (or swipe) through them. */}
       <div className="flex items-center gap-2 rounded-2xl border border-border bg-surface-2 p-2 shadow-panel">
@@ -255,7 +258,7 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
             : a.started ? t('quick.stopped') : t('sides.notStarted')}
           {running && data.mine?.overtime && <span className="chip chip-warn">{t('punch.overtimeTag')}</span>}
         </p>
-        <div className="mt-2 [--dial:min(16.5rem,max(12rem,31dvh))]">
+        <div className="relative mt-2 [--dial:min(16.5rem,max(12rem,31dvh))]">
           <StageDial on={running} seconds={running && data.mine ? Math.floor((now - data.mine.startAt) / 1000) : 0} label={t('punch.stagesOf', { job: names.jobTitle(job) })} stages={a.whole ? [] : a.stages.map((s) => ({
             key: s.id, label: `${names.stage(s.stageTemplateId)}: ${stageState(s)}`,
             state: s.id === a.stage?.id ? (a.away ? 'seen' : 'now') : running && s.id === a.current?.id ? 'now' : isComplete(s) ? (s.byOther ? 'other' : 'done') : 'next',
@@ -263,6 +266,7 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
             <p className={`dial-time ${running ? '' : 'text-muted'}`} data-testid="quick-timer">{formatHours(today, f.locale)}</p>
             <p className="max-w-[9.5rem] text-balance text-sm leading-tight text-muted">{t('quick.todayOnJob')}</p>
           </StageDial>
+          <SyncButton inDial />
         </div>
         {busyElsewhere && <p className="mt-2 text-sm text-warn">{t('quick.busyElsewhere', { job: (!sides.includes(busyElsewhere) && busyElsewhere.orderNumber) || names.jobTitle(busyElsewhere) })}</p>}
         {complete && <p className="mt-2 text-sm text-warn">{t('quick.reopens')}</p>}

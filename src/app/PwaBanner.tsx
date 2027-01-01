@@ -5,13 +5,13 @@ import { Button } from '../ui/Button'
 
 /** Update prompt, offline-ready notice, install button and iPhone install guide. */
 /** `lift`: above the bar at the bottom of the screen (the mini control, or Save on a form), never over it. */
-export function PwaBanner({ lift }: { lift?: boolean }) {
+export function PwaBanner({ lift, over }: { lift?: boolean; /** Also above the refresh button. */ over?: boolean }) {
   const { t } = useTranslation()
   const pwa = usePwa()
   const [iosOpen, setIosOpen] = useState(false)
 
   return (
-    <div className={`fixed inset-x-0 ${lift ? 'bottom-[4.75rem]' : 'bottom-0'} z-40 flex flex-col items-center gap-2 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pointer-events-none`}>
+    <div className={`fixed inset-x-0 ${lift ? (over ? 'bottom-[8.25rem]' : 'bottom-[4.75rem]') : over ? 'bottom-[3.5rem]' : 'bottom-0'} z-40 flex flex-col items-center gap-2 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pointer-events-none`}>
       {pwa.needRefresh && (
         <div role="alert" className="pointer-events-auto flex items-center gap-3 rounded-xl border border-border bg-surface-2 p-3 shadow-lg">
           <span>{t('pwa.updateAvailable')}</span>

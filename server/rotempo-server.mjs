@@ -5,6 +5,9 @@
  *
  *   node rotempo-server.mjs                     arranca
  *   node rotempo-server.mjs agregar Marco tecnico   crea el código de un teléfono (tecnico | lider)
+ *   node rotempo-server.mjs agregar Ana tecnico Norte   lo mismo, en un equipo: cada líder recibe solo lo de su equipo
+ *   node rotempo-server.mjs agregar Sara gerente   como un líder, pero recibe lo de todos los equipos
+ *   node rotempo-server.mjs equipo Marco Norte  lo cambia de equipo, con el mismo código ("-" lo deja sin equipo)
  *   node rotempo-server.mjs quitar Marco        ese teléfono deja de entrar
  *   node rotempo-server.mjs lista
  *
@@ -27,7 +30,7 @@ const DEVICES = join(DATA, 'devices.json')
 const JOBS = join(DATA, 'jobs')
 const MAX_BYTES = 200 * 1024 * 1024
 const ID = /^[\w-]{1,64}$/
-const ROLES = { tecnico: 'tech', técnico: 'tech', tech: 'tech', lider: 'lead', líder: 'lead', lead: 'lead' }
+const ROLES = { tecnico: 'tech', técnico: 'tech', tech: 'tech', lider: 'lead', líder: 'lead', lead: 'lead', gerente: 'lead' }
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.gif': 'image/gif', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' }
 
 // Only the hash is stored: the file alone does not let anyone in.
@@ -41,14 +44,19 @@ const saveDevices = async (list) => {
   await rename(`${DEVICES}.tmp`, DEVICES)
 }
 
+const same = (a, b) => (a ?? '').toLowerCase() === (b ?? '').toLowerCase()
+/** What a phone sent stays with the team it was in, also after it is removed or moved: its folder keeps an entry without a code. */
+const formerly = ({ id, name, role, team }) => ({ id, name, role, team, gone: true })
+
 const json = (res, status, body) => res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(body))
 
 async function api(req, res, path) {
   // `app` tells the phone that this address does have a Rotempo server, even without a code.
   const code = /^Bearer (.+)$/.exec(req.headers.authorization ?? '')?.[1]
-  const me = code && (await devices()).find((d) => d.hash === hash(code))
+  const all = await devices()
+  const me = code && all.find((d) => d.hash === hash(code))
   if (!me) return json(res, 401, { app: 'rotempo' })
-  if (path === 'me' && req.method === 'GET') return json(res, 200, { app: 'rotempo', name: me.name, role: me.role })
+  if (path === 'me' && req.method === 'GET') return json(res, 200, { app: 'rotempo', name: me.name, role: me.role, team: me.team, all: me.all })
 
   const [area, a, b, extra] = path.split('/')
   if (area !== 'jobs' || extra !== undefined) return json(res, 404, {})
@@ -72,15 +80,19 @@ async function api(req, res, path) {
   }
   if (req.method === 'GET') {
     if (me.role !== 'lead') return json(res, 403, {})
+    // Folders from before teams, of phones already removed, have no entry: they belong to no team.
+    const teamOf = (folder) => all.find((d) => d.id === folder)?.team
+    const mine = (folder) => me.all || same(teamOf(folder), me.team)
     if (a === undefined) {
       const out = []
-      for (const device of (await readdir(JOBS).catch(missing)) ?? []) for (const file of await readdir(join(JOBS, device))) {
+      for (const device of ((await readdir(JOBS).catch(missing)) ?? []).filter(mine)) for (const file of await readdir(join(JOBS, device))) {
         if (!file.endsWith('.rtjob')) continue
-        out.push({ key: `${device}/${file.slice(0, -6)}`, at: Math.trunc((await stat(join(JOBS, device, file))).mtimeMs) })
+        out.push({ key: `${device}/${file.slice(0, -6)}`, at: Math.trunc((await stat(join(JOBS, device, file))).mtimeMs), ...(me.all ? { team: teamOf(device) } : {}) })
       }
       return json(res, 200, out.sort((x, y) => x.at - y.at))
     }
     if (!ID.test(a) || !ID.test(b ?? '')) return json(res, 400, {})
+    if (!mine(a)) return json(res, 403, {})
     return sendFile(res, join(JOBS, a, `${b}.rtjob`), { 'content-type': 'application/octet-stream', 'cache-control': 'no-store' })
   }
   return json(res, 405, {})
@@ -108,26 +120,42 @@ async function serve(req, res) {
   return sendFile(res, file, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': cache }, req.method === 'HEAD')
 }
 
-const [cmd, name, role] = process.argv.slice(2)
-const list = await devices()
+const [cmd, name, role, group] = process.argv.slice(2)
+const stored = await devices()
+const list = stored.filter((d) => !d.gone)
+/** As it was written the first time: Norte and norte are one team. */
+const teamName = (team) => (!team || team === '-' ? undefined : stored.find((d) => same(d.team, team))?.team ?? team)
 if (cmd === 'agregar') {
   const r = ROLES[role?.toLowerCase()]
-  if (!name || !r) throw new Error('Uso: agregar <nombre> <tecnico|lider>')
+  if (!name || !r) throw new Error('Uso: agregar <nombre> <tecnico|lider|gerente> [equipo]')
+  const all = role.toLowerCase() === 'gerente'
+  if (all && group) throw new Error('El gerente recibe lo de todos los equipos: no lleva equipo.')
   if (list.some((d) => d.name.toLowerCase() === name.toLowerCase())) throw new Error(`Ya existe ${name}. Quítalo primero, o usa otro nombre para su segundo teléfono.`)
   const abc = 'ABCDEFGHJKMNPQRSTVWXYZ23456789' // without the ones that look alike
   let code = ''
   while (code.length < 20) for (const b of randomBytes(32)) if (b < 240 && code.length < 20) code += abc[b % abc.length]
-  await saveDevices([...list, { id: randomUUID(), name, role: r, hash: hash(code) }])
-  console.log(`Código de ${name}: ${code.match(/.{5}/g).join('-')}\nSolo se muestra esta vez. Escríbelo en Ajustes > Este teléfono > Sincronización automática.`)
+  await saveDevices([...stored, { id: randomUUID(), name, role: r, team: teamName(group), ...(all ? { all } : {}), hash: hash(code) }])
+  console.log(`Código de ${name}: ${code.match(/.{5}/g).join('-')}\nSolo se muestra esta vez. Escríbelo en Ajustes > Modo de trabajo.`)
 } else if (cmd === 'quitar') {
-  const rest = list.filter((d) => d.name.toLowerCase() !== name?.toLowerCase())
-  if (rest.length === list.length) throw new Error(`No existe ${name}`)
-  await saveDevices(rest)
+  if (!list.some((d) => same(d.name, name))) throw new Error(`No existe ${name}`)
+  await saveDevices(stored.map((d) => (!d.gone && same(d.name, name) ? formerly(d) : d)))
   console.log(`${name} ya no puede entrar. Lo que ya había mandado se conserva.`)
 } else if (cmd === 'lista') {
-  for (const d of list) console.log(`${d.name}\t${d.role === 'lead' ? 'líder' : 'técnico'}`)
+  for (const d of list) console.log(`${d.name}\t${d.all ? 'gerente' : d.role === 'lead' ? 'líder' : 'técnico'}\t${d.all ? 'todos los equipos' : d.team ?? 'sin equipo'}`)
+  // Most likely a team name with a typo: what its technicians send reaches nobody.
+  const members = list.filter((d) => !d.all)
+  for (const team of new Set(members.map((d) => d.team))) if (!members.some((d) => d.role === 'lead' && same(d.team, team))) console.log(`Ojo: ${team ? `el equipo ${team} no tiene` : 'los que están sin equipo no tienen'} líder.`)
+} else if (cmd === 'equipo') {
+  const d = list.find((x) => same(x.name, name))
+  if (!role) throw new Error('Uso: equipo <nombre> <equipo>  ("-" lo deja sin equipo)')
+  if (!d) throw new Error(`No existe ${name}`)
+  if (d.all) throw new Error(`${d.name} es gerente y ya recibe lo de todos los equipos.`)
+  const team = teamName(role)
+  // A new folder: the lead of the new team doesn't get what was sent to the other one.
+  if (!same(d.team, team)) await saveDevices([...stored.map((x) => (x === d ? formerly(d) : x)), { ...d, id: randomUUID(), team }])
+  console.log(`${d.name} está ${team ? `en el equipo ${team}` : 'sin equipo'}. Su código es el mismo.`)
 } else if (cmd) {
-  throw new Error(`No conozco "${cmd}". Usa: agregar, quitar o lista.`)
+  throw new Error(`No conozco "${cmd}". Usa: agregar, equipo, quitar o lista.`)
 } else {
   const { TLS_CERT, TLS_KEY, PORT = '8080', HOST = '127.0.0.1' } = process.env
   const handler = (req, res) => serve(req, res).catch((e) => {

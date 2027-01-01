@@ -1,15 +1,15 @@
 # Rotempo en el servidor de la empresa, con sincronización automática
 
-Para quien administra el servidor. Con esto, los trabajos que terminan los técnicos le llegan solos al líder. Mientras nadie lo active en su teléfono, Rotempo funciona igual que siempre.
+Para quien administra el servidor. Con esto, los trabajos de los técnicos le llegan solos al líder. Mientras nadie lo active en su teléfono, Rotempo funciona igual que siempre.
 
 ## Qué es
 
 Un solo programa de Node.js (`server/rotempo-server.mjs`), sin dependencias ni base de datos. Hace dos cosas:
 
 - Entrega la app (la carpeta `dist/`).
-- Guarda en una carpeta los trabajos terminados que manda cada técnico, y se los da al líder.
+- Guarda en una carpeta los trabajos que manda cada técnico, y se los da al líder.
 
-Los trabajos abiertos no salen del teléfono. Cada trabajo terminado viaja con sus horas, fotos, cliente y mediciones.
+Cada trabajo viaja completo, con sus horas, fotos, cliente y mediciones, cada vez que cambia algo, también si sigue abierto.
 
 ## Qué hace falta
 
@@ -58,22 +58,40 @@ node server/rotempo-server.mjs quitar Marco
 
 `agregar` muestra el código una sola vez; el servidor solo guarda su huella. Un técnico solo puede mandar lo suyo, y solo un líder puede leer. **Si se pierde un teléfono o alguien se va, usa `quitar`:** deja de entrar en ese momento, y lo que ya mandó se conserva.
 
+### Varios equipos
+
+Si hay más de un líder, cada uno con sus técnicos, pon el nombre del equipo al final:
+
+```bash
+node server/rotempo-server.mjs agregar Kevin lider Norte
+node server/rotempo-server.mjs agregar Ana tecnico Norte
+node server/rotempo-server.mjs equipo Marco Norte
+```
+
+- Cada líder recibe solo lo de su equipo, y el servidor no le entrega lo de los demás. Un equipo puede tener más de un líder.
+- `equipo` cambia a alguien que ya tenía código, sin darle otro. Lo que un técnico mandó antes se queda con el equipo anterior; lo que cambie desde ese momento va al nuevo.
+- Los que no tienen equipo forman uno entre ellos, así que sin equipos todo sigue igual. Con `-` en lugar del nombre, alguien vuelve a quedar sin equipo.
+- Para el gerente: `agregar Sara gerente`. Recibe lo de todos los equipos, y en **Trabajos** ve de qué equipo es cada uno y puede filtrar. En su teléfono elige **Soy líder**. Lo que cambie o borre ahí no les llega a los líderes.
+- `lista` avisa si un equipo se quedó sin líder.
+
 ## Activarlo en cada teléfono
 
 1. Abre Rotempo en la dirección nueva e instálala.
 2. Si ese teléfono ya usaba Rotempo en otra dirección, sus datos no se pasan solos. Crea un respaldo **con fotos** en la app vieja e impórtalo en la nueva con **Reemplazar todo**.
-3. Ve a **Ajustes > Este teléfono > Sincronización automática** y toca **Activar**. Pide el código solo la primera vez.
+3. Ve a **Ajustes > Modo de trabajo** y toca **Sincronizado**. Pide el código solo la primera vez.
 
 Conviene activar primero al líder, luego a un técnico, y probar con un trabajo antes de seguir con los demás.
 
 ## Cómo se comporta
 
-- Manda y recibe con la app abierta. Un trabajo terminado sale unos 15 segundos después; el líder revisa cada minuto y al abrir la app.
+- Manda y recibe con la app abierta. Cada cambio sale unos 15 a 30 segundos después; el líder revisa cada 20 segundos y al abrir la app. El botón flotante **Actualizar** lo hace al momento.
+- Mientras un técnico tiene la entrada marcada, el líder ve desde qué hora. Las horas se suman cuando marca salida o cambia algo.
+- Si un técnico borra un trabajo que ya se había mandado, al líder le sale un aviso en **Trabajos**. Lo abre, elige **Conservar** o **Borrar**, y confirma. Si el técnico lo restaura, el aviso se quita solo.
 - Sin conexión, el trabajo se queda en **Falta enviar** y sale cuando vuelve.
-- Si alguien corrige un trabajo terminado, se manda otra vez y se une al mismo, sin repetir horas.
+- Si alguien corrige un trabajo ya enviado, se manda otra vez y se une al mismo, sin repetir horas.
 - Si llegan dos personas con el mismo nombre, el líder tiene que decir si son la misma. Hasta entonces ese trabajo no entra.
 - Es de los técnicos al líder. Lo que cambia el líder no regresa solo: para eso sigue **Enviar avance al equipo**.
-- **Apagar** en Ajustes regresa a los archivos de siempre. Enviar e importar archivos sigue funcionando con la sincronización encendida.
+- **Sin internet**, en el mismo lugar, regresa a los archivos de siempre. Enviar e importar archivos sigue funcionando con la sincronización encendida.
 
 ## Cuidarlo
 

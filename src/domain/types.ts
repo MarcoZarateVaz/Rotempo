@@ -191,6 +191,12 @@ export interface JobSource {
   /** Who sent it: name, and person here (1.42). */
   who?: string
   personId?: string
+  /** They were punched in when that file was made, since this time (1.65). */
+  since?: number
+  /** They deleted it on their phone (1.65): the lead is asked what to do with this one, until `kept`. */
+  deleted?: { at: number; kept?: boolean }
+  /** The team of the phone that sent it: only on the manager's phone, which gets those of every team (1.65). */
+  team?: string
 }
 
 export interface JobItem extends BaseEntity {
