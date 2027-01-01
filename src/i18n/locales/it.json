@@ -1559,6 +1559,7 @@
       "keep": "Conserva",
       "confirm": "Il lavoro va nel tuo cestino con tutte le sue ore. Puoi ripristinarlo da Lavori › Cestino.",
       "others": "Vanno via anche le ore di {{names}}."
-    }
+    },
+    "team": "Squadra: {{team}}"
   }
 }

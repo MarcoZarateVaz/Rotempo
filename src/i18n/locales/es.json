@@ -1559,6 +1559,7 @@
       "keep": "Conservar",
       "confirm": "El trabajo se va a tu papelera con todas sus horas. Lo puedes restaurar desde Trabajos › Papelera.",
       "others": "También se van las horas de {{names}}."
-    }
+    },
+    "team": "Equipo: {{team}}"
   }
 }

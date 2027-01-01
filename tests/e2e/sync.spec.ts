@@ -207,6 +207,37 @@ test('a job deleted by a technician: the lead is told, and keeps it or deletes i
   await expect(notice).toBeHidden()
 })
 
+test('teams: each lead gets only what their technicians send', async () => {
+  const code: Record<string, string> = {}
+  for (const [name, role, team] of [['Ana', 'tecnico', 'Norte'], ['Kevin', 'lider', 'norte'], ['Juan', 'tecnico', 'Sur'], ['Luis', 'lider', 'Sur'], ['Eva', 'tecnico', ''], ['Rosa', 'lider', '']] as const) {
+    code[name] = /: ([A-Z0-9-]{23})/.exec(cli('agregar', name, role, ...(team ? [team] : [])))![1]!
+  }
+  const api = (who: string, path: string, init: RequestInit = {}) => fetch(`${base}api/${path}`, { ...init, headers: { authorization: `Bearer ${code[who]}` } })
+  const send = async (who: string, job: string) => expect((await api(who, `jobs/${job}`, { method: 'PUT', body: who })).status).toBe(200)
+  const keys = async (who: string) => ((await (await api(who, 'jobs')).json()) as Array<{ key: string }>).map((j) => j.key)
+  const jobs = async (who: string) => (await keys(who)).map((k) => k.split('/')[1]).sort()
+  await send('Ana', 'a1')
+  await send('Juan', 'j1')
+  await send('Eva', 'e1')
+  expect([await jobs('Kevin'), await jobs('Luis'), await jobs('Rosa')]).toEqual([['a1'], ['j1'], ['e1']])
+  // Not by asking for it by name either.
+  const key = (await keys('Kevin'))[0]!
+  expect((await api('Kevin', `jobs/${key}`)).status).toBe(200)
+  expect((await api('Luis', `jobs/${key}`)).status).toBe(403)
+  expect(await (await api('Ana', 'me')).json()).toMatchObject({ team: 'Norte' })
+
+  // To another team with the same code: what was sent before stays where it was.
+  expect(cli('equipo', 'ana', 'SUR')).toContain('en el equipo Sur')
+  await send('Ana', 'a2')
+  expect([await jobs('Kevin'), await jobs('Luis')]).toEqual([['a1'], ['a2', 'j1']])
+  cli('quitar', 'Ana')
+  expect((await api('Ana', 'me')).status).toBe(401)
+  expect([await jobs('Kevin'), await jobs('Luis'), await jobs('Rosa')]).toEqual([['a1'], ['a2', 'j1'], ['e1']])
+  cli('quitar', 'Kevin')
+  cli('agregar', 'Ana', 'tecnico', 'Norte')
+  expect(cli('lista')).toContain('el equipo Norte no tiene líder')
+})
+
 test('a job also sent by hand with sync on still goes through the server', async ({ browser }) => {
   test.setTimeout(120_000)
   const ana = await phone(browser, 'Ana')

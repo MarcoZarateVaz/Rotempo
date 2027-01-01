@@ -27,6 +27,8 @@ interface SyncState {
   /** Last time the server answered. */
   lastAt?: number
   offline: boolean
+  /** The team of this phone on the server, when the shop has more than one (1.65). */
+  team?: string
   problem?: SyncProblem
   /** Someone in them has the name of a person here with another phone: only the lead knows if it is the same one. */
   held: Held[]
@@ -184,7 +186,11 @@ export async function syncNow({ ask = false, all = false } = {}): Promise<void> 
     useSync.setState({ busy: true })
     if (ask) failed.clear()
     try {
-      if (ask) { if (((await (await call('me')).json()) as { app?: string }).app !== 'rotempo') throw new Error('no server') }
+      if (ask) {
+        const me = (await (await call('me')).json()) as { app?: string; team?: string }
+        if (me.app !== 'rotempo') throw new Error('no server')
+        useSync.setState({ team: me.team })
+      }
       const problem = deviceRole === 'tech' ? await sendChanged(all) : await receive()
       useSync.setState({ offline: false, problem })
       if (ask || deviceRole !== 'tech') synced()

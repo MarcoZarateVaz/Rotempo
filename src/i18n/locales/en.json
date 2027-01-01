@@ -1559,6 +1559,7 @@
       "keep": "Keep",
       "confirm": "The job goes to your trash with all its hours. You can restore it from Jobs › Trash.",
       "others": "The hours of {{names}} go too."
-    }
+    },
+    "team": "Team: {{team}}"
   }
 }
