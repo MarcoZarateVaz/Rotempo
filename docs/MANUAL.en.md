@@ -21,7 +21,7 @@ There is one menu at the top, with what each phone uses:
 - **I skipped lunch today (1.57):** at the very bottom of **Quick control**. Lunch is not taken off that day, only for you. **Remove** puts it back, and tomorrow it is taken off again.
 - **The time you see** is always the same one: your time **today on that job**, in hours and minutes and without lunch, whether you are working or paused.
 - **The gauge (1.51):** in **Quick control** the time sits inside a gauge. Each mark on the rim is a stage: green when finished (dashed if someone else did it), coral for the current one and grey for those still to do. The small ticks light up with the seconds while the time runs.
-- **Automatic sync (1.64):** in **Settings > This phone**. It is off by default and needs the company's server ([how to install it](SERVIDOR.md), in Spanish). When on, finished jobs reach the lead by themselves; if a name is repeated or something doesn't match, the **Jobs** list says so. Sending files still works.
+- **Work mode (1.65):** first in **Settings**. **Offline** is the default: nothing leaves the phone by itself and jobs are passed on as files. **Synced** needs the company's server ([how to install it](SERVIDOR.md), in Spanish). With it, every change to a job reaches the lead by itself, open jobs included (1.65), and the lead sees who is working on each one. The floating **Refresh** button does it right away and says when it last did; if a name is repeated or something doesn't match, the **Jobs** list says so. Sending files still works.
 - **Animations:** they are short and you never have to wait for them to tap. Your phone's **reduce motion** setting turns them off.
 
 ## 3. Recording a job

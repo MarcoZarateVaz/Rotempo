@@ -20,6 +20,7 @@ import { ImportJobButton } from './ShareJob'
 import { isFinished, useUnsent } from '../../data/sendState'
 import { useDevice } from '../../ui/useDevice'
 import { cardKey, cardStatus, orderCards } from '../../domain/orderCards'
+import { WorkingNow } from '../sync/WorkingNow'
 
 /**
  * Every job, with search (customer, order, model, serial, notes). What is looked for all day is a chip away (open, finished,
@@ -182,6 +183,7 @@ export function JobsList() {
                   ))}
                 </ul>
               ) : null}
+              {!tech && <WorkingNow jobs={sides.map((s) => s.job)} />}
               {/* One line: the piece and who worked on it, with the time at the end. When it arrived is on the job's page. */}
               <div className="mt-1 flex items-end justify-between gap-3">
                 <p className="min-w-0 break-words text-sm text-muted">

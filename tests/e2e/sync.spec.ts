@@ -20,10 +20,10 @@ async function phone(browser: Browser, tech?: string): Promise<Page> {
   await completeSetup(page, { tech })
   return page
 }
-const panel = (page: Page) => page.locator('section', { has: page.getByRole('heading', { name: 'Sincronización automática' }) })
+const panel = (page: Page) => page.locator('section', { has: page.getByRole('heading', { name: 'Cómo se pasan los trabajos' }) })
 async function turnOn(page: Page, code: string) {
-  await page.goto('./#/admin/settings/phone')
-  await panel(page).getByRole('button', { name: 'Activar' }).click()
+  await page.goto('./#/admin/settings/mode')
+  await panel(page).getByRole('button', { name: /^Sincronizado/ }).click()
   await panel(page).getByLabel('Código de este teléfono').fill(code)
   await panel(page).getByRole('button', { name: 'Conectar' }).click()
 }
@@ -41,7 +41,7 @@ async function work(page: Page, name: string, order: string) {
 
 /** Now, without waiting for the minute. */
 async function look(lead: Page) {
-  await lead.goto('./#/admin/settings/phone')
+  await lead.goto('./#/admin/settings/mode')
   await panel(lead).getByRole('button', { name: 'Sincronizar ahora' }).click()
   await lead.goto('./#/admin/jobs')
 }
@@ -55,14 +55,14 @@ test('finished jobs reach the lead by themselves; a repeated name is asked, and 
   await expect(panel(lead).getByText(/es de un técnico \(Ana\)/)).toBeVisible()
   await panel(lead).getByLabel('Código de este teléfono').fill(addPhone('Kevin', 'lider'))
   await panel(lead).getByRole('button', { name: 'Conectar' }).click()
-  await expect(panel(lead).getByText('Encendida')).toBeVisible()
+  await expect(panel(lead).getByRole('button', { name: /^Sincronizado/, pressed: true })).toBeVisible()
   await turnOn(ana, anaCode)
-  await expect(panel(ana).getByText(/Al día a las/)).toBeVisible()
+  await expect(panel(ana).getByText(/Última sincronización: \d/)).toBeVisible()
 
   // Off and on again: one tap, no code.
-  await panel(ana).getByRole('button', { name: 'Apagar' }).click()
-  await panel(ana).getByRole('button', { name: 'Activar' }).click()
-  await expect(panel(ana).getByText('Encendida')).toBeVisible()
+  await panel(ana).getByRole('button', { name: /^Sin internet/ }).click()
+  await panel(ana).getByRole('button', { name: /^Sincronizado/ }).click()
+  await expect(panel(ana).getByRole('button', { name: /^Sincronizado/, pressed: true })).toBeVisible()
 
   await work(ana, 'Ana', '300101')
   await expect(ana.getByRole('dialog', { name: 'Trabajo terminado' })).toBeHidden()
@@ -106,23 +106,54 @@ test('finished jobs reach the lead by themselves; a repeated name is asked, and 
 
   // Nothing comes twice.
   await lead.reload()
-  await lead.goto('./#/admin/settings/phone')
+  await lead.goto('./#/admin/settings/mode')
   await panel(lead).getByRole('button', { name: 'Sincronizar ahora' }).click()
-  await expect(panel(lead).getByText(/Al día a las/)).toBeVisible()
+  await expect(panel(lead).getByText(/Última sincronización: \d/)).toBeVisible()
   await lead.goto('./#/admin/jobs')
   await expect(lead.getByTestId('job-card')).toHaveCount(3)
 
   cli('quitar', 'Ana')
-  await ana.goto('./#/admin/settings/phone')
+  await ana.goto('./#/admin/settings/mode')
   await panel(ana).getByRole('button', { name: 'Sincronizar ahora' }).click()
   await expect(panel(ana).getByTestId('sync-problem')).toContainText('ya no acepta este teléfono')
+})
+
+test('an open job reaches the lead with every change; the floating button refreshes on both phones', async ({ browser }) => {
+  test.setTimeout(120_000)
+  const ana = await phone(browser, 'Ana'), lead = await phone(browser)
+  const refresh = (p: Page) => p.getByTestId('sync-button')
+  await expect(refresh(ana)).toBeHidden()
+  await turnOn(ana, addPhone('Ana', 'tecnico'))
+  await turnOn(lead, addPhone('Kevin', 'lider'))
+  await expect(refresh(lead)).toContainText(/Última: \d/)
+  await ana.goto('./#/work')
+  await ana.getByRole('link', { name: 'Nuevo trabajo' }).click()
+  await expect(refresh(ana)).toBeHidden()
+  await ana.getByLabel('Número de orden').fill('300105')
+  await ana.getByLabel('Modelo', { exact: true }).fill('VP-730')
+  await ana.getByRole('button', { name: 'Guardar' }).click()
+  await openControl(ana, '300105')
+  await ana.getByRole('button', { name: 'Entrada: Ana' }).click()
+  await expect(ana.getByRole('button', { name: 'Salida: Ana' })).toBeVisible()
+  await refresh(ana).click()
+  await lead.goto('./#/admin/jobs')
+  const card = lead.getByTestId('job-card').filter({ hasText: 'WO-300105' })
+  // The technician's upload may still be on its way.
+  await expect(async () => { await refresh(lead).click(); await expect(card.getByTestId('working-now')).toContainText('Ana trabaja en esto desde', { timeout: 1000 }) }).toPass({ timeout: 15_000 })
+  // Nothing to look at: no notice for a job that goes on.
+  await expect(lead.getByTestId('sync-arrived')).toBeHidden()
+  // Out again, and nobody touches a button: it gets there too.
+  await ana.getByRole('button', { name: 'Salida: Ana' }).click()
+  await expect(card.getByTestId('working-now')).toBeHidden({ timeout: 70_000 })
+  await expect(card).toHaveCount(1)
+  await expect(lead.getByText('Abiertos 1')).toBeVisible()
 })
 
 test('a job also sent by hand with sync on still goes through the server', async ({ browser }) => {
   test.setTimeout(120_000)
   const ana = await phone(browser, 'Ana')
   await turnOn(ana, addPhone('Ana', 'tecnico'))
-  await expect(panel(ana).getByText('Encendida')).toBeVisible()
+  await expect(panel(ana).getByRole('button', { name: /^Sincronizado/, pressed: true })).toBeVisible()
   await work(ana, 'Ana', '300104')
   await ana.goto('./#/work')
   const card = ana.getByTestId('to-send')
@@ -139,9 +170,18 @@ test('a job also sent by hand with sync on still goes through the server', async
 
 test('without a sync server the button says so and nothing changes', async ({ page }) => {
   await completeSetup(page)
-  await page.goto('./#/admin/settings/phone')
-  await panel(page).getByRole('button', { name: 'Activar' }).click()
+  await page.goto('./#/admin/settings/mode')
+  await panel(page).getByRole('button', { name: /^Sincronizado/ }).click()
   await expect(panel(page).getByText(/no hay servidor de sincronización/)).toBeVisible()
-  await expect(panel(page).getByText('Apagada')).toBeVisible()
+  await expect(panel(page).getByRole('button', { name: /^Sin internet/, pressed: true })).toBeVisible()
+  // The mode in use can be read in the list of Settings, and there is nothing to refresh.
+  await page.goto('./#/admin/settings')
+  await expect(page.getByRole('link', { name: /Modo de trabajo.*Sin internet/ })).toBeVisible()
+  await expect(page.getByTestId('sync-button')).toBeHidden()
+  // Offline mode talks to no server, not even when it would be time to sync.
+  const calls: string[] = []
+  page.on('request', (r) => { if (r.url().includes('/api/')) calls.push(r.url()) })
+  await page.waitForTimeout(21_000)
+  expect(calls).toEqual([])
   await expect(panel(page).getByLabel('Código de este teléfono')).toBeHidden()
 })

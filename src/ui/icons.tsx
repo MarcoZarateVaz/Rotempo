@@ -5,7 +5,7 @@ import {
   CalendarDays,
   AlertTriangle, ArrowDown, ArrowLeft, ArrowUp, ArrowUpRight, BarChart3, Camera, Check, CheckCircle2,
   ChevronLeft, ChevronRight, Circle, ClipboardList, Clock, Copy, Delete, Download, Eye,
-  FileText, FolderOpen, Gauge, Hourglass, Image, Inbox, ListChecks, Loader, Moon,
+  FileText, FolderOpen, Gauge, Hourglass, Image, Inbox, ListChecks, Loader, RefreshCw, Moon,
   PackageCheck, Pause, Pencil, Play, Plus, Settings, Shield,
   SkipForward, Star, Sun, Type, Undo2, Wrench, X, AlarmClock, Microscope, Cog, Bolt, Timer, BookOpen, File,
   Users, LogIn, LogOut, ArrowRightLeft, Trash2, Minus, Activity, Table2, Share2, Ellipsis, RotateCcw, FlaskConical,
@@ -69,6 +69,7 @@ export const CircleIcon = make(Circle)
 export const TextIcon = make(Type)
 export const CopyIcon = make(Copy)
 export const SpinnerIcon = make(Loader)
+export const RefreshIcon = make(RefreshCw)
 export const DeleteKeyIcon = make(Delete)
 export const PrevIcon = make(ChevronLeft)
 export const NextChevronIcon = make(ChevronRight)

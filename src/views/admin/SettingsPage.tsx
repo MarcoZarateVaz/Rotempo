@@ -1,7 +1,7 @@
 import type { ComponentType, ReactNode, SVGProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useParams } from 'react-router'
-import { AlertIcon, BackIcon, CameraIcon, ClockIcon, FolderIcon, PhoneIcon, SaveIcon, ShieldIcon, SpreadsheetIcon } from '../../ui/icons'
+import { AlertIcon, BackIcon, CameraIcon, ClockIcon, FolderIcon, PhoneIcon, RefreshIcon, SaveIcon, ShieldIcon, SpreadsheetIcon } from '../../ui/icons'
 import { SecurityPanel } from '../../features/settings/SecurityPanel'
 import { BackupPanel, backupDue } from '../../features/settings/BackupPanel'
 import { DataPanel } from '../../features/settings/DataPanel'
@@ -24,7 +24,8 @@ interface Group { id: string; icon: Icon; /** Not on a technician's phone. */ le
 
 /** What each row of Settings opens (1.50). Titles and what is inside: settings.group.<id> and settings.groupHelp.<id>. */
 const GROUPS: Group[] = [
-  { id: 'phone', icon: PhoneIcon, content: <><DevicePanel /><SyncPanel /><Choice id="lang" label="lang.label"><LanguageSwitcher /></Choice><Choice id="theme" label="theme.label"><ThemeSwitcher /></Choice></> },
+  { id: 'mode', icon: RefreshIcon, content: <SyncPanel /> },
+  { id: 'phone', icon: PhoneIcon, content: <><DevicePanel /><Choice id="lang" label="lang.label"><LanguageSwitcher /></Choice><Choice id="theme" label="theme.label"><ThemeSwitcher /></Choice></> },
   { id: 'backup', icon: SaveIcon, content: <><BackupPanel /><LocalOnly /><StoragePanel /><DataPanel /></> },
   { id: 'pin', icon: ShieldIcon, content: <SecurityPanel /> },
   { id: 'schedule', icon: ClockIcon, content: <WorkPanel /> },
@@ -38,14 +39,15 @@ export function SettingsPage() {
   const { tech } = useDevice()
   const settings = useSettings((s) => s.settings)
   const row = ({ id, icon }: Group) => (
-    <LinkRow key={id} to={`/admin/settings/${id}`} icon={icon} title={t(`settings.group.${id}`)} help={t(`settings.groupHelp.${id}`)}
+    <LinkRow key={id} to={`/admin/settings/${id}`} icon={icon} title={t(`settings.group.${id}`)} help={id === 'mode' ? t(settings.syncOn ? 'sync.mode.on' : 'sync.mode.off') : t(`settings.groupHelp.${id}`)}
       warn={id === 'backup' && backupDue(settings.lastBackupAt, settings.backupReminderDays) ? t('backup.missing') : undefined} />
   )
-  const [phone, ...rest] = GROUPS.filter((g) => !g.lead || !tech)
+  const [mode, phone, ...rest] = GROUPS.filter((g) => !g.lead || !tech)
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <h1 className="text-2xl font-bold tracking-tight">{t('settings.title')}</h1>
       <LinkList label={t('settings.title')}>
+        {row(mode!)}
         {row(phone!)}
         <LinkRow to="/admin/names" icon={FolderIcon} title={t('names.title')} help={t('names.settingsHelp')} />
         {rest.map(row)}

@@ -3,11 +3,11 @@ import { useTranslation } from 'react-i18next'
 import { askServer, syncNow, useSync } from '../../data/sync'
 import { useSettings } from '../../stores/settingsStore'
 import { Button } from '../../ui/Button'
-import { SpinnerIcon } from '../../ui/icons'
+import { CheckCircleIcon, CircleIcon, SpinnerIcon } from '../../ui/icons'
 import { useFormat } from '../../ui/hooks'
 import { SyncNotice } from './SyncNotice'
 
-/** Settings: automatic sync with the lead, one button. The code is asked for only the first time. */
+/** Settings: the two ways of working, offline with files or synced through the server (1.65, Joker). The code is asked for only the first time. */
 export function SyncPanel() {
   const { t } = useTranslation()
   const f = useFormat()
@@ -36,19 +36,15 @@ export function SyncPanel() {
 
   return (
     <section className="card space-y-3" aria-labelledby="sync-h">
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="mr-auto min-w-0 max-w-prose">
-          <h2 id="sync-h" className="font-semibold">{t('sync.title')}</h2>
-          <p className="text-sm">{on ? t('sync.on') : t('sync.off')}</p>
-        </div>
-        {on ? <Button onClick={() => void update({ syncOn: false })}>{t('sync.turnOff')}</Button>
-          : !asking && <Button variant="primary" disabled={checking} icon={checking ? SpinnerIcon : undefined} onClick={() => void turnOn()}>{t('sync.turnOn')}</Button>}
+      <h2 id="sync-h" className="font-semibold">{t('sync.title')}</h2>
+      <div role="group" aria-labelledby="sync-h" className="space-y-2">
+        <Mode on={!on} title={t('sync.mode.off')} help={t('sync.mode.offHelp')} onClick={() => { setAsking(false); setError(''); void update({ syncOn: false }) }} />
+        <Mode on={on} busy={checking} title={t('sync.mode.on')} help={t(role === 'tech' ? 'sync.helpTech' : 'sync.helpLead')} onClick={() => { if (!on && !checking) void turnOn() }} />
       </div>
-      <p className="text-sm text-muted">{t(role === 'tech' ? 'sync.helpTech' : 'sync.helpLead')}</p>
       {on && (
         <div className="flex flex-wrap items-center gap-3">
-          <p role="status" className="mr-auto text-sm">{offline ? t('sync.offline') : lastAt ? t('sync.last', { time: f.time(lastAt) }) : ''}</p>
-          <Button disabled={busy} icon={busy ? SpinnerIcon : undefined} onClick={() => void syncNow({ ask: true })}>{t('sync.now')}</Button>
+          <p role="status" className="mr-auto text-sm">{offline ? t('sync.offline') : lastAt ? t('sync.last', { time: f.moment(lastAt) }) : ''}</p>
+          <Button disabled={busy} icon={busy ? SpinnerIcon : undefined} onClick={() => void syncNow({ ask: true, all: true })}>{t('sync.now')}</Button>
         </div>
       )}
       <SyncNotice />
@@ -65,5 +61,15 @@ export function SyncPanel() {
       )}
       {error && <p role="alert" className="text-sm text-alert">{error}</p>}
     </section>
+  )
+}
+
+function Mode({ on, busy, title, help, onClick }: { on: boolean; busy?: boolean; title: string; help: string; onClick: () => void }) {
+  const Icon = busy ? SpinnerIcon : on ? CheckCircleIcon : CircleIcon
+  return (
+    <button type="button" aria-pressed={on} onClick={onClick} className={`flex w-full items-start gap-3 rounded-xl border p-4 text-left transition-colors ${on ? 'border-ok bg-surface-3' : 'border-border hover:bg-surface-3'}`}>
+      <Icon size={22} aria-hidden className={`mt-0.5 shrink-0 ${on ? 'text-ok' : 'text-muted'}`} />
+      <span className="min-w-0"><b className="block font-semibold">{title}</b><span className="block text-sm text-muted">{help}</span></span>
+    </button>
   )
 }

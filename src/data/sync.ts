@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { useSettings } from '../stores/settingsStore'
+import type { Job } from '../domain/types'
 import { DB_NAME, db } from './db'
 import { NewerFileError } from './backup'
 import { buildJobShare, importJobShare, jobShareBytes, nameDoubts, readJobShare, type JobImportResult, type JobSharePayload } from './jobShare'
@@ -7,8 +8,8 @@ import { changedAt, isFinished, markSent, unsentIds } from './sendState'
 
 /**
  * Automatic sync (1.64), off unless it is turned on in Settings: the same files of "Send to the lead", through the
- * server that serves the app (server/rotempo-server.mjs). A technician's phone leaves its finished jobs there, and the
- * lead's takes them and joins them as "Import" does. Nothing else leaves the phone.
+ * server that serves the app (server/rotempo-server.mjs). A technician's phone leaves its jobs there every time one
+ * changes, open or finished (1.65, Joker), and the lead's takes them and joins them as "Import" does.
  */
 
 /** refused: the code is no longer good. newer: made with a newer app. failed: a job could not be sent or added. */
@@ -17,25 +18,32 @@ export interface Held { key: string; at: number; payload: JobSharePayload }
 export interface Arrived { name: string; payload: JobSharePayload; result: JobImportResult }
 
 const ARRIVED = `${DB_NAME}.syncArrived`
+const LAST = `${DB_NAME}.syncLast`
 const readArrived = (): Arrived[] => { try { return JSON.parse(localStorage.getItem(ARRIVED) ?? '[]') as Arrived[] } catch { return [] } }
 const keepArrived = (a: Arrived[]) => { try { localStorage.setItem(ARRIVED, JSON.stringify(a)) } catch { /* storage full: shown until the app is closed */ } }
 
 interface SyncState {
   busy: boolean
-  /** Last time the server answered, since the app was opened. */
+  /** Last time the server answered. */
   lastAt?: number
   offline: boolean
   problem?: SyncProblem
   /** Someone in them has the name of a person here with another phone: only the lead knows if it is the same one. */
   held: Held[]
-  /** Added by themselves and not looked at yet, with what to check (repeated hours, differences…). */
+  /** Finished, or with something to check (repeated hours, differences…), and not looked at yet. */
   arrived: Arrived[]
   seen(): void
 }
 export const useSync = create<SyncState>((set) => ({
-  busy: false, offline: false, held: [], arrived: readArrived(),
+  busy: false, offline: false, held: [], arrived: readArrived(), lastAt: Number(localStorage.getItem(LAST)) || undefined,
   seen() { keepArrived([]); set({ arrived: [] }) },
 }))
+
+const synced = () => {
+  const lastAt = Date.now()
+  try { localStorage.setItem(LAST, String(lastAt)) } catch { /* storage full: shown until the app is closed */ }
+  useSync.setState({ lastAt })
+}
 
 class Refused extends Error {}
 const call = async (path: string, init: RequestInit = {}, timeout = 20_000) => {
@@ -61,19 +69,18 @@ export async function markReceived(key: string, at: number) {
   useSync.setState((s) => ({ held: s.held.filter((h) => h.key !== key) }))
 }
 
-/** A job just finished waits a moment, for a second thought (undo). */
+/** A change waits a moment, for a second thought (undo) and for the ones that follow it. */
 const QUIET_MS = 15_000
 
-async function sendFinished(): Promise<SyncProblem | undefined> {
+// shortcut: each send is the whole job, photos included; send only what changed if jobs get too heavy for the WiFi.
+async function sendChanged(all: boolean): Promise<SyncProblem | undefined> {
   const { ownerPersonId, workSchedule: shift } = useSettings.getState().settings
   const owner = await db.people.get(ownerPersonId ?? '')
   if (!owner || owner.deletedAt) return
   let problem: SyncProblem | undefined
   for (const id of unsentIds()) {
     const job = await db.jobs.get(id)
-    if (!job || job.deletedAt || !isFinished(job) || Date.now() - changedAt(id) < QUIET_MS) continue
-    // Still punched in on it: it goes when they leave.
-    if ((await db.timeEntries.where('jobId').equals(id).toArray()).some((e) => !e.deletedAt && e.kind === 'work' && e.endAt === undefined)) continue
+    if (!job || job.deletedAt || (!all && Date.now() - changedAt(id) < QUIET_MS)) continue
     const at = Date.now()
     let body: Awaited<ReturnType<typeof jobShareBytes>>
     try {
@@ -86,9 +93,8 @@ async function sendFinished(): Promise<SyncProblem | undefined> {
     }
     const res = await call(`jobs/${id}`, { method: 'PUT', body }, FILE_TIMEOUT)
     // Its own answer, not the page of some WiFi login in between: only then is it sent.
-    if (res.ok && ((await res.json()) as { app?: string }).app === 'rotempo') markSent(id, at)
+    if (res.ok && ((await res.json()) as { app?: string }).app === 'rotempo') { markSent(id, at); synced() }
     else problem = 'failed'
-    useSync.setState({ lastAt: Date.now() })
   }
   return problem
 }
@@ -115,6 +121,9 @@ async function receive(): Promise<SyncProblem | undefined> {
       }
       const result = await importJobShare(db, payload)
       await markReceived(key, at)
+      // An open job comes again with every punch: it is told only when there is something to look at.
+      const check = result.overlaps.length || result.conflicts.length || result.kept.length || result.sameOrder.length || result.twin || result.extraPieces || result.late
+      if (!isFinished(payload.job as unknown as Job) && !check) continue
       // Only what the summary shows: no photos or sessions.
       const bare = { ...payload, tables: {}, catalogs: Object.fromEntries(Object.entries(payload.catalogs).map(([k, rows]) => [k, rows.map(({ id, name, builtinKey }) => ({ id, name, builtinKey }))])) } as unknown as JobSharePayload
       const arrived = [...useSync.getState().arrived, { name: key, payload: bare, result }]
@@ -129,8 +138,11 @@ async function receive(): Promise<SyncProblem | undefined> {
   return problem
 }
 
-/** Sends or receives what is pending. `ask`: also looks whether the server is there, and tries again what failed. */
-export async function syncNow({ ask = false } = {}): Promise<void> {
+/**
+ * Sends or receives what is pending. `ask`: also looks whether the server is there, and tries again what failed.
+ * `all`: the person asked for it, so what just changed goes too.
+ */
+export async function syncNow({ ask = false, all = false } = {}): Promise<void> {
   // One at a time, also with the app open in two windows.
   await navigator.locks.request(`${DB_NAME}.sync`, { ifAvailable: true }, async (lock) => {
     const { syncOn, deviceRole } = useSettings.getState().settings
@@ -139,8 +151,9 @@ export async function syncNow({ ask = false } = {}): Promise<void> {
     if (ask) failed.clear()
     try {
       if (ask) { if (((await (await call('me')).json()) as { app?: string }).app !== 'rotempo') throw new Error('no server') }
-      const problem = deviceRole === 'tech' ? await sendFinished() : await receive()
-      useSync.setState((s) => ({ offline: false, problem, lastAt: ask || deviceRole !== 'tech' ? Date.now() : s.lastAt }))
+      const problem = deviceRole === 'tech' ? await sendChanged(all) : await receive()
+      useSync.setState({ offline: false, problem })
+      if (ask || deviceRole !== 'tech') synced()
     } catch (e) {
       // No connection is nothing to worry about: what is pending waits for the next time.
       if (e instanceof Refused) useSync.setState({ offline: false, problem: 'refused' })

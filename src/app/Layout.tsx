@@ -5,12 +5,14 @@ import { TopBar } from './TopBar'
 import { PwaBanner } from './PwaBanner'
 import { PageTransition } from './PageTransition'
 import { isAdminPath } from './pageMotion'
+import { SyncButton } from '../features/sync/SyncButton'
 import { MiniControl } from '../features/control/QuickControl'
 
 export function Layout() {
   const path = useLocation().pathname
   const view = useSettings((s) => s.settings.view)
   const update = useSettings((s) => s.update)
+  const syncOn = useSettings((s) => !!s.settings.syncOn)
   // Writing a job down: its own Save stays at the bottom.
   const form = /\/(new|edit)$/.test(path)
   // A technician's phone: the mini control sits at the bottom of every screen but Quick control, which has the big buttons.
@@ -30,7 +32,9 @@ export function Layout() {
           <Outlet />
         </PageTransition>
       </main>
-      <PwaBanner lift={mini || form} />
+      <PwaBanner lift={mini || form} over={syncOn && !form} />
+      {/* Quick control places its own. */}
+      {!form && path !== '/work/control' && <SyncButton lift={mini} />}
       {mini && <MiniControl />}
     </div>
   )

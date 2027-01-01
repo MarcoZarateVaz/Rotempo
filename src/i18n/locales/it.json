@@ -52,6 +52,7 @@
     "lowSpace": "Lo spazio su questo dispositivo sta finendo",
     "version": "Versione {{version}}",
     "group": {
+      "mode": "Modalità di lavoro",
       "phone": "Questo telefono",
       "backup": "Backup e dati",
       "pin": "PIN e blocco",
@@ -1511,14 +1512,10 @@
     "undoLabel": "Togli «Oggi non ho fatto pranzo»"
   },
   "sync": {
-    "title": "Sincronizzazione automatica",
-    "on": "Attiva",
-    "off": "Spenta",
-    "turnOn": "Attiva",
-    "turnOff": "Spegni",
-    "helpTech": "Quando finisci un lavoro, arriva da solo al responsabile tramite il server dell'azienda. Senza connessione aspetta e parte dopo.",
-    "helpLead": "I lavori finiti dai tecnici arrivano e si uniscono da soli, tramite il server dell'azienda.",
-    "none": "A questo indirizzo non c'è un server di sincronizzazione, o non risponde. Rotempo funziona come sempre, con i file.",
+    "title": "Come si passano i lavori",
+    "helpTech": "Ogni modifica ai tuoi lavori arriva da sola al responsabile, tramite il server dell'azienda. Senza connessione aspetta e parte dopo.",
+    "helpLead": "Tutto quello che fanno i tecnici arriva e si unisce da solo, tramite il server dell'azienda.",
+    "none": "A questo indirizzo non c'è un server di sincronizzazione, o non risponde. Resti in modalità senza internet.",
     "badCode": "Il server non conosce questo codice. Controllalo o chiedine uno nuovo.",
     "wrongRole": {
       "tech": "Questo codice è di un tecnico ({{name}}) e questo telefono è del responsabile.",
@@ -1528,7 +1525,7 @@
     "connect": "Collega",
     "now": "Sincronizza ora",
     "offline": "Nessuna connessione con il server. Riprova da solo.",
-    "last": "Aggiornato alle {{time}}",
+    "last": "Ultima sincronizzazione: {{time}}",
     "arrived_one": "È arrivato {{count}} lavoro dai tecnici.",
     "arrived_other": "Sono arrivati {{count}} lavori dai tecnici.",
     "see": "Vedi",
@@ -1536,11 +1533,23 @@
     "held_other": "{{count}} lavori aspettano la tua risposta: c'è un nome ripetuto.",
     "answer": "Rispondi",
     "problem": {
-      "refused": "Il server non accetta più questo telefono. Spegni e riattiva la sincronizzazione con un codice nuovo, in Impostazioni.",
+      "refused": "Il server non accetta più questo telefono. In Impostazioni, Modalità di lavoro, scegli Senza internet e poi Sincronizzato con un codice nuovo.",
       "newer": "È arrivato un lavoro fatto con una versione più nuova di Rotempo. Aggiorna l'app per riceverlo.",
       "failed": "Un lavoro non è stato ricevuto. Riprova all'apertura dell'app.",
       "notSent": "Un lavoro non è stato inviato al server. Riprova da solo; puoi anche inviarlo come file."
     },
-    "notOnlyHere": "I tuoi dati sono su questo dispositivo. I lavori finiti sono conservati anche sul server dell'azienda."
+    "notOnlyHere": "I tuoi dati sono su questo dispositivo. I lavori sono conservati anche sul server dell'azienda.",
+    "refresh": "Aggiorna",
+    "busy": "Aggiornamento…",
+    "noNet": "Nessuna connessione",
+    "check": "Controlla",
+    "lastShort": "Ultima: {{time}}",
+    "never": "Non ancora",
+    "workingSince": "{{name}} lavora su questo dalle {{time}}",
+    "mode": {
+      "off": "Senza internet",
+      "offHelp": "Niente esce da solo da questo telefono. I lavori si passano come file, quando vuoi tu.",
+      "on": "Sincronizzato"
+    }
   }
 }

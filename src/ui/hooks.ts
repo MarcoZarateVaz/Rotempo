@@ -32,6 +32,8 @@ export function useFormat() {
     date: (t: number) => new Date(t).toLocaleDateString(locale, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }),
     time: (t: number) => new Date(t).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
     dateTime: (t: number) => new Date(t).toLocaleString(locale, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+    /** The time, and the day too when it is not today. */
+    moment: (t: number) => new Date(t).toLocaleString(locale, { ...(new Date(t).toDateString() === new Date().toDateString() ? {} : { weekday: 'short', day: 'numeric' }), hour: '2-digit', minute: '2-digit' }),
     weekday: (t: number) => new Date(t).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' }),
     number: (n: number, digits = 2) => new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(n),
   }

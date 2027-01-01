@@ -11,7 +11,7 @@ export function useAutoSync() {
     const now = () => { if (document.visibilityState === 'visible') void syncNow({ ask: true }) }
     now()
     // A technician's phone only uses the network when there is something to send.
-    const id = setInterval(() => { if (document.visibilityState === 'visible') void syncNow() }, tech ? 15_000 : 60_000)
+    const id = setInterval(() => { if (document.visibilityState === 'visible') void syncNow() }, tech ? 15_000 : 20_000)
     window.addEventListener('online', now)
     document.addEventListener('visibilitychange', now)
     return () => { clearInterval(id); window.removeEventListener('online', now); document.removeEventListener('visibilitychange', now) }

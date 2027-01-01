@@ -1,6 +1,6 @@
 # Fase 4: cómo crecería Rotempo si la empresa lo aprueba
 
-> Desde la 1.64 hay una versión pequeña de la opción **D**: los trabajos terminados pasan de los técnicos al líder por un servidor de la empresa. Está apagada hasta que alguien la activa ([SERVIDOR.md](SERVIDOR.md)). Lo demás de esta página sigue siendo solo documentación.
+> Desde la 1.64 hay una versión pequeña de la opción **D**: los trabajos pasan de los técnicos al líder por un servidor de la empresa. Está apagada hasta que alguien la activa ([SERVIDOR.md](SERVIDOR.md)). Lo demás de esta página sigue siendo solo documentación.
 
 ## Qué cambiaría
 

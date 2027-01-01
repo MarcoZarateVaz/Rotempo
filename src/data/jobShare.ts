@@ -678,8 +678,9 @@ export async function importJobShare(db: RotempoDB, payload: JobSharePayload, in
         customerId: str(job.customerId) ? map.customers.get(job.customerId!) : undefined,
         ...Object.fromEntries(JOB_FIELDS.map((k) => [k, job[k]])),
       }
+      const since = sender && (tables.timeEntries as unknown as TimeEntry[]).find((e) => !e.deletedAt && e.kind === 'work' && e.endAt === undefined && e.personId === sender)?.startAt
       const sent = Object.fromEntries(live(tables.jobStages).map((r) => [ids.get(r.id)!, r.status as JobStage['status']]))
-      await db.jobs.update(jobId, { sources: { ...after.sources, [job.id]: { at: payload.createdAt, fields, stages: sent, times, ...(who ? { who } : {}), ...(personId ? { personId } : {}) } } })
+      await db.jobs.update(jobId, { sources: { ...after.sources, [job.id]: { at: payload.createdAt, fields, stages: sent, times, ...(who ? { who } : {}), ...(personId ? { personId } : {}), ...(since ? { since } : {}) } } })
     }
   })
   // A job shared from 1.28-1.32 with several models becomes one job per model here too.

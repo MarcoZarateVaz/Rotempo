@@ -191,6 +191,8 @@ export interface JobSource {
   /** Who sent it: name, and person here (1.42). */
   who?: string
   personId?: string
+  /** They were punched in when that file was made, since this time (1.65). */
+  since?: number
 }
 
 export interface JobItem extends BaseEntity {
