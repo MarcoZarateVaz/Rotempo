@@ -256,6 +256,10 @@ test('a new phone is set up with its code: role, name and team come from the ser
   await expect(box(2)).toBeFocused()
   await box(3).click()
   await ana.keyboard.type(codes[0]!.replaceAll('-', '').slice(10))
+  // One more in a full box changes nothing.
+  await box(1).click()
+  await ana.keyboard.press('End')
+  await ana.keyboard.type('Z')
   for (const n of [1, 2, 3, 4]) await expect(box(n)).toHaveValue(codes[0]!.split('-')[n - 1]!)
   await ana.keyboard.press('Enter')
   await expect(ana.getByRole('status')).toContainText(/Ana López.*Técnico.*Equipo: Norte/s)

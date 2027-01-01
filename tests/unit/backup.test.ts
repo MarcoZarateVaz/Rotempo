@@ -35,6 +35,21 @@ describe('encrypted backup', () => {
     expect(await b.settings.get('app')).toMatchObject({ deviceRole: 'tech', syncOn: true, syncCode: 'MIO' })
   })
 
+  it('a synced technician is still somebody after restoring a backup of the lead, so their jobs keep going out (1.66)', async () => {
+    const a = await freshDb(), b = await freshDb(), c = await freshDb()
+    const ana = (id: string) => ({ id, createdAt: 1, updatedAt: 1, name: 'Ana', role: 'technician' as const, countsForStats: true, active: true })
+    await a.settings.update('app', { deviceRole: 'lead' })
+    for (const x of [b, c]) { await x.people.add(ana('mine')); await x.settings.update('app', { deviceRole: 'tech', syncOn: true, syncCode: 'MIO', ownerPersonId: 'mine' }) }
+    const restore = async (to: typeof b) => restoreBackup(to, await readBackup(await createBackup(a, 'x'), 'x'), 'replace')
+    await restore(b)
+    expect((await b.people.get((await b.settings.get('app'))!.ownerPersonId!))?.name).toBe('Ana')
+    // The lead already has an Ana: it is the same person.
+    await a.people.add(ana('theirs'))
+    await restore(c)
+    expect((await c.settings.get('app'))?.ownerPersonId).toBe('theirs')
+    expect(await c.people.count()).toBe(1)
+  })
+
   it('a data-only backup has no photos, and replacing with it keeps the photos already on the device', async () => {
     const a = await freshDb()
     await loadDemoData(a)

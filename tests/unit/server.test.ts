@@ -63,7 +63,7 @@ it('the menu asks the language first and does everything by number, in English, 
   const own = { ...env, ROTEMPO_DATA: join(dir, 'menu'), ROTEMPO_LANG: '' }
   const menu = (...answers: string[]) => execFileSync(process.execPath, ['server/rotempo-server.mjs', 'menu'], { env: own, input: `${answers.join('\n')}\n` }).toString()
   // A lead and a technician of the same team, by its number; a taken name is asked again.
-  const en = menu('', '1', '2', 'North', 'Kevin', 'y', '3', '1', 'kevin', 'Ana', 'n', '2', '6')
+  const en = menu('', '1', '2', 'North', 'Kevin', 'y', '3', '7', '1', 'kevin', 'Ana', 'n', '2', '6')
   expect(en).toMatch(/^\nLanguage \/ Idioma \/ Lingua/)
   expect(en).toMatch(/Code for Ana: [A-Z0-9-]{23}/)
   expect(en).toContain('kevin already exists')

@@ -19,6 +19,8 @@ export function CodeForm({ onCode, onCancel, submit }: { onCode: (code: string) 
 
   const write = (i: number, typed: string) => {
     const text = clean(typed), next = [...parts]
+    // One more in a box that is full doesn't wipe the next one.
+    if (text.length === SIZE + 1 && parts[i + 1]) return
     next[i] = text.slice(0, SIZE)
     // Pasted whole, or typed fast: what doesn't fit goes on in the next ones.
     for (let k = i + 1; k < PARTS && text.length > (k - i) * SIZE; k++) next[k] = text.slice((k - i) * SIZE, (k - i + 1) * SIZE)

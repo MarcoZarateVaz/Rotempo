@@ -33,7 +33,7 @@ export function PeoplePage() {
           {people.map((p) => (
             <li key={p.id} className={`grid gap-3 py-3 sm:grid-cols-[minmax(0,1fr)_11rem_auto_auto_auto] sm:items-center ${p.active ? '' : 'opacity-60'}`}>
               {synced ? <p className="font-medium">{p.name}</p> : <input aria-label={t('people.name')} className="input font-medium" defaultValue={p.name}
-                onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== p.name) void repos.people.update(p.id, { name: v }) }} />}
+                onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== p.name) void repos.people.update(p.id, { name: v }); else if (!v) e.target.value = p.name }} />}
               <select aria-label={t('people.role')} className="input" disabled={synced} value={p.role}
                 onChange={(e) => { const role = e.target.value as PersonRole; void repos.people.update(p.id, { role, countsForStats: defaultCountsForStats(role) }) }}>
                 {ROLES.map((r) => <option key={r} value={r}>{t(`people.roles.${r}`)}</option>)}

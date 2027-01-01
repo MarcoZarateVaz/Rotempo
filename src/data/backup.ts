@@ -239,6 +239,8 @@ export async function restoreBackup(db: RotempoDB, payload: BackupPayload, mode:
   // A table the file doesn't carry (photos in a data-only backup) is left as it is, even when replacing.
   const tables = db.tables.filter((t) => !EXCLUDED.has(t.name) && t.name in payload.tables)
   await db.transaction('rw', tables, async () => {
+    const before = mode === 'replace' ? await db.settings.get('app') : undefined
+    const owner = before?.syncOn && before.ownerPersonId ? await db.people.get(before.ownerPersonId) : undefined
     if (mode === 'merge') {
       payload = { ...payload, tables: await matchLists(db, payload.tables) }
       const split = await takeTwins(db, payload)
@@ -271,6 +273,15 @@ export async function restoreBackup(db: RotempoDB, payload: BackupPayload, mode:
         return !local || (r.updatedAt ?? r.at ?? 0) > (local.updatedAt ?? 0)
       })
       if (toPut.length) await table.bulkPut(toPut)
+    }
+    // A backup of a lead, or of someone else, may not say who this technician is: without an owner nothing would sync.
+    if (owner) {
+      const people = (await db.people.toArray()).filter((p) => !p.deletedAt), id = (await db.settings.get('app'))?.ownerPersonId
+      if (!people.some((p) => p.id === id)) {
+        const same = findByName(people, owner.name)
+        if (!same) await db.people.put(owner)
+        await db.settings.update('app', { ownerPersonId: (same ?? owner).id })
+      }
     }
   })
   for (const { into, job } of twins) await joinTwin(db, into, job)

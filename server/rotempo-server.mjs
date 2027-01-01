@@ -250,8 +250,11 @@ async function show() {
 async function askTeam() {
   const teams = [...new Set((await active()).filter((d) => d.team).map((d) => d.team))]
   if (teams.length) console.log(`\n${say.teams}\n${teams.map((x, i) => `  ${i + 1}. ${x}`).join('\n')}`)
-  const a = await ask(teams.length ? say.teamPick : `\n${say.teamNew}`)
-  return teams[a - 1] ?? a
+  for (;;) {
+    const a = await ask(teams.length ? say.teamPick : `\n${say.teamNew}`)
+    if (!teams.length || !/^\d+$/.test(a)) return a
+    if (teams[a - 1]) return teams[a - 1]
+  }
 }
 /** A name that nobody has yet. */
 async function askName(text, except) {
