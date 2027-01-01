@@ -19,8 +19,8 @@ interface Props {
 
 /** While its window leaves, it stays as it was last seen. */
 const Kept = memo(function Kept({ children }: { open: boolean; children: ReactNode }) { return children }, (_, next) => !next.open)
-/** As long as the way out in index.css (.modal). */
-const LEAVE_MS = 160
+/** A bit longer than the way out in index.css (.modal, 0.16s), so a slow phone never fades an empty window. */
+const LEAVE_MS = 260
 
 /**
  * Accessible dialog built on <dialog> (focus trap and Esc handled by the browser).
@@ -53,6 +53,9 @@ export function Modal({ open, title, onClose, children, footer, wide, sheet, top
         onClose?.()
       }}
       aria-label={title}
+      // Closed but still fading, it is only a picture: nobody can reach it or hear it.
+      inert={!shown}
+      aria-hidden={!shown || undefined}
       className={full ? 'modal modal-now m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden border-0 bg-transparent p-0 text-text' : `modal ${covered ? 'modal-now' : ''} ${sheet ? 'modal-sheet' : ''} m-auto ${top ? 'mt-4' : ''} w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-md'} ${sheet ? 'max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:pb-[env(safe-area-inset-bottom)]' : ''} rounded-2xl border border-border bg-surface-2 p-0 text-text shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-[2px]`}
     >
       {open && full && children}
