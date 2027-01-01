@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 const dir = mkdtempSync(join(tmpdir(), 'rotempo-server-'))
-const env = { ...process.env, ROTEMPO_DATA: join(dir, 'data'), ROTEMPO_APP: join(dir, 'app'), PORT: '0' }
+const env = { ...process.env, ROTEMPO_DATA: join(dir, 'data'), ROTEMPO_APP: join(dir, 'app'), PORT: '0', ROTEMPO_LANG: 'es' }
 const cli = (...args: string[]) => execFileSync(process.execPath, ['server/rotempo-server.mjs', ...args], { env, stdio: 'pipe' }).toString()
 const addPhone = (name: string, role: string) => /: ([A-Z0-9-]{23})/.exec(cli('agregar', name, role))![1]!
 let server: ChildProcess, base = ''
@@ -57,4 +57,23 @@ describe('the sync server', () => {
     const raw = await new Promise<number>((resolve) => request({ host: '127.0.0.1', port: new URL(base).port, path: '/..%2Fdata%2Fdevices.json' }, (r) => { r.resume(); resolve(r.statusCode!) }).end())
     expect(raw).toBe(404)
   })
+})
+
+it('the menu asks the language first and does everything by number, in English, Spanish and Italian', () => {
+  const own = { ...env, ROTEMPO_DATA: join(dir, 'menu'), ROTEMPO_LANG: '' }
+  const menu = (...answers: string[]) => execFileSync(process.execPath, ['server/rotempo-server.mjs', 'menu'], { env: own, input: `${answers.join('\n')}\n` }).toString()
+  // A lead and a technician of the same team, by its number; a taken name is asked again.
+  const en = menu('', '1', '2', 'North', 'Kevin', 'y', '3', '1', 'kevin', 'Ana', 'n', '2', '6')
+  expect(en).toMatch(/^\nLanguage \/ Idioma \/ Lingua/)
+  expect(en).toMatch(/Code for Ana: [A-Z0-9-]{23}/)
+  expect(en).toContain('kevin already exists')
+  expect(en).toContain('Kevin\tlead\tNorth\nAna\ttechnician\tNorth')
+  // Renamed by number, moved to a new team, and a removal that is not confirmed.
+  const es = menu('2', '3', '2', 'Anita', '4', 'anita', 'Sur', '5', '1', 'n', '2', '6')
+  expect(es).toContain('Ana ahora se llama Anita')
+  expect(es).toContain('Kevin\tlíder\tNorth\nAnita\ttécnico\tSur\nOjo: el equipo Sur no tiene líder.')
+  const it = menu('3', '5', '2', 's', '5', 'Anita', '2', '6')
+  expect(it).toContain('Anita non può più entrare')
+  expect(it).toContain('Anita non esiste')
+  expect(it).toContain('Kevin\tresponsabile\tNorth\n')
 })

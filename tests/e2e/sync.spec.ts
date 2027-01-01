@@ -9,7 +9,7 @@ const cli = (...args: string[]) => execFileSync(process.execPath, ['server/rotem
 const addPhone = (name: string, role: string) => /: ([A-Z0-9-]{23})/.exec(cli('agregar', name, role))![1]!
 
 test.beforeEach(async () => {
-  env = { ...process.env, ROTEMPO_DATA: test.info().outputPath('data'), ROTEMPO_APP: join(process.cwd(), 'dist'), PORT: '0' }
+  env = { ...process.env, ROTEMPO_DATA: test.info().outputPath('data'), ROTEMPO_APP: join(process.cwd(), 'dist'), PORT: '0', ROTEMPO_LANG: 'es' }
   server = spawn(process.execPath, ['server/rotempo-server.mjs'], { env })
   base = await new Promise((resolve) => server.stdout!.on('data', (d: Buffer) => { const m = /http:\/\/\S+/.exec(d.toString()); if (m) resolve(`${m[0]}/`) }))
 })

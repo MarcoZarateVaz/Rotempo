@@ -42,18 +42,19 @@ Cada trabajo viaja completo, con sus horas, fotos, cliente y mediciones, cada ve
 | --- | --- | --- |
 | `ROTEMPO_DATA` | Carpeta de los datos | `server/data` |
 | `ROTEMPO_APP` | Carpeta de la app | `dist` |
+| `ROTEMPO_LANG` | Idioma de los comandos (`en`, `es` o `it`), para que no lo pregunten | lo pregunta; en un script, inglés |
 | `PORT` y `HOST` | Dónde escucha | `8080` y `127.0.0.1` |
 | `TLS_CERT` y `TLS_KEY` | https directo | http, para usarlo detrás de otro servidor |
 
 ## Un código por teléfono
 
-Con la misma `ROTEMPO_DATA` que usa el servidor. Lo más fácil es dejar que pregunte (1.66):
+Con la misma `ROTEMPO_DATA` que usa el servidor. Lo más fácil es el menú (1.66):
 
-```bash
-node server/rotempo-server.mjs agregar
+```
+node server/rotempo-server.mjs menu
 ```
 
-Pide el puesto (gerente, líder o técnico), el equipo y el nombre, y muestra el código. Luego ofrece agregar otro. También se puede todo en una línea:
+Primero pregunta el idioma (inglés, español o italiano) y luego qué hacer: agregar, ver la lista, cambiar un nombre, cambiar de equipo o quitar. Al agregar pide el puesto, el equipo y el nombre, y muestra el código. También se puede todo en una línea:
 
 ```bash
 node server/rotempo-server.mjs agregar Marco tecnico
@@ -78,7 +79,7 @@ node server/rotempo-server.mjs equipo Marco Norte
 - Cada líder recibe solo lo de su equipo, y el servidor no le entrega lo de los demás. Un equipo puede tener más de un líder.
 - `equipo` cambia a alguien que ya tenía código, sin darle otro. Lo que un técnico mandó antes se queda con el equipo anterior; lo que cambie desde ese momento va al nuevo.
 - Los que no tienen equipo forman uno entre ellos, así que sin equipos todo sigue igual. Con `-` en lugar del nombre, alguien vuelve a quedar sin equipo.
-- Para el gerente: `agregar Sara gerente`. Recibe lo de todos los equipos, y en **Trabajos** ve de qué equipo es cada uno y puede filtrar. En su teléfono elige **Soy líder**. Lo que cambie o borre ahí no les llega a los líderes.
+- Para el gerente: `agregar Sara gerente`. Recibe lo de todos los equipos, y en **Trabajos** ve de qué equipo es cada uno y puede filtrar. Lo que cambie o borre ahí no les llega a los líderes.
 - Cada aparato muestra su equipo en el botón **Actualizar**, y el nombre que le da el servidor en **Ajustes > Modo de trabajo** (1.66). Un cambio se ve al abrir la app o al tocar **Actualizar**.
 - `lista` avisa si un equipo se quedó sin líder.
 

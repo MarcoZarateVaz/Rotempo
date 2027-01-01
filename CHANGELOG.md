@@ -6,6 +6,7 @@
 - **Etapa actual en la lista de Trabajos:** cada trabajo empezado dice en qué etapa va, o cuál sigue si la anterior ya se terminó. En una orden con varias piezas, cada pieza dice la suya.
 - **Nombre del equipo:** en el botón **Actualizar** de cada aparato. El gerente ve **Todos los equipos**. **Ajustes > Modo de trabajo** dice también cómo se llama el aparato en el servidor.
 - **Aparatos paso a paso:** en el servidor, `agregar` solo pregunta el puesto (gerente, líder o técnico), el equipo y el nombre, y da el código. Sigue con el siguiente aparato hasta que digas que no ([cómo](docs/SERVIDOR.md)).
+- **Menú del servidor en inglés, español e italiano:** `menu` pregunta primero el idioma y luego qué hacer: agregar, ver la lista, renombrar, cambiar de equipo o quitar.
 - **Modo de trabajo en los pasos iniciales:** en la dirección del servidor, Rotempo pregunta si el aparato va a trabajar Sincronizado o Sin internet. Con el código ya sabe de quién es, su puesto y su equipo, y no pregunta más.
 - **Código en cuatro espacios de cinco:** al llenar uno pasa solo al siguiente. También se puede pegar completo.
 - **Cambiar mi nombre,** en Ajustes > Este teléfono, solo en el modo Sin internet. Las horas siguen siendo de la misma persona.
