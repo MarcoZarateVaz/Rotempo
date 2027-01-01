@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
-import type { Job, JobStatus } from '../../domain/types'
+import type { Job, JobStage, JobStatus } from '../../domain/types'
 import { formatHours } from '../../domain/time'
 import { effectiveMs } from '../../domain/worktime'
 import { useNames } from '../../ui/useNames'
@@ -50,7 +50,8 @@ export function JobsList() {
     entries: await db.timeEntries.toArray(),
     items: await db.jobItems.toArray(),
     people: await db.people.toArray(),
-    stages: (await db.jobStages.toArray()).filter((s) => !s.deletedAt).sort((a, b) => a.order - b.order),
+    stages: (await db.jobStages.toArray()).filter((s) => !s.deletedAt).sort((a, b) => a.order - b.order)
+      .reduce((m, s) => m.set(s.jobId, [...(m.get(s.jobId) ?? []), s]), new Map<string, JobStage[]>()),
   }), [])
 
   const { rows, open } = useMemo(() => {
@@ -98,7 +99,7 @@ export function JobsList() {
   /** Where an unfinished job is (1.66, Joker): the stages started, or the one that comes next. Nothing before it starts. */
   const stageOf = (j: Job) => {
     if (isFinished(j) || j.timingMode !== 'stages') return ''
-    const own = data?.stages.filter((s) => s.jobId === j.id) ?? []
+    const own = data?.stages.get(j.id) ?? []
     const active = own.filter((s) => s.status === 'active'), next = own.find((s) => s.status === 'pending')
     if (active.length) return active.map((s) => names.stage(s.stageTemplateId)).join(', ')
     return next && own.some((s) => s.status === 'done') ? t('jobs.nextStage', { stage: names.stage(next.stageTemplateId) }) : ''
@@ -202,7 +203,7 @@ export function JobsList() {
                     <li key={j.id}>
                       <Link to={`/admin/jobs/${j.id}`} className="-mx-2 flex min-h-12 items-center justify-between gap-3 rounded-lg px-2 py-2 hover:bg-surface-3">
                         <span className="min-w-0 break-words"><span className="font-semibold" data-testid="job-card-title">{names.jobTitle(j)}</span>{j.isRework ? ` · ${t('jobs.reworkTag')}` : ''}
-                          <span className="block text-sm text-muted">{j.status === 'received' ? t('sides.notStarted') : t(`status.${j.status}`)}{stageOf(j) && ` · ${stageOf(j)}`}</span></span>
+                          <span className="block text-sm text-muted">{j.status === 'received' && !stageOf(j) ? t('sides.notStarted') : t(`status.${j.status}`)}{stageOf(j) && ` · ${stageOf(j)}`}</span></span>
                         <span className="shrink-0 tabular-nums">{formatHours(ms, f.locale)}</span>
                       </Link>
                     </li>

@@ -239,7 +239,7 @@ test('teams: each lead gets only what their technicians send', async () => {
 
   // Another name, same code and same folder.
   expect(cli('renombrar', 'ana', 'Anita')).toContain('Su código es el mismo')
-  expect(() => cli('renombrar', 'Anita', 'juan')).toThrow()
+  expect(() => cli('renombrar', 'Anita', 'juan')).toThrow(/Ya existe juan/)
   expect(await (await api('Ana', 'me')).json()).toMatchObject({ name: 'Anita', team: 'Norte' })
   expect(await jobs('Kevin')).toEqual(['a1'])
   cli('renombrar', 'Anita', 'Ana')
