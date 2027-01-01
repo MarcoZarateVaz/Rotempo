@@ -86,10 +86,10 @@ async function api(req, res, path, query) {
     const limit = new Transform({ transform(chunk, _enc, cb) { size += chunk.length; cb(size > MAX_BYTES ? Object.assign(new Error('too big'), { status: 413 }) : null, chunk) } })
     try {
       await pipeline(req, limit, createWriteStream(tmp, { mode: 0o600, flush: true }))
-      if (team) await writeFile(helped, team, { mode: 0o600 })
-      else await rm(helped, { force: true })
       // The old copy stays until the new one is whole.
       await rename(tmp, join(dir, `${a}.rtjob`))
+      if (team) await writeFile(helped, team, { mode: 0o600 })
+      else await rm(helped, { force: true })
     } catch (e) { await rm(tmp, { force: true }); throw e }
     return json(res, 200, { app: 'rotempo' })
   }

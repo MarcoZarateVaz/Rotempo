@@ -13,7 +13,6 @@ import { isHeadType } from '../torque/isHeadType'
 import { fromLocalInput, toLocalInput } from '../../domain/time'
 import { useNames } from '../../ui/useNames'
 import { useDevice } from '../../ui/useDevice'
-import { useOtherTeams } from '../sync/HelpTeam'
 import { selectControlJob } from '../control/useControl'
 import { ReceiveJobDialog } from '../handoff/HandoffDialogs'
 import { Button } from '../../ui/Button'
@@ -65,9 +64,8 @@ export function JobForm({ back }: { back?: string } = {}) {
     notes: '', receivedAt: '', isRework: false, excludeFromStats: false,
     customerName: '', orderNumber: '',
   })
-  const teams = useOtherTeams()
   /** `?help=<team>` comes from "Help another team" (1.67). Without it a new job is for one's own team. */
-  const help = id ? existing?.help : teams.find((x) => x.name === search.get('help'))?.name
+  const help = id ? existing?.help : (tech && search.get('help')) || undefined
   const [pieces, setPieces] = useState<Piece[]>(() => [newPiece()])
   const setPiece = (key: string, patch: Partial<Piece>) => setPieces((a) => a.map((p) => (p.key === key ? { ...p, ...patch } : p)))
   const setFirst = (patch: Partial<Piece>) => setPieces((a) => a.map((p, i) => (i === 0 ? { ...p, ...patch } : p)))
