@@ -70,7 +70,7 @@ Conviene activar primero al líder, luego a un técnico, y probar con un trabajo
 
 - Manda y recibe con la app abierta. Cada cambio sale unos 15 a 30 segundos después; el líder revisa cada 20 segundos y al abrir la app. El botón flotante **Actualizar** lo hace al momento.
 - Mientras un técnico tiene la entrada marcada, el líder ve desde qué hora. Las horas se suman cuando marca salida o cambia algo.
-- Si un técnico borra un trabajo que ya se había mandado, el líder lo conserva y lo borra a mano.
+- Si un técnico borra un trabajo que ya se había mandado, al líder le sale un aviso en **Trabajos**. Lo abre, elige **Conservar** o **Borrar**, y confirma. Si el técnico lo restaura, el aviso se quita solo.
 - Sin conexión, el trabajo se queda en **Falta enviar** y sale cuando vuelve.
 - Si alguien corrige un trabajo ya enviado, se manda otra vez y se une al mismo, sin repetir horas.
 - Si llegan dos personas con el mismo nombre, el líder tiene que decir si son la misma. Hasta entonces ese trabajo no entra.

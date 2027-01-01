@@ -1550,6 +1550,15 @@
       "off": "Senza internet",
       "offHelp": "Niente esce da solo da questo telefono. I lavori si passano come file, quando vuoi tu.",
       "on": "Sincronizzato"
+    },
+    "deleted": {
+      "title_one": "Un tecnico ha eliminato un lavoro",
+      "title_other": "I tecnici hanno eliminato {{count}} lavori",
+      "by": "Eliminato da {{name}}. Decidi se conservarlo.",
+      "question": "{{name}} ha eliminato questo lavoro dal suo telefono. Lo elimini anche qui?",
+      "keep": "Conserva",
+      "confirm": "Il lavoro va nel tuo cestino con tutte le sue ore. Puoi ripristinarlo da Lavori › Cestino.",
+      "others": "Vanno via anche le ore di {{names}}."
     }
   }
 }

@@ -1,7 +1,7 @@
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
 import { join } from 'node:path'
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { completeSetup, finishJob, openControl } from './helpers.ts'
+import { PIN, completeSetup, finishJob, jobMenu, openControl, typePin } from './helpers.ts'
 
 // The real server (server/rotempo-server.mjs), with the build the other tests use.
 let server: ChildProcess, base = '', env: NodeJS.ProcessEnv
@@ -147,6 +147,64 @@ test('an open job reaches the lead with every change; the floating button refres
   await expect(card.getByTestId('working-now')).toBeHidden({ timeout: 70_000 })
   await expect(card).toHaveCount(1)
   await expect(lead.getByText('Abiertos 1')).toBeVisible()
+})
+
+test('a job deleted by a technician: the lead is told, and keeps it or deletes it', async ({ browser }) => {
+  test.setTimeout(150_000)
+  const ana = await phone(browser, 'Ana'), lead = await phone(browser)
+  await turnOn(ana, addPhone('Ana', 'tecnico'))
+  await turnOn(lead, addPhone('Kevin', 'lider'))
+  await work(ana, 'Ana', '300106')
+  await work(ana, 'Ana', '300107')
+  await lead.goto('./#/admin/jobs')
+  const notice = lead.getByTestId('deleted-notice'), question = lead.getByTestId('deleted-question')
+  const sync = async (check: () => Promise<void>) => expect(async () => {
+    await ana.getByTestId('sync-button').click()
+    await lead.getByTestId('sync-button').click()
+    await check()
+  }).toPass({ timeout: 30_000 })
+  const card = (order: string) => lead.getByTestId('job-card').filter({ hasText: `WO-${order}` })
+  await ana.goto('./#/admin/jobs')
+  await sync(async () => { for (const o of ['300106', '300107']) await expect(card(o)).toHaveCount(1, { timeout: 1000 }) })
+
+  const remove = async (order: string) => {
+    await ana.goto('./#/admin/jobs')
+    await ana.getByRole('button', { name: 'Todos', exact: true }).click()
+    await ana.getByTestId('job-card').filter({ hasText: `WO-${order}` }).click()
+    await jobMenu(ana, 'Borrar')
+    await typePin(ana, PIN)
+    await expect(ana).toHaveURL(/#\/admin\/jobs$/)
+  }
+  await remove('300106')
+  await sync(async () => { await expect(notice).toContainText('Un técnico borró un trabajo', { timeout: 1000 }) })
+  await notice.getByRole('link', { name: /WO-300106.*Lo borró Ana/ }).click()
+  await expect(question).toContainText('Ana borró este trabajo')
+  await question.getByRole('button', { name: 'Conservar' }).click()
+  await expect(question).toBeHidden()
+  // Erased for good there: it was already answered, so nobody asks again.
+  await ana.getByRole('link', { name: 'Papelera (1)' }).click()
+  await ana.getByRole('button', { name: /^Borrar para siempre: / }).click()
+  await typePin(ana, PIN)
+  await expect(ana.getByText('La papelera está vacía.')).toBeVisible()
+
+  await remove('300107')
+  await lead.goto('./#/admin/jobs')
+  await sync(async () => { await expect(notice).toContainText('WO-300107', { timeout: 1000 }) })
+  await expect(notice).not.toContainText('WO-300106')
+  // Three taps: open, delete, confirm.
+  await notice.getByRole('link', { name: /WO-300107/ }).click()
+  await question.getByRole('button', { name: 'Borrar' }).click()
+  await lead.getByRole('dialog', { name: 'Borrar trabajo' }).getByRole('button', { name: 'Borrar' }).click()
+  await expect(lead.getByRole('link', { name: 'Papelera (1)' })).toBeVisible()
+  await expect(notice).toBeHidden()
+  await expect(card('300106')).toHaveCount(1)
+  await expect(card('300107')).toHaveCount(0)
+
+  // Taken out of the trash by the technician: the lead has it again.
+  await ana.getByRole('link', { name: 'Papelera (1)' }).click()
+  await ana.getByRole('button', { name: /^Restaurar: / }).click()
+  await sync(async () => { await expect(card('300107')).toHaveCount(1, { timeout: 1000 }) })
+  await expect(notice).toBeHidden()
 })
 
 test('a job also sent by hand with sync on still goes through the server', async ({ browser }) => {

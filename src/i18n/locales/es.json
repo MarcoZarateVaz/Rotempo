@@ -1550,6 +1550,15 @@
       "off": "Sin internet",
       "offHelp": "Nada sale solo de este teléfono. Los trabajos se pasan como archivo, cuando tú quieras.",
       "on": "Sincronizado"
+    },
+    "deleted": {
+      "title_one": "Un técnico borró un trabajo",
+      "title_other": "Los técnicos borraron {{count}} trabajos",
+      "by": "Lo borró {{name}}. Decide si lo conservas.",
+      "question": "{{name}} borró este trabajo en su teléfono. ¿Lo borras aquí también?",
+      "keep": "Conservar",
+      "confirm": "El trabajo se va a tu papelera con todas sus horas. Lo puedes restaurar desde Trabajos › Papelera.",
+      "others": "También se van las horas de {{names}}."
     }
   }
 }

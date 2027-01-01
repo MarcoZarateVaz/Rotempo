@@ -6,6 +6,7 @@
 - **Modo de trabajo,** primero en Ajustes: **Sin internet** (como viene: nada sale solo y los trabajos se pasan como archivo) o **Sincronizado** (con el servidor de la empresa). Se cambia de uno a otro cuando quieras, sin perder nada.
 - **Botón flotante para actualizar,** en el teléfono del técnico y en el del líder, con la hora de la última sincronización. Solo sale en el modo Sincronizado.
 - **Quién está trabajando:** el líder ve en cada trabajo qué técnico tiene la entrada marcada y desde qué hora.
+- **Trabajo borrado por un técnico:** con la sincronización, al líder le sale un aviso en Trabajos. Lo abre, elige **Conservar** o **Borrar**, y confirma. Lo borrado se va a su papelera.
 
 ### Cambiado
 - **Sincronización automática:** cada cambio de un trabajo le llega al líder, no solo los terminados: trabajos nuevos, entradas y salidas, etapas, fotos, mediciones y notas. Sale unos 15 a 30 segundos después del último cambio, o al tocar el botón. El líder revisa cada 20 segundos.

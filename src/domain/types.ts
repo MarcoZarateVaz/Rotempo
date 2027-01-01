@@ -193,6 +193,8 @@ export interface JobSource {
   personId?: string
   /** They were punched in when that file was made, since this time (1.65). */
   since?: number
+  /** They deleted it on their phone (1.65): the lead is asked what to do with this one, until `kept`. */
+  deleted?: { at: number; kept?: boolean }
 }
 
 export interface JobItem extends BaseEntity {

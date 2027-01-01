@@ -4,7 +4,7 @@ import type { Job } from '../domain/types'
 import { DB_NAME, db } from './db'
 import { NewerFileError } from './backup'
 import { buildJobShare, importJobShare, jobShareBytes, nameDoubts, readJobShare, type JobImportResult, type JobSharePayload } from './jobShare'
-import { changedAt, isFinished, markSent, unsentIds } from './sendState'
+import { changedAt, isFinished, markSent, unsentIds, wasSent } from './sendState'
 
 /**
  * Automatic sync (1.64), off unless it is turned on in Settings: the same files of "Send to the lead", through the
@@ -69,6 +69,28 @@ export async function markReceived(key: string, at: number) {
   useSync.setState((s) => ({ held: s.held.filter((h) => h.key !== key) }))
 }
 
+/** A deleted job goes beside its last copy on the server, under this name. */
+const DELETED = '_deleted'
+
+/** When it was deleted here; also if it was already taken out of the trash. Just not finding it (another backup restored) is not that. */
+async function deletedAt(id: string, job?: Job): Promise<number | undefined> {
+  return job ? job.deletedAt : (await db.auditLog.where('[entity+entityId]').equals(['job', id]).filter((a) => a.action === 'purge').first())?.at
+}
+
+/** A technician deleted this job (1.65, Joker): only asked once, until their phone sends the job again. */
+async function markDeleted(id: string, at: number) {
+  await db.jobs.filter((j) => !j.deletedAt && !!j.sources?.[id] && !j.sources[id].deleted).modify((j) => {
+    const source = j.sources![id]!
+    source.deleted = { at }
+    delete source.since
+  })
+}
+
+/** The lead keeps a job that technicians deleted. */
+export async function keepDeleted(jobId: string) {
+  await db.jobs.where('id').equals(jobId).modify((j) => { for (const s of Object.values(j.sources ?? {})) if (s.deleted) s.deleted.kept = true })
+}
+
 /** A change waits a moment, for a second thought (undo) and for the ones that follow it. */
 const QUIET_MS = 15_000
 
@@ -80,18 +102,21 @@ async function sendChanged(all: boolean): Promise<SyncProblem | undefined> {
   let problem: SyncProblem | undefined
   for (const id of unsentIds()) {
     const job = await db.jobs.get(id)
-    if (!job || job.deletedAt || (!all && Date.now() - changedAt(id) < QUIET_MS)) continue
+    if (!all && Date.now() - changedAt(id) < QUIET_MS) continue
     const at = Date.now()
-    let body: Awaited<ReturnType<typeof jobShareBytes>>
+    const gone = await deletedAt(id, job)
+    // Never sent: the lead has nothing to decide.
+    if (gone ? !wasSent(id) : !job) continue
+    let body: BodyInit
     try {
-      body = await jobShareBytes(await buildJobShare(db, id, owner.name, { id: owner.id, shift }))
+      body = gone ? JSON.stringify({ at: gone }) : await jobShareBytes(await buildJobShare(db, id, owner.name, { id: owner.id, shift }))
     } catch (e) {
       // One job that can't be read (a damaged photo) doesn't hold back the others.
       console.error(e)
       problem = 'failed'
       continue
     }
-    const res = await call(`jobs/${id}`, { method: 'PUT', body }, FILE_TIMEOUT)
+    const res = await call(`jobs/${id}${gone ? DELETED : ''}`, { method: 'PUT', body }, FILE_TIMEOUT)
     // Its own answer, not the page of some WiFi login in between: only then is it sent.
     if (res.ok && ((await res.json()) as { app?: string }).app === 'rotempo') { markSent(id, at); synced() }
     else problem = 'failed'
@@ -112,8 +137,17 @@ async function receive(): Promise<SyncProblem | undefined> {
     if (before?.at === at) { problem = before.problem; continue }
     const file = await call(`jobs/${key}`, {}, FILE_TIMEOUT)
     if (!file.ok) { problem = 'failed'; continue }
-    const bytes = new Uint8Array(await file.arrayBuffer())
     try {
+      if (key.endsWith(DELETED)) {
+        const job = key.slice(0, -DELETED.length)
+        // Its job waits for an answer, or could not be added: this one comes after it.
+        if (useSync.getState().held.some((h) => h.key === job) || failed.has(job)) continue
+        const { at: when } = (await file.json()) as { at: number }
+        await markDeleted(job.slice(job.indexOf('/') + 1), when)
+        await markReceived(key, at)
+        continue
+      }
+      const bytes = new Uint8Array(await file.arrayBuffer())
       const payload = await readJobShare(bytes)
       if ((await nameDoubts(db, [payload])).length) {
         useSync.setState((s) => ({ held: [...s.held.filter((h) => h.key !== key), { key, at, payload }] }))

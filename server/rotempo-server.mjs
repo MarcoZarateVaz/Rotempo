@@ -118,7 +118,7 @@ if (cmd === 'agregar') {
   let code = ''
   while (code.length < 20) for (const b of randomBytes(32)) if (b < 240 && code.length < 20) code += abc[b % abc.length]
   await saveDevices([...list, { id: randomUUID(), name, role: r, hash: hash(code) }])
-  console.log(`Código de ${name}: ${code.match(/.{5}/g).join('-')}\nSolo se muestra esta vez. Escríbelo en Ajustes > Este teléfono > Sincronización automática.`)
+  console.log(`Código de ${name}: ${code.match(/.{5}/g).join('-')}\nSolo se muestra esta vez. Escríbelo en Ajustes > Modo de trabajo.`)
 } else if (cmd === 'quitar') {
   const rest = list.filter((d) => d.name.toLowerCase() !== name?.toLowerCase())
   if (rest.length === list.length) throw new Error(`No existe ${name}`)

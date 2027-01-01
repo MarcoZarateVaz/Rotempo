@@ -20,6 +20,7 @@ import { ImportJobButton } from './ShareJob'
 import { isFinished, useUnsent } from '../../data/sendState'
 import { useDevice } from '../../ui/useDevice'
 import { cardKey, cardStatus, orderCards } from '../../domain/orderCards'
+import { DeletedNotice } from '../sync/DeletedByTech'
 import { WorkingNow } from '../sync/WorkingNow'
 
 /**
@@ -100,6 +101,7 @@ export function JobsList() {
         <ImportJobButton />
         <Link to="/admin/jobs/new" aria-label={t('jobs.new')} className={`${buttonBase} ${buttonSize()} ${buttonVariants.primary}`}><PlusIcon size={18} />{t('myTime.new')}</Link>
       </div>
+      {!tech && data && <DeletedNotice jobs={data.jobs} />}
       <div className="flex gap-2">
         <div className="relative min-w-0 flex-1">
           <SearchIcon size={20} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />

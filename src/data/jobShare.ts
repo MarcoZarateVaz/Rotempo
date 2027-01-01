@@ -650,7 +650,7 @@ export async function importJobShare(db: RotempoDB, payload: JobSharePayload, in
     if (after && finished && !stale && base?.fields.status !== job.status) {
       const now = (await db.jobs.get(jobId))!
       const left = now.timingMode === 'stages' ? stages.filter((s) => s.status === 'pending' || s.status === 'active').length : 0
-      const others = Object.entries(now.sources ?? {}).filter(([k, s]) => k !== job.id && !isClosed(s.fields.status)).map(([, s]) => s.who ?? '')
+      const others = Object.entries(now.sources ?? {}).filter(([k, s]) => k !== job.id && !s.deleted && !isClosed(s.fields.status)).map(([, s]) => s.who ?? '')
       const running = (await db.timeEntries.where('jobId').equals(jobId).toArray()).some((e) => !e.deletedAt && e.endAt === undefined)
       if (JOB_RANK[job.status] > JOB_RANK[now.status]) {
         if (left || others.length || running) result.part = { name: who ?? '', stages: left, others: others.filter(Boolean) }
