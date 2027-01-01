@@ -21,7 +21,9 @@ export function useOtherTeams() {
  */
 export function HelpTeamDialog({ open, value, submit, onClose, onPick }: { open: boolean; value?: string; submit: string; onClose: () => void; onPick: (team?: string) => void }) {
   const { t } = useTranslation()
-  const teams = useOtherTeams()
+  const known = useOtherTeams()
+  // The team it helps stays in the list, also if the server no longer has it.
+  const teams = !value || known.some((x) => x.name === value) ? known : [...known, { name: value, leads: [] }]
   const mine = useSync((s) => s.team)
   const [picked, setPicked] = useState<string | null>()
   const now = picked === undefined ? value : picked ?? undefined
