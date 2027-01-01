@@ -176,7 +176,9 @@
     "backup3": "En Ajustes > Respaldo creas un archivo cifrado con una contraseña. Guárdalo en otro lugar (USB, correo propio, otra PC).",
     "backup4": "Para pasar tus datos a otro dispositivo, importa ese archivo allí.",
     "start": "Empezar",
-    "restoreExisting": "Restaurar desde un respaldo"
+    "restoreExisting": "Restaurar desde un respaldo",
+    "mode": "¿Cómo va a trabajar este aparato?",
+    "syncedHelp": "Los trabajos pasan solos por el servidor de la empresa. Pide el código de este aparato."
   },
   "security": {
     "title": "PIN y bloqueo",
@@ -257,7 +259,8 @@
     "loadDemo": "Cargar datos de prueba",
     "confirmDemo": "Se BORRARÁN todos tus datos y se cargarán datos ficticios de ejemplo (Cliente A, Modelo Demo 1…). Haz un respaldo antes si tienes datos reales.",
     "eraseAll": "Borrar todo",
-    "confirmErase": "Se borrarán todos los datos de este dispositivo, incluido el PIN. Esto no se puede deshacer."
+    "confirmErase": "Se borrarán todos los datos de este dispositivo, incluido el PIN. Esto no se puede deshacer.",
+    "synced": "Para borrar todo o cargar la demostración, primero sal del modo Sincronizado en Ajustes > Modo de trabajo."
   },
   "timer": {
     "stageOf": "Etapa {{n}} de {{total}}",
@@ -859,7 +862,8 @@
     "nameRequired": "Escribe el nombre.",
     "deleteTitle": "Quitar persona",
     "deleteMessage": "Deja de aparecer en el tablero. Sus horas pasadas se conservan en el historial y en los promedios.",
-    "shift": "Su turno: {{start}} a {{end}}"
+    "shift": "Su turno: {{start}} a {{end}}",
+    "synced": "En modo Sincronizado, las personas y sus nombres llegan del servidor."
   },
   "punch": {
     "subtitle": "Marca la entrada y salida de cada quien en cada etapa, las veces que haga falta. Solo cuenta el tiempo dentro del horario; el tiempo extra se agrega a mano en cada etapa.",
@@ -1257,7 +1261,11 @@
     "pickYourself": "Elige tu nombre de la lista o escríbelo.",
     "save": "Guardar",
     "hello": "Hola, {{name}}",
-    "newVersion": "Novedad: ahora cada técnico marca su tiempo en su propio teléfono."
+    "newVersion": "Novedad: ahora cada técnico marca su tiempo en su propio teléfono.",
+    "rename": "Cambiar mi nombre",
+    "renameHelp": "Tus horas siguen siendo tuyas. El líder ve el nombre nuevo con el siguiente cambio que le llegue de ti.",
+    "nameTaken": "Ya hay alguien con ese nombre en este teléfono.",
+    "fromServer": "El puesto, el nombre y el equipo se asignan en el servidor."
   },
   "shop": {
     "summary": "Resumen",
@@ -1562,6 +1570,15 @@
       "others": "También se van las horas de {{names}}."
     },
     "team": "Equipo: {{team}}",
-    "allTeams": "Gerente: recibe lo de todos los equipos."
+    "allTeams": "Gerente: recibe lo de todos los equipos.",
+    "phone": "En el servidor, este aparato es {{name}}.",
+    "noTeam": "sin equipo",
+    "every": "Todos los equipos",
+    "codePart": "Parte {{n}} de {{total}}",
+    "locked": "El modo y el código solo los cambia quien tiene el código de este aparato.",
+    "change": "Cambiar modo o código",
+    "unlockHelp": "Escribe el código que tiene ahora este aparato. Si se perdió, quítalo en el servidor y crea otro.",
+    "unlock": "Continuar",
+    "otherCode": "Ese no es el código de este aparato."
   }
 }

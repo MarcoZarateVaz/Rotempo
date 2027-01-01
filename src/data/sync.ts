@@ -3,6 +3,7 @@ import { useSettings } from '../stores/settingsStore'
 import type { Job } from '../domain/types'
 import { DB_NAME, db } from './db'
 import { NewerFileError } from './backup'
+import { renameOwner } from './device'
 import { buildJobShare, importJobShare, jobShareBytes, nameDoubts, readJobShare, type JobImportResult, type JobSharePayload } from './jobShare'
 import { changedAt, isFinished, markSent, unsentIds, wasSent } from './sendState'
 
@@ -19,19 +20,19 @@ export interface Arrived { name: string; payload: JobSharePayload; result: JobIm
 
 const ARRIVED = `${DB_NAME}.syncArrived`
 const LAST = `${DB_NAME}.syncLast`
+const ME = `${DB_NAME}.syncMe`
+interface Me { /** What the server calls this phone (1.66). */ phone?: string; /** Its team there, when the shop has more than one (1.65). */ team?: string; /** The manager's code: it gets what every team sends. */ allTeams?: boolean }
+/** Also without a connection: the last thing the server said. */
+const readMe = (): Me => { try { return JSON.parse(localStorage.getItem(ME) ?? '{}') as Me } catch { return {} } }
 const readArrived = (): Arrived[] => { try { return JSON.parse(localStorage.getItem(ARRIVED) ?? '[]') as Arrived[] } catch { return [] } }
 const readLast = () => { try { return Number(localStorage.getItem(LAST)) || undefined } catch { return undefined } }
 const keepArrived = (a: Arrived[]) => { try { localStorage.setItem(ARRIVED, JSON.stringify(a)) } catch { /* storage full: shown until the app is closed */ } }
 
-interface SyncState {
+interface SyncState extends Me {
   busy: boolean
   /** Last time the server answered. */
   lastAt?: number
   offline: boolean
-  /** The team of this phone on the server, when the shop has more than one (1.65). */
-  team?: string
-  /** The manager's code: it gets what every team sends. */
-  allTeams?: boolean
   problem?: SyncProblem
   /** Someone in them has the name of a person here with another phone: only the lead knows if it is the same one. */
   held: Held[]
@@ -40,7 +41,7 @@ interface SyncState {
   seen(): void
 }
 export const useSync = create<SyncState>((set) => ({
-  busy: false, offline: false, held: [], arrived: readArrived(), lastAt: readLast(),
+  busy: false, offline: false, held: [], arrived: readArrived(), lastAt: readLast(), ...readMe(),
   seen() { keepArrived([]); set({ arrived: [] }) },
 }))
 
@@ -60,11 +61,12 @@ const call = async (path: string, init: RequestInit = {}, timeout = 20_000) => {
 /** Photos over a slow connection. */
 const FILE_TIMEOUT = 10 * 60_000
 
+export interface ServerName { name: string; role: 'tech' | 'lead'; team?: string; all?: boolean }
 /** What this address answers to a code (or to none): no Rotempo server here, a code it doesn't know, or whose it is. */
-export async function askServer(code?: string): Promise<'none' | 'unknown' | { name: string; role: 'tech' | 'lead' }> {
+export async function askServer(code?: string): Promise<'none' | 'unknown' | ServerName> {
   try {
     const res = await fetch('./api/me', { cache: 'no-store', signal: AbortSignal.timeout(20_000), headers: code ? { authorization: `Bearer ${code}` } : {} })
-    const me = (await res.json()) as { app?: string; name: string; role: 'tech' | 'lead' }
+    const me = (await res.json()) as ServerName & { app?: string }
     return me.app !== 'rotempo' ? 'none' : res.ok ? me : 'unknown'
   } catch { return 'none' }
 }
@@ -191,9 +193,13 @@ export async function syncNow({ ask = false, all = false } = {}): Promise<void> 
     if (ask) failed.clear()
     try {
       if (ask) {
-        const me = (await (await call('me')).json()) as { app?: string; team?: string; all?: boolean }
+        const me = (await (await call('me')).json()) as { app?: string; name?: string; team?: string; all?: boolean }
         if (me.app !== 'rotempo') throw new Error('no server')
-        useSync.setState({ team: me.team, allTeams: me.all })
+        const mine: Me = { phone: me.name, team: me.team, allTeams: me.all }
+        useSync.setState(mine)
+        // Names are given on the server (1.66, Joker): a technician's phone takes its own from there.
+        if (deviceRole === 'tech' && me.name) await renameOwner(me.name)
+        try { localStorage.setItem(ME, JSON.stringify(mine)) } catch { /* storage full: shown until the app is closed */ }
       }
       const problem = deviceRole === 'tech' ? await sendChanged(all) : await receive()
       useSync.setState({ offline: false, problem })

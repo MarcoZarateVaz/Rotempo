@@ -672,6 +672,13 @@ export async function importJobShare(db: RotempoDB, payload: JobSharePayload, in
       const p = await db.people.get(personId)
       if (p && JSON.stringify(p.shift) !== JSON.stringify(payload.sender.shift)) await db.people.update(personId, { shift: payload.sender.shift, updatedAt: t })
     }
+    // Renamed on their phone (1.66). A name the lead wrote here stays: it is not one their phone ever said.
+    if (personId && personId !== me && who && !stale) {
+      const p = await db.people.get(personId)
+      const said = !p || p.name === who ? [] : (await db.jobs.toArray()).flatMap((j) => Object.values(j.sources ?? {})).filter((s) => s.personId === personId)
+      if (p && said.some((s) => s.who === p.name) && said.every((s) => s.at <= payload.createdAt) && !findByName(live(await db.people.toArray()).filter((x) => x.id !== personId), who))
+        await db.people.update(personId, { name: who, updatedAt: t })
+    }
     if (after && !stale) {
       const fields: JobSource['fields'] = {
         status: job.status, orderNumber: job.orderNumber, model: modelKey(typeId(job.jobTypeId), modelId(job.modelId)),

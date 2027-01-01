@@ -16,7 +16,11 @@ export async function completeSetup(page: Page, opts: { demo?: boolean; tech?: s
   await page.getByRole('button', { name: 'Español' }).click()
   await expect(page.getByRole('heading', { name: 'Bienvenido a Rotempo' })).toBeVisible()
   await page.getByRole('button', { name: 'Siguiente' }).click()
-  await expect(page.getByRole('heading', { name: '¿Quién usa este teléfono?' })).toBeVisible()
+  // Only where there is a sync server (1.66): these phones start offline.
+  const mode = page.getByRole('heading', { name: '¿Cómo va a trabajar este aparato?' }), device = page.getByRole('heading', { name: '¿Quién usa este teléfono?' })
+  await expect(mode.or(device)).toBeVisible()
+  if (await mode.isVisible()) await page.getByRole('button', { name: /^Sin internet/ }).click()
+  await expect(device).toBeVisible()
   if (opts.tech) {
     await page.getByRole('button', { name: /Soy técnico/ }).click()
     await page.getByRole('textbox', { name: 'Tu nombre' }).fill(opts.tech)

@@ -42,21 +42,29 @@ Cada trabajo viaja completo, con sus horas, fotos, cliente y mediciones, cada ve
 | --- | --- | --- |
 | `ROTEMPO_DATA` | Carpeta de los datos | `server/data` |
 | `ROTEMPO_APP` | Carpeta de la app | `dist` |
+| `ROTEMPO_LANG` | Idioma de los comandos (`en`, `es` o `it`), para que no lo pregunten | lo pregunta; en un script, inglés |
 | `PORT` y `HOST` | Dónde escucha | `8080` y `127.0.0.1` |
 | `TLS_CERT` y `TLS_KEY` | https directo | http, para usarlo detrás de otro servidor |
 
 ## Un código por teléfono
 
-Con la misma `ROTEMPO_DATA` que usa el servidor:
+Con la misma `ROTEMPO_DATA` que usa el servidor. Lo más fácil es el menú (1.66):
+
+```
+node server/rotempo-server.mjs menu
+```
+
+Primero pregunta el idioma (inglés, español o italiano) y luego qué hacer: agregar, ver la lista, cambiar un nombre, cambiar de equipo o quitar. Al agregar pide el puesto, el equipo y el nombre, y muestra el código. También se puede todo en una línea:
 
 ```bash
 node server/rotempo-server.mjs agregar Marco tecnico
 node server/rotempo-server.mjs agregar Kevin lider
 node server/rotempo-server.mjs lista
+node server/rotempo-server.mjs renombrar Marco Junior
 node server/rotempo-server.mjs quitar Marco
 ```
 
-`agregar` muestra el código una sola vez; el servidor solo guarda su huella. Un técnico solo puede mandar lo suyo, y solo un líder puede leer. **Si se pierde un teléfono o alguien se va, usa `quitar`:** deja de entrar en ese momento, y lo que ya mandó se conserva.
+`agregar` muestra el código una sola vez; el servidor solo guarda su huella. Un técnico solo puede mandar lo suyo, y solo un líder puede leer. **Si se pierde un teléfono o alguien se va, usa `quitar`:** deja de entrar en ese momento, y lo que ya mandó se conserva. `renombrar` cambia el nombre sin dar otro código, y el aparato lo toma solo (1.66).
 
 ### Varios equipos
 
@@ -71,14 +79,17 @@ node server/rotempo-server.mjs equipo Marco Norte
 - Cada líder recibe solo lo de su equipo, y el servidor no le entrega lo de los demás. Un equipo puede tener más de un líder.
 - `equipo` cambia a alguien que ya tenía código, sin darle otro. Lo que un técnico mandó antes se queda con el equipo anterior; lo que cambie desde ese momento va al nuevo.
 - Los que no tienen equipo forman uno entre ellos, así que sin equipos todo sigue igual. Con `-` en lugar del nombre, alguien vuelve a quedar sin equipo.
-- Para el gerente: `agregar Sara gerente`. Recibe lo de todos los equipos, y en **Trabajos** ve de qué equipo es cada uno y puede filtrar. En su teléfono elige **Soy líder**. Lo que cambie o borre ahí no les llega a los líderes.
+- Para el gerente: `agregar Sara gerente`. Recibe lo de todos los equipos, y en **Trabajos** ve de qué equipo es cada uno y puede filtrar. Lo que cambie o borre ahí no les llega a los líderes.
+- Cada aparato muestra su equipo en el botón **Actualizar**, y el nombre que le da el servidor en **Ajustes > Modo de trabajo** (1.66). Un cambio se ve al abrir la app o al tocar **Actualizar**.
 - `lista` avisa si un equipo se quedó sin líder.
 
 ## Activarlo en cada teléfono
 
 1. Abre Rotempo en la dirección nueva e instálala.
 2. Si ese teléfono ya usaba Rotempo en otra dirección, sus datos no se pasan solos. Crea un respaldo **con fotos** en la app vieja e impórtalo en la nueva con **Reemplazar todo**.
-3. Ve a **Ajustes > Modo de trabajo** y toca **Sincronizado**. Pide el código solo la primera vez.
+3. En un aparato nuevo, los pasos iniciales preguntan cómo va a trabajar: elige **Sincronizado** y escribe su código. El nombre, el puesto y el equipo salen del servidor (1.66). Si ya usaba Rotempo ahí, ve a **Ajustes > Modo de trabajo**.
+
+En el modo Sincronizado, quien usa el aparato no puede cambiar su nombre, puesto, equipo ni personal, ni borrar todo. Para cambiar el modo o el código hay que escribir el código que tiene ese aparato: guárdalo. Si se pierde, usa `quitar` y el aparato deja poner uno nuevo.
 
 Conviene activar primero al líder, luego a un técnico, y probar con un trabajo antes de seguir con los demás.
 

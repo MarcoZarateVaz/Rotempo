@@ -98,6 +98,26 @@ describe('the lead corrects a time (1.42)', () => {
   })
 })
 
+describe('a technician renamed on their phone (1.66)', () => {
+  it('takes the new name on the lead, but not over one the lead wrote, an older file or a name already taken', async () => {
+    const ana = await phone('Ana'), jefe = await lead()
+    const file = async (from: string, when?: number) => ({ ...(await ana.file(when)), from })
+    const name = async () => (await jefe.people.get(ana.personId))!.name
+    await importJobShare(jefe, await file('Ana'))
+    await importJobShare(jefe, await file('Anita', mon + 50_000))
+    expect(await name()).toBe('Anita')
+    await importJobShare(jefe, await file('Ana', mon + 40_000))
+    expect(await name()).toBe('Anita')
+    await jefe.people.add({ id: 'otro', createdAt: 1, updatedAt: 1, name: 'Beto', role: 'technician', countsForStats: true, active: true })
+    await importJobShare(jefe, await file('Beto', mon + 60_000))
+    expect(await name()).toBe('Anita')
+    await jefe.people.update(ana.personId, { name: 'Ana López' })
+    await importJobShare(jefe, await file('Ana M', mon + 70_000))
+    expect(await name()).toBe('Ana López')
+    for (const x of [ana.db, jefe]) await x.delete()
+  })
+})
+
 describe('finishing a job done by several (1.42)', () => {
   it('stays open for the lead while there are stages left or someone else on it, and says who finished', async () => {
     const ana = await phone('Ana', { stages: 3 }), memo = await phone('Memo', { stages: 3 }), jefe = await lead()

@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.66.0] - 2027-01-01 · Etapa y equipo a la vista, y todo se asigna en el servidor
+
+### Agregado
+- **Etapa actual en la lista de Trabajos:** cada trabajo empezado dice en qué etapa va, o cuál sigue si la anterior ya se terminó. En una orden con varias piezas, cada pieza dice la suya.
+- **Nombre del equipo:** en el botón **Actualizar** de cada aparato. El gerente ve **Todos los equipos**. **Ajustes > Modo de trabajo** dice también cómo se llama el aparato en el servidor.
+- **Aparatos paso a paso:** en el servidor, `agregar` solo pregunta el puesto (gerente, líder o técnico), el equipo y el nombre, y da el código. Sigue con el siguiente aparato hasta que digas que no ([cómo](docs/SERVIDOR.md)).
+- **Menú del servidor en inglés, español e italiano:** `menu` pregunta primero el idioma y luego qué hacer: agregar, ver la lista, renombrar, cambiar de equipo o quitar.
+- **Modo de trabajo en los pasos iniciales:** en la dirección del servidor, Rotempo pregunta si el aparato va a trabajar Sincronizado o Sin internet. Con el código ya sabe de quién es, su puesto y su equipo, y no pregunta más.
+- **Código en cuatro espacios de cinco:** al llenar uno pasa solo al siguiente. También se puede pegar completo.
+- **Cambiar mi nombre,** en Ajustes > Este teléfono, solo en el modo Sin internet. Las horas siguen siendo de la misma persona.
+- **Servidor:** `renombrar` le cambia el nombre a un aparato sin cambiar su código. El aparato lo toma solo, y el líder lo ve con el siguiente cambio que le llegue.
+
+### Cambiado
+- **En el modo Sincronizado todo lo administrativo se decide en el servidor:** en el aparato no se puede cambiar el nombre, el puesto, el equipo ni el personal, ni borrar todo. El modo y el código solo los cambia quien escribe el código de ese aparato. Restaurar un respaldo tampoco los cambia. El modo Sin internet sigue igual.
+
 ## [1.65.0] - 2027-01-01 · Todo se sincroniza al momento
 
 ### Agregado

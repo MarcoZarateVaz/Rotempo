@@ -176,7 +176,9 @@
     "backup3": "In Impostazioni > Backup crei un file cifrato con una password. Conservalo altrove (USB, la tua email, un altro PC).",
     "backup4": "Per spostare i dati su un altro dispositivo, importa lì quel file.",
     "start": "Inizia",
-    "restoreExisting": "Ripristina da un backup"
+    "restoreExisting": "Ripristina da un backup",
+    "mode": "Come lavorerà questo dispositivo?",
+    "syncedHelp": "I lavori passano da soli tramite il server dell’azienda. Chiede il codice di questo dispositivo."
   },
   "security": {
     "title": "PIN e blocco",
@@ -257,7 +259,8 @@
     "loadDemo": "Carica dati demo",
     "confirmDemo": "TUTTI i dati saranno ELIMINATI e verranno caricati dati fittizi (Cliente A, Modelo Demo 1…). Fai prima un backup se hai dati reali.",
     "eraseAll": "Elimina tutto",
-    "confirmErase": "Tutti i dati su questo dispositivo saranno eliminati, incluso il PIN. Non si può annullare."
+    "confirmErase": "Tutti i dati su questo dispositivo saranno eliminati, incluso il PIN. Non si può annullare.",
+    "synced": "Per cancellare tutto o caricare la demo, esci prima dalla modalità Sincronizzato in Impostazioni > Modalità di lavoro."
   },
   "timer": {
     "stageOf": "Fase {{n}} di {{total}}",
@@ -859,7 +862,8 @@
     "nameRequired": "Scrivi il nome.",
     "deleteTitle": "Rimuovi persona",
     "deleteMessage": "Non appare più sulla bacheca. Le ore passate restano nello storico e nelle medie.",
-    "shift": "Il suo turno: {{start}} - {{end}}"
+    "shift": "Il suo turno: {{start}} - {{end}}",
+    "synced": "In modalità Sincronizzato, le persone e i loro nomi arrivano dal server."
   },
   "punch": {
     "subtitle": "Registra entrata e uscita di ognuno in ogni fase, tutte le volte che serve. Conta solo il tempo dentro l'orario; lo straordinario si aggiunge a mano in ogni fase.",
@@ -1257,7 +1261,11 @@
     "pickYourself": "Scegli il tuo nome dalla lista o scrivilo.",
     "save": "Salva",
     "hello": "Ciao, {{name}}",
-    "newVersion": "Novità: ora ogni tecnico segna il suo tempo sul proprio telefono."
+    "newVersion": "Novità: ora ogni tecnico segna il suo tempo sul proprio telefono.",
+    "rename": "Cambia il mio nome",
+    "renameHelp": "Le tue ore restano tue. Il responsabile vede il nuovo nome con la prossima modifica che riceve da te.",
+    "nameTaken": "Su questo telefono c’è già qualcuno con quel nome.",
+    "fromServer": "Ruolo, nome e squadra si assegnano sul server."
   },
   "shop": {
     "summary": "Riepilogo",
@@ -1562,6 +1570,15 @@
       "others": "Vanno via anche le ore di {{names}}."
     },
     "team": "Squadra: {{team}}",
-    "allTeams": "Direttore: riceve i lavori di tutte le squadre."
+    "allTeams": "Direttore: riceve i lavori di tutte le squadre.",
+    "phone": "Sul server, questo dispositivo è {{name}}.",
+    "noTeam": "nessuna squadra",
+    "every": "Tutte le squadre",
+    "codePart": "Parte {{n}} di {{total}}",
+    "locked": "Solo chi ha il codice di questo dispositivo può cambiare la modalità o il codice.",
+    "change": "Cambia modalità o codice",
+    "unlockHelp": "Scrivi il codice attuale di questo dispositivo. Se è andato perso, toglilo sul server e creane un altro.",
+    "unlock": "Continua",
+    "otherCode": "Non è il codice di questo dispositivo."
   }
 }
