@@ -1,5 +1,6 @@
 import type { RotempoDB } from '../../data/db'
 import type { CatalogItem, Job } from '../../domain/types'
+import { entryHelp, helpText } from '../../domain/help'
 import { dayKey, decimalHours } from '../../domain/time'
 import { effectiveMs, sumEffective, waitingMs } from '../../domain/worktime'
 import { describe, perPieceTotals } from '../../domain/stats'
@@ -104,11 +105,11 @@ export function buildWorkbookTables(data: ReportData, c: ReportCtx): Record<stri
 
   const stageName = new Map(data.stages.map((s) => [s.id, c.stage(s.stageTemplateId)]))
   out[t('excel.sheetSessions')] = [
-    [t('excel.job'), t('sessions.stage'), t('sessions.person'), t('excel.kind'), t('excel.reason'), t('sessions.start'), t('sessions.end'), t('excel.hours'), t('punch.overtime'), t('excel.source'), t('sessions.note')],
+    [t('excel.job'), t('sessions.stage'), t('sessions.person'), t('excel.kind'), t('excel.reason'), t('sessions.start'), t('sessions.end'), t('excel.hours'), t('punch.overtime'), t('excel.source'), t('sessions.note'), t('help.column')],
     ...data.entries.map((e) => [
       ref(jobById.get(e.jobId)), stageName.get(e.jobStageId ?? '') ?? '', data.people.find((p) => p.id === e.personId)?.name ?? '', e.kind === 'work' ? t('sessions.work') : t('excel.pause'),
       e.kind === 'pause' ? c.reason(e.pauseReasonId) : '', d(e.startAt), d(e.endAt), h(e.kind === 'work' ? effectiveMs(e, c.now, data.schedule) : waitingMs(e, c.now, data.schedule)), e.overtime ? t('common.yes') : '',
-      e.source === 'manual' ? t('sessions.manual') : t('excel.timer'), e.note ?? '',
+      e.source === 'manual' ? t('sessions.manual') : t('excel.timer'), e.note ?? '', ((h) => (h ? helpText(t, h) : ''))(entryHelp(e, jobById.get(e.jobId))),
     ]),
   ]
 

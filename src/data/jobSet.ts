@@ -80,7 +80,7 @@ export async function joinJobs(db: RotempoDB, from: string, into: string): Promi
   const old = source.sources?.[from], fresh = now.sources?.[from]
   await db.jobs.update(into, {
     mergedFrom: [...new Set([...(now.mergedFrom ?? []), ...(source.mergedFrom ?? [])])].filter((id) => id !== into),
-    sources: { ...source.sources, ...now.sources, ...(fresh ? { [from]: { ...fresh, ...(old?.who ? { who: old.who } : {}), ...(old?.personId ? { personId: old.personId } : {}) } } : {}) },
+    sources: { ...source.sources, ...now.sources, ...(fresh ? { [from]: { ...fresh, ...(old?.who ? { who: old.who } : {}), ...(old?.personId ? { personId: old.personId } : {}), ...(old?.team ? { team: old.team } : {}), ...(old?.help ? { help: old.help } : {}) } } : {}) },
   })
   // Whoever is punched in on it right now stays in: a file closes open sessions, joining here does not.
   for (const e of running) {

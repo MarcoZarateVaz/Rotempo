@@ -21,3 +21,15 @@ it('the PDF total includes people who do not count for averages', async () => {
   await db.people.toCollection().modify({ countsForStats: false })
   expect(await words()).toEqual(before)
 })
+
+it('says whose time was help from another team', async () => {
+  const db = await freshDb()
+  await loadDemoData(db)
+  const entry = (await db.timeEntries.toArray()).find((e) => e.kind === 'work' && !e.deletedAt)!
+  await db.timeEntries.update(entry.id, { help: { from: 'Cotorrisa', to: 'Norte' } })
+  const settings = (await db.settings.get('app')) as Settings
+  const t = (k: string, o?: Record<string, string>) => (k === 'help.fromTo' ? `HELP ${o!.from} ${o!.to}` : k)
+  const text = await (await buildOrderPdf(db, [entry.jobId], { settings, t, locale: 'en-US', includePhotos: false } as never)).text()
+  expect(text.match(/HELP Cotorrisa Norte/g)!.length).toBeGreaterThanOrEqual(2) // the crew and their times
+  expect(text).toContain('(help.tag)')
+})

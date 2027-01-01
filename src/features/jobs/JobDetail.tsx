@@ -42,6 +42,9 @@ import { SideTabs, useSides } from './OrderSides'
 import { useDevice } from '../../ui/useDevice'
 import { DeletedQuestion } from '../sync/DeletedByTech'
 import { WorkingNow } from '../sync/WorkingNow'
+import { HelpTeamDialog, useOtherTeams } from '../sync/HelpTeam'
+import { HelpChip } from '../../ui/HelpChip'
+import { entryHelp, jobHelp } from '../../domain/help'
 
 export function JobDetail() {
   const { t } = useTranslation()
@@ -72,6 +75,8 @@ export function JobDetail() {
   const [delEntry, setDelEntry] = useState<TimeEntry | null>(null)
   const [pass, setPass] = useState<Job[] | null>(null)
   const [waitOpen, setWaitOpen] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
+  const teams = useOtherTeams()
   const [finishOpen, setFinishOpen] = useState(false)
 
   const data = useLiveQuery(async () => {
@@ -138,6 +143,7 @@ export function JobDetail() {
             {data.undo && <MenuItem icon={UndoIcon} onClick={() => void repos.punch.undo()}>{t('timer.undo')}</MenuItem>}
             {closed && <MenuItem icon={ReopenIcon} onClick={() => void repos.jobs.update(job.id, { status: 'in_progress', closedAt: undefined, shippedAt: undefined })}>{t('jobs.reopen')}</MenuItem>}
             {tech && owner && !closed && <MenuItem icon={QrIcon} onClick={() => setPass((sides ?? [job]).filter((j) => !isFinished(j)))}>{t('handoff.pass')}</MenuItem>}
+            {(teams.length > 0 || job.help) && <MenuItem icon={UsersIcon} onClick={() => setHelpOpen(true)}>{t(job.help ? 'help.change' : 'help.title')}</MenuItem>}
             <MenuItem icon={CopyIcon} to={`/admin/jobs/new?from=${job.id}`}>{t('jobs.duplicate')}</MenuItem>
             <MenuItem icon={TrashIcon} danger onClick={() => setDelJob(true)}>{t('common.delete')}</MenuItem>
           </ActionMenu>
@@ -150,6 +156,7 @@ export function JobDetail() {
         <p className={job.orderNumber ? 'font-mono text-lg font-semibold' : 'text-muted'}>{job.orderNumber || t('jobs.noOrder')}</p>
         <p className="break-words text-muted" data-testid="job-pieces">{title}</p>
         <div className="mt-2 flex flex-wrap gap-2 empty:hidden"><AddOrder job={job} />{sides && <SplitOrder sides={sides} />}</div>
+        <div className="mt-2 flex flex-wrap gap-2 empty:hidden">{jobHelp(job).map((h) => <HelpChip key={`${h.from}|${h.to}`} help={h} />)}</div>
         {crew.length > 0 && !owner && (
           <p className="mt-2 flex flex-wrap items-center gap-1.5 text-sm"><UsersIcon size={16} className="text-muted" />{crew.map((e) => <span key={e.id} className="chip chip-ok">{person(e.personId)}</span>)}</p>
         )}
@@ -157,6 +164,7 @@ export function JobDetail() {
         {partsDone.length > 0 && <p className="mt-1 text-sm" data-testid="parts-done">{t('jobs.partsDone', { names: new Intl.ListFormat(f.locale).format(partsDone) })}</p>}
       </div>
       {lead && <DeletedQuestion job={job} crew={[...new Set(entries.filter((e) => isWork(e) && !e.deletedAt).map((e) => person(e.personId)))]} />}
+      <HelpTeamDialog open={helpOpen} value={job.help} submit={t('common.save')} onClose={() => setHelpOpen(false)} onPick={(help) => void repos.jobs.update(job.id, { help })} />
       {sides && sides.length > 1 && <SideTabs sides={sides} value={job.id} now={now} onPick={(x) => nav(`/admin/jobs/${x}`, { replace: true })} />}
 
       <JobActions key={job.id} job={job} stages={stages} crew={crew} person={person} waiting={waiting} sides={sides} onFinish={() => setFinishOpen(true)} />
@@ -275,6 +283,7 @@ export function JobDetail() {
                   <span className="font-mono tabular-nums">{f.time(e.startAt)} – {e.endAt ? f.time(e.endAt) : t('sessions.running')}</span>
                   {e.endAt && dayKey(e.endAt) !== day && <span className="text-xs text-muted">({f.date(e.endAt)})</span>}
                   <span className="tabular-nums text-muted">{h(e.kind === 'work' ? effectiveMs(e, now, schedule) : waitingMs(e, now, schedule))}</span>
+                  <HelpChip help={entryHelp(e, job)} />
                   {e.overtime && <span className="chip chip-warn">{t('punch.overtimeTag')}</span>}
                   {e.jobStageId && <span className="text-muted">· {names.stage(stages.find((s) => s.id === e.jobStageId)?.stageTemplateId)}</span>}
                   {e.source === 'manual' && <span className="inline-flex items-center gap-1 text-xs text-muted"><PencilIcon size={12} />{t('sessions.manual')}</span>}

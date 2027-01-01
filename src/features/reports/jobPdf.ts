@@ -4,6 +4,7 @@ import { springLabel } from '../../domain/springs'
 import type { RotempoDB } from '../../data/db'
 import { resolveFields } from '../../data/repositories/sheetRepo'
 import type { Job, Photo, Settings } from '../../domain/types'
+import { entryHelp, helpText } from '../../domain/help'
 import { MS_MIN, formatHours } from '../../domain/time'
 import { elapsedEffective, entryWork, printedMs, splitEntryByDay, waitingMs } from '../../domain/worktime'
 import { calendarDaysBetween, workingDaysBetween } from '../../domain/schedule'
@@ -295,6 +296,8 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
   const extraMs = work.reduce((a, e) => a + extraOf(e), 0)
   const first = entries.length ? Math.min(...entries.map((e) => e.startAt)) : undefined
   const last = entries.length ? Math.max(...entries.map((e) => e.endAt ?? now)) : undefined
+  /** Who of the crew came to help from another team (1.67, Joker). */
+  const helpOf = (list: typeof work) => [...new Set(list.flatMap((e) => entryHelp(e, job) ?? []).map((h) => helpText(t, h)))]
   const crewIds = [...new Set(work.map((e) => e.personId ?? ''))]
   const tiles: Array<[string, string, string?, RGB?]> = [
     [t('jobs.manHours'), hrs(manHours)],
@@ -397,7 +400,7 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
         const ord = sum(mine) - ext
         const p = person(pid)
         const sts = [...new Set(mine.map((e) => stages.find((s) => s.id === e.jobStageId)).filter(Boolean).map((s) => c.stage(s!.stageTemplateId)))]
-        return [p?.name ?? '-', p ? t(`people.roles.${p.role}`) : '-', hrs(ord), ext ? hrs(ext) : '-', hrs(ord + ext), sts.join(', ') || '-']
+        return [[p?.name ?? '-', ...helpOf(mine)].join('\n'), p ? t(`people.roles.${p.role}`) : '-', hrs(ord), ext ? hrs(ext) : '-', hrs(ord + ext), sts.join(', ') || '-']
       }), { columnStyles: { 0: { cellWidth: 42 }, 1: { cellWidth: 20 }, 2: { halign: 'right', cellWidth: 22 }, 3: { halign: 'right', cellWidth: 20 }, 4: { halign: 'right', fontStyle: 'bold', cellWidth: 24 } } })
   }
 
@@ -423,14 +426,16 @@ async function drawJobPdf(db: RotempoDB, jobId: string, o: PdfOptions, into?: In
       font('bold', 10.5)
       doc.text(S(p?.name ?? '-'), M + 2.5, y)
       const nameW = doc.getTextWidth(S(p?.name ?? '-'))
+      const help = helpOf(mine.map((r) => r.e))
       if (p) { font('normal', 8, TEAL); doc.text(S(t(`people.roles.${p.role}`)), M + 2.5 + nameW + 3, y) }
       font('bold', 10.5)
       doc.text(S(hrs(total)), W - M - 2.5, y, { align: 'right' })
+      if (help.length) { y += 6; font('bold', 9, CORAL_TEXT); doc.text(S(help.join(' - ')), M + 2.5, y, { maxWidth: W - 2 * M - 5 }) }
       y += 3.5
       table([t('pdf.date'), t('sessions.stage'), t('pdf.in'), t('pdf.out'), t('pdf.hours'), ''],
         mine.map(({ e, seg }) => [
           fmtDate(seg.from), c.stage(stages.find((s) => s.id === e.jobStageId)?.stageTemplateId) || '-',
-          fmtTime(seg.from), seg.last && !e.endAt ? t('pdf.open') : fmtTime(seg.to), hrs(seg.ms), e.overtime ? t('punch.overtimeTag') : '',
+          fmtTime(seg.from), seg.last && !e.endAt ? t('pdf.open') : fmtTime(seg.to), hrs(seg.ms), [e.overtime && t('punch.overtimeTag'), entryHelp(e, job) && t('help.tag')].filter(Boolean).join('\n'),
         ]), {
           columnStyles: { 0: { cellWidth: 44 }, 1: { cellWidth: 44 }, 2: { cellWidth: 28 }, 3: { cellWidth: 28 }, 4: { cellWidth: 20, halign: 'right', fontStyle: 'bold' }, 5: { textColor: CORAL_TEXT, fontStyle: 'bold' } },
           foot: [['', '', '', S(t('pdf.orderTotal')), S(hrs(total)), '']],

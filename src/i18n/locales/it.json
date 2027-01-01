@@ -853,7 +853,7 @@
     "roles": {
       "technician": "Tecnico",
       "area_lead": "Responsabile",
-      "manager": "Manager"
+      "manager": "Direttore"
     },
     "countsForStats": "Conta nelle medie",
     "countsHelp": "Per impostazione predefinita solo i tecnici contano nelle medie individuali e di squadra. Responsabili e manager possono essere timbrati su un lavoro; il loro tempo viene registrato ma non cambia le medie, a meno che tu non attivi questa opzione.",
@@ -1579,6 +1579,20 @@
     "change": "Cambia modalità o codice",
     "unlockHelp": "Scrivi il codice attuale di questo dispositivo. Se è andato perso, toglilo sul server e creane un altro.",
     "unlock": "Continua",
-    "otherCode": "Non è il codice di questo dispositivo."
+    "otherCode": "Non è il codice di questo dispositivo.",
+    "lead": "Responsabile: {{name}}",
+    "noLead": "nessun responsabile"
+  },
+  "help": {
+    "tag": "Aiuto",
+    "column": "Aiuto a un'altra squadra",
+    "to": "Aiuto a {{to}}",
+    "fromTo": "Aiuto da {{from}} a {{to}}",
+    "title": "Aiutare un'altra squadra",
+    "change": "Cambiare chi si aiuta",
+    "start": "Iniziare un lavoro",
+    "mine": "È della mia squadra",
+    "about": "I tuoi lavori vanno sempre alla tua squadra. Usalo solo quando lavori per un'altra: il lavoro arriva ai due responsabili e il tuo tempo risulta come aiuto.",
+    "formNote": "Solo questo lavoro. Arriva ai due responsabili e il tuo tempo risulta come aiuto."
   }
 }

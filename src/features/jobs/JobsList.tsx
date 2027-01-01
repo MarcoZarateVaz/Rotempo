@@ -22,9 +22,12 @@ import { useDevice } from '../../ui/useDevice'
 import { cardKey, cardStatus, orderCards } from '../../domain/orderCards'
 import { DeletedNotice } from '../sync/DeletedByTech'
 import { WorkingNow } from '../sync/WorkingNow'
+import { WhoAmI } from '../sync/WhoAmI'
+import { HelpChip } from '../../ui/HelpChip'
+import { jobHelp } from '../../domain/help'
 
-/** Only the manager's phone knows them. */
-const teamsOf = (j: Job) => Object.values(j.sources ?? {}).flatMap((s) => s.team ?? [])
+/** Of who sent it, which only the manager's phone knows, and the one they help. */
+const teamsOf = (j: Job) => Object.values(j.sources ?? {}).flatMap((s) => [s.team ?? [], s.help?.to ?? []].flat())
 
 /**
  * Every job, with search (customer, order, model, serial, notes). What is looked for all day is a chip away (open, finished,
@@ -112,6 +115,7 @@ export function JobsList() {
 
   return (
     <div className="space-y-3">
+      {!tech && <WhoAmI />}
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="mr-auto text-2xl font-bold tracking-tight">{t('nav.jobs')}</h1>
         <ImportJobButton />
@@ -190,7 +194,7 @@ export function JobsList() {
                 </p>
                 <span className="flex flex-wrap items-center gap-1">
                   {toSend && <span className="chip chip-warn text-xs">{t('jobShare.unsent')}</span>}
-                  {[...new Set(sides.flatMap((s) => teamsOf(s.job)))].map((x) => <span key={x} className="chip text-xs" data-testid="job-card-team">{x}</span>)}
+                  {[...new Set(sides.flatMap((s) => Object.values(s.job.sources ?? {}).flatMap((x) => x.team ?? [])))].map((x) => <span key={x} className="chip text-xs" data-testid="job-card-team">{x}</span>)}
                   <StatusBadge job={{ ...job, status }} />
                 </span>
               </div>
@@ -210,6 +214,7 @@ export function JobsList() {
                   ))}
                 </ul>
               ) : null}
+              {[...new Map(sides.flatMap((s) => jobHelp(s.job)).map((h) => [`${h.from}|${h.to}`, h]))].map(([k, h]) => <p key={k} className="mt-1"><HelpChip help={h} /></p>)}
               {sides.length === 1 && stageOf(job) && <p className="mt-1 break-words text-sm" data-testid="job-card-stage"><span className="text-muted">{t('punch.stage')}: </span><b className="font-semibold">{stageOf(job)}</b></p>}
               {!tech && <WorkingNow jobs={sides.map((s) => s.job)} />}
               {/* One line: the piece and who worked on it, with the time at the end. When it arrived is on the job's page. */}

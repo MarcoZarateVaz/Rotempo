@@ -13,6 +13,7 @@ import { isHeadType } from '../torque/isHeadType'
 import { fromLocalInput, toLocalInput } from '../../domain/time'
 import { useNames } from '../../ui/useNames'
 import { useDevice } from '../../ui/useDevice'
+import { useOtherTeams } from '../sync/HelpTeam'
 import { selectControlJob } from '../control/useControl'
 import { ReceiveJobDialog } from '../handoff/HandoffDialogs'
 import { Button } from '../../ui/Button'
@@ -64,6 +65,9 @@ export function JobForm({ back }: { back?: string } = {}) {
     notes: '', receivedAt: '', isRework: false, excludeFromStats: false,
     customerName: '', orderNumber: '',
   })
+  const teams = useOtherTeams()
+  /** `?help=<team>` comes from "Help another team" (1.67). Without it a new job is for one's own team. */
+  const help = id ? existing?.help : teams.find((x) => x.name === search.get('help'))?.name
   const [pieces, setPieces] = useState<Piece[]>(() => [newPiece()])
   const setPiece = (key: string, patch: Partial<Piece>) => setPieces((a) => a.map((p) => (p.key === key ? { ...p, ...patch } : p)))
   const setFirst = (patch: Partial<Piece>) => setPieces((a) => a.map((p, i) => (i === 0 ? { ...p, ...patch } : p)))
@@ -175,7 +179,7 @@ export function JobForm({ back }: { back?: string } = {}) {
       receivedAt: typed ?? t0,
       receivedUnknown: typed === undefined ? true : undefined,
       isRework: form.isRework, excludeFromStats: form.excludeFromStats,
-      customerId, orderNumber, setId,
+      customerId, orderNumber, setId, help,
     })
     const itemsOf = (p: Piece) => p.items.filter((i) => i.serialNumber?.trim() || i.position?.trim() || i.arrivalSet !== undefined || i.arrivalReal !== undefined || !!i.spring1Color || i.spring2Lines !== undefined)
     if (existing) {
@@ -197,7 +201,8 @@ export function JobForm({ back }: { back?: string } = {}) {
     <>
     <form className="mx-auto max-w-2xl space-y-4" onSubmit={(e) => { e.preventDefault(); void save() }}>
       <h1 className="text-2xl font-bold">{existing ? t('jobs.edit') : source ? t('jobs.duplicateTitle') : t('jobs.new')}</h1>
-      {owner && !existing && !source && <ReceiveJob ownerId={owner.id} />}
+      {help && <div role="status" className="notice" data-testid="help-notice"><p><b className="block">{t('help.to', { to: help })}</b><span className="text-sm">{t('help.formNote')}</span></p></div>}
+      {owner && !existing && !source && !help && <ReceiveJob ownerId={owner.id} />}
       <div className="card grid gap-4 sm:grid-cols-2">
         <div className="space-y-2 sm:col-span-2">
           <OrderInput label={t('jobs.orderOptional')} value={form.orderNumber} onChange={(v) => set('orderNumber', v)}

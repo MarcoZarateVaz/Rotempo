@@ -1,4 +1,5 @@
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
+import { rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { PIN, completeSetup, finishJob, jobMenu, openControl, typePin } from './helpers.ts'
@@ -305,6 +306,18 @@ test('teams: each lead gets only what their technicians send', async () => {
   expect(await jobs('Kevin')).toEqual(['a1'])
   cli('renombrar', 'Anita', 'Ana')
 
+  // Help to another team: its lead gets that one too, also when it is deleted later, until it is no longer help.
+  await api('Ana', 'jobs/h1?help=SUR', { method: 'PUT', body: 'x' })
+  await api('Ana', 'jobs/h1_deleted', { method: 'PUT', body: 'x' })
+  expect([await jobs('Kevin'), await jobs('Luis'), await jobs('Rosa')]).toEqual([['a1', 'h1', 'h1_deleted'], ['h1', 'h1_deleted', 'j1'], ['e1']])
+  expect((await api('Luis', `jobs/${key.split('/')[0]}/h1`)).status).toBe(200)
+  for (const help of ['', '?help=Nadie']) {
+    await api('Ana', `jobs/h1${help}`, { method: 'PUT', body: 'x' })
+    expect(await jobs('Luis')).toEqual(['j1'])
+  }
+  const files = join(env.ROTEMPO_DATA!, 'jobs', key.split('/')[0]!)
+  for (const f of ['h1.rtjob', 'h1_deleted.rtjob']) rmSync(join(files, f))
+
   // To another team with the same code: what was sent before stays where it was.
   expect(cli('equipo', 'ana', 'SUR')).toContain('en el equipo Sur')
   await send('Ana', 'a2')
@@ -315,6 +328,62 @@ test('teams: each lead gets only what their technicians send', async () => {
   cli('quitar', 'Kevin')
   cli('agregar', 'Ana', 'tecnico', 'Norte')
   expect(cli('lista')).toContain('el equipo Norte no tiene líder')
+})
+
+test('a technician helps another team: both leads and the manager get it, marked as help', async ({ browser }) => {
+  test.setTimeout(150_000)
+  const code = (...args: string[]) => /: ([A-Z0-9-]{23})/.exec(cli('agregar', ...args))![1]!
+  const ana = await phone(browser, 'Ana'), kevin = await phone(browser), luis = await phone(browser), boss = await phone(browser)
+  const codes = { ana: code('Ana', 'tecnico', 'Cotorrisa'), kevin: code('Kevin', 'lider', 'Cotorrisa'), luis: code('Luis', 'lider', 'Norte'), boss: code('Sara', 'gerente') }
+  await turnOn(ana, codes.ana)
+  await turnOn(kevin, codes.kevin)
+  await turnOn(luis, codes.luis)
+  await turnOn(boss, codes.boss)
+  for (const p of [kevin, luis, boss]) await p.goto('./#/admin/jobs')
+  // Who is who, on every device.
+  await ana.goto('./#/work')
+  await expect(ana.getByTestId('who-am-i')).toHaveText(/Ana.*Técnico.*Equipo: Cotorrisa · Líder: Kevin/)
+  await expect(kevin.getByTestId('who-am-i')).toHaveText(/Kevin.*Líder.*Equipo: Cotorrisa$/)
+  await expect(boss.getByTestId('who-am-i')).toHaveText(/Sara.*Gerente.*Equipo: Cotorrisa · Líder: Kevin.*Equipo: Norte · Líder: Luis/)
+  // The usual: one's own team, nothing asked.
+  await work(ana, 'Ana', '300110')
+  // The exception, with a step of its own.
+  await ana.goto('./#/work')
+  await ana.getByRole('button', { name: 'Ayudar a otro equipo' }).click()
+  const dialog = ana.getByRole('dialog', { name: 'Ayudar a otro equipo' })
+  await expect(dialog.getByRole('button', { name: /Cotorrisa/ })).toHaveCount(0)
+  await expect(dialog.getByRole('button', { name: 'Empezar trabajo' })).toBeDisabled()
+  await dialog.getByRole('button', { name: /Norte.*Líder: Luis/ }).click()
+  await dialog.getByRole('button', { name: 'Empezar trabajo' }).click()
+  await expect(ana.getByTestId('help-notice')).toContainText('Ayuda a Norte')
+  await ana.getByLabel('Número de orden').fill('300111')
+  await ana.getByRole('button', { name: 'Guardar' }).click()
+  await openControl(ana, '300111')
+  await ana.getByRole('button', { name: 'Entrada: Ana' }).click()
+  await expect(ana.getByRole('button', { name: 'Salida: Ana' })).toBeVisible()
+  await ana.goto('./#/work')
+  await expect(ana.getByTestId('open-jobs').getByTestId('help-chip')).toHaveText('Ayuda a Norte')
+  const card = (p: Page, order: string) => p.getByTestId('job-card').filter({ hasText: `WO-${order}` })
+  await expect(async () => {
+    for (const p of [ana, kevin, luis, boss]) await p.getByTestId('sync-button').click()
+    for (const p of [kevin, luis, boss]) await expect(card(p, '300111').getByTestId('help-chip')).toHaveText('Ayuda de Cotorrisa a Norte', { timeout: 1000 })
+  }).toPass({ timeout: 40_000 })
+  await kevin.getByRole('button', { name: 'Todos' }).click()
+  await luis.getByRole('button', { name: 'Todos' }).click()
+  await expect(card(kevin, '300110')).toHaveCount(1)
+  await expect(card(luis, '300110')).toHaveCount(0)
+  // In the times too.
+  await card(luis, '300111').click()
+  await luis.locator('summary', { hasText: /^Horas/ }).first().click()
+  await expect(luis.getByRole('listitem').filter({ hasText: 'Ana' }).getByTestId('help-chip')).toHaveText('Ayuda de Cotorrisa a Norte')
+  // Back to one's own team, from the job.
+  await ana.goto('./#/admin/jobs')
+  await card(ana, '300111').click()
+  await ana.getByRole('button', { name: 'Más opciones' }).click()
+  await ana.getByRole('button', { name: 'Cambiar a quién ayuda' }).click()
+  await dialog.getByRole('button', { name: /Es de mi equipo/ }).click()
+  await dialog.getByRole('button', { name: 'Guardar' }).click()
+  await expect(ana.getByTestId('help-chip')).toHaveCount(0)
 })
 
 test('the manager sees the jobs of every team, and filters by team', async ({ browser }) => {

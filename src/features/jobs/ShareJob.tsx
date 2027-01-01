@@ -47,7 +47,7 @@ function useSendJobs(jobs: Job[], title: string, onSent?: (how: 'shared' | 'down
     sent.current = { at: Date.now(), ids: jobs.map((j) => j.id) }
     const who = tech ? owner?.name : undefined
     const files = []
-    for (const j of jobs) files.push(await buildJobShare(db, j.id, who, tech && owner ? { id: owner.id, shift } : undefined))
+    for (const j of jobs) files.push(await buildJobShare(db, j.id, who, tech && owner ? { id: owner.id, shift, team: useSync.getState().team } : undefined))
     const bytes = files.length === 1 ? await jobShareBytes(files[0]!) : await jobShareBundleBytes(files)
     const file = new File([bytes], files.length === 1 || new Set(jobs.map(cardKey)).size === 1 ? jobShareFileName(jobs[0]!, who) : jobShareBundleName(files.length, who), { type: 'application/octet-stream' })
     // Share sheets refuse .rtjob, and Android's says so only when sharing (canShare answers yes, then share fails):

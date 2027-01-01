@@ -55,13 +55,18 @@ const formerly = ({ id, name, role, team }) => ({ id, name, role, team, gone: tr
 
 const json = (res, status, body) => res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(body))
 
-async function api(req, res, path) {
+async function api(req, res, path, query) {
   // `app` tells the phone that this address does have a Rotempo server, even without a code.
   const code = /^Bearer (.+)$/.exec(req.headers.authorization ?? '')?.[1]
   const all = await devices()
   const me = code && all.find((d) => d.hash === hash(code))
   if (!me) return json(res, 401, { app: 'rotempo' })
-  if (path === 'me' && req.method === 'GET') return json(res, 200, { app: 'rotempo', name: me.name, role: me.role, team: me.team, all: me.all })
+  if (path === 'me' && req.method === 'GET') {
+    // Who leads each team (1.67): shown on every device, and the teams a technician can help.
+    const leadsOf = (team) => all.filter((d) => !d.gone && d.role === 'lead' && !d.all && same(d.team, team)).map((d) => d.name)
+    const teams = [...new Map(all.filter((d) => !d.gone && d.team).map((d) => [d.team.toLowerCase(), d.team])).values()].sort()
+    return json(res, 200, { app: 'rotempo', name: me.name, role: me.role, team: me.team, all: me.all, ...(me.all ? {} : { leads: leadsOf(me.team) }), teams: teams.map((name) => ({ name, leads: leadsOf(name) })) })
+  }
 
   const [area, a, b, extra] = path.split('/')
   if (area !== 'jobs' || extra !== undefined) return json(res, 404, {})
@@ -74,10 +79,15 @@ async function api(req, res, path) {
     const dir = join(JOBS, me.id)
     await mkdir(dir, { recursive: true, mode: 0o700 })
     const tmp = join(dir, `${randomUUID()}.tmp`)
+    // Work done for another team (1.67): its lead gets it too. Kept beside the job, also for when it is deleted.
+    const helped = join(dir, `${a}.help`), help = query.get('help')
+    const team = help && all.find((d) => d.team && same(d.team, help))?.team
     let size = 0
     const limit = new Transform({ transform(chunk, _enc, cb) { size += chunk.length; cb(size > MAX_BYTES ? Object.assign(new Error('too big'), { status: 413 }) : null, chunk) } })
     try {
       await pipeline(req, limit, createWriteStream(tmp, { mode: 0o600, flush: true }))
+      if (team) await writeFile(helped, team, { mode: 0o600 })
+      else await rm(helped, { force: true })
       // The old copy stays until the new one is whole.
       await rename(tmp, join(dir, `${a}.rtjob`))
     } catch (e) { await rm(tmp, { force: true }); throw e }
@@ -87,17 +97,18 @@ async function api(req, res, path) {
     if (me.role !== 'lead') return json(res, 403, {})
     // Folders from before teams, of phones already removed, have no entry: they belong to no team.
     const teamOf = (folder) => all.find((d) => d.id === folder)?.team
-    const mine = (folder) => me.all || same(teamOf(folder), me.team)
+    const helps = async (folder, job) => !!me.team && same(await readFile(join(JOBS, folder, `${job.replace(/_deleted$/, '')}.help`), 'utf8').catch(missing), me.team)
+    const mine = async (folder, job) => me.all || same(teamOf(folder), me.team) || helps(folder, job)
     if (a === undefined) {
       const out = []
-      for (const device of ((await readdir(JOBS).catch(missing)) ?? []).filter(mine)) for (const file of await readdir(join(JOBS, device))) {
-        if (!file.endsWith('.rtjob')) continue
+      for (const device of (await readdir(JOBS).catch(missing)) ?? []) for (const file of await readdir(join(JOBS, device))) {
+        if (!file.endsWith('.rtjob') || !(await mine(device, file.slice(0, -6)))) continue
         out.push({ key: `${device}/${file.slice(0, -6)}`, at: Math.trunc((await stat(join(JOBS, device, file))).mtimeMs), ...(me.all ? { team: teamOf(device) } : {}) })
       }
       return json(res, 200, out.sort((x, y) => x.at - y.at))
     }
     if (!ID.test(a) || !ID.test(b ?? '')) return json(res, 400, {})
-    if (!mine(a)) return json(res, 403, {})
+    if (!(await mine(a, b))) return json(res, 403, {})
     return sendFile(res, join(JOBS, a, `${b}.rtjob`), { 'content-type': 'application/octet-stream', 'cache-control': 'no-store' })
   }
   return json(res, 405, {})
@@ -114,9 +125,9 @@ async function sendFile(res, file, headers, head = false) {
 async function serve(req, res) {
   res.setHeader('x-content-type-options', 'nosniff')
   res.setHeader('x-frame-options', 'DENY')
-  let path
-  try { path = decodeURIComponent(new URL(req.url, 'http://x').pathname) } catch { return json(res, 400, {}) }
-  if (path.startsWith('/api/')) return api(req, res, path.slice(5))
+  let path, query
+  try { const url = new URL(req.url, 'http://x'); path = decodeURIComponent(url.pathname); query = url.searchParams } catch { return json(res, 400, {}) }
+  if (path.startsWith('/api/')) return api(req, res, path.slice(5), query)
   if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, {})
   const file = resolve(APP, `.${path.endsWith('/') ? `${path}index.html` : path}`)
   if (!file.startsWith(APP + sep) || path.includes('\0')) return json(res, 404, {})

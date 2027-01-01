@@ -21,7 +21,7 @@ export interface Arrived { name: string; payload: JobSharePayload; result: JobIm
 const ARRIVED = `${DB_NAME}.syncArrived`
 const LAST = `${DB_NAME}.syncLast`
 const ME = `${DB_NAME}.syncMe`
-interface Me { /** What the server calls this phone (1.66). */ phone?: string; /** Its team there, when the shop has more than one (1.65). */ team?: string; /** The manager's code: it gets what every team sends. */ allTeams?: boolean }
+interface Me { /** What the server calls this phone (1.66). */ phone?: string; /** Its team there, when the shop has more than one (1.65). */ team?: string; /** The manager's code: it gets what every team sends. */ allTeams?: boolean; /** Who leads it (1.67). */ leads?: string[]; /** Every team of the shop. */ teams?: Array<{ name: string; leads: string[] }> }
 /** Also without a connection: the last thing the server said. */
 const readMe = (): Me => { try { return JSON.parse(localStorage.getItem(ME) ?? '{}') as Me } catch { return {} } }
 const readArrived = (): Arrived[] => { try { return JSON.parse(localStorage.getItem(ARRIVED) ?? '[]') as Arrived[] } catch { return [] } }
@@ -116,14 +116,14 @@ async function sendChanged(all: boolean): Promise<SyncProblem | undefined> {
     if (gone ? !wasSent(id) : !job) continue
     let body: BodyInit
     try {
-      body = gone ? JSON.stringify({ at: gone }) : await jobShareBytes(await buildJobShare(db, id, owner.name, { id: owner.id, shift }))
+      body = gone ? JSON.stringify({ at: gone }) : await jobShareBytes(await buildJobShare(db, id, owner.name, { id: owner.id, shift, team: useSync.getState().team }))
     } catch (e) {
       // One job that can't be read (a damaged photo) doesn't hold back the others.
       console.error(e)
       problem = 'failed'
       continue
     }
-    const res = await call(`jobs/${id}${gone ? DELETED : ''}`, { method: 'PUT', body }, FILE_TIMEOUT)
+    const res = await call(`jobs/${id}${gone ? DELETED : job!.help ? `?help=${encodeURIComponent(job!.help)}` : ''}`, { method: 'PUT', body }, FILE_TIMEOUT)
     // Its own answer, not the page of some WiFi login in between: only then is it sent.
     if (res.ok && ((await res.json()) as { app?: string }).app === 'rotempo') { markSent(id, at); synced() }
     else problem = 'failed'
@@ -193,9 +193,9 @@ export async function syncNow({ ask = false, all = false } = {}): Promise<void> 
     if (ask) failed.clear()
     try {
       if (ask) {
-        const me = (await (await call('me')).json()) as { app?: string; name?: string; team?: string; all?: boolean }
+        const me = (await (await call('me')).json()) as { app?: string; name?: string; team?: string; all?: boolean; leads?: string[]; teams?: Me['teams'] }
         if (me.app !== 'rotempo') throw new Error('no server')
-        const mine: Me = { phone: me.name, team: me.team, allTeams: me.all }
+        const mine: Me = { phone: me.name, team: me.team, allTeams: me.all, leads: me.leads, teams: me.teams }
         useSync.setState(mine)
         // Names are given on the server (1.66, Joker): a technician's phone takes its own from there.
         if (deviceRole === 'tech' && me.name) await renameOwner(me.name)

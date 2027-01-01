@@ -7,7 +7,7 @@ import { decodeValue, encodeValue, gunzip, gzip, NewerFileError } from './backup
 import { splitLegacyGroups } from './legacyGroups'
 import { repairJobDates } from './repairJobDates'
 import { oneOpenPerPerson } from './oneOpen'
-import type { Job, JobItem, Measure, JobSource, JobStage, Person, TimeEntry, WorkSchedule } from '../domain/types'
+import type { Job, JobItem, Measure, JobSource, JobStage, Person, TeamHelp, TimeEntry, WorkSchedule } from '../domain/types'
 import { effectiveMs, shiftOf } from '../domain/worktime'
 import { exactName, findByName, knownPerson } from '../domain/names'
 import { joinValues } from '../domain/measures'
@@ -47,7 +47,9 @@ export interface JobSharePayload {
   /** Who sent it: the technician who owns the phone (1.40). Older files don't have it. */
   from?: string
   /** Their person there, and the shift set on that phone (1.42). */
-  sender?: { id: string; shift: WorkSchedule }
+  sender?: { id: string; shift: WorkSchedule; team?: string }
+  /** Done to help another team (1.67). */
+  help?: TeamHelp
 }
 export class InvalidJobFileError extends Error { constructor() { super('invalid-job-file') } }
 
@@ -58,14 +60,15 @@ const uniq = (a: Array<string | undefined>) => [...new Set(a.filter((x): x is st
  * The file of one job. `owner` is the person of a technician's phone and the shift set there: it goes with their time,
  * so the lead's phone counts it with that shift and not with its own.
  */
-export async function buildJobShare(db: RotempoDB, jobId: string, from?: string, owner?: { id: string; shift: WorkSchedule }): Promise<JobSharePayload> {
+export async function buildJobShare(db: RotempoDB, jobId: string, from?: string, owner?: { id: string; shift: WorkSchedule; team?: string }): Promise<JobSharePayload> {
   const job = await db.jobs.get(jobId)
   if (!job || job.deletedAt) throw new Error('job-not-found')
   // Their days without lunch, not those of someone else who had this phone.
   if (owner?.shift.noLunch) owner = { ...owner, shift: shiftOf({ personId: owner.id }, owner.shift) }
+  const help: TeamHelp | undefined = owner && job.help ? { from: owner.team, to: job.help } : undefined
   const tables = {} as Record<Owned, Row[]>
   // Deleted rows go too, as bare ids, so a device that already has them deletes them as well (1.40).
-  const own = (r: Row): Row => (owner && r.personId === owner.id ? { ...r, shift: owner.shift } : r)
+  const own = (r: Row): Row => (owner && r.personId === owner.id ? { ...r, shift: owner.shift, help } : r)
   for (const name of OWNED) tables[name] = ((await db.table(name).where('jobId').equals(jobId).toArray()) as Row[])
     .map((r) => (r.deletedAt ? { id: r.id, jobId, deletedAt: r.deletedAt, updatedAt: r.updatedAt } : name === 'timeEntries' ? own(r) : r))
   const typeIds = uniq([job.jobTypeId, ...(job.extraGroups ?? []).map((g) => g.jobTypeId)])
@@ -83,11 +86,12 @@ export async function buildJobShare(db: RotempoDB, jobId: string, from?: string,
   return {
     format: JOB_SHARE_FORMAT, app: 'rotempo', kind: 'job', createdAt: Date.now(), schemaVersion: db.verno,
     // `sources` is this device's own record of what it joined.
-    job: (await encodeValue({ ...job, sources: undefined })) as Row,
+    job: (await encodeValue({ ...job, sources: undefined, help: undefined })) as Row,
     tables: (await encodeValue(tables)) as Record<Owned, Row[]>,
     catalogs: (await encodeValue(catalogs)) as Record<Catalog, Row[]>,
     ...(from?.trim() ? { from: from.trim() } : {}),
     ...(owner ? { sender: owner } : {}),
+    ...(help ? { help } : {}),
   }
 }
 
@@ -501,7 +505,7 @@ export async function importJobShare(db: RotempoDB, payload: JobSharePayload, in
       jobStages: (r) => ({ ...r, stageTemplateId: stageTplId(r.stageTemplateId) }),
       timeEntries: (r) => {
         const e: Row = { ...r, jobStageId: own(r.jobStageId), personId: str(r.personId) ? map.people.get(r.personId as string) : undefined, pauseReasonId: str(r.pauseReasonId) ? map.pauseReasons.get(r.pauseReasonId as string) : undefined }
-        if (me && e.personId === me) delete e.shift
+        if (me && e.personId === me) { delete e.shift; delete e.help }
         // A session still open on the other device is closed when the file was made: nobody here is punched in on it.
         if (e.endAt === undefined && !e.deletedAt) { e.endAt = Math.max(Number(e.startAt), payload.createdAt); result.closedSessions++ }
         return e
@@ -590,6 +594,8 @@ export async function importJobShare(db: RotempoDB, payload: JobSharePayload, in
           // Corrected or deleted here since that phone's last file (and that phone doesn't have the correction): it stays.
           const touched = !same && (was ? mine.updatedAt !== was.u : !!mine.deletedAt && !!theirs)
           if (theirs?.shift && !stale && !mine.deletedAt && JSON.stringify(theirs.shift) !== JSON.stringify(mine.shift)) await table.update(id, { shift: theirs.shift })
+          // Marked as help, or not any more, after that time was sent: the session itself has not changed.
+          if (theirs && r.personId === sender && !stale && !mine.deletedAt && JSON.stringify(theirs.help) !== JSON.stringify(mine.help)) await table.update(id, { help: theirs.help })
           if (touched) {
             const differs = theirs ? !!mine.deletedAt || theirs.startAt !== mine.startAt || theirs.endAt !== mine.endAt : !mine.deletedAt
             if (differs && !stale && was?.v !== v) result.kept.push({
@@ -687,7 +693,7 @@ export async function importJobShare(db: RotempoDB, payload: JobSharePayload, in
       }
       const since = sender && (tables.timeEntries as unknown as TimeEntry[]).find((e) => !e.deletedAt && e.kind === 'work' && e.endAt === undefined && e.personId === sender)?.startAt
       const sent = Object.fromEntries(live(tables.jobStages).map((r) => [ids.get(r.id)!, r.status as JobStage['status']]))
-      await db.jobs.update(jobId, { sources: { ...after.sources, [job.id]: { at: payload.createdAt, fields, stages: sent, times, ...(who ? { who } : {}), ...(personId ? { personId } : {}), ...(since ? { since } : {}) } } })
+      await db.jobs.update(jobId, { sources: { ...after.sources, [job.id]: { at: payload.createdAt, fields, stages: sent, times, ...(who ? { who } : {}), ...(personId ? { personId } : {}), ...(since ? { since } : {}), ...(payload.help ? { help: payload.help } : {}) } } })
     }
   })
   // A job shared from 1.28-1.32 with several models becomes one job per model here too.
