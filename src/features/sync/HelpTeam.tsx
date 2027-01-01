@@ -19,9 +19,11 @@ export function useOtherTeams() {
  * Helping another team is the exception (1.67, Joker): a job goes to one's own team unless this is used.
  * `value`: the team it helps now, and then it can go back to one's own.
  */
-export function HelpTeamDialog({ open, value, submit, onClose, onPick }: { open: boolean; value?: string; submit: string; onClose: () => void; onPick: (team?: string) => void }) {
+export function HelpTeamDialog({ open, value: helped, submit, onClose, onPick }: { open: boolean; value?: string; submit: string; onClose: () => void; onPick: (team?: string) => void }) {
   const { t } = useTranslation()
   const known = useOtherTeams()
+  // As the server writes it now: only its capitals may have changed.
+  const value = helped && (known.find((x) => x.name.toLowerCase() === helped.toLowerCase())?.name ?? helped)
   // The team it helps stays in the list, also if the server no longer has it.
   const teams = !value || known.some((x) => x.name === value) ? known : [...known, { name: value, leads: [] }]
   const mine = useSync((s) => s.team)
