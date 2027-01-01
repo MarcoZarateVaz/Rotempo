@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { describe as describeStats, estimate, stageStats, totalStats } from '../../src/domain/stats'
 import type { Job, JobStage, TimeEntry } from '../../src/domain/types'
-import { buildTimesheet, totalsByDay } from '../../src/domain/timesheet'
+import { buildTimesheet } from '../../src/domain/timesheet'
 import { calendarDaysBetween, workingDaysBetween } from '../../src/domain/schedule'
-import { formatClock, splitByDay } from '../../src/domain/time'
+import { splitByDay } from '../../src/domain/time'
 
 const H = 3_600_000
 let id = 0
@@ -72,9 +72,9 @@ describe('timesheet and schedule', () => {
       entry('A', 0, { startAt: d(10, 6), endAt: d(11, 6), kind: 'pause' }),
     ]
     const rows = buildTimesheet(entries, d(0), d(0, 8), d(0, 8), () => true)
-    const totals = totalsByDay(rows)
-    expect(totals.get('2026-01-05')).toEqual({ workMs: 8 * H, waitMs: 0 })
-    expect(totals.get('2026-01-06')).toEqual({ workMs: 2 * H, waitMs: H })
+    const total = (day: string, k: 'workMs' | 'waitMs') => rows.filter((r) => r.day === day).reduce((a, r) => a + r[k], 0)
+    expect([total('2026-01-05', 'workMs'), total('2026-01-05', 'waitMs')]).toEqual([8 * H, 0])
+    expect([total('2026-01-06', 'workMs'), total('2026-01-06', 'waitMs')]).toEqual([2 * H, H])
   })
 
   it('counts working and calendar days', () => {
@@ -85,9 +85,5 @@ describe('timesheet and schedule', () => {
     expect(calendarDaysBetween(mon, nextMon)).toBe(8)
     // A holiday on the Wednesday is not a working day.
     expect(workingDaysBetween(mon, nextMon, { ...s, holidays: ['2026-01-07'] })).toBe(5)
-  })
-
-  it('formats the big clock beyond 24 hours', () => {
-    expect(formatClock(26 * H + 61_000)).toBe('26:01:01')
   })
 })

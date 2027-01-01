@@ -71,6 +71,8 @@ export function createPunchService(db: RotempoDB, clock: () => number = Date.now
       const t = clock()
       await fn(r, t)
       if (r.changes.length) {
+        // Only for the undo: older ones can't be undone any more.
+        await db.timerEvents.where('at').below(t - UNDO_WINDOW_MS).delete()
         await db.timerEvents.add({ id: newId(), createdAt: t, updatedAt: t, jobId, type, at: t, payload: { changes: r.changes } })
       }
     })

@@ -1571,6 +1571,7 @@
     },
     "team": "Team: {{team}}",
     "allTeams": "Manager: gets what every team sends.",
+    "nameTaken": "On the server this device is called {{name}}, but someone else here already has that name. Your jobs still go out with your old name. Ask for a different name on the server.",
     "phone": "On the server, this device is {{name}}.",
     "noTeam": "no team",
     "every": "All teams",

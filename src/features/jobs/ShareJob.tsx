@@ -23,7 +23,7 @@ import { punch, useJustFinished } from '../punch/guard'
 import { useSettings } from '../../stores/settingsStore'
 import { formatHours } from '../../domain/time'
 import { isFinished, markSent, unsentIds, useUnsent } from '../../data/sendState'
-import { markReceived, useSync } from '../../data/sync'
+import { markReceived, markTeam, useSync, type Held } from '../../data/sync'
 import { SyncNotice } from '../sync/SyncNotice'
 import type { Job } from '../../domain/types'
 
@@ -242,7 +242,7 @@ export function ImportJobButton() {
   const ask = async (list: JobSharePayload[]) => { setAnswers({}); setDoubts(await nameDoubts(db, list)) }
 
   // Several files at once (1.40, Joker): read them all, oldest first, and join each to its job by itself.
-  const [batch, setBatch] = useState<Array<{ name: string; payload?: JobSharePayload; /** Made by a newer app. */ newer?: boolean; /** It came through the server. */ sync?: { key: string; at: number } }> | null>(null)
+  const [batch, setBatch] = useState<Array<{ name: string; payload?: JobSharePayload; /** Made by a newer app. */ newer?: boolean; /** It came through the server. */ sync?: Held }> | null>(null)
   const [batchDone, setBatchDone] = useState<Array<{ name: string; payload?: JobSharePayload; result?: JobImportResult; error?: boolean; newer?: boolean }> | null>(null)
   const pickMany = async (files: File[]) => {
     setError('')
@@ -260,7 +260,11 @@ export function ImportJobButton() {
     const out: NonNullable<typeof batchDone> = []
     for (const b of batch) {
       if (!b.payload) { out.push({ ...b, error: true }); continue }
-      try { out.push({ ...b, result: await bring(b.payload) }); if (b.sync) await markReceived(b.sync.key, b.sync.at) } catch (e) { console.error(e); out.push({ ...b, error: true }) }
+      try {
+        const result = await bring(b.payload)
+        if (b.sync) { await markTeam(result.jobId, b.payload, b.sync.team); await markReceived(b.sync.key, b.sync.at) }
+        out.push({ ...b, result })
+      } catch (e) { console.error(e); out.push({ ...b, error: true }) }
     }
     setBusy(false)
     setBatch(null)

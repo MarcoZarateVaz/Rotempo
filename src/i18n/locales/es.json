@@ -1571,6 +1571,7 @@
     },
     "team": "Equipo: {{team}}",
     "allTeams": "Gerente: recibe lo de todos los equipos.",
+    "nameTaken": "En el servidor este aparato se llama {{name}}, pero aquí ya hay otra persona con ese nombre. Tus trabajos siguen saliendo con tu nombre anterior. Pide que te pongan otro nombre en el servidor.",
     "phone": "En el servidor, este aparato es {{name}}.",
     "noTeam": "sin equipo",
     "every": "Todos los equipos",

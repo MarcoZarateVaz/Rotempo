@@ -4,8 +4,9 @@ import { fakeClock, freshDb } from './helpers'
 import { createPunchService } from '../../src/data/punchService'
 import { createEntryRepo, createJobRepo } from '../../src/data/repositories/jobRepo'
 import { createPeopleRepo } from '../../src/data/repositories/peopleRepo'
-import { sumMs } from '../../src/domain/time'
+import { entryMs } from '../../src/domain/time'
 import type { RotempoDB } from '../../src/data/db'
+import type { TimeEntry } from '../../src/domain/types'
 
 const H = 3_600_000
 const M = 60_000
@@ -24,6 +25,7 @@ async function setup() {
   const bea = await people.create('Técnico Demo B', 'technician')
   return { db, clock, punch, jobs, people, mk, ana, bea }
 }
+const sumMs = (es: TimeEntry[], now: number, pred: (e: TimeEntry) => boolean) => es.filter((e) => !e.deletedAt && pred(e)).reduce((a, e) => a + entryMs(e, now), 0)
 const work = async (db: RotempoDB, jobId: string, now: number, personId?: string) =>
   sumMs(await db.timeEntries.where('jobId').equals(jobId).toArray(), now, (e) => e.kind === 'work' && (!personId || e.personId === personId))
 const open = (db: RotempoDB) => db.timeEntries.filter((e) => e.endAt === undefined && !e.deletedAt).toArray()
@@ -80,6 +82,13 @@ describe('punch per person', () => {
     expect(es.find((e) => e.kind === 'pause')?.personId).toBeUndefined()
     expect(await open(db)).toHaveLength(0)
     expect((await db.jobs.get(a.id))?.status).toBe('in_progress')
+  })
+
+  it('keeps only the actions that can still be undone', async () => {
+    const { db, clock, punch, mk, ana } = await setup()
+    const job = await mk()
+    for (let i = 0; i < 5; i++) { await punch.punchIn([ana.id], job.id); clock.advance(M); await punch.punchOut([ana.id]); clock.advance(H) }
+    expect(await db.timerEvents.count()).toBe(2)
   })
 
   it('finishes a stage on its own: whoever is on it is punched out and returned', async () => {

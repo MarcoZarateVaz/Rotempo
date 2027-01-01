@@ -4,10 +4,10 @@ import type { ComponentType, SVGProps } from 'react'
 import {
   CalendarDays,
   AlertTriangle, ArrowDown, ArrowLeft, ArrowUp, ArrowUpRight, BarChart3, Camera, Check, CheckCircle2,
-  ChevronLeft, ChevronRight, Circle, ClipboardList, Clock, Copy, Delete, Download, Eye,
+  ChevronLeft, ChevronRight, Circle, ClipboardList, Clock, Copy, Delete, Download,
   FileText, FolderOpen, Gauge, Hourglass, Image, Inbox, ListChecks, Loader, RefreshCw, Moon,
   PackageCheck, Pause, Pencil, Play, Plus, Settings, Shield,
-  SkipForward, Star, Sun, Type, Undo2, Wrench, X, AlarmClock, Microscope, Cog, Bolt, Timer, BookOpen, File,
+  SkipForward, Star, Sun, Type, Undo2, Wrench, X, Microscope, Cog, Bolt, Timer, BookOpen, File,
   Users, LogIn, LogOut, ArrowRightLeft, Trash2, Minus, Activity, Table2, Share2, Ellipsis, RotateCcw, FlaskConical,
   Droplet, ChevronDown, ChevronUp, ScanQrCode, MessageSquareText, Redo2, Eraser, RulerDimensionLine, Move, FileSpreadsheet, Upload, Split,
   Crop, ZoomIn, ZoomOut, Search, SlidersHorizontal, Send, Smartphone, Shapes, HardDriveDownload, Ruler, Utensils,
@@ -49,13 +49,11 @@ export const ImageIcon = make(Image)
 export const PencilIcon = make(Pencil)
 export const ShareIcon = make(Share2)
 export const DownloadIcon = make(Download)
-export const EyeIcon = make(Eye)
 export const InboxIcon = make(Inbox)
 export const PackageCheckIcon = make(PackageCheck)
 export const HourglassIcon = make(Hourglass)
 export const MicroscopeIcon = make(Microscope)
 export const CogIcon = make(Cog)
-export const AlarmIcon = make(AlarmClock)
 export const ChecklistIcon = make(ListChecks)
 export const BoltIcon = make(Bolt)
 export const StarIcon = make(Star)

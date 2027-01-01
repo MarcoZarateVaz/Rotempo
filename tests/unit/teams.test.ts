@@ -98,6 +98,23 @@ describe('the lead corrects a time (1.42)', () => {
   })
 })
 
+describe('the history of a job on the lead', () => {
+  it('has one line for each change of the job itself, not one for each file that arrives', async () => {
+    const ana = await phone('Ana'), jefe = await lead()
+    const edits = async () => (await jefe.auditLog.toArray()).filter((a) => a.entity === 'job' && a.action === 'update')
+    await importJobShare(jefe, await ana.file())
+    for (let i = 0; i < 3; i++) { await ana.work(`e${i}`, at(0, 7 + i), at(0, 8 + i)); await importJobShare(jefe, await ana.file()) }
+    expect(await edits()).toHaveLength(0)
+    await ana.db.jobs.update(ana.jobId, { quantity: 2 })
+    await importJobShare(jefe, await ana.file())
+    const [edit, ...rest] = await edits()
+    expect(rest).toHaveLength(0)
+    expect([edit!.before, edit!.after]).toMatchObject([{ quantity: 1 }, { quantity: 2 }])
+    expect((edit!.after as Job).sources).toBeUndefined()
+    await ana.db.delete(); await jefe.delete()
+  })
+})
+
 describe('a technician renamed on their phone (1.66)', () => {
   it('takes the new name on the lead, but not over one the lead wrote, an older file or a name already taken', async () => {
     const ana = await phone('Ana'), jefe = await lead()

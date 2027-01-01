@@ -418,7 +418,9 @@ export async function importJobShare(db: RotempoDB, payload: JobSharePayload, in
       if (job.id !== cur.id && !cur.mergedFrom?.includes(job.id)) next.mergedFrom = [...(cur.mergedFrom ?? []), job.id]
       next.updatedAt = t
       await db.jobs.put(clean(next as unknown as Row) as unknown as Job)
-      await audit(db, 'job', target, 'update', cur, { ...next, mergedFromFile: job.id })
+      // Every punch of every phone comes here: only what changed the job itself goes to the history, without each phone's copy of it.
+      const bare = (j: Job) => ({ ...j, sources: undefined, updatedAt: undefined })
+      if (JSON.stringify(bare(cur)) !== JSON.stringify(bare(next))) await audit(db, 'job', target, 'update', bare(cur), { ...bare(next), mergedFromFile: job.id })
     } else {
       // Keeps the other device's id when it is free here, so the job is found again when it is sent again.
       const taken = await db.jobs.get(job.id)

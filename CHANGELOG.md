@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.67.1] - 2027-01-01 · Arreglos de la auditoría
+
+### Corregido
+- **Las fotos vuelven al cambiar de teléfono:** con un respaldo sin fotos y **Reemplazar todo**, el teléfono nuevo del líder recibe otra vez sus trabajos del servidor, con sus fotos. Lo que ya había borrado no regresa.
+- **La última salida del día llega al líder:** al guardar el teléfono o cambiar de app, lo que el técnico acaba de hacer se manda en ese momento. Antes, si lo guardaba en los primeros segundos, esperaba hasta la siguiente vez que abriera la app.
+- **El equipo de un trabajo con nombre repetido:** al contestar quién es, al gerente ya no le queda en "sin equipo".
+- **El historial ya no crece con cada envío:** solo se anota cuando cambió algo del trabajo, y lo que ya no se puede deshacer se borra. Los respaldos nuevos crecen mucho menos.
+- **Restaurar un respaldo grande** es mucho más rápido.
+- **Nombre repetido en el servidor:** si el servidor le pone a un teléfono el nombre de otra persona que ya está ahí, **Ajustes > Modo de trabajo** lo avisa.
+- **El modo de trabajo y el código de un respaldo** ya no pasan a otro teléfono: cada uno conserva los suyos.
+- La lista de **Trabajos** lee los trabajos una sola vez.
+
+### Quitado
+- Código de las fichas técnicas viejas que ya nadie usaba, y un reporte de velocidad de diciembre.
+
 ## [1.67.0] - 2027-01-01 · Quién es quién, y ayuda entre equipos
 
 ### Agregado

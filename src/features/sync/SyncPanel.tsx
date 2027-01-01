@@ -13,7 +13,7 @@ export function SyncPanel() {
   const { t } = useTranslation()
   const f = useFormat()
   const { settings, update } = useSettings()
-  const { busy, lastAt, offline, problem, phone, team, allTeams } = useSync()
+  const { busy, lastAt, offline, problem, phone, team, allTeams, nameTaken } = useSync()
   const [asking, setAsking] = useState(false)
   const [error, setError] = useState('')
   const [checking, setChecking] = useState(false)
@@ -45,6 +45,7 @@ export function SyncPanel() {
         <Mode on={on} disabled={locked} busy={checking} title={t('sync.mode.on')} help={t(role === 'tech' ? 'sync.helpTech' : 'sync.helpLead')} onClick={() => { if (!on && !checking) void turnOn() }} />
       </div>
       {on && phone && <p className="text-sm">{t('sync.phone', { name: phone })}<br />{allTeams ? t('sync.allTeams') : t('sync.team', { team: team ?? t('sync.noTeam') })}</p>}
+      {on && nameTaken && <p role="alert" className="notice notice-warn text-sm" data-testid="sync-name-taken">{t('sync.nameTaken', { name: phone })}</p>}
       {on && (
         <div className="flex flex-wrap items-center gap-3">
           <p role="status" className="mr-auto text-sm">{offline ? t('sync.offline') : lastAt ? t('sync.last', { time: f.moment(lastAt) }) : ''}</p>
