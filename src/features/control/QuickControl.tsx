@@ -126,7 +126,6 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
     <div className="flex items-center gap-1 min-[360px]:gap-2">
       <Button variant="ghost" icon={BackIcon} className="px-2" onClick={() => nav('/work')} aria-label={t('common.back')} />
       <p className="mr-auto min-w-0 text-sm font-semibold leading-tight text-muted">
-        <span className="block truncate">{owner.name}</span>{' '}
         <span className="block truncate max-[389px]:hidden">{t('quick.title')}</span>
       </p>
       {cards.length > 1 && <Button variant="ghost" icon={SearchIcon} className="px-2" onClick={() => setSearching(true)} aria-label={t('quick.search')} />}
@@ -173,7 +172,7 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
   const stageState = (s: JobStage) => (s.status === 'done' && s.byOther ? t('quick.byOtherDone', { name: s.byOther.name || t('quick.someone') }) : t(`stageStatus.${s.status}`))
 
   return (
-    <section aria-label={t('quick.title')} className="mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-md flex-col gap-4 p-4 pb-8"
+    <section aria-label={t('quick.title')} className="mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-md flex-col gap-4 p-4 pb-8 pt-2"
       onTouchStart={(e) => { const p = e.touches[0]; touch.current = p && e.touches.length === 1 && !(e.target as Element).closest('dialog') ? { x: p.clientX, y: p.clientY } : null }}
       onTouchEnd={(e) => {
         const from = touch.current, to = e.changedTouches[0]

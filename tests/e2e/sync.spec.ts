@@ -344,6 +344,14 @@ test('a technician helps another team: both leads and the manager get it, marked
   await ana.goto('./#/work')
   await expect(ana.getByTestId('who-am-i')).toHaveText(/Ana.*Técnico.*Equipo: Cotorrisa · Líder: Kevin/)
   await expect(kevin.getByTestId('who-am-i')).toHaveText(/Kevin.*Líder.*Equipo: Cotorrisa.*Técnicos: Ana$/)
+  // Everywhere else, in one line under the menu, and not twice where the card is.
+  await expect(ana.getByTestId('who-line')).toBeHidden()
+  for (const [p, path, who] of [[ana, '/work/control', /^Ana · TécnicoEquipo: Cotorrisa · Líder: Kevin$/], [ana, '/admin/jobs', /^Ana · Técnico/], [kevin, '/admin', /^Kevin · LíderEquipo: Cotorrisa$/], [boss, '/admin/settings', /^Sara · GerenteTodos los equipos$/]] as const) {
+    await p.goto('./#' + path)
+    await expect(p.getByTestId('who-line')).toHaveText(who)
+  }
+  for (const p of [kevin, boss]) await p.goto('./#/admin/jobs')
+  await ana.goto('./#/work')
   const shop = boss.getByTestId('who-am-i')
   await expect(shop).toContainText(/Sara.*Gerente.*Kevin.*Equipo: Cotorrisa.*Luis.*Equipo: Norte/)
   await expect(shop.getByText('Técnicos: Ana')).toBeHidden()
