@@ -118,6 +118,25 @@ test('finished jobs reach the lead by themselves; a repeated name is asked, and 
   await expect(panel(ana).getByTestId('sync-problem')).toContainText('ya no acepta este teléfono')
 })
 
+test('a job also sent by hand with sync on still goes through the server', async ({ browser }) => {
+  test.setTimeout(120_000)
+  const ana = await phone(browser, 'Ana')
+  await turnOn(ana, addPhone('Ana', 'tecnico'))
+  await expect(panel(ana).getByText('Encendida')).toBeVisible()
+  await work(ana, 'Ana', '300104')
+  await ana.goto('./#/work')
+  const card = ana.getByTestId('to-send')
+  const file = ana.waitForEvent('download')
+  await card.getByRole('button', { name: 'Enviar al líder' }).click()
+  await file
+  // It was sent by the server, not only marked as sent: the lead gets it.
+  await expect(card).toBeHidden({ timeout: 45_000 })
+  const lead = await phone(browser)
+  await turnOn(lead, addPhone('Kevin', 'lider'))
+  await look(lead)
+  await expect(lead.getByTestId('sync-arrived')).toContainText('Llegó 1 trabajo')
+})
+
 test('without a sync server the button says so and nothing changes', async ({ page }) => {
   await completeSetup(page)
   await page.goto('./#/admin/settings/phone')

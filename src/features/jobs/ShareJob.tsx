@@ -36,7 +36,12 @@ function useSendJobs(jobs: Job[], title: string, onSent?: (how: 'shared' | 'down
   const sent = useRef<{ at: number; ids: string[] }>({ at: 0, ids: [] })
   const send = async () => {
     if (!share.ready) for (const j of jobs) if (!(await punch.beforeSend(j.id))) return
-    share.run(build, (how, file) => { sent.current.ids.forEach((id) => markSent(id, sent.current.at)); setDone(true); onSent?.(how, file) })
+    share.run(build, (how, file) => {
+      // With sync on only the server's answer counts: marked here, the job would never go to it.
+      if (!useSettings.getState().settings.syncOn) sent.current.ids.forEach((id) => markSent(id, sent.current.at))
+      setDone(true)
+      onSent?.(how, file)
+    })
   }
   const build = async () => {
     sent.current = { at: Date.now(), ids: jobs.map((j) => j.id) }

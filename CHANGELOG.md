@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.64.2] - 2027-01-01 · Enviar a mano con la sincronización encendida
+
+### Corregido
+- **Sincronización automática:** con la sincronización encendida, tocar **Enviar al líder** al terminar un trabajo lo marcaba como enviado y ya no salía hacia el servidor. Ahora solo cuenta como enviado cuando el servidor lo recibe. Un trabajo que se quedó así sale al cambiarle cualquier dato, por ejemplo una nota.
+
 ## [1.64.1] - 2026-12-29 · Arreglos de la auditoría
 
 ### Corregido
