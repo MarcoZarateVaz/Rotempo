@@ -12,21 +12,6 @@ export const isOpen = (e: Pick<TimeEntry, 'endAt' | 'deletedAt'>) => e.endAt ===
 
 export const live = <T extends { deletedAt?: number }>(rows: T[]) => rows.filter((r) => !r.deletedAt)
 
-export function sumMs(entries: TimeEntry[], now: number, pred: (e: TimeEntry) => boolean = () => true): number {
-  let total = 0
-  for (const e of entries) if (!e.deletedAt && pred(e)) total += entryMs(e, now)
-  return total
-}
-
-/** "H:MM:SS" for the big timer; hours can exceed 24. */
-export function formatClock(ms: number): string {
-  const s = Math.floor(ms / 1000)
-  const h = Math.floor(s / 3600)
-  const m = Math.floor((s % 3600) / 60)
-  const sec = s % 60
-  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`
-}
-
 /** "12 h 05 min" style, using Intl for number formatting. */
 export function formatHours(ms: number, locale: string): string {
   const totalMin = Math.round(ms / MS_MIN)

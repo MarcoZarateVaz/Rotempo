@@ -96,7 +96,7 @@ Conviene activar primero al líder, luego a un técnico, y probar con un trabajo
 
 ## Cómo se comporta
 
-- Manda y recibe con la app abierta. Cada cambio sale unos 15 a 30 segundos después; el líder revisa cada 20 segundos y al abrir la app. El botón flotante **Actualizar** lo hace al momento.
+- Manda y recibe con la app abierta. Cada cambio sale unos 15 a 30 segundos después, o en cuanto el técnico guarda el teléfono o cambia de app; el líder revisa cada 20 segundos y al abrir la app. El botón flotante **Actualizar** lo hace al momento.
 - Mientras un técnico tiene la entrada marcada, el líder ve desde qué hora. Las horas se suman cuando marca salida o cambia algo.
 - Si un técnico borra un trabajo que ya se había mandado, al líder le sale un aviso en **Trabajos**. Lo abre, elige **Conservar** o **Borrar**, y confirma. Si el técnico lo restaura, el aviso se quita solo.
 - Sin conexión, el trabajo se queda en **Falta enviar** y sale cuando vuelve.
@@ -108,5 +108,5 @@ Conviene activar primero al líder, luego a un técnico, y probar con un trabajo
 ## Cuidarlo
 
 - **Respaldo:** copia la carpeta `ROTEMPO_DATA` todos los días y prueba que se pueda recuperar. Los trabajos se guardan ahí sin cifrar: usa un disco cifrado y limita quién entra.
-- **Si el líder cambia de teléfono:** crea otro código de líder. El teléfono nuevo recibe otra vez todo lo que hay en el servidor. Lo que el líder había hecho a mano viene de su respaldo.
+- **Si el líder cambia de teléfono:** crea otro código de líder. El teléfono nuevo recibe otra vez lo que hay en el servidor, con sus fotos, también después de importar un respaldo sin fotos. Lo que el líder había hecho a mano viene de su respaldo.
 - **Actualizar Rotempo:** cambia `dist/` y `server/` por los de la versión nueva y reinicia. Los teléfonos avisan que hay actualización. No hace falta tocar los datos.

@@ -63,7 +63,6 @@ export async function thumbnail(file: Blob, size = 320): Promise<Blob> {
 export const PHOTO_COMMENT_MAX = 500
 
 export type PhotoTag = 'before' | 'after' | 'damage' | 'marking' | 'evidence'
-export const PHOTO_TAGS: PhotoTag[] = ['before', 'after', 'damage', 'marking', 'evidence']
 
 /**
  * Vector annotations drawn over a photo, in relative coordinates (0..1 of width and height).

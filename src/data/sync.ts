@@ -15,7 +15,7 @@ import { changedAt, isFinished, markSent, unsentIds, wasSent } from './sendState
 
 /** refused: the code is no longer good. newer: made with a newer app. failed: a job could not be sent or added. */
 export type SyncProblem = 'refused' | 'newer' | 'failed'
-export interface Held { key: string; at: number; payload: JobSharePayload }
+export interface Held { key: string; at: number; payload: JobSharePayload; /** On the manager's: the team that sent it. */ team?: string }
 export interface Arrived { name: string; payload: JobSharePayload; result: JobImportResult }
 
 const ARRIVED = `${DB_NAME}.syncArrived`
@@ -34,6 +34,8 @@ interface SyncState extends Me {
   lastAt?: number
   offline: boolean
   problem?: SyncProblem
+  /** The server calls this phone as someone else already here: its jobs still go out with the old name. */
+  nameTaken?: boolean
   /** Someone in them has the name of a person here with another phone: only the lead knows if it is the same one. */
   held: Held[]
   /** Finished, or with something to check (repeated hours, differences…), and not looked at yet. */
@@ -74,6 +76,11 @@ export async function askServer(code?: string): Promise<'none' | 'unknown' | Ser
 export async function markReceived(key: string, at: number) {
   await useSettings.getState().update({ syncReceived: { ...useSettings.getState().settings.syncReceived, [key]: at } })
   useSync.setState((s) => ({ held: s.held.filter((h) => h.key !== key) }))
+}
+
+/** Which team sent it: only the server knows, and only tells the manager. */
+export async function markTeam(jobId: string, payload: JobSharePayload, team?: string) {
+  if (team) await db.jobs.where('id').equals(jobId).modify((j) => { const s = j.sources?.[payload.job.id]; if (s) s.team = team })
 }
 
 /** A deleted job goes beside its last copy on the server, under this name. */
@@ -157,11 +164,11 @@ async function receive(): Promise<SyncProblem | undefined> {
       const bytes = new Uint8Array(await file.arrayBuffer())
       const payload = await readJobShare(bytes)
       if ((await nameDoubts(db, [payload])).length) {
-        useSync.setState((s) => ({ held: [...s.held.filter((h) => h.key !== key), { key, at, payload }] }))
+        useSync.setState((s) => ({ held: [...s.held.filter((h) => h.key !== key), { key, at, payload, team }] }))
         continue
       }
       const result = await importJobShare(db, payload)
-      if (team) await db.jobs.where('id').equals(result.jobId).modify((j) => { const s = j.sources?.[payload.job.id]; if (s) s.team = team })
+      await markTeam(result.jobId, payload, team)
       await markReceived(key, at)
       // An open job comes again with every punch: it is told only when there is something to look at.
       const check = result.overlaps.length || result.conflicts.length || result.kept.length || result.sameOrder.length || result.twin || result.extraPieces || result.late
@@ -198,7 +205,7 @@ export async function syncNow({ ask = false, all = false } = {}): Promise<void> 
         const mine: Me = { phone: me.name, team: me.team, allTeams: me.all, leads: me.leads, techs: me.techs, teams: me.teams }
         useSync.setState(mine)
         // Names are given on the server (1.66, Joker): a technician's phone takes its own from there.
-        if (deviceRole === 'tech' && me.name) await renameOwner(me.name)
+        useSync.setState({ nameTaken: deviceRole === 'tech' && !!me.name && !(await renameOwner(me.name)) })
         try { localStorage.setItem(ME, JSON.stringify(mine)) } catch { /* storage full: shown until the app is closed */ }
       }
       const problem = deviceRole === 'tech' ? await sendChanged(all) : await receive()

@@ -361,7 +361,6 @@ export interface SheetFieldConfig extends BaseEntity {
   options?: string[]
   unit?: string
   tolerance?: number
-  noCopy?: boolean
   order: number
   active: boolean
 }

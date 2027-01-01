@@ -35,6 +35,25 @@ describe('encrypted backup', () => {
     expect(await b.settings.get('app')).toMatchObject({ deviceRole: 'tech', syncOn: true, syncCode: 'MIO' })
   })
 
+  it('the work mode and the code of a backup do not go to another phone', async () => {
+    const a = await freshDb(), b = await freshDb()
+    await a.settings.update('app', { syncOn: true, syncCode: 'SUYO' })
+    await restoreBackup(b, await readBackup(await createBackup(a, 'x'), 'x'), 'replace')
+    const app = (await b.settings.get('app'))!
+    expect([app.syncOn, app.syncCode]).toEqual([false, undefined])
+  })
+
+  it('after a backup without photos, the lead receives the jobs again with theirs, but not the deleted ones', async () => {
+    const a = await freshDb(), b = await freshDb(), c = await freshDb()
+    const job = { createdAt: 1, updatedAt: 1, jobTypeId: 'T', quantity: 1, status: 'done' as const, timingMode: 'total' as const, isRework: false, excludeFromStats: false, receivedAt: 1 }
+    await a.jobs.bulkAdd([{ ...job, id: 'here', mergedFrom: ['joined'] }, { ...job, id: 'trash', deletedAt: 5 }])
+    const all = { 'f/here': 1, 'f/here_deleted': 2, 'g/joined': 3, 'f/trash': 4, 'f/purged': 5 }
+    await a.settings.update('app', { syncReceived: all })
+    for (const [to, photos] of [[b, false], [c, true]] as const) await restoreBackup(to, await readBackup(await createBackup(a, 'x', { photos }), 'x'), 'replace')
+    expect((await b.settings.get('app'))?.syncReceived).toEqual({ 'f/trash': 4, 'f/purged': 5 })
+    expect((await c.settings.get('app'))?.syncReceived).toEqual(all)
+  })
+
   it('a synced technician is still somebody after restoring a backup of the lead, so their jobs keep going out (1.66)', async () => {
     const a = await freshDb(), b = await freshDb(), c = await freshDb()
     const ana = (id: string) => ({ id, createdAt: 1, updatedAt: 1, name: 'Ana', role: 'technician' as const, countsForStats: true, active: true })

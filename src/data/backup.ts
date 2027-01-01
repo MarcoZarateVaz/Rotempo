@@ -221,6 +221,15 @@ async function joinTwin(db: RotempoDB, into: string, job: JobSharePayload) {
   })
 }
 
+/**
+ * What a backup without photos had already received from the server, less its jobs: they are received again, to bring
+ * their photos. The ones in the trash, or deleted for good, stay as received, or they would come back.
+ */
+function receivedWithoutPhotos(received: Record<string, number>, jobs: Job[]) {
+  const here = new Set(jobs.filter((j) => !j.deletedAt).flatMap((j) => [j.id, ...(j.mergedFrom ?? []), ...Object.keys(j.sources ?? {})]))
+  return Object.fromEntries(Object.entries(received).filter(([key]) => !here.has(key.slice(key.indexOf('/') + 1).replace(/_deleted$/, ''))))
+}
+
 export type RestoreMode = 'replace' | 'merge'
 
 /**
@@ -253,9 +262,15 @@ export async function restoreBackup(db: RotempoDB, payload: BackupPayload, mode:
         if (table.name === 'settings') {
           const local = (await table.get('app')) as Record<string, Json> | undefined
           const remote = incoming[0] as Record<string, Json> | undefined
-          if (remote) await table.put({ ...remote, setupCompleted: true, language: local?.language ?? remote.language,
-            // Synced: whose phone it is was given on the server, and a backup doesn't change it (1.66).
-            ...(local?.syncOn ? { syncOn: true, syncCode: local.syncCode!, deviceRole: local.deviceRole! } : {}) })
+          if (remote) {
+            // The work mode and the code are of this device: with the backup's, two phones would be the same one on the server.
+            delete remote.syncCode
+            await table.put({ ...remote, setupCompleted: true, language: local?.language ?? remote.language, syncOn: !!local?.syncOn,
+              ...(local?.syncCode ? { syncCode: local.syncCode } : {}),
+              // Synced: whose phone it is was given on the server, and a backup doesn't change it (1.66).
+              ...(local?.syncOn ? { deviceRole: local.deviceRole! } : {}),
+              ...(payload.photos === false && remote.syncReceived ? { syncReceived: receivedWithoutPhotos(remote.syncReceived as Record<string, number>, (payload.tables.jobs ?? []) as unknown as Job[]) } : {}) })
+          }
           continue
         }
         await table.clear()

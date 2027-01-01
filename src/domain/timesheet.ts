@@ -73,14 +73,3 @@ export function buildTimesheet(entries: TimeEntry[], from: number, to: number, n
   }
   return [...rows.values()].sort((a, b) => a.day.localeCompare(b.day) || a.firstStart - b.firstStart)
 }
-
-export const totalsByDay = (rows: TimesheetRow[]) => {
-  const m = new Map<string, { workMs: number; waitMs: number }>()
-  for (const r of rows) {
-    const t = m.get(r.day) ?? { workMs: 0, waitMs: 0 }
-    t.workMs += r.workMs
-    t.waitMs += r.waitMs
-    m.set(r.day, t)
-  }
-  return m
-}

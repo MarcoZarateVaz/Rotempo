@@ -1571,6 +1571,7 @@
     },
     "team": "Squadra: {{team}}",
     "allTeams": "Direttore: riceve i lavori di tutte le squadre.",
+    "nameTaken": "Sul server questo dispositivo si chiama {{name}}, ma qui c’è già un’altra persona con quel nome. I tuoi lavori escono ancora con il nome precedente. Chiedi un altro nome sul server.",
     "phone": "Sul server, questo dispositivo è {{name}}.",
     "noTeam": "nessuna squadra",
     "every": "Tutte le squadre",

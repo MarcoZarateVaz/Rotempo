@@ -9,11 +9,13 @@ export function useAutoSync() {
   useEffect(() => {
     if (!on) return
     const now = () => { if (document.visibilityState === 'visible') void syncNow({ ask: true }) }
+    // Put away right after punching out: what just changed goes now, not the next time the app is opened.
+    const shown = () => { if (tech && document.visibilityState === 'hidden') void syncNow({ all: true }); else now() }
     now()
     // A technician's phone only uses the network when there is something to send.
     const id = setInterval(() => { if (document.visibilityState === 'visible') void syncNow() }, tech ? 15_000 : 20_000)
     window.addEventListener('online', now)
-    document.addEventListener('visibilitychange', now)
-    return () => { clearInterval(id); window.removeEventListener('online', now); document.removeEventListener('visibilitychange', now) }
+    document.addEventListener('visibilitychange', shown)
+    return () => { clearInterval(id); window.removeEventListener('online', now); document.removeEventListener('visibilitychange', shown) }
   }, [on, tech])
 }

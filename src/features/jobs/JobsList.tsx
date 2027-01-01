@@ -52,15 +52,17 @@ export function JobsList() {
   const [filters, setFilters] = useState(false)
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
-  const data = useLiveQuery(async () => ({
-    jobs: (await db.jobs.toArray()).filter((j) => !j.deletedAt),
-    trashed: (await db.jobs.toArray()).filter((j) => j.deletedAt).length,
-    entries: await db.timeEntries.toArray(),
-    items: await db.jobItems.toArray(),
-    people: await db.people.toArray(),
-    stages: (await db.jobStages.toArray()).filter((s) => !s.deletedAt).sort((a, b) => a.order - b.order)
-      .reduce((m, s) => m.set(s.jobId, [...(m.get(s.jobId) ?? []), s]), new Map<string, JobStage[]>()),
-  }), [])
+  const data = useLiveQuery(async () => {
+    const all = await db.jobs.toArray(), jobs = all.filter((j) => !j.deletedAt)
+    return {
+      jobs, trashed: all.length - jobs.length,
+      entries: await db.timeEntries.toArray(),
+      items: await db.jobItems.toArray(),
+      people: await db.people.toArray(),
+      stages: (await db.jobStages.toArray()).filter((s) => !s.deletedAt).sort((a, b) => a.order - b.order)
+        .reduce((m, s) => m.set(s.jobId, [...(m.get(s.jobId) ?? []), s]), new Map<string, JobStage[]>()),
+    }
+  }, [])
 
   const { rows, open } = useMemo(() => {
     if (!data) return { rows: [], open: 0 }
