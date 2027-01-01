@@ -115,7 +115,8 @@ export function JobsList() {
     return next && own.some((s) => s.status === 'done') ? t('jobs.nextStage', { stage: names.stage(next.stageTemplateId) }) : ''
   }
   // The manager's jobs come divided by team (1.67, Joker), with the teams of the server in sight even without jobs.
-  const teams = allTeams ? [...new Set([...shop.map((x) => x.name), ...(data?.jobs.flatMap(teamsOf) ?? [])])].filter(Boolean).sort() : []
+  // The chosen one stays, also if it has nothing left: its button is how the filter is taken off.
+  const teams = allTeams || team ? [...new Set([...shop.map((x) => x.name), ...(data?.jobs.flatMap(teamsOf) ?? []), team])].filter(Boolean).sort() : []
   const sections = teams.length
     ? [...(team ? [team] : [...teams, ''])].map((name) => ({ name, rows: team ? rows : rows.filter((r) => ownerTeam(r.sides.map((s) => s.job)) === name) })).filter((x) => x.rows.length)
     : [{ name: undefined, rows }]

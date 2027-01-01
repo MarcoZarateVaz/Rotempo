@@ -20,7 +20,7 @@ export function SlidingMark({ id, className }: { id: string; className: string }
       el.hidden = !on
       if (!on) return
       const a = box.getBoundingClientRect(), b = on.getBoundingClientRect()
-      const now: Box = { x: b.left - a.left - box.clientLeft + box.scrollLeft, y: b.top - a.top - box.clientTop, w: b.width, h: b.height }
+      const now: Box = { x: b.left - a.left - box.clientLeft + box.scrollLeft, y: b.top - a.top - box.clientTop + box.scrollTop, w: b.width, h: b.height }
       const was = last.get(id)
       last.set(id, { box: now })
       const at = (r: Box) => ({ transform: `translate(${r.x}px, ${r.y}px)`, width: `${r.w}px`, height: `${r.h}px` })
