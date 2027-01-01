@@ -119,7 +119,7 @@ test('adds overtime by hand on a stage: who, day and hours', async ({ page }) =>
   await dlg.getByLabel('Horas extra').fill('2')
   await dlg.getByRole('button', { name: 'Guardar tiempo extra' }).click()
   await expect(dlg).toBeHidden()
-  await expect(stage.getByText(/1 tiempo · 2 h/)).toBeVisible()
+  await expect(stage.getByText(/1 tiempo · 2\sh/)).toBeVisible()
 
   // The job page lists it as a manual overtime session.
   await job.getByRole('link').first().click()
@@ -160,7 +160,7 @@ test('punches out, corrects and deletes a stage time right from the board', asyn
   await edit.getByLabel('Fin (fecha y hora)').fill('2026-01-05T10:00')
   await edit.getByRole('button', { name: 'Guardar' }).click()
   await expect(edit).toBeHidden()
-  await expect(times.getByText(/1 tiempo · 2 h/)).toBeVisible()
+  await expect(times.getByText(/1 tiempo · 2\sh/)).toBeVisible()
 
   // Delete it (started by mistake): the stage has no times left.
   await times.getByRole('button', { name: /^Borrar: Técnico Demo A/ }).click()

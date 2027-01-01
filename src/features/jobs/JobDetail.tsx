@@ -26,7 +26,7 @@ import { MeasuresPanel } from '../measures/MeasuresPanel'
 import { ArrivalPanel } from '../torque/ArrivalPanel'
 import { PunchDialog } from '../punch/PunchDialog'
 import { punch as guard } from '../punch/guard'
-import { StageActions } from '../punch/StageActions'
+import { StageActions, stageButton } from '../punch/StageActions'
 import { PauseDialog } from '../timer/PauseDialog'
 import { PinCheckDialog } from '../lock/PinCheckDialog'
 import { PhotoGallery } from '../photos/PhotoGallery'
@@ -124,7 +124,7 @@ export function JobDetail() {
   const tile = (label: string, value: ReactNode) => (
     <div className="rounded-lg border border-border bg-surface p-3">
       <p className="eyebrow">{label}</p>
-      <p className="readout mt-1 text-lg">{value}</p>
+      <p className="readout mt-1 max-sm:text-base sm:text-lg">{value}</p>
     </div>
   )
 
@@ -150,11 +150,11 @@ export function JobDetail() {
           </ActionMenu>
         </div>
         {/* The customer and the order tell one job from another; many share the same pieces. */}
-        <div className="flex items-start justify-between gap-3">
-          <h1 className={`min-w-0 break-words text-2xl font-bold tracking-tight ${customer ? '' : 'text-muted'}`}>{customer || t('jobs.noCustomer')}</h1>
-          <span className="mt-1 shrink-0"><StatusBadge job={job} /></span>
+          <h1 className={`break-words text-2xl font-bold tracking-tight ${customer ? '' : 'text-muted'}`}>{customer || t('jobs.noCustomer')}</h1>
+        <div className="mt-0.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <p className={job.orderNumber ? 'font-mono text-lg font-semibold' : 'text-muted'}>{job.orderNumber || t('jobs.noOrder')}</p>
+          <StatusBadge job={job} />
         </div>
-        <p className={job.orderNumber ? 'font-mono text-lg font-semibold' : 'text-muted'}>{job.orderNumber || t('jobs.noOrder')}</p>
         <p className="break-words text-muted" data-testid="job-pieces">{title}</p>
         <div className="mt-2 flex flex-wrap gap-2 empty:hidden"><AddOrder job={job} />{sides && <SplitOrder sides={sides} />}</div>
         <div className="mt-2 flex flex-wrap gap-2 empty:hidden">{jobHelp(job).map((h) => <HelpChip key={`${h.from}|${h.to}`} help={h} />)}</div>
@@ -185,32 +185,35 @@ export function JobDetail() {
               const nPhotos = data.photos.filter((p) => p.jobStageId === s.id).length
               return (
                 <li key={s.id} className="py-2">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <span className="w-6 font-mono text-sm text-muted">{String(i + 1).padStart(2, '0')}</span>
-                    <span className="flex-1 font-medium">{names.stage(s.stageTemplateId)}</span>
-                    <span className={`chip ${s.status === 'done' ? 'chip-ok' : s.status === 'active' ? 'chip-warn' : 'chip-neutral'}`}>{s.status === 'done' ? <CheckIcon size={13} /> : s.status === 'active' ? <CogIcon size={13} /> : s.status === 'skipped' ? <NextIcon size={13} /> : <CircleIcon size={13} />}{t(`stageStatus.${s.status}`)}</span>
-                    <span className="w-44 text-right font-mono text-sm tabular-nums" title={t('jobs.stageHoursHelp')}>
+                  <div className="flex items-center gap-3">
+                    <span className="w-6 shrink-0 font-mono text-sm text-muted">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="min-w-0 flex-1 break-words font-medium">{names.stage(s.stageTemplateId)}</span>
+                    <span className={`chip shrink-0 ${s.status === 'done' ? 'chip-ok' : s.status === 'active' ? 'chip-warn' : 'chip-neutral'}`}>{s.status === 'done' ? <CheckIcon size={13} /> : s.status === 'active' ? <CogIcon size={13} /> : s.status === 'skipped' ? <NextIcon size={13} /> : <CircleIcon size={13} />}{t(`stageStatus.${s.status}`)}</span>
+                  </div>
+                  <div className="ml-9 flex items-center justify-between gap-3">
+                    <span className="font-mono text-sm tabular-nums" title={t('jobs.stageHoursHelp')}>
                       {h(elapsedEffective(list, now, schedule))}<span className="text-muted"> · {h(mh)} HH</span>
                     </span>
-                    <label className="flex items-center gap-1 text-sm">
+                    <label className="flex min-h-11 shrink-0 items-center gap-2 text-sm">
                       <input type="checkbox" checked={s.excludeFromStats} onChange={(e) => void repos.jobs.updateStage(s.id, { excludeFromStats: e.target.checked })} />
                       {t('jobs.excludeStage')}
                     </label>
                   </div>
-                  <div className="ml-9 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <p className="flex flex-1 flex-wrap items-center gap-x-2 text-sm text-muted">
-                      <UsersIcon size={15} />
-                      {perPerson.size ? [...perPerson].map(([pid, ms]) => `${person(pid)} ${h(ms)}`).join(' · ')
-                        : s.status === 'done' && s.byOther ? `${t('quick.byOtherDone', { name: s.byOther.name || t('quick.someone') })} · ${t('quick.noTime')}` : t('punch.nobody')}
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2 sm:ml-9">
+                    <p className="flex min-w-0 flex-1 items-start gap-2 text-sm text-muted max-sm:ml-9 max-sm:basis-[calc(100%-2.25rem)]">
+                      <UsersIcon size={15} className="mt-0.5" />
+                      <span className="min-w-0 break-words">{perPerson.size ? [...perPerson].map(([pid, ms]) => `${person(pid)} ${h(ms)}`).join(' · ')
+                        : s.status === 'done' && s.byOther ? `${t('quick.byOtherDone', { name: s.byOther.name || t('quick.someone') })} · ${t('quick.noTime')}` : t('punch.nobody')}</span>
                     </p>
-                    <div className="flex flex-wrap items-center gap-1 max-sm:w-full">
+                    {/* One line of buttons, all of the same size. */}
+                    <div className="flex items-center gap-1 max-sm:w-full">
+                      <Button icon={CameraIcon} aria-expanded={photoStage === s.id} onClick={() => setPhotoStage(photoStage === s.id ? null : s.id)}
+                        className={`${stageButton} ${photoStage === s.id ? 'border-accent' : ''}`}>
+                        {t('jobs.stagePhotosButton', { count: nPhotos })}
+                      </Button>
                       <StageActions jobId={job.id} stage={s} stages={stages} people={people} here={crew.filter((e) => e.jobStageId === s.id)}
                         suggestIn={!closed && s.id === cur?.id && !crew.length} />
                     </div>
-                    <Button icon={CameraIcon} aria-expanded={photoStage === s.id} onClick={() => setPhotoStage(photoStage === s.id ? null : s.id)}
-                      className={photoStage === s.id ? 'border-accent' : ''}>
-                      {t('jobs.stagePhotosButton', { count: nPhotos })}
-                    </Button>
                   </div>
                   {photoStage === s.id && (
                     <div className="ml-9 mt-2 rounded-lg border border-border bg-surface p-3">
@@ -232,14 +235,14 @@ export function JobDetail() {
       {/* Hours and the sessions they come from (one section since 1.50): three numbers in sight, the rest folded. */}
       <Collapsible id="job.hours" icon={ClockIcon} title={t('jobs.hoursTitle')} summary={h(manHours)}>
         <div className="space-y-3">
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 max-sm:[&>:last-child]:col-span-2">
           {tile(t('jobs.manHours'), h(manHours))}
           {tile(t('jobs.waitHours'), h(wait))}
           {tile(t('jobs.workingDays'), first && last ? `${workingDaysBetween(first, last, schedule)} / ${calendarDaysBetween(first, last)}` : 0)}
         </div>
         <details>
           <summary className="more text-sm text-muted">{t('jobs.moreHours')}</summary>
-          <div className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-5">
+          <div className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-3 max-md:[&>:nth-last-child(-n+2)]:col-span-2">
             {tile(t('jobs.perPiece'), h(manHours / job.quantity))}
             {tile(t('jobs.extraHours'), h(work.extra))}
             {tile(t('jobs.crew'), crewSize)}
@@ -286,7 +289,7 @@ export function JobDetail() {
                   <span className="tabular-nums text-muted">{h(e.kind === 'work' ? effectiveMs(e, now, schedule) : waitingMs(e, now, schedule))}</span>
                   <HelpChip help={entryHelp(e, job)} />
                   {e.overtime && <span className="chip chip-warn">{t('punch.overtimeTag')}</span>}
-                  {e.jobStageId && <span className="text-muted">· {names.stage(stages.find((s) => s.id === e.jobStageId)?.stageTemplateId)}</span>}
+                  {e.jobStageId && <span className="text-muted">{names.stage(stages.find((s) => s.id === e.jobStageId)?.stageTemplateId)}</span>}
                   {e.source === 'manual' && <span className="inline-flex items-center gap-1 text-xs text-muted"><PencilIcon size={12} />{t('sessions.manual')}</span>}
                   {e.note && <span className="w-full text-muted">“{e.note}”</span>}
                   <span className="ml-auto flex gap-1">

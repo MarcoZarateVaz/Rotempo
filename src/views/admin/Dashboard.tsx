@@ -10,7 +10,8 @@ import { useNames } from '../../ui/useNames'
 import { useSettings } from '../../stores/settingsStore'
 import { backupDue } from '../../features/settings/BackupPanel'
 import { StatusBadge } from '../../ui/StatusBadge'
-import type { ComponentType, SVGProps } from 'react'
+import type { ComponentType, ReactNode, SVGProps } from 'react'
+import { Hours } from '../../ui/Hours'
 import { AlertIcon, CheckIcon, HourglassIcon, ClockIcon, JobsIcon, ArrowIcon, UsersIcon } from '../../ui/icons'
 import { DashboardInsights } from '../../features/dashboard/DashboardInsights'
 import { ShopTabs } from '../../features/shop/ShopTabs'
@@ -46,7 +47,7 @@ export function Dashboard() {
 
   // HMI gauge: a status LED bar on top, label with icon, big mono readout.
   type Icon = ComponentType<SVGProps<SVGSVGElement> & { size?: number }>
-  const gauge = (label: string, value: string, tone: 'ok' | 'warn' | 'alert' | 'neutral', Icon: Icon) => (
+  const gauge = (label: string, value: ReactNode, tone: 'ok' | 'warn' | 'alert' | 'neutral', Icon: Icon) => (
     <div className="relative overflow-hidden rounded-xl border border-border bg-surface-2 p-4 pt-5 shadow-panel">
       <span aria-hidden className={`absolute inset-x-0 top-0 h-1 ${tone === 'ok' ? 'bg-ok' : tone === 'warn' ? 'bg-accent' : tone === 'alert' ? 'bg-alert' : 'bg-surface-3'}`} />
       <p className="eyebrow flex items-center gap-2"><Icon size={15} className={'shrink-0 ' + (tone === 'ok' ? 'text-ok' : tone === 'warn' ? 'text-warn' : tone === 'alert' ? 'text-alert' : '')} />{label}</p>
@@ -66,13 +67,13 @@ export function Dashboard() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {gauge(t('dashboard.active'), String(working.length), working.length ? 'ok' : 'neutral', UsersIcon)}
         {gauge(t('dashboard.openJobs'), String(open.length), 'neutral', JobsIcon)}
-        {gauge(t('dashboard.weekHours'), formatHours(weekWork, f.locale), 'neutral', ClockIcon)}
+        {gauge(t('dashboard.weekHours'), <Hours ms={weekWork} />, 'neutral', ClockIcon)}
         {gauge(t('dashboard.waiting'), String(waiting), waiting ? 'warn' : 'ok', waiting ? HourglassIcon : CheckIcon)}
       </div>
       {(working.length > 0 || waiting > 0) && (
         <Link to="/work" className="card card-link flex flex-wrap items-center gap-x-3 gap-y-1">
           <span aria-hidden className={`h-2.5 w-2.5 rounded-full ${working.length ? 'bg-ok' : 'bg-accent'}`} />
-          <span className="min-w-0 flex-1">
+          <span className="min-w-0 flex-1 text-sm">
             {working.map((e) => {
               const j = jobById.get(e.jobId)
               return <span key={e.id} className="mr-3 inline-block"><b className="font-semibold">{data.people.find((p) => p.id === e.personId)?.name ?? '—'}</b> <span className="text-muted">· {j ? [names.customer(j.customerId), j.orderNumber].filter(Boolean).join(' ') || names.jobTitle(j) : '—'}</span></span>
@@ -91,10 +92,11 @@ export function Dashboard() {
               <Link to={`/admin/jobs/${j.id}`} className="-mx-2 flex min-h-11 items-start gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-surface-3">
                 <span className="min-w-0 flex-1">
                   <span className={`block break-words font-semibold ${j.customerId ? '' : 'text-muted'}`}>{names.customer(j.customerId) || t('jobs.noCustomer')}</span>
-                  <span className={`block text-sm ${j.orderNumber ? 'font-mono' : 'text-muted'}`}>{j.orderNumber || t('jobs.noOrder')}</span>
+                  <span className="mt-0.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                    <span className={`text-sm ${j.orderNumber ? 'font-mono' : 'text-muted'}`}>{j.orderNumber || t('jobs.noOrder')}</span><StatusBadge job={j} />
+                  </span>
                   <span className="block break-words text-sm text-muted">{names.jobTitle(j)}</span>
                 </span>
-                <StatusBadge job={j} />
               </Link>
             </li>
           ))}

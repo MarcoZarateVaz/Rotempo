@@ -23,6 +23,9 @@ export function useLocale(): string {
 }
 
 /** Date/time formatters for the current language. */
+/** With spaces that never break. */
+const whole = (s: string) => s.replace(/\s/g, '\u00a0')
+
 export function useFormat() {
   const locale = useLocale()
   useTranslation()
@@ -30,11 +33,13 @@ export function useFormat() {
     locale,
     // Dates always carry the day of the week ("mié, 10 dic 2026").
     date: (t: number) => new Date(t).toLocaleDateString(locale, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }),
-    time: (t: number) => new Date(t).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
-    dateTime: (t: number) => new Date(t).toLocaleString(locale, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+    time: (t: number) => whole(new Date(t).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })),
+    dateTime: (t: number) => new Date(t).toLocaleString(locale, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }).replace(/\s(?=[ap]\.?\s?m)/i, '\u00a0'),
     /** The time, and the day too when it is not today. */
-    moment: (t: number) => new Date(t).toLocaleString(locale, { ...(new Date(t).toDateString() === new Date().toDateString() ? {} : { weekday: 'short', day: 'numeric' }), hour: '2-digit', minute: '2-digit' }),
+    moment: (t: number) => new Date(t).toLocaleString(locale, { ...(new Date(t).toDateString() === new Date().toDateString() ? {} : { weekday: 'short', day: 'numeric' }), hour: 'numeric', minute: '2-digit' }).replace(/\s(?=[ap]\.?\s?m)/i, '\u00a0'),
     weekday: (t: number) => new Date(t).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' }),
+    /** Day and month alone, where there is little room. */
+    day: (t: number) => new Date(t).toLocaleDateString(locale, { day: 'numeric', month: 'short' }),
     number: (n: number, digits = 2) => new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(n),
   }
 }

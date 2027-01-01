@@ -127,7 +127,7 @@ function Control({ owner, data, pages, pending, job, pick }: { owner: Person; da
       <Button variant="ghost" icon={BackIcon} className="px-2" onClick={() => nav('/work')} aria-label={t('common.back')} />
       <p className="mr-auto min-w-0 text-sm font-semibold leading-tight text-muted">
         <span className="block truncate">{owner.name}</span>{' '}
-        <span className="block truncate max-[359px]:text-xs">{t('quick.title')}</span>
+        <span className="block truncate max-[389px]:hidden">{t('quick.title')}</span>
       </p>
       {cards.length > 1 && <Button variant="ghost" icon={SearchIcon} className="px-2" onClick={() => setSearching(true)} aria-label={t('quick.search')} />}
       {job && (
@@ -432,16 +432,19 @@ function Mini({ owner, data, job }: { owner: Person; data: ControlData; job: Job
   const allDone = !a.whole && !a.stage
   // With several kinds of piece on the order, the number alone does not say which one this is.
   const several = orderCards(data.jobs).some((c) => c.length > 1 && c.some((j) => j.id === job.id))
-  const where = [job.orderNumber || names.customer(job.customerId) || names.jobTitle(job), several && job.orderNumber ? names.jobType(job.jobTypeId) : '', a.stage ? names.stage(a.stage.stageTemplateId) : a.whole ? t('quick.wholeJob') : t('quick.allDone')].filter(Boolean).join(' · ')
+  const which = [job.orderNumber || names.customer(job.customerId) || names.jobTitle(job), several && job.orderNumber ? names.jobType(job.jobTypeId) : ''].filter(Boolean).join(' · ')
+  const stage = a.stage ? names.stage(a.stage.stageTemplateId) : a.whole ? t('quick.wholeJob') : t('quick.allDone')
+  const where = `${which} · ${stage}`
   return (
     <div className="mini-in fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface-2/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgb(0_0_0/0.25)] backdrop-blur" data-testid="mini-control">
       {total > 0 && <div aria-hidden className="h-0.5 bg-border"><div className="h-full bg-accent transition-[width] duration-500" style={{ width: `${(done / total) * 100}%` }} /></div>}
       <div className="mx-auto flex max-w-5xl items-center gap-1 px-2 py-1.5">
         <button type="button" onClick={() => { selectControlJob(job.id); nav('/work/control') }} className="flex min-h-12 min-w-0 flex-1 flex-col items-start rounded-lg px-2 text-left hover:bg-surface-3"
           aria-label={`${t('quick.open')}: ${where}`}>
-          <span className="w-full truncate text-sm font-semibold">{where}</span>
-          <span className={`readout text-xs tabular-nums ${a.working ? 'text-ok' : 'text-muted'}`}>
+          <span className="w-full truncate text-sm font-semibold">{which}</span>
+          <span className={`w-full truncate text-xs font-semibold tabular-nums ${a.working ? 'text-ok' : 'text-muted'}`}>
             {a.working || a.started ? [!a.working && t('quick.stopped'), t('myTime.hoursToday', { hours: formatHours(today, f.locale) })].filter(Boolean).join(' · ') : t('sides.notStarted')}
+            <span className="font-normal text-muted"> · {stage}</span>
           </span>
         </button>
         <Button variant="ghost" icon={CameraIcon} className="min-h-12 px-3" onClick={a.photo} aria-label={`${t('punch.photo')} · ${t('quick.title')}`} />

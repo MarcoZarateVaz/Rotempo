@@ -926,7 +926,7 @@
   },
   "health": {
     "title": "Salute officina",
-    "kicker": "{{jobs}} lavori / {{hours}} ore-uomo",
+    "kicker": "{{jobs}} lavori · {{hours}} ore-uomo",
     "tableView": "Mostra tabella",
     "kpiAria": "Indicatori",
     "kpi": {
@@ -934,7 +934,7 @@
       "week": "Ore-uomo questa settimana",
       "weekSub": "Settimana scorsa: {{hours}}",
       "wait": "Ore in attesa",
-      "waitSub": "{{reason}}: {{pct}} %",
+      "waitSub": "{{reason}}: {{pct}} %",
       "overtime": "Straordinari",
       "overtimeSub_one": "{{count}} persona",
       "overtimeSub_other": "{{count}} persone",

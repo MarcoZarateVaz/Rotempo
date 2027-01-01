@@ -119,18 +119,31 @@ body {
 
 @layer base {
   h1 { letter-spacing: -0.025em; }
+  /* No lonely word on the last line; icons keep their size beside a long text. */
+  h1, h2, h3 { text-wrap: balance; }
+  p, label, summary { text-wrap: pretty; }
+  svg { flex-shrink: 0; }
 }
 
 @layer components {
   /* Form controls share one look. */
   .input {
-    @apply block w-full min-h-11 rounded-lg border border-border bg-surface-2 px-3 text-text shadow-panel transition-colors placeholder:text-muted hover:border-border-strong focus:border-steel;
+    @apply block w-full min-h-11 text-ellipsis rounded-lg border border-border bg-surface-2 px-3 text-text shadow-panel transition-colors placeholder:text-muted hover:border-border-strong focus:border-steel;
   }
   /* Lists to choose from carry the arrow of the app, not the browser's. */
   select.input { @apply appearance-none pr-10; background-image: var(--chevron); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 1.125rem; }
   /* One of several to look at (status, team, kind): the chosen one goes dark, with a <SlidingMark> behind. */
   .pill {
-    @apply relative min-h-11 rounded-full border border-border-strong px-2.5 text-[0.8125rem] font-semibold text-muted transition-colors hover:text-text aria-pressed:border-transparent aria-pressed:text-surface aria-selected:border-transparent aria-selected:text-surface;
+    @apply relative min-h-11 rounded-full border border-border-strong px-2.5 max-[389px]:px-2 text-[0.8125rem] font-semibold text-muted transition-colors hover:text-text aria-pressed:border-transparent aria-pressed:text-surface aria-selected:border-transparent aria-selected:text-surface;
+  }
+  /* A row of pills never jumps to a second line on a phone: it slides sideways, up to the edges of the screen. */
+  .pills { @apply relative flex flex-wrap items-center gap-1.5 max-sm:-mx-4 max-sm:-my-1 max-sm:max-w-[calc(100%+2rem)] max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-4 max-sm:py-1 max-[389px]:gap-1; scrollbar-width: none; }
+  .pills > * { @apply max-sm:shrink-0 max-sm:whitespace-nowrap; }
+  /* A wide table slides inside its card; the shade at an edge says that there is more. */
+  .scroll-x {
+    @apply overflow-x-auto;
+    background: linear-gradient(90deg, var(--surface-2) 40%, transparent) 0 0 / 2rem 100% local no-repeat, linear-gradient(-90deg, var(--surface-2) 40%, transparent) 100% 0 / 2rem 100% local no-repeat,
+      linear-gradient(90deg, color-mix(in oklab, var(--text) 16%, transparent), transparent) 0 0 / 0.75rem 100% scroll no-repeat, linear-gradient(-90deg, color-mix(in oklab, var(--text) 16%, transparent), transparent) 100% 0 / 0.75rem 100% scroll no-repeat;
   }
   /* A box with a check or a circle inside: what is on goes green. */
   .option {

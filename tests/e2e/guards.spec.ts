@@ -152,7 +152,7 @@ test('work left open: without an answer it goes on, and punching out later close
   await page.keyboard.press('Escape')
   await expect(morning(page)).toBeHidden()
   await expect(inOut(page, 'Salida')).toBeVisible()
-  await expect(page.getByTestId('quick-timer')).toHaveText(/^2 h 0\d min$/) // Today since 7:00, not the night.
+  await expect(page.getByTestId('quick-timer')).toHaveText(/^2\sh\s0\d\smin$/) // Today since 7:00, not the night.
   expect((await sessions(page)).map((s) => s.endAt)).toEqual([undefined])
   await openAt(page, at(19, 9)) // Saturday: nothing is asked.
   await expect(inOut(page, 'Salida')).toBeVisible()

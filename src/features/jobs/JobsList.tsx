@@ -130,7 +130,7 @@ export function JobsList() {
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="mr-auto text-2xl font-bold tracking-tight">{t('nav.jobs')}</h1>
         <ImportJobButton />
-        <Link to="/admin/jobs/new" aria-label={t('jobs.new')} className={`${buttonBase} ${buttonSize()} ${buttonVariants.primary}`}><PlusIcon size={18} />{t('myTime.new')}</Link>
+        <Link to="/admin/jobs/new" aria-label={t('jobs.new')} className={`${buttonBase} ${buttonSize()} ${buttonVariants.primary} max-[389px]:!px-3`}><PlusIcon size={18} />{t('myTime.new')}</Link>
       </div>
       {!tech && data && <DeletedNotice jobs={data.jobs} />}
       <div className="flex gap-2">
@@ -143,15 +143,15 @@ export function JobsList() {
         </Button>
       </div>
       {teams.length > 0 && (
-        <div role="group" aria-label={t('jobs.team')} className="relative flex flex-wrap gap-1.5">
+        <div role="group" aria-label={t('jobs.team')} className="pills">
           <SlidingMark id="job-team" className="rounded-full bg-text" />
           {['', ...teams].map((x) => (
             <button key={x} type="button" aria-pressed={team === x} onClick={() => setTeam(x)}
-              className="pill max-w-full break-words">{x || t('sync.every')}</button>
+              className="pill">{x || t('sync.every')}</button>
           ))}
         </div>
       )}
-      <div role="group" aria-label={t('jobs.status')} className="relative flex flex-wrap gap-1.5">
+      <div role="group" aria-label={t('jobs.status')} className="pills">
         <SlidingMark id="job-status" className="rounded-full bg-text" />
         {chips.map(([k, label]) => (
           <button key={k} type="button" aria-pressed={status === k} onClick={() => setStatus(k)}
@@ -209,19 +209,21 @@ export function JobsList() {
             {/* Customer and work order come first: the same models show up in many jobs, so those two tell
                 them apart. Nothing is cut off; long names wrap onto the next line on a phone. */}
             <Card to={sides.length > 1 ? undefined : `/admin/jobs/${job.id}`}>
-              <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-                <p className={`min-w-0 break-words text-lg font-bold leading-snug ${job.customerId ? '' : 'text-muted'}`} data-testid="job-card-customer">
-                  {names.customer(job.customerId) || t('jobs.noCustomer')}
+              <p className={`break-words text-lg font-bold leading-snug ${job.customerId ? '' : 'text-muted'}`} data-testid="job-card-customer">
+                {names.customer(job.customerId) || t('jobs.noCustomer')}
+              </p>
+              {/* The order is always short, so how the job stands fits beside it and never lands in the middle of a long name. */}
+              <div className="mt-0.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <p className="break-words font-semibold" data-testid="job-card-order">
+                  {job.orderNumber ? <span className="font-mono">{job.orderNumber}</span> : <span className="font-normal text-muted">{t('jobs.noOrder')}</span>}
                 </p>
                 <span className="flex flex-wrap items-center gap-1">
                   {toSend && <span className="chip chip-warn text-xs">{t('jobShare.unsent')}</span>}
-                  {[...new Set(sides.flatMap((s) => Object.values(s.job.sources ?? {}).flatMap((x) => x.team ?? [])))].map((x) => <span key={x} className="chip chip-neutral text-xs" data-testid="job-card-team">{x}</span>)}
+                  {/* Under the heading of its team the name is only read aloud. */}
+                  {[...new Set(sides.flatMap((s) => Object.values(s.job.sources ?? {}).flatMap((x) => x.team ?? [])))].map((x) => <span key={x} className={x === name ? 'sr-only' : 'chip chip-neutral text-xs'} data-testid="job-card-team">{x}</span>)}
                   <StatusBadge job={{ ...job, status }} />
                 </span>
               </div>
-              <p className="break-words font-semibold" data-testid="job-card-order">
-                {job.orderNumber ? <span className="font-mono">{job.orderNumber}</span> : <span className="font-normal text-muted">{t('jobs.noOrder')}</span>}
-              </p>
               {sides.length > 1 ? (
                 <ul aria-label={t('sides.title')} className="mt-2 divide-y divide-border border-y border-border">
                   {sides.map(({ job: j, work: ms }) => (
@@ -238,11 +240,12 @@ export function JobsList() {
               {[...new Map(sides.flatMap((s) => jobHelp(s.job)).map((h) => [`${h.from}|${h.to}`, h]))].map(([k, h]) => <p key={k} className="mt-1"><HelpChip help={h} /></p>)}
               {sides.length === 1 && stageOf(job) && <p className="mt-1 break-words text-sm" data-testid="job-card-stage"><span className="text-muted">{t('punch.stage')}: </span><b className="font-semibold">{stageOf(job)}</b></p>}
               {!tech && <WorkingNow jobs={sides.map((s) => s.job)} />}
-              {/* One line: the piece and who worked on it, with the time at the end. When it arrived is on the job's page. */}
-              <div className="mt-1 flex items-end justify-between gap-3">
+              {/* The piece, and under it who worked on it, with the time at the end. When it arrived is on the job's page. */}
+              {sides.length < 2 && <p className="mt-1 break-words text-sm text-muted"><span data-testid="job-card-title">{names.jobTitle(job)}</span>{job.isRework ? ` · ${t('jobs.reworkTag')}` : ''}</p>}
+              <div className={`flex items-end justify-between gap-3 ${sides.length > 1 ? 'mt-1' : ''}`}>
                 <p className="min-w-0 break-words text-sm text-muted">
-                  {sides.length > 1 ? t('sides.total') : <><span data-testid="job-card-title">{names.jobTitle(job)}</span>{job.isRework ? ` · ${t('jobs.reworkTag')}` : ''}</>}
-                  {crew.length > 0 && <>{' · '}<span data-testid="job-card-crew"><span className="sr-only">{t('jobs.crew')}: </span>{crew.join(', ')}</span></>}
+                  {sides.length > 1 && t('sides.total')}
+                  {crew.length > 0 && <span className="block" data-testid="job-card-crew"><span className="sr-only">{t('jobs.crew')}: </span>{crew.join(', ')}</span>}
                 </p>
                 <span className="shrink-0 font-semibold tabular-nums">{formatHours(work, f.locale)}</span>
               </div>

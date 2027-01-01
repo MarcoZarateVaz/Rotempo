@@ -32,6 +32,9 @@ interface Props {
   onFinished?: (personIds: string[], nextStageId: string) => void
 }
 
+/** Phones: icon over label so Entrada, Salida and Terminar fit beside the camera and ⋯ (it used to be pushed off-screen). */
+export const stageButton = 'min-h-14 px-3 max-sm:min-w-0 max-sm:flex-1 max-sm:flex-col max-sm:!gap-0.5 max-sm:!px-1 max-sm:text-[0.8125rem] max-sm:leading-tight'
+
 /**
  * The buttons of one stage, the same on the punch board and in the job's admin page:
  * punch in and out (as often as needed), finish, and a menu to see, correct or delete its
@@ -66,8 +69,7 @@ export function StageActions({ jobId, stage, stages, here, people, suggestIn, on
     else setPunch({ personIds: left, stageId: next.id, next: true })
   }
   const outList = here.filter((e) => e.personId).map((e) => ({ id: e.personId!, name: people.find((p) => p.id === e.personId)?.name ?? '—', since: e.startAt }))
-  // Phones: icon over label so Entrada, Salida and Terminar fit beside the camera and ⋯ (it used to be pushed off-screen).
-  const cls = 'min-h-14 px-3 max-sm:min-w-0 max-sm:flex-1 max-sm:flex-col max-sm:gap-0.5 max-sm:px-1 max-sm:text-[0.8125rem] max-sm:leading-tight'
+  const cls = stageButton
 
   return (
     <>

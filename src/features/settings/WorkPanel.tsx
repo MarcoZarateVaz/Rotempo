@@ -53,15 +53,15 @@ export function WorkPanel() {
     return why ? `${fmtDay(h)} · ${why}` : fmtDay(h)
   }
   const dayList = (days: string[]) => (
-    <ul className="flex flex-wrap gap-2">
+    <ul className="divide-y divide-border">
       {days.map((h) => {
         const label = dayLabel(h)
         return (
-          <li key={h} className="chip chip-neutral max-w-full gap-1 whitespace-normal pr-0.5">
-            <button type="button" className="min-h-8 min-w-0 break-words rounded text-left hover:underline" aria-label={`${t('schedule.editReason')}: ${label}`} onClick={() => setAsking(h)}>{label}</button>
-            <button type="button" className="grid min-h-8 min-w-8 place-items-center rounded hover:bg-surface-3"
+          <li key={h} className="flex items-center gap-2">
+            <button type="button" className="min-h-11 min-w-0 flex-1 break-words rounded py-1 text-left text-sm hover:underline" aria-label={`${t('schedule.editReason')}: ${label}`} onClick={() => setAsking(h)}>{label}</button>
+            <button type="button" className="grid min-h-11 min-w-11 place-items-center rounded-lg text-muted hover:bg-surface-3"
               aria-label={`${t('common.delete')}: ${label}`} onClick={() => void saveDay(h, null)}>
-              <XIcon size={14} aria-hidden />
+              <XIcon size={16} aria-hidden />
             </button>
           </li>
         )
@@ -75,9 +75,9 @@ export function WorkPanel() {
       <p className="text-sm text-muted">{t('schedule.help', { hours: formatHours(dailyHoursMs(s), f.locale) })}</p>
       <fieldset>
         <legend className="label mb-1">{t('schedule.workDays')}</legend>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid max-w-md grid-cols-7 gap-1 sm:gap-2">
           {days.map((d) => (
-            <label key={d} className={"option min-w-14 justify-center !px-2 has-checked:font-semibold"}>
+            <label key={d} className={"option min-w-0 justify-center !px-0 text-sm has-checked:font-semibold"}>
               <input type="checkbox" className="sr-only" checked={s.workDays.includes(d)}
                 onChange={(e) => setS({ workDays: e.target.checked ? [...s.workDays, d].sort() : s.workDays.filter((x) => x !== d) })} />
               {dayName(d)}
@@ -85,7 +85,7 @@ export function WorkPanel() {
           ))}
         </div>
       </fieldset>
-      <div className="grid gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {(['start', 'end', 'mealStart', 'mealEnd'] as const).map((k) => (
           <label key={k} className="label">{t(`schedule.${k}`)}
             <input type="time" className="input mt-1" value={s[k] ?? ''} onChange={(e) => setS({ [k]: e.target.value || undefined })} />

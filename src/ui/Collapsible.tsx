@@ -50,8 +50,8 @@ export function Collapsible({ id, title, icon: Icon, summary, warn, actions, def
         {Icon ? (
           <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-2 transition-colors hover:bg-surface-3 focus-visible:-outline-offset-2 [&::-webkit-details-marker]:hidden">
             <Icon size={20} aria-hidden className="shrink-0 text-muted" />
-            <h2 className="font-semibold">{title}</h2>
-            <span className={`ml-auto min-w-0 text-right text-sm ${warn ? 'font-medium text-warn' : 'text-muted'}`}>{summary}</span>
+            <h2 className="min-w-0 font-semibold">{title}</h2>
+            <span className={`ml-auto max-w-[50%] shrink-0 text-right text-sm ${warn ? 'font-medium text-warn' : 'text-muted'}`}>{summary}</span>
             <NextChevronIcon size={18} aria-hidden className={`shrink-0 text-muted transition-transform ${open ? 'rotate-90' : ''}`} />
           </summary>
         ) : (

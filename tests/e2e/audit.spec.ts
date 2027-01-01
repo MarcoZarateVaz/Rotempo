@@ -50,5 +50,5 @@ test('hours typed over others are asked about, and a duration goes after them', 
   await dlg.getByLabel('Horas', { exact: true }).fill('2')
   await dlg.getByRole('button', { name: 'Guardar', exact: true }).click()
   await expect(dlg).toBeHidden()
-  await expect(sessions.getByText(/4 h 00 min trabajadas/)).toBeVisible()
+  await expect(sessions.getByText(/4\sh\s00\smin trabajadas/)).toBeVisible()
 })

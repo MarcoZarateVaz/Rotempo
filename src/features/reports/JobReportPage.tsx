@@ -57,7 +57,7 @@ export function JobReportPage() {
         </label>
         <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className="h-5 w-5" checked={photos} onChange={(e) => setPhotos(e.target.checked)} />{t('pdf.includePhotos')}</label>
         <p className="text-sm text-muted">{t('pdf.help')}</p>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid max-w-md grid-cols-2 gap-2">
           <Button variant="primary" big icon={downloading ? SpinnerIcon : DownloadIcon} disabled={busy} onClick={() => void download()}>{downloading ? t('pdf.generating') : t('pdf.download')}</Button>
           <Button variant={share.ready ? 'primary' : 'secondary'} big icon={share.busy ? SpinnerIcon : ShareIcon} disabled={busy}
             onClick={() => share.run(() => buildJobPdfFile(id, opts))}>{share.busy ? t('pdf.generating') : share.ready ? t('pdf.shareNow') : t('pdf.share')}</Button>

@@ -926,7 +926,7 @@
   },
   "health": {
     "title": "Salud del taller",
-    "kicker": "{{jobs}} trabajos / {{hours}} h-hombre",
+    "kicker": "{{jobs}} trabajos · {{hours}} h-hombre",
     "tableView": "Ver tabla",
     "kpiAria": "Indicadores",
     "kpi": {
@@ -934,7 +934,7 @@
       "week": "H-hombre esta semana",
       "weekSub": "Semana pasada: {{hours}}",
       "wait": "Horas en espera",
-      "waitSub": "{{reason}}: {{pct}} %",
+      "waitSub": "{{reason}}: {{pct}} %",
       "overtime": "Horas extra",
       "overtimeSub_one": "{{count}} persona",
       "overtimeSub_other": "{{count}} personas",

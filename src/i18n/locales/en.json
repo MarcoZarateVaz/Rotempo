@@ -926,7 +926,7 @@
   },
   "health": {
     "title": "Shop health",
-    "kicker": "{{jobs}} jobs / {{hours}} man-hours",
+    "kicker": "{{jobs}} jobs · {{hours}} man-hours",
     "tableView": "Show table",
     "kpiAria": "Key figures",
     "kpi": {
@@ -934,7 +934,7 @@
       "week": "Man-hours this week",
       "weekSub": "Last week: {{hours}}",
       "wait": "Hours on hold",
-      "waitSub": "{{reason}}: {{pct}} %",
+      "waitSub": "{{reason}}: {{pct}} %",
       "overtime": "Overtime",
       "overtimeSub_one": "{{count}} person",
       "overtimeSub_other": "{{count}} people",

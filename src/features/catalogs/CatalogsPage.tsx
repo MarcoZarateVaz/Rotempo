@@ -23,7 +23,7 @@ export function CatalogsPage() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t('catalogs.title')}</h1>
-      <div role="tablist" className="relative flex flex-wrap gap-2">
+      <div role="tablist" className="pills">
         <SlidingMark id="catalogs" className="rounded-full bg-text" />
         {tabs.map((x) => (
           <button key={x} role="tab" aria-selected={tab === x} onClick={() => setTab(x)}
@@ -140,10 +140,10 @@ function ModelsEditor() {
         void db.models.add({ id: newId(), createdAt: t0, updatedAt: t0, jobTypeId: typeId, name: name.trim(), active: true })
         setName('')
       }}>
-        <select className="input w-auto" value={typeId} onChange={(e) => setTypeId(e.target.value)} aria-label={t('jobs.type')}>
+        <select className="input w-auto max-sm:flex-1" value={typeId} onChange={(e) => setTypeId(e.target.value)} aria-label={t('jobs.type')}>
           {types.map((x) => <option key={x.id} value={x.id}>{names.jobType(x.id)}</option>)}
         </select>
-        <input className="input flex-1" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('catalogs.newModel')} aria-label={t('catalogs.newModel')} />
+        <input className="input flex-1 max-sm:order-first max-sm:basis-full" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('catalogs.newModel')} aria-label={t('catalogs.newModel')} />
         <Button type="submit" variant="primary">{t('common.add')}</Button>
       </form>
       <NameDialog target={editing ? { kind: 'models', id: editing } : null} onClose={() => setEditing(null)} />

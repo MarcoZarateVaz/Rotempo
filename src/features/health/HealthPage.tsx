@@ -6,13 +6,14 @@ import { Link } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
 import { jobHealth, pct, type HealthStatus, type JobHealth } from '../../domain/health'
-import { addDays, decimalHours, formatHours, MS_DAY, MS_MIN, startOfWeek } from '../../domain/time'
+import { addDays, decimalHours, formatHours, MS_DAY, startOfWeek } from '../../domain/time'
 import { buildTimesheet } from '../../domain/timesheet'
 import { waitingMs } from '../../domain/worktime'
 import { useSettings } from '../../stores/settingsStore'
 import { useFormat, useNow } from '../../ui/hooks'
 import { useNames } from '../../ui/useNames'
 import { Button } from '../../ui/Button'
+import { Hours } from '../../ui/Hours'
 import { ArrowIcon, CheckIcon, CogIcon, HourglassIcon, TableIcon, XIcon } from '../../ui/icons'
 import { ShopTabs } from '../shop/ShopTabs'
 import { Beeswarm, type SwarmGroup, type SwarmView } from './Beeswarm'
@@ -93,17 +94,11 @@ export function HealthPage() {
   const otMs = rows.reduce((a, r) => a + r.overtimeMs, 0)
   const totalMH = rows.reduce((a, r) => a + r.manHours, 0)
 
-  // Big KPI hours: "12 h 05 min" with small units so it fits the tile on a phone.
-  const small = (u: string) => <small className="mx-1 font-sans text-sm text-muted">{u}</small>
-  const hm = (ms: number) => {
-    const m = Math.round(ms / MS_MIN)
-    return m >= 60 ? <>{f.number(Math.floor(m / 60))}{small('h')}{String(m % 60).padStart(2, '0')}{small('min')}</> : <>{m}{small('min')}</>
-  }
   const stats: Array<[string, ReactNode, string, ReactNode, string?]> = [
     [t('health.kpi.open'), open.length, '', t('health.kpi.openWait', { wait: open.filter((r) => r.status === 'wait').length })],
-    [t('health.kpi.week'), hm(weekMs), '', t('health.kpi.weekSub', { hours: formatHours(lastWeekMs, f.locale) })],
-    [t('health.kpi.wait'), hm(waitTotal), '', topWait && waitTotal ? t('health.kpi.waitSub', { reason: names.reason(topWait[0]), pct: Math.round((100 * topWait[1]) / waitTotal) }) : '—'],
-    [t('health.kpi.overtime'), hm(otMs), '', t('health.kpi.overtimeSub', { count: new Set(otEntries.map((e) => e.personId)).size })],
+    [t('health.kpi.week'), <Hours ms={weekMs} />, '', t('health.kpi.weekSub', { hours: formatHours(lastWeekMs, f.locale) })],
+    [t('health.kpi.wait'), <Hours ms={waitTotal} />, '', topWait && waitTotal ? t('health.kpi.waitSub', { reason: names.reason(topWait[0]), pct: Math.round((100 * topWait[1]) / waitTotal) }) : '—'],
+    [t('health.kpi.overtime'), <Hours ms={otMs} />, '', t('health.kpi.overtimeSub', { count: new Set(otEntries.map((e) => e.personId)).size })],
   ]
 
   const watch = rows.filter((r) => r.status === 'wait' || (r.dev ?? 0) > 0.35)
@@ -119,8 +114,8 @@ export function HealthPage() {
       <header className="rise flex flex-wrap items-baseline justify-between gap-3" style={rise(0)}>
         <div>
           <h1 className="text-2xl font-bold">{t('health.title')}</h1>
-          <p className="eyebrow mt-1">
-            {t('health.kicker', { jobs: rows.length, hours: f.number(Math.round(decimalHours(totalMH))) })} / {period ? t('stats.lastDays', { count: period }) : t('stats.allTime')}
+          <p className="mt-1 text-sm text-muted">
+            {t('health.kicker', { jobs: rows.length, hours: f.number(Math.round(decimalHours(totalMH))) })} · {period ? t('stats.lastDays', { count: period }) : t('stats.allTime')}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -144,7 +139,7 @@ export function HealthPage() {
       <section className="rise mt-6" style={rise(0.24)} aria-labelledby="swarm-h">
         <h2 id="swarm-h" className="sr-only">{t('health.chartTitle')}</h2>
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
-          <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-8 gap-y-2">
             <Pills label={t('health.view')} value={view} onChange={(v) => setView(v as SwarmView)}
               options={[['combined', t('health.combined')], ['split', t('health.byType')]]} />
             <Pills label={t('jobs.type')} value={segment} onChange={setSegment}
@@ -156,7 +151,7 @@ export function HealthPage() {
         </div>
 
         {table ? (
-          <div className="card mt-3 overflow-x-auto">
+          <div className="card mt-3"><div className="scroll-x">
             <table className="w-full min-w-[46rem] text-sm">
               <thead><tr className="border-b border-border text-left text-muted">
                 <th className="py-2 pr-2">{t('jobs.orderNumber')}</th><th className="py-2 pr-2">{t('health.typeModel')}</th><th className="py-2 pr-2">{t('jobs.status')}</th>
@@ -180,7 +175,7 @@ export function HealthPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </div></div>
         ) : (
           <div className="card mt-3">
             {plotted.length ? (
@@ -211,9 +206,9 @@ export function HealthPage() {
             {watch.map((r) => (
               <li key={r.job.id}>
                 <button type="button" onClick={() => setSelected(r.job.id)}
-                  className={`grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-3 focus-visible:-outline-offset-2 md:grid-cols-[7.5rem_minmax(0,1.3fr)_7rem_minmax(0,1.5fr)_5rem] md:gap-4 ${selected === r.job.id ? 'bg-surface-3' : ''}`}>
+                  className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-4 py-3 text-left transition-colors hover:bg-surface-3 focus-visible:-outline-offset-2 md:grid-cols-[7.5rem_minmax(0,1.3fr)_7rem_minmax(0,1.5fr)_5rem] md:gap-4 ${selected === r.job.id ? 'bg-surface-3' : ''}`}>
                   <span className="font-mono text-sm font-semibold">{ref(r)}</span>
-                  <span className="flex min-w-0 items-center gap-2">{dot(groupOf(r))}<span className="truncate">{title(r)}</span></span>
+                  <span className="flex min-w-0 items-center gap-2 max-md:order-last max-md:col-span-2 max-md:text-sm">{dot(groupOf(r))}<span className="min-w-0 break-words">{title(r)}</span></span>
                   <span className="max-md:hidden"><StatusChip s={r.status} /></span>
                   <span className="max-md:hidden"><DevBar dev={r.dev} /></span>
                   <span className="text-right font-mono text-sm">{r.dev !== undefined ? pct(r.dev) : '—'}</span>
@@ -232,7 +227,7 @@ export function HealthPage() {
 
 function Pills({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: Array<[string, ReactNode]> }) {
   return (
-    <div role="group" aria-label={label} className="relative flex flex-wrap items-center gap-1.5">
+    <div role="group" aria-label={label} className="pills">
       <SlidingMark id={`health-${label}`} className="rounded-full bg-text" />
       <span className="eyebrow mr-1">{label}</span>
       {options.map(([id, node]) => (
@@ -329,7 +324,7 @@ function JobPanel({ row, onClose, title, reference, groupColor }: { row: JobHeal
                 <h4 className="eyebrow mb-2 mt-5">{t('health.stagesTitle')}</h4>
                 {row.stages.map((s) => (
                   <div key={s.jobStageId} className="grid grid-cols-[8.5rem_1fr_auto] items-center gap-3 py-1 text-[13px]">
-                    <span className="truncate">{names.stage(s.stageTemplateId)}</span>
+                    <span className="min-w-0 break-words leading-tight">{names.stage(s.stageTemplateId)}</span>
                     <span className="relative h-2.5 rounded bg-surface-3">
                       <span className="absolute inset-y-0 left-0 rounded" style={{ width: `${(s.real / max) * 100}%`, background: groupColor }} />
                       {s.avg !== undefined && <span className="absolute -inset-y-1 w-0.5 rounded bg-text" style={{ left: `${(s.avg / max) * 100}%` }} />}

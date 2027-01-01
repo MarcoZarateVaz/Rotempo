@@ -29,8 +29,10 @@ export function NamesPage() {
         <li key={x.id}>
           <button type="button" onClick={() => setTarget({ kind, id: x.id })} aria-label={t('names.editName', { name: x.name })}
             className="flex min-h-12 w-full items-center gap-3 rounded-lg px-1 py-2 text-left transition-colors hover:bg-surface-3">
-            <span className="min-w-0 flex-1 break-words font-medium">{x.name}</span>
-            <span className="shrink-0 text-sm text-muted">{t('names.jobs', { count: uses.get(x.id) ?? 0 })}</span>
+            <span className="min-w-0 flex-1 sm:flex sm:items-center sm:gap-3">
+              <span className="block min-w-0 flex-1 break-words font-medium">{x.name}</span>
+              <span className="block shrink-0 text-sm text-muted">{t('names.jobs', { count: uses.get(x.id) ?? 0 })}</span>
+            </span>
             <PencilIcon size={18} className="shrink-0 text-muted" />
           </button>
         </li>
