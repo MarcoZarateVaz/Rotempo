@@ -343,8 +343,14 @@ test('a technician helps another team: both leads and the manager get it, marked
   // Who is who, on every device.
   await ana.goto('./#/work')
   await expect(ana.getByTestId('who-am-i')).toHaveText(/Ana.*Técnico.*Equipo: Cotorrisa · Líder: Kevin/)
-  await expect(kevin.getByTestId('who-am-i')).toHaveText(/Kevin.*Líder.*Equipo: Cotorrisa$/)
-  await expect(boss.getByTestId('who-am-i')).toHaveText(/Sara.*Gerente.*Equipo: Cotorrisa · Líder: Kevin.*Equipo: Norte · Líder: Luis/)
+  await expect(kevin.getByTestId('who-am-i')).toHaveText(/Kevin.*Líder.*Equipo: Cotorrisa.*Técnicos: Ana$/)
+  const shop = boss.getByTestId('who-am-i')
+  await expect(shop).toContainText(/Sara.*Gerente.*Kevin.*Equipo: Cotorrisa.*Luis.*Equipo: Norte/)
+  await expect(shop.getByText('Técnicos: Ana')).toBeHidden()
+  await shop.getByText('Kevin').click()
+  await expect(shop.getByText('Técnicos: Ana')).toBeVisible()
+  await shop.getByText('Luis').click()
+  await expect(shop.getByText('Todavía no tiene técnicos.')).toBeVisible()
   // The usual: one's own team, nothing asked.
   await work(ana, 'Ana', '300110')
   // The exception, with a step of its own.
@@ -371,6 +377,10 @@ test('a technician helps another team: both leads and the manager get it, marked
   await kevin.getByRole('button', { name: 'Todos' }).click()
   await luis.getByRole('button', { name: 'Todos' }).click()
   await expect(card(kevin, '300110')).toHaveCount(1)
+  // The manager's are divided by team: the help is with the team that got it.
+  await expect(boss.getByRole('region', { name: 'Norte', exact: true }).getByTestId('job-card')).toHaveText(/WO-300111/)
+  await expect(boss.getByRole('region', { name: 'Cotorrisa', exact: true }).getByTestId('job-card')).toHaveText(/WO-300110/)
+  await expect(boss.getByRole('region', { name: 'Norte', exact: true }).getByTestId('team-heading')).toHaveText('NorteLíder: Luis1 trabajo')
   await expect(card(luis, '300110')).toHaveCount(0)
   // In the times too.
   await card(luis, '300111').click()
@@ -407,14 +417,11 @@ test('the manager sees the jobs of every team, and filters by team', async ({ br
     await expect(card('300108')).toHaveCount(1, { timeout: 1000 })
   }).toPass({ timeout: 30_000 })
   await expect(card('300108').getByTestId('job-card-team')).toHaveText('Norte')
-  await boss.getByRole('button', { name: 'Filtros' }).click()
-  await boss.getByLabel('Equipo').selectOption('Sur')
-  await boss.getByRole('dialog', { name: 'Filtros' }).getByRole('button', { name: /^Ver/ }).click()
+  await expect(boss.getByTestId('team-heading')).toHaveText([/^Norte.*1 trabajo$/, /^Sur.*1 trabajo$/])
+  await boss.getByRole('group', { name: 'Equipo' }).getByRole('button', { name: 'Sur' }).click()
   await expect(card('300109').getByTestId('job-card-team')).toHaveText('Sur')
   await expect(card('300108')).toHaveCount(0)
-  await boss.getByRole('button', { name: /^Filtros/ }).click()
-  await boss.getByRole('dialog', { name: 'Filtros' }).getByRole('button', { name: 'Quitar filtros' }).click()
-  await boss.getByRole('dialog', { name: 'Filtros' }).getByRole('button', { name: /^Ver/ }).click()
+  await boss.getByRole('group', { name: 'Equipo' }).getByRole('button', { name: 'Todos los equipos' }).click()
   await expect(card('300108')).toHaveCount(1)
 })
 

@@ -3,7 +3,8 @@
 ## [1.67.0] - 2027-01-01 · Quién es quién, y ayuda entre equipos
 
 ### Agregado
-- **Nombre, puesto, equipo y líder a la vista:** en **Mi tiempo** del técnico y en **Trabajos** del líder y del gerente. El gerente ve todos los equipos con su líder. Los datos salen del servidor. En el modo Sin internet, el técnico ve su nombre y su puesto.
+- **Nombre, puesto, equipo y líder a la vista:** en **Mi tiempo** del técnico y en **Trabajos** del líder y del gerente. El líder ve también los nombres de sus técnicos. El gerente ve a todos los líderes, y al tocar uno salen sus técnicos. Los datos salen del servidor. En el modo Sin internet, el técnico ve su nombre y su puesto.
+- **Trabajos del gerente divididos por equipo:** cada equipo con su título, su líder y cuántos trabajos tiene. Arriba hay un botón por equipo para ver solo ese. Un trabajo de ayuda sale con el equipo que la recibe.
 - **Ayudar a otro equipo,** en el modo Sincronizado y cuando hay más de un equipo. Los trabajos de un técnico van siempre a su equipo; para trabajar con otro está el botón **Ayudar a otro equipo**, en **Mi tiempo**: elige el equipo y empieza el trabajo. Un trabajo que ya existe se marca o se regresa al equipo propio desde su menú **⋯**.
 - **Señalado en todos lados:** ese trabajo les llega al líder del técnico, al líder del equipo que recibe la ayuda y al gerente, con **Ayuda de Norte a Sur** en la lista, en las horas, en el PDF y en Excel. Si el otro equipo tiene la misma orden y el mismo modelo, las horas se juntan y las de ayuda siguen señaladas.
 

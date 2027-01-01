@@ -25,6 +25,7 @@ describe('the sync server', () => {
   it('takes jobs from technicians and gives them only to the lead', async () => {
     const [ana, beto, lead] = [addPhone('Ana', 'tecnico'), addPhone('Beto', 'tecnico'), addPhone('Kevin', 'lider')]
     expect(await (await call('/api/me', ana.toLowerCase().replaceAll('-', ' '))).json()).toEqual({ app: 'rotempo', name: 'Ana', role: 'tech', leads: ['Kevin'], teams: [] })
+    expect(await (await call('/api/me', lead)).json()).toEqual({ app: 'rotempo', name: 'Kevin', role: 'lead', leads: ['Kevin'], techs: ['Ana', 'Beto'], teams: [] })
     expect((await call('/api/jobs/j1', ana, { method: 'PUT', body: 'v1' })).status).toBe(200)
     expect((await call('/api/jobs/j1', beto, { method: 'PUT', body: 'de Beto' })).status).toBe(200)
     const list = (await (await call('/api/jobs', lead)).json()) as Array<{ key: string; at: number }>

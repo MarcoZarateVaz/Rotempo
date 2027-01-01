@@ -1581,7 +1581,10 @@
     "unlock": "Continua",
     "otherCode": "Non è il codice di questo dispositivo.",
     "lead": "Responsabile: {{name}}",
-    "noLead": "nessun responsabile"
+    "noLead": "nessun responsabile",
+    "techs": "Tecnici: {{names}}",
+    "noTechs": "Ancora nessun tecnico.",
+    "leads": "Responsabili"
   },
   "help": {
     "tag": "Aiuto",

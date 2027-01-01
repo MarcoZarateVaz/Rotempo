@@ -18,6 +18,7 @@ import { Modal } from '../../ui/Modal'
 import { WeekdayHint } from '../../ui/WeekdayHint'
 import { ImportJobButton } from './ShareJob'
 import { isFinished, useUnsent } from '../../data/sendState'
+import { useSync } from '../../data/sync'
 import { useDevice } from '../../ui/useDevice'
 import { cardKey, cardStatus, orderCards } from '../../domain/orderCards'
 import { DeletedNotice } from '../sync/DeletedByTech'
@@ -25,6 +26,9 @@ import { WorkingNow } from '../sync/WorkingNow'
 import { WhoAmI } from '../sync/WhoAmI'
 import { HelpChip } from '../../ui/HelpChip'
 import { jobHelp } from '../../domain/help'
+
+/** Whose job it is: of the team that was helped, if it was help. */
+const ownerTeam = (jobs: Job[]) => jobs.flatMap((j) => Object.values(j.sources ?? {}).flatMap((s) => s.help?.to ?? s.team ?? []))[0] ?? ''
 
 /** Of who sent it, which only the manager's phone knows, and the one they help. */
 const teamsOf = (j: Job) => Object.values(j.sources ?? {}).flatMap((s) => [s.team ?? [], s.help?.to ?? []].flat())
@@ -40,6 +44,7 @@ export function JobsList() {
   const schedule = useSettings((s) => s.settings.workSchedule)
   const { tech } = useDevice()
   const unsent = useUnsent()
+  const { allTeams, teams: shop = [] } = useSync()
   const [q, setQ] = useState('')
   const [status, setStatus] = useState<'' | 'open' | JobStatus>('open')
   const [typeId, setTypeId] = useState('')
@@ -96,7 +101,7 @@ export function JobsList() {
       sides: sides.map((j) => ({ job: j, work: workBy.get(j.id) ?? 0 })),
       work: sides.reduce((a, j) => a + (workBy.get(j.id) ?? 0), 0), crew: [...new Set(sides.flatMap((j) => [...(crewBy.get(j.id) ?? [])]))],
     }))
-    return { rows, open: [...cards.values()].filter((c) => isOpen(c[0]!)).length }
+    return { rows, open: [...cards.values()].filter((c) => isOpen(c[0]!) && (!team || c.some((j) => teamsOf(j).includes(team)))).length }
   }, [data, q, status, typeId, team, from, to, names, schedule, tech, unsent])
 
   /** Where an unfinished job is (1.66, Joker): the stages started, or the one that comes next. Nothing before it starts. */
@@ -107,11 +112,17 @@ export function JobsList() {
     if (active.length) return active.map((s) => names.stage(s.stageTemplateId)).join(', ')
     return next && own.some((s) => s.status === 'done') ? t('jobs.nextStage', { stage: names.stage(next.stageTemplateId) }) : ''
   }
-  const teams = [...new Set(data?.jobs.flatMap(teamsOf))].sort()
+  // The manager's jobs come divided by team (1.67, Joker), with the teams of the server in sight even without jobs.
+  const teams = allTeams ? [...new Set([...shop.map((x) => x.name), ...(data?.jobs.flatMap(teamsOf) ?? [])])].filter(Boolean).sort() : []
+  const sections = teams.length
+    ? [...(team ? [team] : [...teams, ''])].map((name) => ({ name, rows: team ? rows : rows.filter((r) => ownerTeam(r.sides.map((s) => s.job)) === name) })).filter((x) => x.rows.length)
+    : [{ name: undefined, rows }]
   const chips = [['open', `${t('jobs.openOnly')} ${open}`], ['done', t('jobs.chipDone')], ['shipped', t('jobs.chipShipped')], ['', t('common.all')]] as const
   // How many choices of the filter window are on (a status that has its own chip is not one of them).
-  const extra = [typeId, team, from, to, chips.some(([k]) => k === status) ? '' : status].filter(Boolean).length
-  const clear = () => { setTypeId(''); setTeam(''); setFrom(''); setTo(''); if (!chips.some(([k]) => k === status)) setStatus('open') }
+  const extra = [typeId, from, to, chips.some(([k]) => k === status) ? '' : status].filter(Boolean).length
+  const clear = () => { setTypeId(''); setFrom(''); setTo(''); if (!chips.some(([k]) => k === status)) setStatus('open') }
+
+  const leadsOf = (name: string) => shop.find((x) => x.name.toLowerCase() === name.toLowerCase())?.leads ?? []
 
   return (
     <div className="space-y-3">
@@ -131,6 +142,14 @@ export function JobsList() {
           {extra > 0 && <span aria-hidden className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-xs font-bold text-on-accent">{extra}</span>}
         </Button>
       </div>
+      {teams.length > 0 && (
+        <div role="group" aria-label={t('jobs.team')} className="relative flex flex-wrap gap-1.5">
+          {['', ...teams].map((x) => (
+            <button key={x} type="button" aria-pressed={team === x} onClick={() => setTeam(x)}
+              className={`min-h-11 max-w-full break-words rounded-xl border px-3 text-sm font-semibold transition-colors ${team === x ? 'border-accent bg-accent/15 text-text' : 'border-border-strong text-muted hover:text-text'}`}>{x || t('sync.every')}</button>
+          ))}
+        </div>
+      )}
       <div role="group" aria-label={t('jobs.status')} className="relative flex flex-wrap gap-1.5">
         <SlidingMark id="job-status" className="rounded-full bg-text" />
         {chips.map(([k, label]) => (
@@ -150,14 +169,6 @@ export function JobsList() {
               {names.data?.jobTypes.filter((x) => !x.deletedAt).map((x) => <option key={x.id} value={x.id}>{names.jobType(x.id)}</option>)}
             </select>
           </label>
-          {teams.length > 0 && (
-            <label className="label">{t('jobs.team')}
-              <select className="input mt-1" value={team} onChange={(e) => setTeam(e.target.value)}>
-                <option value="">{t('common.all')}</option>
-                {teams.map((x) => <option key={x}>{x}</option>)}
-              </select>
-            </label>
-          )}
           <label className="label">{t('jobs.status')}
             <select className="input mt-1" value={status} onChange={(e) => setStatus(e.target.value as typeof status)}>
               <option value="">{t('common.all')}</option>
@@ -177,10 +188,19 @@ export function JobsList() {
       <p className="sr-only" aria-live="polite">{t('jobs.count', { count: rows.length })}</p>
       {data && !rows.length && (
         <div className="card space-y-2 text-muted">
-          <p>{q.trim() || extra ? t('jobs.nothingFound') : t('jobs.nothingHere')}</p>
+          <p>{q.trim() || extra || team ? t('jobs.nothingFound') : t('jobs.nothingHere')}</p>
           {/* Looking for something old with "Open" on: one tap widens the search. */}
           {status !== '' && (q.trim() || extra > 0) && <Button onClick={() => setStatus('')}>{t('jobs.searchAll')}</Button>}
         </div>
+      )}
+      {sections.map(({ name, rows }) => (
+      <section key={name ?? 'all'} className="space-y-2" aria-label={name === undefined ? undefined : name || t('sync.noTeam')}>
+      {name !== undefined && (
+        <h2 className="flex items-baseline gap-2 border-b border-border pb-1 pt-2" data-testid="team-heading">
+          <span className="min-w-0 break-words inline-block text-lg font-bold first-letter:uppercase">{name || t('sync.noTeam')}</span>
+          {!!leadsOf(name).length && <span className="min-w-0 break-words text-sm text-muted">{t('sync.lead', { name: leadsOf(name).join(', ') })}</span>}
+          <span className="ml-auto shrink-0 text-sm tabular-nums text-muted">{t('jobs.count', { count: rows.length })}</span>
+        </h2>
       )}
       <ul className="cascade space-y-2">
         {rows.map(({ job, sides, status, toSend, work, crew }) => (
@@ -229,6 +249,8 @@ export function JobsList() {
           </li>
         ))}
       </ul>
+      </section>
+      ))}
       <Link to="/admin/jobs/trash" className="mx-auto flex min-h-11 w-fit items-center gap-2 px-3 text-sm text-muted underline-offset-4 hover:underline"><TrashIcon size={18} aria-hidden />{t('trash.link', { count: data?.trashed ?? 0 })}</Link>
     </div>
   )

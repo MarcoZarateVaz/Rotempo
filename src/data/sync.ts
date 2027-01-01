@@ -21,7 +21,7 @@ export interface Arrived { name: string; payload: JobSharePayload; result: JobIm
 const ARRIVED = `${DB_NAME}.syncArrived`
 const LAST = `${DB_NAME}.syncLast`
 const ME = `${DB_NAME}.syncMe`
-interface Me { /** What the server calls this phone (1.66). */ phone?: string; /** Its team there, when the shop has more than one (1.65). */ team?: string; /** The manager's code: it gets what every team sends. */ allTeams?: boolean; /** Who leads it (1.67). */ leads?: string[]; /** Every team of the shop. */ teams?: Array<{ name: string; leads: string[] }> }
+interface Me { /** What the server calls this phone (1.66). */ phone?: string; /** Its team there, when the shop has more than one (1.65). */ team?: string; /** The manager's code: it gets what every team sends. */ allTeams?: boolean; /** Who leads it (1.67). */ leads?: string[]; /** On a lead's: their technicians. */ techs?: string[]; /** Every team of the shop; the manager also gets who is in each. '' = those without one. */ teams?: Array<{ name: string; leads: string[]; techs?: string[] }> }
 /** Also without a connection: the last thing the server said. */
 const readMe = (): Me => { try { return JSON.parse(localStorage.getItem(ME) ?? '{}') as Me } catch { return {} } }
 const readArrived = (): Arrived[] => { try { return JSON.parse(localStorage.getItem(ARRIVED) ?? '[]') as Arrived[] } catch { return [] } }
@@ -193,9 +193,9 @@ export async function syncNow({ ask = false, all = false } = {}): Promise<void> 
     if (ask) failed.clear()
     try {
       if (ask) {
-        const me = (await (await call('me')).json()) as { app?: string; name?: string; team?: string; all?: boolean; leads?: string[]; teams?: Me['teams'] }
+        const me = (await (await call('me')).json()) as { app?: string; name?: string; team?: string; all?: boolean; leads?: string[]; techs?: string[]; teams?: Me['teams'] }
         if (me.app !== 'rotempo') throw new Error('no server')
-        const mine: Me = { phone: me.name, team: me.team, allTeams: me.all, leads: me.leads, teams: me.teams }
+        const mine: Me = { phone: me.name, team: me.team, allTeams: me.all, leads: me.leads, techs: me.techs, teams: me.teams }
         useSync.setState(mine)
         // Names are given on the server (1.66, Joker): a technician's phone takes its own from there.
         if (deviceRole === 'tech' && me.name) await renameOwner(me.name)

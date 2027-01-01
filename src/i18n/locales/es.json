@@ -1581,7 +1581,10 @@
     "unlock": "Continuar",
     "otherCode": "Ese no es el código de este aparato.",
     "lead": "Líder: {{name}}",
-    "noLead": "sin líder"
+    "noLead": "sin líder",
+    "techs": "Técnicos: {{names}}",
+    "noTechs": "Todavía no tiene técnicos.",
+    "leads": "Líderes"
   },
   "help": {
     "tag": "Ayuda",

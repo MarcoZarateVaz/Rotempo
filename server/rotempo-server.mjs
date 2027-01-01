@@ -63,9 +63,13 @@ async function api(req, res, path, query) {
   if (!me) return json(res, 401, { app: 'rotempo' })
   if (path === 'me' && req.method === 'GET') {
     // Who leads each team (1.67): shown on every device, and the teams a technician can help.
-    const leadsOf = (team) => all.filter((d) => !d.gone && d.role === 'lead' && !d.all && same(d.team, team)).map((d) => d.name)
+    const names = (role, team) => all.filter((d) => !d.gone && d.role === role && !d.all && same(d.team, team)).map((d) => d.name)
+    // The technicians of a team are only for its lead and the manager.
+    const team = (name) => ({ name, leads: names('lead', name), ...(me.all ? { techs: names('tech', name) } : {}) })
     const teams = [...new Map(all.filter((d) => !d.gone && d.team).map((d) => [d.team.toLowerCase(), d.team])).values()].sort()
-    return json(res, 200, { app: 'rotempo', name: me.name, role: me.role, team: me.team, all: me.all, ...(me.all ? {} : { leads: leadsOf(me.team) }), teams: teams.map((name) => ({ name, leads: leadsOf(name) })) })
+    // Those without a team are one among them (see docs/SERVIDOR.md): the manager sees them too.
+    if (me.all && all.some((d) => !d.gone && !d.all && !d.team)) teams.push('')
+    return json(res, 200, { app: 'rotempo', name: me.name, role: me.role, team: me.team, all: me.all, ...(me.all ? {} : { leads: names('lead', me.team) }), ...(me.role === 'lead' && !me.all ? { techs: names('tech', me.team) } : {}), teams: teams.map(team) })
   }
 
   const [area, a, b, extra] = path.split('/')

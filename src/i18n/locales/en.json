@@ -1581,7 +1581,10 @@
     "unlock": "Continue",
     "otherCode": "That is not this device’s code.",
     "lead": "Lead: {{name}}",
-    "noLead": "no lead"
+    "noLead": "no lead",
+    "techs": "Technicians: {{names}}",
+    "noTechs": "No technicians yet.",
+    "leads": "Leads"
   },
   "help": {
     "tag": "Help",
