@@ -167,7 +167,7 @@ export function SessionDialog({ open, jobId, entry, stageId: presetStage, onClos
         <fieldset className="grid grid-cols-2 gap-2">
           <legend className="label mb-1">{t('sessions.kind')}</legend>
           {(['work', 'pause'] as const).map((k) => (
-            <label key={k} className="flex min-h-11 items-center gap-2 rounded-lg border border-border px-3">
+            <label key={k} className="option">
               <input type="radio" checked={kind === k} onChange={() => setKind(k)} /> {t(`sessions.${k}`)}
             </label>
           ))}
@@ -178,7 +178,7 @@ export function SessionDialog({ open, jobId, entry, stageId: presetStage, onClos
             {!data?.people.length && <p className="text-sm text-muted">{t('punch.noPeople')}</p>}
             <div className="grid grid-cols-2 gap-2">
               {data?.people.filter((p) => p.active || who.includes(p.id)).map((p) => (
-                <label key={p.id} className={`flex min-h-11 items-center gap-2 rounded-lg border px-3 ${who.includes(p.id) ? 'border-ok bg-ok/10' : 'border-border'}`}>
+                <label key={p.id} className="option">
                   <input type={entry ? 'radio' : 'checkbox'} checked={who.includes(p.id)} onChange={() => toggle(p.id)} />
                   <span className="truncate">{p.name}</span>
                 </label>
@@ -204,7 +204,7 @@ export function SessionDialog({ open, jobId, entry, stageId: presetStage, onClos
           <fieldset className="grid grid-cols-2 gap-2">
             <legend className="label mb-1">{t('sessions.mode')}</legend>
             {(['range', 'duration'] as const).map((m) => (
-              <label key={m} className="flex min-h-11 items-center gap-2 rounded-lg border border-border px-3">
+              <label key={m} className="option">
                 <input type="radio" checked={mode === m} onChange={() => setMode(m)} /> {t(`sessions.mode_${m}`)}
               </label>
             ))}

@@ -15,7 +15,7 @@ export function SyncButton({ lift, inDial }: { lift?: boolean; inDial?: boolean 
   const label = busy ? t('sync.busy') : offline ? t('sync.noNet') : problem ? t('sync.check') : t('sync.refresh')
   return (
     <button type="button" data-testid="sync-button" aria-busy={busy} onClick={() => { if (!busy) void syncNow({ ask: true, all: true }) }}
-      className={`z-30 flex min-h-12 items-center border bg-surface-2/95 transition-transform active:scale-95 motion-reduce:transform-none ${bad ? 'border-warn' : 'border-border-strong'} ${inDial ? 'absolute right-0 top-0 w-16 flex-col justify-center gap-1 rounded-2xl px-1 py-1.5 text-center' : `fixed right-3 gap-2 rounded-full py-1.5 pl-3 pr-4 text-left shadow-lg backdrop-blur ${lift ? 'bottom-[calc(5rem+env(safe-area-inset-bottom))]' : 'bottom-[max(0.75rem,env(safe-area-inset-bottom))]'}`}`}>
+      className={`z-30 flex min-h-12 items-center border bg-surface-2/95 transition-transform active:scale-95 motion-reduce:transform-none ${bad ? 'border-warn' : 'border-border-strong'} ${inDial ? 'absolute right-0 top-0 w-16 flex-col justify-center gap-1 rounded-2xl px-1 py-1.5 text-center' : `mini-in fixed right-3 gap-2 rounded-full py-1.5 pl-3 pr-4 text-left shadow-lg backdrop-blur ${lift ? 'bottom-[calc(5rem+env(safe-area-inset-bottom))]' : 'bottom-[max(0.75rem,env(safe-area-inset-bottom))]'}`}`}>
       <RefreshIcon size={20} aria-hidden className={`shrink-0 ${bad ? 'text-warn' : 'text-accent'} ${busy ? 'animate-spin motion-reduce:animate-none' : ''}`} />
       <span className="leading-tight">
         <span className={inDial ? 'sr-only' : 'block text-sm font-semibold'}>{label}</span>

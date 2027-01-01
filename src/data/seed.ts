@@ -19,7 +19,7 @@ export const BUILTIN_PAUSE_REASONS: ReadonlyArray<[string, PauseCategory]> = [
 export const defaultSettings = (): Settings => ({
   id: 'app',
   language: 'en',
-  theme: 'dark',
+  theme: 'auto',
   view: 'work',
   setupCompleted: false,
   lockEnabled: true,
@@ -54,6 +54,9 @@ export async function ensureSeeded(db: RotempoDB): Promise<void> {
   // 1.40: the old 5-minute default (and beta.12's 4 hours) becomes 15 minutes, once per device; other picks stay.
   const st = await db.settings.get('app')
   if (st && !st.lockDefault15) await db.settings.put({ ...st, ...(st.lockTimeoutMin === 5 || st.lockTimeoutMin === 240 ? { lockTimeoutMin: 15 } : {}), lockDefault15: true })
+  // 1.67 (Joker): the theme, and the logo with it, follow the device. Dark was the default, so it becomes automatic, once; light was picked and stays.
+  const th = await db.settings.get('app')
+  if (th && !th.themeDefaultAuto) await db.settings.put({ ...th, ...(th.theme === 'dark' ? { theme: 'auto' as const } : {}), themeDefaultAuto: true })
   // Stages added in later versions, once per device.
   await addGreaseStage(db)
   await addGreaseStageToOpenJobs(db)

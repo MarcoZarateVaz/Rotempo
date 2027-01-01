@@ -69,11 +69,11 @@ export function Combobox({ label, value, onChange, names, empty, help, onEdit }:
           }} />
         <button type="button" tabIndex={-1} aria-hidden className="absolute inset-y-0 right-0 grid w-11 place-items-center text-muted"
           onMouseDown={(e) => e.preventDefault()} onClick={() => { if (open) close(); else { input.current?.focus(); show() } }}>
-          <ExpandIcon size={18} className={open ? 'rotate-180' : ''} />
+          <ExpandIcon size={18} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
         </button>
       </div>
       {open && (
-        <ul id={`${id}-list`} role="listbox" aria-label={t('jobs.savedNames')} className="absolute inset-x-0 z-30 mt-1 max-h-64 scroll-mb-4 overflow-y-auto overscroll-contain rounded-lg border border-border-strong bg-surface-2 py-1 shadow-2xl"
+        <ul id={`${id}-list`} role="listbox" aria-label={t('jobs.savedNames')} className="mini-down absolute inset-x-0 z-30 mt-1 max-h-64 scroll-mb-4 overflow-y-auto overscroll-contain rounded-lg border border-border-strong bg-surface-2 py-1 shadow-2xl"
           onMouseDown={(e) => e.preventDefault()}>
           {!names.length && !isNew && <li role="presentation" className="px-3 py-2 text-sm text-muted">{empty}</li>}
           {rows.map((name, i) => {

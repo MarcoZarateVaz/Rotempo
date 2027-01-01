@@ -73,6 +73,8 @@ await writeFile(`public/icon-dark.svg`, iconDarkSvg)
 // --- Favicons ---
 const fav = tile(0.82, 10)
 await writeFile(`${OUT}/favicon.svg`, fav)
+// The browser tab: no tile, in the colours of the logo for a light or a dark device. Not in the manifest: an installed app's icon can't change.
+await writeFile(`${OUT}/tab.svg`, wrap(`<style>.d{display:none}@media (prefers-color-scheme:dark){.l{display:none}.d{display:inline}}</style><g class="l">${inner(iconSvg)}</g><g class="d">${inner(iconDarkSvg)}</g>`))
 const icoPngs = await Promise.all([16, 32, 48].map((s) => png(fav, s)))
 await writeFile(`public/favicon.ico`, await pngToIco(icoPngs))
 

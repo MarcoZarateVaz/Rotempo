@@ -28,6 +28,7 @@
   --alert: #b3122f;
   --focus: #0b63c4;
   --shadow: none;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23456b6d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --bar: #fbfefe;
   --bar-2: #e6f2f1;
   --bar-border: #cbe0de;
@@ -55,6 +56,7 @@
   --on-ok: #04211d;
   --alert: #ff7d8c;
   --focus: #6cb4ff;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2393b7b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --bar: #041214;
   --bar-2: #0c2629;
   --bar-border: #123034;
@@ -115,11 +117,30 @@ body {
 [data-theme="dark"] .logo-light { display: none; }
 [data-theme="dark"] .logo-dark { display: block; }
 
+@layer base {
+  h1 { letter-spacing: -0.025em; }
+}
+
 @layer components {
   /* Form controls share one look. */
   .input {
     @apply block w-full min-h-11 rounded-lg border border-border bg-surface-2 px-3 text-text shadow-panel transition-colors placeholder:text-muted hover:border-border-strong focus:border-steel;
   }
+  /* Lists to choose from carry the arrow of the app, not the browser's. */
+  select.input { @apply appearance-none pr-10; background-image: var(--chevron); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 1.125rem; }
+  /* One of several to look at (status, team, kind): the chosen one goes dark, with a <SlidingMark> behind. */
+  .pill {
+    @apply relative min-h-11 rounded-full border border-border-strong px-2.5 text-[0.8125rem] font-semibold text-muted transition-colors hover:text-text aria-pressed:border-transparent aria-pressed:text-surface aria-selected:border-transparent aria-selected:text-surface;
+  }
+  /* A box with a check or a circle inside: what is on goes green. */
+  .option {
+    @apply inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-border px-3 transition-colors hover:border-border-strong has-checked:border-ok has-checked:bg-ok/10;
+  }
+  /* "More…" inside a card: the same turning arrow as the sections. */
+  .more { @apply flex min-h-11 cursor-pointer list-none items-center gap-2 py-2; }
+  .more::-webkit-details-marker { display: none; }
+  .more::before { content: ""; width: 1.125rem; height: 1.125rem; flex: none; rotate: -90deg; background: var(--chevron) center / contain no-repeat; transition: rotate 0.15s; }
+  [open] > .more::before { rotate: 0deg; }
   .card {
     @apply rounded-xl border border-border bg-surface-2 p-4 shadow-panel;
   }
@@ -154,6 +175,21 @@ body {
   .notice-alert { border-left-color: var(--alert); }
   .notice-ok { border-left-color: var(--ok); }
 }
+
+/* Checks and circles, the same size everywhere; the mark pops in. */
+@media not (forced-colors: active) {
+  input:is([type="checkbox"], [type="radio"]):not(.sr-only) {
+    appearance: none; display: inline-grid; place-items: center; flex: none; width: 1.375rem; height: 1.375rem; cursor: pointer;
+    border: 2px solid var(--border-strong); border-radius: 7px; background: var(--surface-2); transition: background-color 0.15s, border-color 0.15s;
+  }
+  input[type="radio"]:not(.sr-only) { border-radius: 50%; }
+  input:is([type="checkbox"], [type="radio"]):not(.sr-only):checked { border-color: var(--ok); background: var(--ok); }
+  input:is([type="checkbox"], [type="radio"]):not(.sr-only):disabled { cursor: default; opacity: 0.5; }
+  input:is([type="checkbox"], [type="radio"]):not(.sr-only)::before { content: ""; width: 0.8rem; height: 0.8rem; background: var(--on-ok); clip-path: polygon(14% 47%, 4% 58%, 38% 90%, 97% 22%, 86% 12%, 37% 68%); scale: 0; transition: scale 0.22s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  input[type="radio"]:not(.sr-only)::before { width: 0.5rem; height: 0.5rem; border-radius: 50%; clip-path: none; }
+  input:is([type="checkbox"], [type="radio"]):not(.sr-only):checked::before { scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) { input::before, .more::before { transition: none !important; } }
 
 /* Stage dial (src/features/control/StageDial.tsx): sizes follow the dial's own width, down to small phones. */
 .dial { position: relative; width: min(100%, var(--dial, 19.5rem)); margin-inline: auto; container-type: inline-size; }
@@ -315,6 +351,14 @@ body {
   /* Windows: from the bottom edge on phones, growing in place elsewhere. */
   .modal[open] { animation: modal-in 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
   .modal[open]::backdrop { animation: fade-in 0.22s ease-out; }
+  /* They leave the way they came, over a page that already works (Modal keeps the content meanwhile). */
+  .modal { pointer-events: none; opacity: 0; transform: translateY(10px) scale(0.95); transition: opacity 0.16s ease-in, transform 0.16s ease-in, display 0.16s allow-discrete, overlay 0.16s allow-discrete; }
+  .modal::backdrop { opacity: 0; transition: opacity 0.16s ease-in, display 0.16s allow-discrete, overlay 0.16s allow-discrete; }
+  .modal[open] { pointer-events: auto; opacity: 1; transform: none; }
+  .modal[open]::backdrop { opacity: 1; }
+  .modal[open], .modal[open]::backdrop, .modal-now, .modal-now::backdrop { transition: none; }
+  /* A notice or an error that shows up. Same animation name as the blocks of a page: it doesn't play twice. */
+  .notice, p[role="alert"], span[role="alert"] { animation: page-item 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
   /* Sections open and close with their real height, where the browser can; elsewhere at once. */
   :root { interpolate-size: allow-keywords; }
   details::details-content { height: 0; overflow: clip; transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1), content-visibility 0.28s allow-discrete, overflow 0.28s step-start allow-discrete; }
@@ -322,6 +366,7 @@ body {
 }
 @media (prefers-reduced-motion: no-preference) and (max-width: 639px) {
   .modal-sheet[open] { animation-name: sheet-in; animation-duration: 0.34s; }
+  .modal-sheet:not([open]) { transform: translateY(60%); }
 }
 @keyframes dial-fill { from { stroke-dashoffset: 1; } }
 @keyframes swap-in { from { opacity: 0; transform: translateX(18px); } }

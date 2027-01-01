@@ -28,6 +28,7 @@
   },
   "theme": {
     "label": "Tema",
+    "auto": "Automático",
     "light": "Claro",
     "dark": "Oscuro"
   },
@@ -1008,7 +1009,6 @@
   "trash": {
     "title": "Papelera",
     "link": "Papelera ({{count}})",
-    "backToJobs": "Volver a trabajos",
     "help": "Aquí quedan los trabajos borrados. Al restaurar uno vuelve con sus etapas, piezas, fotos y las sesiones que se borraron con él. Borrar para siempre pide el PIN y no se puede deshacer.",
     "none": "La papelera está vacía.",
     "deletedOn": "Borrado el {{date}}",

@@ -45,12 +45,12 @@ export function SideTabs({ sides, value, onPick, now }: { sides: Job[]; value: s
   const name = useSideName(sides)
   return (
     <div role="group" aria-label={t('sides.title')} data-testid="sides" className="relative grid grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))] gap-1 rounded-2xl border border-border bg-surface-3 p-1">
-      <SlidingMark id="sides" className="rounded-xl bg-accent" />
+      <SlidingMark id="sides" className="rounded-xl bg-text" />
       {sides.map((j) => {
         const on = j.id === value, done = isFinished(j)
         return (
           <button key={j.id} type="button" aria-pressed={on} onClick={() => { if (!on) onPick(j.id) }}
-            className={`relative min-h-14 min-w-0 rounded-xl px-1 py-1.5 text-center leading-tight transition-colors ${on ? 'font-bold text-on-accent' : 'font-semibold text-muted hover:bg-surface-2 hover:text-text'}`}>
+            className={`relative min-h-14 min-w-0 rounded-xl px-1 py-1.5 text-center leading-tight transition-colors ${on ? 'font-bold text-surface' : 'font-semibold text-muted hover:bg-surface-2 hover:text-text'}`}>
             <span className="block break-words text-[0.9375rem]">{name(j)}</span>
             <span className="inline-flex items-center gap-1 text-xs font-medium tabular-nums">
               {done && <><CheckIcon size={12} aria-hidden /><span className="sr-only">{t(`status.${j.status}`)}: </span></>}{formatHours(hours.get(j.id) ?? 0, f.locale)}

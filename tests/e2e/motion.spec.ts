@@ -104,3 +104,23 @@ test('with "reduce motion" on, the highlight jumps and windows just appear', asy
   expect(await sheet.evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
   expect(await slides(page)).toBe(0)
 })
+
+test('a window fades out with what it held, and the page works at once', async ({ page }) => {
+  await completeSetup(page)
+  await page.goto('./#/admin/jobs')
+  const open = page.getByRole('button', { name: /^Filtros/ })
+  await open.click()
+  const sheet = page.getByRole('dialog', { name: 'Filtros' })
+  await sheet.getByRole('combobox', { name: 'Tipo' }).selectOption({ index: 1 })
+  await expect(sheet).toHaveCSS('opacity', '1')
+  const leaving = await sheet.evaluate(async (d: HTMLDialogElement) => {
+    ;[...d.querySelectorAll('button')].at(-1)!.click()
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+    return { open: d.open, held: !!d.querySelector('select'), display: getComputedStyle(d).display }
+  })
+  expect(leaving).toEqual({ open: false, held: true, display: 'block' })
+  await expect(sheet).toBeHidden()
+  await expect(page.locator('dialog select')).toHaveCount(0)
+  await open.click()
+  await expect(sheet.getByRole('combobox', { name: 'Tipo' })).toBeVisible()
+})

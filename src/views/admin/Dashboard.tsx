@@ -85,7 +85,7 @@ export function Dashboard() {
       <section className="card">
         <h2 className="eyebrow mb-1">{t('dashboard.openList')}</h2>
         {!open.length && <p className="text-muted">{t('timer.noOpenJobs')}</p>}
-        <ul className="divide-y divide-border">
+        <ul className="cascade divide-y divide-border">
           {open.slice(0, 12).map((j) => (
             <li key={j.id}>
               <Link to={`/admin/jobs/${j.id}`} className="-mx-2 flex min-h-11 items-start gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-surface-3">

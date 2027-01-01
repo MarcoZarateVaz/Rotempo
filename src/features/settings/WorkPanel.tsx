@@ -77,7 +77,7 @@ export function WorkPanel() {
         <legend className="label mb-1">{t('schedule.workDays')}</legend>
         <div className="flex flex-wrap gap-2">
           {days.map((d) => (
-            <label key={d} className={`min-h-11 min-w-14 inline-flex items-center justify-center gap-1 rounded-lg border px-2 ${s.workDays.includes(d) ? 'border-accent bg-accent text-on-accent' : 'border-border'}`}>
+            <label key={d} className={"option min-w-14 justify-center !px-2 has-checked:font-semibold"}>
               <input type="checkbox" className="sr-only" checked={s.workDays.includes(d)}
                 onChange={(e) => setS({ workDays: e.target.checked ? [...s.workDays, d].sort() : s.workDays.filter((x) => x !== d) })} />
               {dayName(d)}
@@ -112,7 +112,7 @@ export function WorkPanel() {
         ))}
         {past.length > 0 && (
           <details>
-            <summary className="min-h-11 cursor-pointer content-center text-sm text-muted">{t('schedule.pastHolidays', { n: past.length })}</summary>
+            <summary className="more text-sm text-muted">{t('schedule.pastHolidays', { n: past.length })}</summary>
             {dayList(past)}
           </details>
         )}

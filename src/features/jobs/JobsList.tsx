@@ -144,9 +144,10 @@ export function JobsList() {
       </div>
       {teams.length > 0 && (
         <div role="group" aria-label={t('jobs.team')} className="relative flex flex-wrap gap-1.5">
+          <SlidingMark id="job-team" className="rounded-full bg-text" />
           {['', ...teams].map((x) => (
             <button key={x} type="button" aria-pressed={team === x} onClick={() => setTeam(x)}
-              className={`min-h-11 max-w-full break-words rounded-xl border px-3 text-sm font-semibold transition-colors ${team === x ? 'border-accent bg-accent/15 text-text' : 'border-border-strong text-muted hover:text-text'}`}>{x || t('sync.every')}</button>
+              className="pill max-w-full break-words">{x || t('sync.every')}</button>
           ))}
         </div>
       )}
@@ -154,7 +155,7 @@ export function JobsList() {
         <SlidingMark id="job-status" className="rounded-full bg-text" />
         {chips.map(([k, label]) => (
           <button key={k} type="button" aria-pressed={status === k} onClick={() => setStatus(k)}
-            className={`relative min-h-11 rounded-full border px-2.5 text-[0.8125rem] font-semibold transition-colors ${status === k ? 'border-transparent text-surface' : 'border-border-strong text-muted hover:text-text'}`}>{label}</button>
+            className="pill">{label}</button>
         ))}
       </div>
       <Modal sheet open={filters} title={t('jobs.filters')} onClose={() => setFilters(false)}
@@ -214,7 +215,7 @@ export function JobsList() {
                 </p>
                 <span className="flex flex-wrap items-center gap-1">
                   {toSend && <span className="chip chip-warn text-xs">{t('jobShare.unsent')}</span>}
-                  {[...new Set(sides.flatMap((s) => Object.values(s.job.sources ?? {}).flatMap((x) => x.team ?? [])))].map((x) => <span key={x} className="chip text-xs" data-testid="job-card-team">{x}</span>)}
+                  {[...new Set(sides.flatMap((s) => Object.values(s.job.sources ?? {}).flatMap((x) => x.team ?? [])))].map((x) => <span key={x} className="chip chip-neutral text-xs" data-testid="job-card-team">{x}</span>)}
                   <StatusBadge job={{ ...job, status }} />
                 </span>
               </div>
@@ -225,7 +226,7 @@ export function JobsList() {
                 <ul aria-label={t('sides.title')} className="mt-2 divide-y divide-border border-y border-border">
                   {sides.map(({ job: j, work: ms }) => (
                     <li key={j.id}>
-                      <Link to={`/admin/jobs/${j.id}`} className="-mx-2 flex min-h-12 items-center justify-between gap-3 rounded-lg px-2 py-2 hover:bg-surface-3">
+                      <Link to={`/admin/jobs/${j.id}`} className="-mx-2 flex min-h-12 items-center justify-between gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-surface-3">
                         <span className="min-w-0 break-words"><span className="font-semibold" data-testid="job-card-title">{names.jobTitle(j)}</span>{j.isRework ? ` · ${t('jobs.reworkTag')}` : ''}
                           <span className="block text-sm text-muted">{j.status === 'received' && !stageOf(j) ? t('sides.notStarted') : t(`status.${j.status}`)}{stageOf(j) && ` · ${stageOf(j)}`}</span></span>
                         <span className="shrink-0 tabular-nums">{formatHours(ms, f.locale)}</span>

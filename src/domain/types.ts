@@ -13,7 +13,8 @@ export interface BaseEntity {
   deletedAt?: number
 }
 
-export type ThemeName = 'light' | 'dark'
+/** `auto`: light or dark as the device is (1.67, Joker). */
+export type ThemeName = 'auto' | 'light' | 'dark'
 export type ViewName = 'work' | 'admin'
 export type LockTimeoutMin = 0 | 1 | 5 | 15 | 30 | 60 | 120 | 240 | 480
 
@@ -45,6 +46,8 @@ export interface Settings {
   lockTimeoutMin: LockTimeoutMin
   /** 1.40: the lock default was moved to 15 minutes once. */
   lockDefault15?: boolean
+  /** The old fixed dark default became `auto` on this device. */
+  themeDefaultAuto?: boolean
   adminRequiresPin: boolean
   /** No longer used (the long-session alert was removed in 1.9.0); older devices may still store it. */
   longTimerWarnMin?: number

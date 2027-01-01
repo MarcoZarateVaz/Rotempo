@@ -64,7 +64,7 @@ export function SyncPanel() {
 export function Mode({ on, busy, disabled, title, help, onClick }: { on: boolean; busy?: boolean; disabled?: boolean; title: string; help: string; onClick: () => void }) {
   const Icon = busy ? SpinnerIcon : on ? CheckCircleIcon : CircleIcon
   return (
-    <button type="button" aria-pressed={on} disabled={disabled} onClick={onClick} className={`flex w-full items-start gap-3 rounded-xl border p-4 text-left transition-colors ${on ? 'border-ok bg-surface-3' : 'border-border enabled:hover:bg-surface-3'} ${disabled && !on ? 'opacity-60' : ''}`}>
+    <button type="button" aria-pressed={on} disabled={disabled} onClick={onClick} className={`flex w-full items-start gap-3 rounded-xl border p-4 text-left transition-colors ${on ? 'border-ok bg-ok/10' : 'border-border enabled:hover:bg-surface-3'} ${disabled && !on ? 'opacity-60' : ''}`}>
       <Icon size={22} aria-hidden className={`mt-0.5 shrink-0 ${on ? 'text-ok' : 'text-muted'}`} />
       <span className="min-w-0"><b className="block font-semibold">{title}</b><span className="block text-sm text-muted">{help}</span></span>
     </button>

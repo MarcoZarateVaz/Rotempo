@@ -9,7 +9,7 @@ export function BarList({ title, rows, format, empty }: { title: string; rows: A
     <figure className="card">
       <figcaption className="mb-3 text-sm font-semibold">{title}</figcaption>
       {!rows.length || max === 0 ? <p className="text-sm text-muted">{empty}</p> : (
-        <ul className="space-y-2">
+        <ul className="cascade space-y-2">
           {rows.map((r) => (
             <li key={r.key} title={`${r.label}: ${format(r.value)}`} className="group grid grid-cols-[minmax(6rem,10rem)_1fr_auto] items-center gap-3 text-sm">
               <span className="truncate text-muted group-hover:text-text">{r.label}</span>

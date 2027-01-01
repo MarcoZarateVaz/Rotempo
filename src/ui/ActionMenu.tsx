@@ -16,7 +16,7 @@ export function ActionMenu({ title, children }: { title: string; children: React
     <>
       <Button variant="ghost" icon={MoreIcon} className="-mr-2 px-3" onClick={() => setOpen(true)} aria-label={t('common.moreOptions')} title={t('common.moreOptions')} />
       <Modal sheet open={open} title={title} onClose={close} footer={<Button big className="w-full" onClick={close}>{t('common.close')}</Button>}>
-        <ul className="-mx-2" onClick={close}>{children}</ul>
+        <ul className="cascade -mx-2" onClick={close}>{children}</ul>
       </Modal>
     </>
   )

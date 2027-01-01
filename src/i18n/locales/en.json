@@ -28,6 +28,7 @@
   },
   "theme": {
     "label": "Theme",
+    "auto": "Automatic",
     "light": "Light",
     "dark": "Dark"
   },
@@ -1008,7 +1009,6 @@
   "trash": {
     "title": "Trash",
     "link": "Trash ({{count}})",
-    "backToJobs": "Back to jobs",
     "help": "Deleted jobs stay here. Restoring one brings it back with its stages, pieces, photos and the sessions deleted with it. Delete forever asks for the PIN and cannot be undone.",
     "none": "The trash is empty.",
     "deletedOn": "Deleted {{date}}",

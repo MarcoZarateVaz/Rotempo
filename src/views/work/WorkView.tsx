@@ -148,7 +148,7 @@ function PunchBoard() {
           <Link to="/work/new" className={`${buttonBase} ${buttonSize(false)} ${buttonVariants.secondary}`}><PlusIcon size={18} />{t('jobs.new')}</Link>
         </div>
         {!data.jobs.length && <p className="card text-muted">{t('timer.noOpenJobs')}</p>}
-        <ul className="grid gap-4 lg:grid-cols-2">
+        <ul className="cascade grid gap-4 lg:grid-cols-2">
           {orderCards(data.jobs).map((sides) => <OrderCard key={cardKey(sides[0]!)} sides={sides} now={now}>{(j) => {
             const open = data.open.filter((e) => e.jobId === j.id)
             return (

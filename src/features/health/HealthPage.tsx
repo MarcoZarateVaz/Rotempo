@@ -13,7 +13,7 @@ import { useSettings } from '../../stores/settingsStore'
 import { useFormat, useNow } from '../../ui/hooks'
 import { useNames } from '../../ui/useNames'
 import { Button } from '../../ui/Button'
-import { ArrowIcon, CheckIcon, CogIcon, HealthIcon, HourglassIcon, TableIcon, XIcon } from '../../ui/icons'
+import { ArrowIcon, CheckIcon, CogIcon, HourglassIcon, TableIcon, XIcon } from '../../ui/icons'
 import { ShopTabs } from '../shop/ShopTabs'
 import { Beeswarm, type SwarmGroup, type SwarmView } from './Beeswarm'
 
@@ -118,10 +118,8 @@ export function HealthPage() {
       <div className="mb-4"><ShopTabs /></div>
       <header className="rise flex flex-wrap items-baseline justify-between gap-3" style={rise(0)}>
         <div>
-          <h1 className="flex items-center gap-2.5 text-3xl font-semibold leading-tight tracking-tight">
-            <HealthIcon size={26} strokeWidth={2.25} />{t('health.title')}
-          </h1>
-          <p className="mt-1 text-xs uppercase tracking-[0.06em] text-muted">
+          <h1 className="text-2xl font-bold">{t('health.title')}</h1>
+          <p className="eyebrow mt-1">
             {t('health.kicker', { jobs: rows.length, hours: f.number(Math.round(decimalHours(totalMH))) })} / {period ? t('stats.lastDays', { count: period }) : t('stats.allTime')}
           </p>
         </div>
@@ -133,17 +131,17 @@ export function HealthPage() {
         </div>
       </header>
 
-      <section aria-label={t('health.kpiAria')} className="rise mt-6 grid grid-cols-2 border-y border-border lg:grid-cols-5" style={rise(0.12)}>
-        {stats.map(([label, value, unit, sub], i) => (
-          <div key={label} className={`py-4 pr-3 ${i % 2 ? 'pl-3' : ''} max-lg:[&:nth-child(n+3)]:border-t max-lg:border-border lg:pl-4 lg:first:pl-0 lg:[&+&]:border-l`}>
-            <p className="text-xs uppercase tracking-[0.06em] text-muted">{label}</p>
-            <p className="mt-1.5 text-[2.1rem] leading-none tracking-tight tabular-nums">{value}{unit && <small className="ml-1 font-sans text-sm text-muted">{unit}</small>}</p>
+      <section aria-label={t('health.kpiAria')} className="rise mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4" style={rise(0.12)}>
+        {stats.map(([label, value, unit, sub]) => (
+          <div key={label} className="card">
+            <p className="eyebrow">{label}</p>
+            <p className="readout mt-3 text-[2rem] leading-none">{value}{unit && <small className="ml-1 font-sans text-sm text-muted">{unit}</small>}</p>
             <p className="mt-1.5 text-xs text-muted">{sub}</p>
           </div>
         ))}
       </section>
 
-      <section className="rise mt-10" style={rise(0.24)} aria-labelledby="swarm-h">
+      <section className="rise mt-6" style={rise(0.24)} aria-labelledby="swarm-h">
         <h2 id="swarm-h" className="sr-only">{t('health.chartTitle')}</h2>
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
           <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
@@ -184,7 +182,7 @@ export function HealthPage() {
             </table>
           </div>
         ) : (
-          <div className="mt-3 rounded-2xl border border-border bg-surface-2 px-4 pb-3 pt-4 shadow-panel sm:px-5">
+          <div className="card mt-3">
             {plotted.length ? (
               <Beeswarm rows={plotted} groups={groups} groupOf={groupOf} view={view} highlight={segment} selectedId={selected}
                 onSelect={setSelected} onHover={(r, e) => setTip(r && e ? { r, x: e.clientX, y: e.clientY } : null)}
@@ -205,15 +203,15 @@ export function HealthPage() {
         )}
       </section>
 
-      <section className="rise mt-10" style={rise(0.38)} aria-labelledby="watch-h">
-        <h2 id="watch-h" className="text-xl font-semibold tracking-tight">{t('health.watch')}</h2>
+      <section className="rise mt-6" style={rise(0.38)} aria-labelledby="watch-h">
+        <h2 id="watch-h" className="font-semibold">{t('health.watch')}</h2>
         <p className="mb-3 text-sm text-muted">{t('health.watchHelp')}</p>
         {!watch.length ? <p className="card text-muted">{t('health.watchEmpty')}</p> : (
-          <ul className="border-t border-border">
+          <ul className="cascade divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface-2 shadow-panel">
             {watch.map((r) => (
-              <li key={r.job.id} className="border-b border-border">
+              <li key={r.job.id}>
                 <button type="button" onClick={() => setSelected(r.job.id)}
-                  className={`grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-2 py-3 text-left transition-colors hover:bg-surface-2 md:grid-cols-[7.5rem_minmax(0,1.3fr)_7rem_minmax(0,1.5fr)_5rem] md:gap-4 ${selected === r.job.id ? 'bg-surface-2' : ''}`}>
+                  className={`grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-3 focus-visible:-outline-offset-2 md:grid-cols-[7.5rem_minmax(0,1.3fr)_7rem_minmax(0,1.5fr)_5rem] md:gap-4 ${selected === r.job.id ? 'bg-surface-3' : ''}`}>
                   <span className="font-mono text-sm font-semibold">{ref(r)}</span>
                   <span className="flex min-w-0 items-center gap-2">{dot(groupOf(r))}<span className="truncate">{title(r)}</span></span>
                   <span className="max-md:hidden"><StatusChip s={r.status} /></span>
@@ -234,12 +232,12 @@ export function HealthPage() {
 
 function Pills({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: Array<[string, ReactNode]> }) {
   return (
-    <div role="group" aria-label={label} className="relative flex flex-wrap items-center gap-1">
-      <SlidingMark id={`health-${label}`} className="rounded-full border border-border bg-surface-2 shadow-panel" />
-      <span className="mr-2 text-xs uppercase tracking-[0.06em] text-muted">{label}</span>
+    <div role="group" aria-label={label} className="relative flex flex-wrap items-center gap-1.5">
+      <SlidingMark id={`health-${label}`} className="rounded-full bg-text" />
+      <span className="eyebrow mr-1">{label}</span>
       {options.map(([id, node]) => (
         <button key={id} type="button" aria-pressed={value === id} onClick={() => onChange(id)}
-          className={`relative inline-flex min-h-9 items-center gap-1.5 rounded-full border border-transparent px-3 text-[13.5px] transition-colors ${value === id ? 'font-semibold text-text' : 'text-muted hover:bg-surface-3 hover:text-text'}`}>
+          className="pill inline-flex items-center gap-1.5">
           {node}
         </button>
       ))}

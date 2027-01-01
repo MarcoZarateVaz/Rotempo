@@ -28,6 +28,7 @@
   },
   "theme": {
     "label": "Tema",
+    "auto": "Automatico",
     "light": "Chiaro",
     "dark": "Scuro"
   },
@@ -1008,7 +1009,6 @@
   "trash": {
     "title": "Cestino",
     "link": "Cestino ({{count}})",
-    "backToJobs": "Torna ai lavori",
     "help": "Qui restano i lavori eliminati. Ripristinandone uno torna con le sue fasi, pezzi, foto e le sessioni eliminate con esso. Elimina per sempre chiede il PIN e non si può annullare.",
     "none": "Il cestino è vuoto.",
     "deletedOn": "Eliminato il {{date}}",

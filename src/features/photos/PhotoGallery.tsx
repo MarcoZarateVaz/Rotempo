@@ -38,7 +38,7 @@ export function PhotoGallery({ links, title, defaultTags, bare }: { links: Photo
       </div>
       <PhotoPicker links={links} defaultTags={defaultTags} />
       {shown.length > 0 && (
-        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+        <ul className="cascade grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
           {shown.map((p) => <Thumb key={p.id} photo={p} onOpen={() => setOpenId(p.id)} />)}
         </ul>
       )}

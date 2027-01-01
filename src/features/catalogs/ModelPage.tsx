@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { FileIcon, FilePlainIcon, ImageIcon, PlusIcon, StarIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
+import { BackLink } from '../../ui/BackLink'
 import { useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
@@ -15,13 +16,17 @@ import { downloadBytes } from '../../ui/files'
 
 /** Model catalog page: main photo and documents/diagrams/PDFs. */
 export function ModelPage() {
+  const { t } = useTranslation()
   const { id = '' } = useParams()
   const names = useNames()
   const model = useLiveQuery(() => db.models.get(id), [id])
   if (!model) return null
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">{names.jobType(model.jobTypeId)} · {model.name}</h1>
+      <div className="-mt-2">
+        <BackLink to="/admin/catalogs">{t('catalogs.title')}</BackLink>
+        <h1 className="text-2xl font-bold">{names.jobType(model.jobTypeId)} · {model.name}</h1>
+      </div>
       <Attachments modelId={model.id} />
     </div>
   )

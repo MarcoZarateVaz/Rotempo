@@ -33,7 +33,7 @@ export function ChecklistPanel({ job, stageTemplateId, jobStageId }: { job: Job;
                 const checked = !!data.results.find((r) => r.templateId === list.id && r.itemId === it.id)?.checked
                 return (
                   <li key={it.id}>
-                    <label className={`flex items-center gap-3 rounded-lg border border-border px-3 min-h-11 ${checked ? 'bg-ok/10' : ''}`}>
+                    <label className="option !gap-3">
                       <input type="checkbox" className="h-5 w-5" checked={checked} onChange={(e) => void toggle(list.id, it.id, e.target.checked)} />
                       <span className={checked ? 'line-through opacity-70' : ''}>{it.text}</span>
                     </label>

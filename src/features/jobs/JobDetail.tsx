@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { ChecklistIcon, ClockIcon, QrIcon, CameraIcon, CheckCircleIcon, CheckIcon, CircleIcon, CogIcon, HourglassIcon, NextIcon, PencilIcon, PlayIcon, PlusIcon, CopyIcon, BackIcon, TrashIcon, ReopenIcon, UndoIcon, UsersIcon } from '../../ui/icons'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../data/db'
 import { repos } from '../../data/repositories'
@@ -13,6 +13,7 @@ import { estimate } from '../../domain/stats'
 import { useFormat, useNow } from '../../ui/hooks'
 import { useNames } from '../../ui/useNames'
 import { useSettings } from '../../stores/settingsStore'
+import { BackLink } from '../../ui/BackLink'
 import { Button } from '../../ui/Button'
 import { ConfirmDialog } from '../../ui/ConfirmDialog'
 import { StatusBadge } from '../../ui/StatusBadge'
@@ -122,8 +123,8 @@ export function JobDetail() {
 
   const tile = (label: string, value: ReactNode) => (
     <div className="rounded-lg border border-border bg-surface p-3">
-      <p className="text-xs uppercase tracking-wider text-muted">{label}</p>
-      <p className="mt-1 text-lg font-bold tabular-nums">{value}</p>
+      <p className="eyebrow">{label}</p>
+      <p className="readout mt-1 text-lg">{value}</p>
     </div>
   )
 
@@ -131,7 +132,7 @@ export function JobDetail() {
     <div className="space-y-4">
       <div>
         <div className="-mt-2 flex items-center justify-between gap-2">
-          <Link to="/admin/jobs" onClick={(e) => { e.preventDefault(); saveAndHome() }} className="-ml-1 inline-flex min-h-11 items-center gap-2 px-1 text-muted hover:text-text"><BackIcon size={20} aria-hidden />{t('nav.jobs')}</Link>
+          <BackLink to="/admin/jobs" onClick={(e) => { e.preventDefault(); saveAndHome() }}>{t('nav.jobs')}</BackLink>
           {/* 1.50: what is seldom used. The page keeps one big button and three small ones (JobActions). */}
           <ActionMenu title={[customer, job.orderNumber].filter(Boolean).join(' · ') || title}>
             <MenuItem icon={PencilIcon} to={`/admin/jobs/${job.id}/edit`}>{t('common.edit')}</MenuItem>
@@ -237,7 +238,7 @@ export function JobDetail() {
           {tile(t('jobs.workingDays'), first && last ? `${workingDaysBetween(first, last, schedule)} / ${calendarDaysBetween(first, last)}` : 0)}
         </div>
         <details>
-          <summary className="min-h-11 cursor-pointer py-2 text-sm text-muted">{t('jobs.moreHours')}</summary>
+          <summary className="more text-sm text-muted">{t('jobs.moreHours')}</summary>
           <div className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-5">
             {tile(t('jobs.perPiece'), h(manHours / job.quantity))}
             {tile(t('jobs.extraHours'), h(work.extra))}

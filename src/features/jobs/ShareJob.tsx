@@ -349,7 +349,7 @@ export function ImportJobButton() {
                 <span className="flex-1">
                   <span>{t('jobShare.joinOther')}</span>
                   {!!into && into !== found?.job.id && (
-                    <select aria-label={t('jobShare.joinOther')} className="mt-1 block min-h-11 w-full rounded-lg border border-border bg-surface-2 px-2" value={into} onChange={(e) => setInto(e.target.value)}>
+                    <select aria-label={t('jobShare.joinOther')} className="input mt-1" value={into} onChange={(e) => setInto(e.target.value)}>
                       {jobs?.filter((j) => j.id !== found?.job.id).map((j) => <option key={j.id} value={j.id}>{[names.jobTitle(j), j.orderNumber, f.date(j.receivedAt)].filter(Boolean).join(' · ')}</option>)}
                     </select>
                   )}

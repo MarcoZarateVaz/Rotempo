@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 import { loadSamples } from '../../data/samples'
 import type { RotempoDB } from '../../data/db'
 import type { Job } from '../../domain/types'
 import { useFormat } from '../../ui/hooks'
-import { SampleIcon, SpinnerIcon } from '../../ui/icons'
+import { BackLink } from '../../ui/BackLink'
+import { SpinnerIcon } from '../../ui/icons'
 import { JobPdfButtons } from '../reports/JobPdfButtons'
 
 interface Sample { job: Job; title: string }
@@ -39,15 +39,15 @@ export function PdfSamplesPage() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <Link to="/admin/settings/backup" className="text-sm text-muted underline-offset-4 hover:underline">← {t('settings.title')}</Link>
-        <h1 className="mt-1 flex items-center gap-2 text-2xl font-bold"><SampleIcon />{t('samples.title')}</h1>
-        <p className="mt-1 text-muted">{t('samples.help')}</p>
+      <div className="-mt-2">
+        <BackLink to="/admin/settings/backup">{t('settings.group.backup')}</BackLink>
+        <h1 className="text-2xl font-bold">{t('samples.title')}</h1>
+        <p className="mt-1 text-sm text-muted">{t('samples.help')}</p>
       </div>
       {state === null && <p className="flex items-center gap-2 text-muted"><SpinnerIcon className="animate-spin" />{t('samples.loading')}</p>}
       {state === 'error' && <p role="alert" className="text-alert">{t('pdf.error')}</p>}
       {state && state !== 'error' && (
-        <ul className="grid gap-3 md:grid-cols-2">
+        <ul className="cascade grid gap-3 md:grid-cols-2">
           {state.samples.map(({ job, title }) => (
             <li key={job.id} className="card space-y-3">
               <div>

@@ -18,9 +18,9 @@ export function StoragePanel() {
     <section className="card" aria-labelledby="storage-h">
       <h2 id="storage-h" className="font-semibold">{t('settings.storage')}</h2>
       <p className="mt-2 tabular-nums">{t('settings.used', { used: formatBytes(info.usage, locale), quota: formatBytes(info.quota, locale) })}</p>
-      <div className="mt-2 h-3 overflow-hidden rounded border border-border bg-surface" role="progressbar" aria-label={t('settings.storage')}
+      <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-3" role="progressbar" aria-label={t('settings.storage')}
         aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(used)}>
-        <div className={`h-full ${isLowSpace(info) ? 'bg-alert' : 'bg-ok'}`} style={{ width: `${Math.max(1, used)}%` }} />
+        <div className={`grow-x h-full rounded-full ${isLowSpace(info) ? 'bg-alert' : 'bg-ok'}`} style={{ width: `${Math.max(1, used)}%` }} />
       </div>
       {isLowSpace(info) && <p className="mt-2 flex items-center gap-2 text-alert"><AlertIcon /> {t('settings.lowSpace')}</p>}
       <p className="mt-3 flex items-center gap-2 text-sm">

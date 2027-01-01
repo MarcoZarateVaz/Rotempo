@@ -271,13 +271,13 @@ export function JobForm({ back }: { back?: string } = {}) {
         </label>
         {/* 1.40 (S9): rarely changed, folded. Opens by itself when one of them is not the usual value. */}
         <details className="sm:col-span-2" open={form.timingMode !== 'stages' || form.isRework || form.excludeFromStats}>
-          <summary className="min-h-11 cursor-pointer py-2 font-medium">{t('jobs.moreOptions')}</summary>
+          <summary className="more font-medium">{t('jobs.moreOptions')}</summary>
           <div className="mt-2 grid gap-4">
         <fieldset className="">
           <legend className="label">{t('jobs.timingMode')}</legend>
           <div className="mt-1 grid gap-2 sm:grid-cols-2">
             {(['stages', 'total'] as const).map((m) => (
-              <label key={m} className="flex min-h-11 items-center gap-2 rounded-lg border border-border px-3">
+              <label key={m} className="option">
                 <input type="radio" name="timing" checked={form.timingMode === m} disabled={!!existing} onChange={() => set('timingMode', m)} />
                 {t(`jobs.timing.${m}`)}
               </label>
