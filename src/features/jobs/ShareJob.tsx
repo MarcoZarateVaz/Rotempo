@@ -262,8 +262,8 @@ export function ImportJobButton() {
       if (!b.payload) { out.push({ ...b, error: true }); continue }
       try {
         const result = await bring(b.payload)
-        out.push({ ...b, result })
         if (b.sync) { await markTeam(result.jobId, b.payload, b.sync.team); await markReceived(b.sync.key, b.sync.at) }
+        out.push({ ...b, result })
       } catch (e) { console.error(e); out.push({ ...b, error: true }) }
     }
     setBusy(false)
